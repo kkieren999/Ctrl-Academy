@@ -163,7 +163,7 @@ const assignmentInfo = [
   [
     "Finish your report",
     "Type <b>Coral</b> in the observation box. Save your changes.",
-    "Save updates the open file. Click Save or press Ctrl + S.",
+    "Click Save in Word to update the open file.",
     "#observation",
   ],
   [

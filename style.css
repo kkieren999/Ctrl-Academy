@@ -2361,3 +2361,42 @@ dialog .speech b {
     gap: 4px;
   }
 }
+.keyNotice {
+  padding: 14px 16px;
+  background: #f2f0ff;
+  border-radius: 12px;
+  margin: 12px 0 16px;
+  color: #42348d;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.keyNotice p,
+dialog .keyNotice + p {
+  font-size: 14px;
+  margin-top: 5px;
+}
+#virtualKeys {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  padding: 20px 0 8px;
+}
+#virtualKeys button {
+  min-width: 76px;
+  background: var(--purple);
+  color: white;
+  font-size: 18px;
+  padding: 12px;
+  border-bottom: 4px solid #39209d;
+}
+#virtualKeys button:disabled {
+  background: #e3e3f4;
+  color: #45455b;
+  border-color: #bbbbce;
+  opacity: 1;
+}
+#virtualKeys button.held {
+  color: #066552;
+  background: #d3f6ed;
+  border-color: #83d6c5;
+}

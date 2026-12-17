@@ -22,7 +22,7 @@ Use **Level map** to start the next session. Byte gives guidance and Glitch test
 
 In the boss level, download Cells.pdf, create Science, Maths and English folders under Documents, then organise ten files. Science gets the volcano, rainforest, solar system and cells resources. Maths gets fractions, times tables and algebra. English gets the remaining three.
 
-Open Edge again and download Field Notes.docx. Open it from Downloads. In Word, use Save As to create Reef Report.docx in OneDrive. Record Coral, save with Ctrl+S or Save, then export the PDF. Return to Edge, attach the OneDrive PDF, submit, then confirm the receipt. The DOCX is a distractor. The final challenge uses the same saving routine students practised in lesson two.
+Open Edge again and download Field Notes.docx. Open it from Downloads. In Word, use Save As to create Reef Report.docx in OneDrive. Record Coral, click Save, then export the PDF. Return to Edge, attach the OneDrive PDF, submit, then confirm the receipt. The DOCX is a distractor. The final challenge uses the same saving routine students practised in lesson two.
 
 ### Progress and rewards
 
@@ -30,11 +30,11 @@ Each of the 43 steps awards 50 XP and 10 coins once. Completing a level adds 25 
 
 Use separate browser profiles for different students. Progress, virtual assignments, optional agent nicknames and cosmetics use localStorage under ctrlAcademyWeek. Return to the same device, profile and URL. Clearing site data removes progress. Use a made-up nickname. The certificate name is only used in the preview. Printing or saving a certificate creates a separate copy. Previous Ctrl Academy progress carries forward, with new steps to finish in levels 6 and 9.
 
-All school apps and files are simulations. No real files, cloud accounts or submissions are accessed. Teachers cannot see student work through this app. Windows and the browser may reserve certain shortcuts. Use New > Folder if Ctrl+Shift+N opens a browser window.
+All school apps and files are simulations. No real files, cloud accounts or submissions are accessed. Teachers cannot see student work through this app. Chrome and Edge can open a private window for Ctrl+Shift+N before a page gets a key event. Full screen does not guarantee interception. Teach New → Folder in the simulator. For New folder, Save As and Save, open Shortcuts during the relevant step and click the on-screen practice keys. These buttons only call simulator actions. If another window opens, return to the original tab.
 
 ## File Explorer practice
 
-The technique on the lesson card is a suggestion. Use the toolbar, a context menu, drag and drop, Ctrl-drag to copy, or the keyboard. Try F4 and a path such as `Documents\Year 7`, Ctrl+F for search, Shift+F10 for a context menu, or Ctrl+arrow keys followed by Ctrl+Space to select separate files. The + button opens another simulated tab. Cut or copy before switching tabs, or right-click a destination folder to paste into it.
+The technique on the lesson card is a suggestion. Use the toolbar, a context menu, drag and drop, Ctrl-drag to copy, or the keyboard. Click the blank part of the path bar to enter a path such as `Documents\Year 7`, use the search field, or right-click a file for its context menu. The + button opens another simulated tab. Cut or copy before switching tabs, or right-click a destination folder to paste into it.
 
 ## Tests
 

@@ -324,8 +324,7 @@ function demoPlayer(session) {
         break;
       case 3:
         await fill("#observation", "Coral");
-        await show("Save changes to this copy.", ["Ctrl", "S"], 1000);
-        saveReport();
+        await click("#saveDoc", "Click Save to update this copy.", saveReport);
         break;
       case 4:
         await click(

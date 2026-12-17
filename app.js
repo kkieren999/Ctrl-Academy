@@ -114,7 +114,7 @@ function make(p, location, n) {
     body:
       "In <b>" + location + "</b>, create a folder called <b>" + n + "</b>.",
     method: "Toolbar",
-    tip: "Choose New → Folder. Type " + n + " and press Enter.",
+    tip: "Click New → Folder in File Explorer. Type " + n + " and press Enter.",
     where: p,
     focus: "[title=New]",
     ok: () => !!findFolder(p, n),
@@ -916,35 +916,79 @@ function help() {
   );
 }
 
+// Browsers can intercept these combinations before a page sees any key event.
+// Clicking a keycap calls the simulator action only, never a native key event.
+function virtualShortcut() {
+  if ($("main").hidden || demo) return null;
+  if (current()?.kind === "new" && !win.hidden)
+    return ["New folder", ["Ctrl", "Shift", "N"], createFolder];
+  if (phase() === 2 && !$("#savePrompt"))
+    return ["Save As", ["Ctrl", "Shift", "S"], saveDialog];
+  if (phase() === 3) return ["Save", ["Ctrl", "S"], saveReport];
+  return null;
+}
+function practiceKeys() {
+  const task = virtualShortcut();
+  if (!task) return;
+  const [action, sequence, run] = task;
+  modal(
+    action + " · On-screen practice",
+    '<p class="keyNotice">Use your mouse here. Do not press these keys on your keyboard. Your browser may run a different command.</p><p id="practiceStatus" aria-live="polite"></p><div id="virtualKeys"></div>',
+  );
+  let index = 0;
+  const update = () => {
+    $("#practiceStatus").textContent =
+      "Click " + sequence[index] + " on screen.";
+    $("#virtualKeys").innerHTML = sequence
+      .map(
+        (key, i) =>
+          '<button type="button" ' +
+          (i === index ? "" : "disabled") +
+          ' class="' +
+          (i < index ? "held" : "") +
+          '">' +
+          key +
+          "</button>",
+      )
+      .join("");
+    const next = $("#virtualKeys button:enabled");
+    next.focus();
+    next.onclick = () => {
+      if (++index < sequence.length) return update();
+      dialog.close();
+      run();
+    };
+  };
+  update();
+}
 function shortcuts() {
+  const task = virtualShortcut();
   modal(
     "Keyboard shortcuts",
-    Object.entries({
-      "Save report": "Ctrl+S",
-      "Save As": "Ctrl+Shift+S",
-      "New folder": "Ctrl+Shift+N",
-      "Search here": "Ctrl+F",
-      "Edit path": "F4",
-      "Up one folder": "Alt+↑",
-      "Back / forward": "Alt+← / →",
-      "Move selection": "↑ / ↓",
-      "Extend selection": "Shift+↓",
-      "Toggle a file": "Ctrl+Space",
-      "Context menu": "Shift+F10",
-      Rename: "F2",
-      Copy: "Ctrl+C",
-      Cut: "Ctrl+X",
-      Paste: "Ctrl+V",
-      "Select all": "Ctrl+A",
-      "Select several": "Ctrl+Click",
-      "Select range": "Shift+Click",
-      Undo: "Ctrl+Z",
-      Redo: "Ctrl+Y",
-      Delete: "Delete",
-      Open: "Enter",
-    })
-      .map(([a, k]) => '<div class="between">' + a + keys(k) + "</div>")
-      .join(""),
+    '<div class="keyNotice"><b>In your browser</b><p>Use New → Folder, the search box and the navigation arrows. In Word, click Save or Save As. Browser shortcuts can open another window or leave this page.</p>' +
+      (task
+        ? '<button class="primary" onclick="practiceKeys()">Practise ' +
+          task[0] +
+          " with on-screen keys</button>"
+        : "") +
+      "</div><p>Click inside the practice desktop before using these shortcuts.</p>" +
+      Object.entries({
+        "Move selection": "↑ / ↓",
+        "Extend selection": "Shift+↓",
+        Rename: "F2",
+        Copy: "Ctrl+C",
+        Cut: "Ctrl+X",
+        Paste: "Ctrl+V",
+        "Select all": "Ctrl+A",
+        "Select several": "Ctrl+Click",
+        "Select range": "Shift+Click",
+        Undo: "Ctrl+Z",
+        Redo: "Ctrl+Y",
+        Delete: "Delete",
+        Open: "Enter",
+      })
+        .map(([a, k]) => '<div class="between">' + a + keys(k) + "</div>")
+        .join(""),
   );
 }
 function restart() {
@@ -1069,7 +1113,7 @@ function render() {
   const tool = (fn, i, t, d = false, c) => button(fn, icon(i, 17, c), t, d);
   win.innerHTML = `<div class="caption">${tabStrip()}${tool("switchTab(tabs.length)", "Plus", "New tab")}<div class="space"></div>${["Minus", "Square", "X"].map((i, j) => button(j === 1 ? "maximize()" : "toggleWin()", icon(i, 14), ["Minimise", "Maximise", "Close"][j], false, "control " + (j === 2 ? "exit" : ""))).join("")}</div>
  <div class="address">${tool("travel(back,forward)", "ArrowLeft", "Back", !back.length)}${tool("travel(forward,back)", "ArrowRight", "Forward", !forward.length)}${tool("go(" + JSON.stringify(parent(loc)).replaceAll('"', "'") + ")", "ArrowUp", "Up", loc === "pc")}${tool("render()", "RotateCw", "Refresh")}
- <div class="crumb" title="Edit folder path (F4)" onclick="if(!event.target.closest('button,input'))editPath()">${icon("Laptop", 18)}${paths(
+ <div class="crumb" title="Edit folder path" onclick="if(!event.target.closest('button,input'))editPath()">${icon("Laptop", 18)}${paths(
    loc,
  )
    .map(
@@ -1278,7 +1322,7 @@ function anchor(el, items) {
   let b = el.getBoundingClientRect();
   popup(b.left, b.bottom, items);
 }
-const newItem = ["createFolder()", "FolderPlus", "Folder", "Ctrl+Shift+N"];
+const newItem = ["createFolder()", "FolderPlus", "Folder"];
 function newMenu(el) {
   anchor(el, [newItem]);
 }
@@ -1339,7 +1383,7 @@ win.oncontextmenu = (e) => {
     ]);
   } else
     popup(e.clientX, e.clientY, [
-      [newItem[0], newItem[1], "New folder", newItem[3]],
+      [newItem[0], newItem[1], "New folder"],
       ["paste()", "ClipboardPaste", "Paste", "Ctrl+V", !clip],
       ["historyChange(undo,redo)", "Undo2", "Undo", "Ctrl+Z", !undo.length],
     ]);
@@ -1757,6 +1801,11 @@ function keyboardAction(e) {
       d: editPath,
     }[k];
   if (e.ctrlKey || e.metaKey) {
+    if (e.shiftKey) {
+      if (k === "n") return createFolder;
+      if (k === "z") return () => historyChange(redo, undo);
+      return;
+    }
     const fn = {
       a: allFiles,
       x: () => copy(true, true),
@@ -1764,13 +1813,13 @@ function keyboardAction(e) {
       v: () => paste(true),
       z: () => historyChange(undo, redo),
       y: () => historyChange(redo, undo),
-      n: e.shiftKey && createFolder,
       f: focusSearch,
       e: focusSearch,
       l: editPath,
       insert: () => copy(false, true),
     }[k];
     if (fn) return fn;
+    if (!e.key.startsWith("Arrow") && !["home", "end", " "].includes(k)) return;
   }
   if (e.shiftKey && k === "insert") return paste;
   if (e.key.startsWith("Arrow") || k === "home" || k === "end")

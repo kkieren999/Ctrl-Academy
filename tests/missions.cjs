@@ -39,6 +39,10 @@ const { chromium } = require("playwright"),
       },
       create = async (n) => {
         await click("[title=New]");
+        assert.equal(
+          await p.locator("#menu [title=Folder]").textContent(),
+          "Folder",
+        );
         await click("[title=Folder]");
         await type(n);
       },
@@ -105,11 +109,32 @@ const { chromium } = require("playwright"),
         for (let i of a)
           await p.locator(row(i)).click({ modifiers: ["Control"] });
       };
+    async function virtualKeys(sequence) {
+      const windows = p.context().pages().length;
+      const url = p.url();
+      await click("header [data-icon=Keyboard]");
+      assert.doesNotMatch(
+        await p.locator("dialog").innerText(),
+        /Ctrl\s*\+?\s*Shift\s*\+?\s*N/i,
+      );
+      await click(".keyNotice .primary");
+      for (const k of sequence) {
+        assert.equal(
+          await p.locator("#virtualKeys button:enabled").textContent(),
+          k,
+        );
+        await click("#virtualKeys button:enabled");
+      }
+      assert.equal(p.context().pages().length, windows);
+      assert.equal(p.url(), url);
+    }
+    let firstReport = true;
     async function reportTask() {
       await download();
       await open(90);
       await check();
-      await click("#saveAs");
+      if (firstReport) await virtualKeys(["Ctrl", "Shift", "S"]);
+      else await click("#saveAs");
       await p.fill("#saveName", "Reef Report");
       await click("#confirmSave");
       assert(await p.locator("#cue.wrong").isVisible());
@@ -118,7 +143,9 @@ const { chromium } = require("playwright"),
       await click("#confirmSave");
       await check();
       await p.fill("#observation", "Coral");
-      await key("Control+s");
+      if (firstReport) await virtualKeys(["Ctrl", "S"]);
+      else await click("#saveDoc");
+      firstReport = false;
       await check();
     }
     assert.equal(await p.locator(".node").count(), 9);
@@ -131,7 +158,8 @@ const { chromium } = require("playwright"),
     await check();
     await create("Wrong");
     assert(await p.locator("#cue.wrong").isVisible());
-    await create("Year 7");
+    await virtualKeys(["Ctrl", "Shift", "N"]);
+    await type("Year 7");
     await check();
     await open(12);
     await create("Science");
