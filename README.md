@@ -1,5 +1,7 @@
 # Ctrl Academy
 
+For a single-file version, download [Ctrl-Academy.html](https://github.com/kkieren999/Ctrl-Academy/raw/refs/heads/main/Ctrl-Academy.html) and open the saved file in your browser. Run `python3 build.py` after changing the sources to regenerate it.
+
 A Year 7 file management simulator. Open index.html in a desktop browser with a keyboard and mouse, or serve this folder with `python3 -m http.server 3000` and visit http://localhost:3000.
 
 * Folder basics teaches creating, moving and renaming.
