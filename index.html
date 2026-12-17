@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Ctrl Academy • File management</title
+  ><link rel="stylesheet" href="style.css" />
+  <header>
+    <strong
+      ><span class="logo" data-icon="CornerDownLeft"></span>Ctrl Academy</strong
+    ><button onclick="missions()" data-icon="Map">Missions</button
+    ><button onclick="shortcuts()" data-icon="Keyboard">Shortcuts</button>
+    <div class="space"></div>
+    <b id="score"></b
+    ><button title="Help" onclick="help()" data-icon="CircleHelp"></button
+    ><button
+      title="Full screen"
+      onclick="fullscreen()"
+      data-icon="Maximize"
+    ></button>
+  </header>
+  <main>
+    <section id="desktop">
+      <div id="icons"></div>
+      <div id="win"></div>
+      <div id="taskbar">
+        <div id="tasks"></div>
+        <div id="tray"></div>
+      </div>
+      <div id="menu" hidden></div>
+    </section>
+    <aside>
+      <div id="lesson"></div>
+      <div id="feedback" aria-live="polite"></div>
+      <footer>
+        <button onclick="hint()" data-icon="Lightbulb">Show hint</button
+        ><button class="primary" onclick="check()">
+          Check step <span data-icon="ArrowRight"></span></button
+        ><button class="reset" onclick="restart()" data-icon="RotateCcw">
+          Restart mission
+        </button>
+      </footer>
+    </aside>
+  </main>
+  <dialog></dialog>
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</html>
