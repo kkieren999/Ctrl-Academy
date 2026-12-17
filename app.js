@@ -94,9 +94,13 @@ const folder = (p, n) =>
   )?.id;
 const moved = (i, p) => !!p && file(i)?.p === p;
 const sessions = [
-  ["Folder foundations", "FolderPlus", "Set up your school workspace."],
-  ["Smart moves", "MousePointerClick", "Choose a method and fix mistakes."],
-  ["Downloads rescue", "Download", "Sort real school scenarios."],
+  ["Digital disaster", "FolderPlus", "Set up your school workspace."],
+  [
+    "Glitch strikes back",
+    "MousePointerClick",
+    "Choose a method and fix mistakes.",
+  ],
+  ["The final rescue", "Download", "Sort real school scenarios."],
 ];
 const at = (id) => '.files [data-id="' + id + '"]';
 const side = (id) => 'nav [data-id="' + id + '"]';
@@ -309,7 +313,7 @@ const levels = [
     ],
   ],
   [
-    "Undo a mistake",
+    "Recover and save",
     [
       move(
         [5],
@@ -337,10 +341,11 @@ const levels = [
         "Your choice",
         "Find the restored draft in Downloads and move it to Documents.",
       ),
+      ...assignmentSteps(4),
     ],
   ],
   [
-    "School portal",
+    "Science station",
     [
       download,
       make("docs", "Documents", "Biology"),
@@ -377,8 +382,13 @@ const levels = [
     ],
   ],
   [
-    "The big clean-up",
-    [download, ...subjects.map((n) => make("docs", "Documents", n)), finalSort],
+    "Boss · Glitch takeover",
+    [
+      download,
+      ...subjects.map((n) => make("docs", "Documents", n)),
+      finalSort,
+      ...assignmentSteps(8),
+    ],
   ],
 ];
 function current() {
@@ -421,11 +431,49 @@ function start(m, reset = false) {
   if (current()?.ok()) advance();
 }
 function lesson() {
+  document.body.classList.toggle("boss", state.m === 8 && !!current());
+  drawAssignment();
   const [title, steps] = levels[state.m],
     s = current();
   score();
   $("#lesson").innerHTML =
     `<div id="hero"><img src="assets/bot.svg" alt=""><div><label>Level ${state.m + 1} of 9</label><h1>${title}</h1></div></div><div class="between">Step ${Math.min(r.step + 1, steps.length)} of ${steps.length}<span class="points">${icon("Zap", 15)} 50 XP</span></div><div id="progress">${steps.map((_, i) => '<i class="' + (i <= r.step ? "on" : "") + '"></i>').join("")}</div><h2>${s?.title || "Level complete!"}</h2><p>${s?.body || "Head back to the map to pick your next level."}</p>${s ? '<div class="tip">' + icon("Lightbulb", 20) + " " + "Try this · " + s.method + "<p>" + s.tip + "</p></div>" : ""}`;
+  if (s) {
+    const message = missionsText[state.m];
+    const isBoss = state.m === 8;
+    const percent = Math.floor(
+      (100 *
+        (r.step +
+          (s.kind === "sort" ? 1 - finalSort.missing().length / 10 : 0))) /
+        steps.length,
+    );
+    $("#lesson").insertAdjacentHTML(
+      "afterbegin",
+      isBoss
+        ? `<div class="health"><b>System restored</b> <span id="integrity">${percent}%</span><progress max="100" value="${percent}"></progress></div>`
+        : "",
+    );
+    const jab = r.step === 1 || (isBoss && phase() === 6);
+    const line =
+      r.step === 0
+        ? message[0]
+        : isBoss && r.step === 1
+          ? "I buried your assignment under ten downloads. Good luck!"
+          : jab
+            ? message[1]
+            : s.kind === "sort"
+              ? "The assignment is locked. Sort the ten files to break Glitch’s lock."
+              : s.kind === "assignment" && s.phase === 0
+                ? isBoss
+                  ? "The portal is open! We need a report before Glitch can shut it down."
+                  : "Draft recovered! Practise protecting a new file before Glitch strikes again."
+                : "";
+    if (line)
+      $("#lesson .between").insertAdjacentHTML(
+        "beforebegin",
+        `<div class="speech">${jab ? glitchArt : ""}<span><b>${jab ? "Glitch" : "Byte"}</b> ${line}</span></div>`,
+      );
+  }
   $("#feedback").textContent = "";
   $("footer button").hidden = !s;
   $("footer .primary").innerHTML = s
@@ -456,13 +504,14 @@ function advance() {
     const end = total() === 9,
       next = state.m + 1;
     modal(
-      "Level complete!",
-      `<img src="assets/bot.svg" alt=""><p>${levels[state.m][0]} complete. ${total()} of 9 levels finished.</p><br><p><b>Extra challenge</b> · ${extras[state.m]}</p><button class="primary" onclick="${end ? "certificate()" : next % 3 === 0 ? "missions()" : "start(" + next + ")"}">${end ? "Get certificate" : next % 3 === 0 ? "Back to level map" : "Next level"}</button>`,
+      state.m === 8 ? "Glitch defeated!" : "Level complete!",
+      `<div class="won">${byteArt}</div>${state.m === 8 ? '<div class="health complete"><b>System restored</b> <span>100%</span><progress max="100" value="100"></progress></div>' : ""}<p><b>${victory[state.m]}</b></p><p>${gained ? coin + " +" + (gained / 5 + 25) + " coins · " : ""} ${total()} of 9 levels finished.</p><br><p><b>Extra challenge</b> · ${extras[state.m]}</p><button class="primary" onclick="${end ? "certificate()" : next % 3 === 0 ? "missions()" : "start(" + next + ")"}">${end ? "Get certificate" : next % 3 === 0 ? "Back to level map" : "Next level"}</button>`,
     );
+    celebration();
   } else {
     $("aside").scrollTop = 0;
     $("#feedback").textContent = gained
-      ? "Nice work! +" + gained + " XP"
+      ? "Byte · +" + gained + " XP · +" + gained / 5 + " coins!"
       : "Correct. Keep going!";
   }
 }
@@ -499,6 +548,7 @@ function tone(good) {
   } catch {}
 }
 function score() {
+  applyGear();
   $("#score").innerHTML = icon("Zap") + state.earned.length * 50 + " XP";
   $("#sound").innerHTML = icon("Volume2") + (state.muted ? "Off" : "On");
   $("#sound").title = state.muted ? "Enable sound" : "Mute sound";
@@ -532,6 +582,19 @@ function destination(s) {
   if (s.kind === "move" || s.kind === "copy") return resolve(s.dest);
 }
 function point(s) {
+  if (s?.kind === "assignment") {
+    const focus = $("#savePrompt")
+      ? "#saveName"
+      : $("#office .picker")
+        ? "#pick-cloud"
+        : phase() === 5 && r.portalOpen
+          ? "#attach"
+          : phase() === 1 && r.loc !== "down"
+            ? side("down")
+            : s.focus;
+    $(focus)?.classList.add("glow");
+    return;
+  }
   if (!s) return;
   const to = destination(s);
   const where = to ?? resolve(s.where);
@@ -559,6 +622,7 @@ function correction(title, msg, wrong = true) {
     '<button aria-label="Dismiss" onclick="clearCue()">' +
     icon("X", 16) +
     "</button><b>" +
+    "Byte · " +
     esc(title) +
     "</b><div>" +
     esc(msg) +
@@ -652,8 +716,14 @@ function report() {
     queueMicrotask(() => {
       if (current() === s) advance();
     });
-  } else if (s.kind === "sort") $("#feedback").textContent = sortHint();
-  else if (s.missing)
+  } else if (s.kind === "sort") {
+    $("#feedback").textContent = sortHint();
+    const percent = Math.floor(
+      (100 * (r.step + 1 - s.missing().length / 10)) / levels[8][1].length,
+    );
+    $("#integrity").textContent = percent + "%";
+    $(".health progress").value = percent;
+  } else if (s.missing)
     $("#feedback").textContent = s.missing().length + " more to go.";
 }
 function selectionFeedback() {
@@ -776,6 +846,7 @@ function quiz(i = 0) {
 }
 
 function missions() {
+  document.body.classList.remove("boss");
   $("#awardPage").hidden = true;
   $("#awardPage").replaceChildren();
   dialog.close();
@@ -788,12 +859,12 @@ function missions() {
     ? state.m
     : levels.findIndex((_, i) => !complete(i));
   $("#map").innerHTML = `<section class="banner">
- <div class="intro"><label>Year 7 &nbsp; • &nbsp; Digital skills</label>
- <h1>File management</h1>
- <p>Practise on a virtual Windows desktop. Create folders, move files and rescue a messy Downloads folder. Your real files stay safe.</p>
+ <div class="intro"><label>Ctrl Academy &nbsp; / &nbsp; Year 7 mission</label>
+ <h1>Operation <em>File Rescue</em></h1>
+ <p>${finished ? "You defeated Glitch and rescued the school’s files. Collect your certificate or replay a level." : "Glitch has scrambled the school computer! Team up with Byte to recover files and submit your assignment before Glitch takes over."}</p>
  <button class="primary" onclick="${finished ? "certificate()" : "openLevel(" + next + ")"}">${finished ? "Get my certificate" : state.runs[next] ? "Continue level " + (next + 1) : "Start level " + (next + 1)} ${icon("ArrowRight")}</button></div>
- <div class="scene"><img src="assets/bot.svg" alt=""></div></section>
- <section class="trail"><div class="trailhead"><h2>Level map</h2><span>${total()} / 9 levels complete</span><progress value="${total()}" max="9"></progress></div>
+ <div class="scene">${byteArt}<div class="loot"></div>${glitchArt}<span class="tag left">Byte</span><span class="tag right">Glitch</span></div></section>
+ <section class="trail"><div class="trailhead"><h2>Mission map</h2><button class="identity" onclick="locker()">${state.avatar || "🦊"} ${state.agent ? esc(state.agent) : "Create agent"}</button><span>${total()} / 9 levels complete</span><progress value="${total()}" max="9"></progress></div>
  <div class="chapters">${sessions
    .map(
      (
@@ -805,13 +876,13 @@ function missions() {
      if (Math.floor(k / 3) !== j) return "";
      const done = complete(k),
        active = k === next;
-     return `<button class="node ${active ? "active" : ""} ${done ? "done" : ""}" onclick="openLevel(${k})"><b>${done ? icon("Check", 16) : k + 1}</b>${t}<small>${done ? "Replay" : state.runs[k]?.step ? state.runs[k].step + "/" + steps.length : active ? "Start" : steps.length + " steps"}</small>${icon("ChevronRight", 16)}</button>`;
+     return `<button class="node ${k === 8 ? "bossNode" : ""} ${active ? "active" : ""} ${done ? "done" : ""}" onclick="openLevel(${k})"><b>${done ? icon("Check", 16) : k === 8 ? glitchArt : k + 1}</b>${t}<small>${done ? "Replay" : state.runs[k]?.step ? state.runs[k].step + "/" + steps.length : active ? "Start" : steps.length + " steps"}</small>${icon("ChevronRight", 16)}</button>`;
    })
    .join("")}</article>`,
    )
    .join("")}</div>
- <div class="reward">${icon("Trophy", 30, "#b16a09")}<div><h3>File management certificate</h3><span>${finished ? "You did it! Add your name and print your certificate." : "Finish all 9 levels to unlock your personalised certificate."}</span></div><button onclick="certificate()" ${finished ? "" : "disabled"}>${icon(finished ? "Trophy" : "Lock", 16)} ${finished ? "Claim certificate" : "Locked"}</button></div>
- <button class="bonus" onclick="quiz()">${icon("Lightbulb")} Bonus practice · Which method? ${icon("ArrowRight", 16)}</button><p class="note">Progress saves in this browser. Return on the same device and browser profile to continue.</p></section>`;
+ <div class="reward">${icon("Trophy", 30, "#b16a09")}<div><h3>Rescue agent certificate</h3><span>${finished ? "You did it! Add your name and print your certificate." : "Finish all 9 levels to unlock your personalised certificate."}</span></div><button onclick="certificate()" ${finished ? "" : "disabled"}>${icon(finished ? "Trophy" : "Lock", 16)} ${finished ? "Claim certificate" : "Locked"}</button></div>
+ <div class="practiceRow"><button class="bonus" onclick="quiz()">${icon("Lightbulb")} Bonus practice · Which method? ${icon("ArrowRight", 16)}</button><button class="traps" onclick="trap()">${glitchArt} Glitch traps · Earn bonus coins</button></div><p class="note">Progress saves in this browser. Return on the same device and browser profile to continue.</p></section>`;
   window.scrollTo(0, 0);
 }
 function certificate() {
@@ -826,7 +897,7 @@ function certificate() {
     if (!n) return $("#award input").focus();
     dialog.close();
     $("#awardPage").innerHTML =
-      `<section class="paper"><label>Ctrl Academy · Year 7</label>${icon("Trophy", 60, "#b77c1e")}<h1>Certificate of completion</h1><p>Awarded to</p><h2>${esc(n)}</h2><p>for completing all nine levels of <b>File Management</b> at Ctrl Academy.</p><p>Folder organisation · File recovery · Downloads</p><strong>${new Date().toLocaleDateString("en-GB", { dateStyle: "long" })} &nbsp; • &nbsp; ${state.earned.length * 50} XP</strong></section><button onclick="closeAward()">Back to map</button><button onclick="closeAward();certificate()">Edit name</button><button class="primary" onclick="window.print()">Print / Save PDF</button>`;
+      `<section class="paper"><label>Ctrl Academy · Year 7 · Rescue Champion</label>${icon("Trophy", 60, "#b77c1e")}<h1>Certificate of completion</h1><p>Awarded to</p><h2>${esc(n)}</h2><p>for completing all nine levels of <b>Operation File Rescue</b> at Ctrl Academy.</p><p>Folder organisation · File recovery · Assignment submission</p><strong>${new Date().toLocaleDateString("en-GB", { dateStyle: "long" })} &nbsp; • &nbsp; ${state.earned.length * 50} XP</strong></section><button onclick="closeAward()">Back to map</button><button onclick="closeAward();certificate()">Edit name</button><button class="primary" onclick="window.print()">Print / Save PDF</button>`;
     $("#awardPage").hidden = false;
     $("#map").hidden = true;
     $("main").hidden = true;
@@ -840,8 +911,8 @@ function closeAward() {
 }
 function help() {
   modal(
-    "Welcome to Ctrl Academy",
-    "<p>Pick a level on the map. Each starts with fresh practice files. Read the goal, try the suggested method or choose another. Correct actions automatically take you to the next step. Earn 50 XP per new step.</p><br><p>Double-click folders to open them. Right-click for options. If you get stuck, use Show hint for a clue or Show me to watch a demonstration. Then try it yourself. You can mute sounds in the top bar.</p><br><p>Finish all nine levels for your certificate. There is no timer or penalty for retries.</p>",
+    "Operation File Rescue",
+    "<p>Byte needs help defeating Glitch. Pick a level on the map. All files, uploads and submissions are simulated. Each starts with fresh practice files. Read the goal, try the suggested method or choose another. Correct actions automatically take you to the next step. Earn 50 XP and 10 coins per new step. Visit the shop for cosmetic rewards.</p><br><p>Double-click folders to open them. Right-click for options. If you get stuck, use Show hint for a clue or Show me to watch a demonstration. Then try it yourself. You can mute sounds in the top bar.</p><br><p>Finish all nine levels for your certificate. There is no timer or penalty for retries.</p>",
   );
 }
 
@@ -849,6 +920,8 @@ function shortcuts() {
   modal(
     "Keyboard shortcuts",
     Object.entries({
+      "Save report": "Ctrl+S",
+      "Save As": "Ctrl+Shift+S",
       "New folder": "Ctrl+Shift+N",
       "Search here": "Ctrl+F",
       "Edit path": "F4",
@@ -901,6 +974,7 @@ function go(id, history = true) {
   clearCue();
   win.hidden = false;
   menu.hidden = true;
+  if (id === 90 && phase() === 1) return openTemplate();
   if (typeof id === "number" && !file(id)?.dir && current()) {
     const s = current();
     return correction(
@@ -939,6 +1013,11 @@ function go(id, history = true) {
   if (demo) return;
   const s = current();
   if (s?.ok()) return report();
+  if (phase() === 1 && id !== "down")
+    return correction(
+      "Find your template",
+      "Open Downloads and double-click Field Notes.docx.",
+    );
   if (!s || id === "home" || id === "pc" || s.kind === "download") return;
   const to = destination(s);
   const goal = to ?? resolve(s.where);
@@ -1731,7 +1810,18 @@ document.onkeydown = (e) => {
     if (e.key === "Escape") stopDemo();
     return;
   }
-  if ($("main").hidden || dialog.open || win.hidden) return;
+  if ($("main").hidden || dialog.open) return;
+  if (!$("#office").hidden) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      if ($("#savePrompt")) saveCopy();
+      else if (e.shiftKey) saveDialog();
+      else if (phase() < 5) saveReport();
+    }
+    if (e.key === "Escape" && $(".picker")) drawAssignment();
+    return;
+  }
+  if (win.hidden) return;
   if (menuKeys(e)) {
     e.preventDefault();
     return;
@@ -1764,6 +1854,7 @@ document.onkeydown = (e) => {
   }
 };
 function portal() {
+  if (phase() >= 0) return assignmentPortal();
   modal(
     "School portal",
     '<p>Science · Lesson resources</p><button class="choice" onclick="downloadFile()">' +
@@ -1805,7 +1896,11 @@ $("#tasks").innerHTML =
   ) +
   button("toggleWin()", img("explorer"), "File Explorer", false, "running") +
   button("portal()", img("edge"), "Microsoft Edge") +
-  button("go('docs')", img("winWord"), "Word documents");
+  button(
+    "if(phase()===1)openTemplate();else if(phase()<0)go('docs')",
+    img("winWord"),
+    "Word documents",
+  );
 function startMenu(el) {
   anchor(el, [
     ["go('down')", "Download", "Downloads"],

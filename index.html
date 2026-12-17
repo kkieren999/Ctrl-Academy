@@ -3,11 +3,11 @@
   <meta charset="utf-8" /><link rel="icon" href="assets/bot.svg" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>Ctrl Academy • File management</title
+  /><title>Operation File Rescue • Ctrl Academy</title
   ><link rel="stylesheet" href="style.css" />
   <div id="loading">
     <img src="assets/bot.svg" width="132" alt="" />
-    <h2>Loading Ctrl Academy…</h2>
+    <h2>Starting Operation File Rescue…</h2>
     <progress></progress>
   </div>
   <header>
@@ -15,7 +15,22 @@
       ><span class="logo" data-icon="CornerDownLeft"></span>Ctrl Academy</strong
     ><button onclick="missions()" data-icon="Map">Level map</button
     ><button onclick="shortcuts()" data-icon="Keyboard">Shortcuts</button>
+    <button onclick="shop()" id="shopLink">
+      <svg
+        width="19"
+        height="19"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+      >
+        <path d="M4 7h16l1 14H3zM8 10V6a4 4 0 018 0v4" />
+      </svg>
+      Shop
+    </button>
     <div class="space"></div>
+    <button id="locker" onclick="locker()" title="Agent locker"></button
+    ><button id="wallet" title="Rewards shop" onclick="shop()"></button>
     <button id="sound" onclick="toggleSound()"></button><b id="score"></b
     ><button title="Help" onclick="help()" data-icon="CircleHelp"></button
     ><button
@@ -33,6 +48,7 @@
     <section id="desktop">
       <div id="icons"></div>
       <div id="win"></div>
+      <div id="office" hidden></div>
       <div id="taskbar">
         <div id="tasks"></div>
         <div id="tray"></div>
@@ -76,6 +92,7 @@
   </div>
   <dialog></dialog>
   <script src="icons.js"></script>
+  <script src="rescue.js"></script>
   <script src="app.js"></script>
   <script src="demo.js"></script>
 </html>

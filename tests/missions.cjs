@@ -105,6 +105,22 @@ const { chromium } = require("playwright"),
         for (let i of a)
           await p.locator(row(i)).click({ modifiers: ["Control"] });
       };
+    async function reportTask() {
+      await download();
+      await open(90);
+      await check();
+      await click("#saveAs");
+      await p.fill("#saveName", "Reef Report");
+      await click("#confirmSave");
+      assert(await p.locator("#cue.wrong").isVisible());
+      await click("#cue button:first-child");
+      await p.selectOption("#savePlace", "cloud");
+      await click("#confirmSave");
+      await check();
+      await p.fill("#observation", "Coral");
+      await key("Control+s");
+      await check();
+    }
     assert.equal(await p.locator(".node").count(), 9);
     await click(".intro button");
     await go("pics");
@@ -175,6 +191,7 @@ const { chromium } = require("playwright"),
     await go("down");
     await drag(5, nav("docs"));
     await check();
+    await reportTask();
     await next();
     await level(7);
     await download();
@@ -213,6 +230,23 @@ const { chromium } = require("playwright"),
       await key("Control+v");
     }
     await check();
+    await reportTask();
+    await click("#exportPDF");
+    await check();
+    await click('#tasks [title="Microsoft Edge"]');
+    await click("#attach");
+    await click("#pick-cloud");
+    await click('[data-upload="91"]');
+    assert(await p.locator("#cue.wrong").isVisible());
+    await click("#cue button:first-child");
+    await click('[data-upload="92"]');
+    await check();
+    assert.match(await p.textContent(".sheet"), /Not submitted/);
+    await click("#handIn");
+    await check();
+    assert.match(await p.textContent(".sheet"), /Submitted/);
+    await click("#confirmReceipt");
+    await check();
     await next();
     await p.fill("#award input", "Test Student");
     await click("#award button");
@@ -228,14 +262,23 @@ const { chromium } = require("playwright"),
       await p.pdf({ path: process.env.PDF, preferCSSPageSize: true });
     await p.reload();
     assert.equal(await p.locator(".node.done").count(), 9);
-    assert.equal(await p.textContent("#score"), "1550 XP");
+    assert.equal(await p.textContent("#score"), "2150 XP");
+    await click("#wallet");
+    await click('[data-item="gold"]');
+    assert.equal(await p.evaluate(() => state.gear.Assistant), "gold");
+    const balance = await p.locator("#wallet").textContent();
+    await click('[data-item="gold"]');
+    await click('[data-item="gold"]');
+    assert.equal(await p.locator("#wallet").textContent(), balance);
+    await p.reload();
+    assert.equal(await p.evaluate(() => state.gear.Assistant), "gold");
     await click(".bonus");
     for (const i of [0, 1, 2, 1, 0, 2]) {
       await p.locator("dialog .choice").nth(i).click();
       await next();
     }
     assert.deepEqual(errors, []);
-    if (walkthrough) assert.equal(demonstrations, 31);
+    if (walkthrough) assert.equal(demonstrations, 43);
     console.log(demonstrations, "demos");
     console.log("Passed all 9 levels, feedback, certificate and reload");
   } finally {
