@@ -358,14 +358,13 @@ const levels = [
     [
       {
         title: "Find the photo",
-        body: "Use the search box in Downloads to find <b>Rainforest.jpg</b>. Select the result.",
+        body: "Find and select <b>Rainforest.jpg</b> in Downloads.",
         method: "Search",
         tip: "Type rain in Search Downloads, then click Rainforest.jpg.",
         where: "down",
         focus: ".search",
         kind: "search",
-        ok: () =>
-          r.loc === "down" && query.trim().length > 0 && sel.includes(6),
+        ok: () => r.loc === "down" && sel.length === 1 && sel.includes(6),
       },
       move([6], "pics", "Pictures"),
       move(
@@ -396,6 +395,10 @@ function start(m, reset = false) {
     state.runs[m] = { files, loc: "down", next: 11, step: 0 };
   }
   r = state.runs[m];
+  tabs = [{}];
+  activeTab = 0;
+  cursor = rangeStart = null;
+  expanded.clear();
   sel = [];
   clip = null;
   undo = [];
@@ -422,7 +425,7 @@ function lesson() {
     s = current();
   score();
   $("#lesson").innerHTML =
-    `<div id="hero"><img src="assets/bot.svg" alt=""><div><label>Level ${state.m + 1} of 9</label><h1>${title}</h1></div></div><div class="between">Step ${Math.min(r.step + 1, steps.length)} of ${steps.length}<span class="points">${icon("Zap", 15)} 50 XP</span></div><div id="progress">${steps.map((_, i) => '<i class="' + (i <= r.step ? "on" : "") + '"></i>').join("")}</div><h2>${s?.title || "Level complete!"}</h2><p>${s?.body || "Head back to the map to pick your next level."}</p>${s ? '<div class="tip">' + icon("Lightbulb", 20) + " " + s.method + "<p>" + s.tip + "</p></div>" : ""}`;
+    `<div id="hero"><img src="assets/bot.svg" alt=""><div><label>Level ${state.m + 1} of 9</label><h1>${title}</h1></div></div><div class="between">Step ${Math.min(r.step + 1, steps.length)} of ${steps.length}<span class="points">${icon("Zap", 15)} 50 XP</span></div><div id="progress">${steps.map((_, i) => '<i class="' + (i <= r.step ? "on" : "") + '"></i>').join("")}</div><h2>${s?.title || "Level complete!"}</h2><p>${s?.body || "Head back to the map to pick your next level."}</p>${s ? '<div class="tip">' + icon("Lightbulb", 20) + " " + "Try this · " + s.method + "<p>" + s.tip + "</p></div>" : ""}`;
   $("#feedback").textContent = "";
   $("footer button").hidden = !s;
   $("footer .primary").innerHTML = s
@@ -433,9 +436,14 @@ function lesson() {
 function advance() {
   const s = current();
   if (demo || !s?.ok()) return;
-  const id = state.m + "-" + r.step++,
-    fresh = !state.earned.includes(id);
-  if (fresh) state.earned.push(id);
+  let gained = 0;
+  do {
+    const id = state.m + "-" + r.step++;
+    if (!state.earned.includes(id)) {
+      state.earned.push(id);
+      gained += 50;
+    }
+  } while (current()?.ok());
   clip = null;
   if (state.m !== 5 || r.step !== 1) undo = [];
   redo = [];
@@ -453,8 +461,8 @@ function advance() {
     );
   } else {
     $("aside").scrollTop = 0;
-    $("#feedback").textContent = fresh
-      ? "Nice work! +50 XP"
+    $("#feedback").textContent = gained
+      ? "Nice work! +" + gained + " XP"
       : "Correct. Keep going!";
   }
 }
@@ -586,6 +594,12 @@ function allowName(fresh, n, id) {
   );
   return false;
 }
+function eligibleFiles(s) {
+  if (s.kind === "sort") return s.missing();
+  if (state.m === 2 && s.kind === "move")
+    return levels[2][1].slice(r.step).flatMap((task) => task.ids);
+  return s.ids;
+}
 function allowed(ids, cut, p) {
   const s = current();
   if (!s) return true;
@@ -602,9 +616,8 @@ function allowed(ids, cut, p) {
     );
     return false;
   }
-  const bad = ids.find(
-    (i) => !(s.kind === "sort" ? s.missing() : s.ids).includes(i),
-  );
+  const eligible = eligibleFiles(s);
+  const bad = ids.find((i) => !eligible.includes(i));
   if (bad !== undefined) {
     correction(
       "Check your selection",
@@ -658,7 +671,10 @@ function selectionFeedback() {
     correction("Find the photo", s.tip);
   else if (s.kind === "rename" && sel.some((id) => id !== s.id))
     correction("Select " + name(s.id), s.tip);
-  else if (s.ids && sel.some((id) => !file(id)?.dir && !s.ids.includes(id)))
+  else if (
+    s.ids &&
+    sel.some((id) => !file(id)?.dir && !eligibleFiles(s).includes(id))
+  )
     correction("Check your selection", s.body.replace(/<[^>]*>/g, ""));
 }
 function modal(title, html) {
@@ -834,6 +850,14 @@ function shortcuts() {
     "Keyboard shortcuts",
     Object.entries({
       "New folder": "Ctrl+Shift+N",
+      "Search here": "Ctrl+F",
+      "Edit path": "F4",
+      "Up one folder": "Alt+↑",
+      "Back / forward": "Alt+← / →",
+      "Move selection": "↑ / ↓",
+      "Extend selection": "Shift+↓",
+      "Toggle a file": "Ctrl+Space",
+      "Context menu": "Shift+F10",
       Rename: "F2",
       Copy: "Ctrl+C",
       Cut: "Ctrl+X",
@@ -893,6 +917,7 @@ function go(id, history = true) {
     );
   if (
     current()?.kind === "visit" &&
+    !["home", "pc"].includes(id) &&
     id !== resolve(current().where) &&
     !current().ok()
   ) {
@@ -902,6 +927,10 @@ function go(id, history = true) {
   if (history && r.loc !== id) {
     back.push(r.loc);
     forward = [];
+  }
+  if (!demo) {
+    cursor = rangeStart = null;
+    prefix = "";
   }
   r.loc = id;
   query = "";
@@ -936,6 +965,18 @@ function type(f) {
     : types[f.name.split(".").pop()] || ["File", "FileText", "#777"];
 }
 function glyph(id) {
+  const art = {
+    desktop: "desk",
+    cloud: "onedrive",
+    down: "down",
+    docs: "docs",
+    pics: "pics",
+    music: "music",
+    videos: "vid",
+    bin: "bin",
+    pc: "thispc",
+  };
+  if (art[id]) return img(art[id]);
   if (places[id]) return icon(places[id][1], 17, places[id][2]);
   const [, i, c] = type(file(id));
   return c ? icon(i, 20, c) : img(i);
@@ -947,9 +988,11 @@ function render() {
   const loc = r.loc,
     l = esc(name(loc));
   const tool = (fn, i, t, d = false, c) => button(fn, icon(i, 17, c), t, d);
-  win.innerHTML = `<div class="caption"><div class="tab">${glyph(loc)}<span>${l}</span><div class="space"></div>${tool("toggleWin()", "X", "Close")}</div>${tool("go('home')", "Plus", "Open Home")}<div class="space"></div>${["Minus", "Square", "X"].map((i, j) => button(j === 1 ? "maximize()" : "toggleWin()", icon(i, 14), ["Minimise", "Maximise", "Close"][j], false, "control " + (j === 2 ? "exit" : ""))).join("")}</div>
+  win.innerHTML = `<div class="caption">${tabStrip()}${tool("switchTab(tabs.length)", "Plus", "New tab")}<div class="space"></div>${["Minus", "Square", "X"].map((i, j) => button(j === 1 ? "maximize()" : "toggleWin()", icon(i, 14), ["Minimise", "Maximise", "Close"][j], false, "control " + (j === 2 ? "exit" : ""))).join("")}</div>
  <div class="address">${tool("travel(back,forward)", "ArrowLeft", "Back", !back.length)}${tool("travel(forward,back)", "ArrowRight", "Forward", !forward.length)}${tool("go(" + JSON.stringify(parent(loc)).replaceAll('"', "'") + ")", "ArrowUp", "Up", loc === "pc")}${tool("render()", "RotateCw", "Refresh")}
- <div class="crumb">${icon("Laptop", 18)}${paths(loc)
+ <div class="crumb" title="Edit folder path (F4)" onclick="if(!event.target.closest('button,input'))editPath()">${icon("Laptop", 18)}${paths(
+   loc,
+ )
    .map(
      (i) =>
        icon("ChevronRight", 13) +
@@ -960,17 +1003,19 @@ function render() {
    )
    .join(
      "",
-   )}</div><div class="search"><input type="search" placeholder="Search ${l}" value="${esc(query)}" oninput="query=this.value;sel=[];rows()">${icon("Search", 16)}</div></div>
- <div class="toolbar">${button("newMenu(this)", icon("CirclePlus", 18, "#0874c9") + " New " + icon("ChevronDown", 12), "New")}<i></i>${tool("copy(true)", "Scissors", "Cut", !sel.length, "#268bc2")}${tool("copy(false)", "Copy", "Copy", !sel.length, "#2876ba")}${tool("paste()", "ClipboardPaste", "Paste", !clip)}${tool("rename()", "TextCursorInput", "Rename", sel.length !== 1, "#215dab")}${tool("removeFiles()", "Trash2", "Delete", !sel.length)}<i></i>${button("sortMenu(this)", icon("ArrowDownWideNarrow", 16, "#0774b7") + " Sort " + icon("ChevronDown", 12))}${button("grid=!grid;rows()", icon("List", 17) + " View " + icon("ChevronDown", 12))}<i></i>${tool("more(this)", "Ellipsis", "More")}</div>
+   )}</div><div class="search"><input type="search" placeholder="Search ${l}" value="${esc(query)}" oninput="query=this.value;sel=[];cursor=null;rows();syncToolbar()">${icon("Search", 16)}</div></div>
+ <div class="toolbar">${button("newMenu(this)", icon("CirclePlus", 18, "#0874c9") + " New " + icon("ChevronDown", 12), "New")}<i></i>${tool("copy(true)", "Scissors", "Cut", !sel.length, "#268bc2")}${tool("copy(false)", "Copy", "Copy", !sel.length, "#2876ba")}${tool("paste()", "ClipboardPaste", "Paste", !clip)}${tool("rename()", "TextCursorInput", "Rename", sel.length !== 1, "#215dab")}${tool("removeFiles()", "Trash2", "Delete", !sel.length)}<i></i>${button("sortMenu(this)", icon("ArrowDownWideNarrow", 16, "#0774b7") + " Sort " + icon("ChevronDown", 12))}${button("viewMenu(this)", icon("List", 17) + " View " + icon("ChevronDown", 12))}<i></i>${tool("more(this)", "Ellipsis", "More")}</div>
  <div class="body"><nav>${Object.keys(places)
-   .map(
-     (id) =>
-       (["desktop", "pc"].includes(id) ? "<hr>" : "") +
-       `<button data-id="${id}" class="${loc === id ? "active" : ""}" onclick="go('${id}')">${glyph(id)}${name(id)}${roots.includes(id) ? icon("Pin", 13) : ""}</button>`,
-   )
+   .map((id) => (["desktop", "pc"].includes(id) ? "<hr>" : "") + treeItem(id))
    .join("")}</nav><div class="files"></div></div><div class="status"></div>`;
   rows();
-  $(".caption").ondblclick = maximize;
+  $(".caption").ondblclick = (e) => {
+    if (!e.target.closest("button")) maximize();
+  };
+  if (!demo && cursor !== null && !$(at(cursor))) cursor = null;
+  $(".tabs .front")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (!demo && cursor !== null) highlight(cursor);
+
   $(".caption").onpointerdown = (e) => {
     if (e.target.closest("button") || win.classList.contains("max")) return;
     let x = e.clientX - win.offsetLeft,
@@ -1066,7 +1111,15 @@ function toggleWin() {
   menu.hidden = true;
 }
 function choose(id, e) {
-  if (!file(id)) return;
+  if (!demo && !e.keyboard) {
+    cursor = id;
+    rangeStart = id;
+    prefix = "";
+  }
+  if (!file(id)) {
+    highlight(id);
+    return;
+  }
   if (e.ctrlKey || e.metaKey) {
     sel = sel.includes(id) ? sel.filter((i) => i !== id) : [...sel, id];
   } else if (e.shiftKey && sel.length) {
@@ -1075,13 +1128,18 @@ function choose(id, e) {
       b = ids.indexOf(id);
     sel = ids.slice(Math.min(a, b), Math.max(a, b) + 1);
   } else sel = [id];
-  selectionFeedback();
+  if (e.keyboard) report();
+  else selectionFeedback();
+  if (!demo && !e.keyboard) highlight(id);
   // Preserve row nodes so the second click opens the item.
   document
     .querySelectorAll(".files [data-id]")
     .forEach((el) => el.classList.toggle("sel", sel.includes(idOf(el))));
   $(".status").firstChild.textContent =
     visible().length + " items   |   " + sel.length + " selected";
+  syncToolbar();
+}
+function syncToolbar() {
   document.querySelectorAll(".toolbar button").forEach((b) => {
     if (["Cut", "Copy", "Delete", "Rename"].includes(b.title))
       b.disabled = b.title === "Rename" ? sel.length !== 1 : !sel.length;
@@ -1091,6 +1149,7 @@ win.addEventListener("click", (e) => {
   let row = e.target.closest(".files [data-id]");
   if (row && !e.target.closest("input")) choose(idOf(row), e);
   else if (e.target.matches(".files")) {
+    cursor = null;
     sel = [];
     render();
   }
@@ -1100,11 +1159,33 @@ win.ondblclick = (e) => {
   if (el && !e.target.closest("input")) go(idOf(el));
 };
 function popup(x, y, items) {
-  menu.innerHTML = items
-    .map(([fn, i, t, k, d]) =>
-      button(fn, icon(i, 16) + t + "<small>" + (k || "") + "</small>", t, d),
-    )
-    .join("");
+  const compact = items.some((a) => a[2] === "Rename");
+  const strip = compact
+    ? items.filter((item) =>
+        ["Cut", "Copy", "Paste", "Rename", "Delete"].includes(item[2]),
+      )
+    : [];
+  menu.innerHTML =
+    (compact
+      ? '<div class="actions">' +
+        strip
+          .map(([fn, i, t, k, d]) =>
+            button(
+              fn,
+              icon(i, 19, t === "Delete" ? "#be3434" : "#1965a9") + t,
+              t,
+              d,
+            ),
+          )
+          .join("") +
+        "</div>"
+      : "") +
+    items
+      .filter((item) => !strip.includes(item))
+      .map(([fn, i, t, k, d]) =>
+        button(fn, icon(i, 16) + t + "<small>" + (k || "") + "</small>", t, d),
+      )
+      .join("");
   menu.hidden = false;
   let rect = desk.getBoundingClientRect();
   menu.style.left =
@@ -1129,6 +1210,12 @@ function more(el) {
     ["allFiles()", "List", "Select all", "Ctrl+A"],
   ]);
 }
+function viewMenu(el) {
+  anchor(el, [
+    ["grid=true;rows()", "LayoutGrid", "Large icons", grid ? "✓" : ""],
+    ["grid=false;rows()", "List", "Details", !grid ? "✓" : ""],
+  ]);
+}
 function sortMenu(el) {
   anchor(
     el,
@@ -1147,10 +1234,24 @@ win.oncontextmenu = (e) => {
   if (e.target.closest("input")) return;
   e.preventDefault();
   let el = e.target.closest(".files [data-id]");
+  const targetFolder = e.target.closest("nav [data-id]") || el;
+  const dest = targetFolder && idOf(targetFolder);
+  if (targetFolder && places[dest])
+    return popup(e.clientX, e.clientY, [
+      ["go(" + jsId(dest) + ")", "FolderPlus", "Open", "Enter"],
+      ["pasteInto(" + jsId(dest) + ")", "ClipboardPaste", "Paste", "", !clip],
+      ["switchTab(tabs.length," + jsId(dest) + ")", "Plus", "Open in new tab"],
+    ]);
   if (el && file(idOf(el))) {
     if (!sel.includes(idOf(el))) choose(idOf(el), {});
     popup(e.clientX, e.clientY, [
       ["go(sel[0])", "FolderPlus", "Open", "Enter"],
+      ...(file(idOf(el)).dir
+        ? [
+            ["pasteInto(" + dest + ")", "ClipboardPaste", "Paste", "", !clip],
+            ["switchTab(tabs.length," + dest + ")", "Plus", "Open in new tab"],
+          ]
+        : []),
       ["copy(true)", "Scissors", "Cut", "Ctrl+X"],
       ["copy(false)", "Copy", "Copy", "Ctrl+C"],
       ["rename()", "TextCursorInput", "Rename", "F2", sel.length !== 1],
@@ -1215,7 +1316,7 @@ function createFolder() {
   rename(true);
 }
 function rename(fresh = false) {
-  if (sel.length !== 1) return;
+  if (sel.length !== 1) return warn("Select one file to rename first.");
   const f = file(sel[0]),
     span = $('.files [data-id="' + f.id + '"] span');
   if (!span) return;
@@ -1284,9 +1385,12 @@ function copy(cut, key = false) {
   clip = { cut, ids: [...sel], key };
   render();
 }
+function pasteInto(p) {
+  if (clip) transfer(clip.ids, p, clip.cut);
+}
 function paste(key = false) {
   if (!clip) return warn("Select files and cut or copy before pasting.");
-  if (clip) transfer(clip.ids, r.loc, clip.cut, key && clip.key);
+  pasteInto(r.loc);
 }
 function transfer(ids, p, cut, key = false) {
   if (!allowed(ids, cut, p)) return;
@@ -1323,10 +1427,12 @@ function transfer(ids, p, cut, key = false) {
   }
   report();
   if (cut) clip = null;
+  if (!demo) cursor = null;
   sel = [];
   render();
 }
 function removeFiles() {
+  if (!sel.length) return warn("Select a file to delete first.");
   if (sel.length && r.loc !== "bin") transfer(sel, "bin", true);
 }
 function restore() {
@@ -1349,59 +1455,312 @@ function target(e) {
   let el = e.target.closest("[data-id]");
   if (el && (places[idOf(el)] || file(idOf(el))?.dir)) return el;
 }
-win.ondragover = (e) => {
+desk.ondragover = (e) => {
   let el = target(e);
   if (el) {
     e.preventDefault();
     el.classList.add("over");
   }
 };
-win.ondragleave = (e) => e.target.closest(".over")?.classList.remove("over");
-win.ondrop = (e) => {
+desk.ondragleave = (e) => e.target.closest(".over")?.classList.remove("over");
+desk.ondrop = (e) => {
   e.preventDefault();
   let el = target(e);
   el?.classList.remove("over");
   if (el && sel.length && e.dataTransfer.getData("text/plain") === "virtual")
     transfer(sel, idOf(el), !e.ctrlKey);
 };
+// The active tab uses the same Explorer state as toolbar and mouse actions.
+let tabs = [],
+  activeTab = 0,
+  cursor = null,
+  rangeStart = null,
+  prefix = "",
+  lastKey = 0;
+const expanded = new Set();
+const jsId = (id) => (typeof id === "number" ? id : "'" + id + "'");
+function tabStrip() {
+  const locations = demo
+    ? [r.loc]
+    : tabs.map((t, i) => (i === activeTab ? r.loc : t.loc));
+  return (
+    '<div class="tabs">' +
+    locations
+      .map(
+        (id, i) =>
+          `<div class="tab ${demo || i === activeTab ? "front" : ""}"><button class="tabName" onclick="switchTab(${i})">${glyph(name(id) ? id : "home")}<span>${esc(name(id) || "Home")}</span></button>${button("closeTab(" + i + ")", icon("X", 14), "Close tab")}</div>`,
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function switchTab(i, loc = "home") {
+  if (i === activeTab) return;
+  tabs[activeTab] = { loc: r.loc, back, forward, query, grid, sort, reverse };
+  const t = tabs[i] ?? {
+    loc,
+    back: [],
+    forward: [],
+    query: "",
+    grid: false,
+    sort: -1,
+    reverse: false,
+  };
+  tabs[i] = t;
+  activeTab = i;
+  ({ back, forward, query, grid, sort, reverse } = t);
+  go(name(t.loc) ? t.loc : "home", false);
+  query = t.query;
+  render();
+}
+function closeTab(i) {
+  if (tabs.length === 1) return toggleWin();
+  if (i === activeTab) switchTab(i ? i - 1 : 1);
+  tabs.splice(i, 1);
+  if (activeTab > i) activeTab--;
+  render();
+}
+function treeItem(id, depth = 0) {
+  const kids = r.files.filter((f) => f.p === id && f.dir && id !== "bin");
+  const open = expanded.has(id);
+  const label = esc(name(id));
+  return (
+    `<div class="branch" style="--indent:${depth * 13}px">${kids.length ? button("toggleTree(" + jsId(id) + ")", icon(open ? "ChevronDown" : "ChevronRight", 12), open ? "Collapse" : "Expand", false, "twist") : ""}<button data-id="${id}" title="${label}" class="${r.loc === id ? "active" : ""}" onclick="go(${jsId(id)})">${glyph(id)}<span>${label}</span>${roots.includes(id) ? icon("Pin", 12) : ""}</button></div>` +
+    (open ? kids.map((k) => treeItem(k.id, depth + 1)).join("") : "")
+  );
+}
+function toggleTree(id) {
+  if (expanded.has(id)) expanded.delete(id);
+  else expanded.add(id);
+  const scroll = $("nav").scrollTop;
+  render();
+  $("nav").scrollTop = scroll;
+}
+function editPath() {
+  const bar = $(".crumb");
+  bar.innerHTML = '<input aria-label="Folder path" spellcheck="false">';
+  const field = bar.firstChild;
+  field.value = paths(r.loc).map(name).join("\\");
+  field.focus();
+  field.select();
+  field.onblur = () => {
+    if (field.isConnected) render();
+  };
+  field.onkeydown = (e) => {
+    if (e.key === "Escape") return render();
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    const parts = field.value
+      .trim()
+      .replaceAll("/", "\\")
+      .replace(/^c:\\users\\[^\\]+\\/i, "")
+      .split("\\")
+      .filter(Boolean);
+    const first = parts[0]?.toLowerCase();
+    let id = Object.keys(places).find((k) => name(k).toLowerCase() === first);
+    if (id) parts.shift();
+    else id = r.loc;
+    for (const part of parts) {
+      if (part === "..") id = parent(id);
+      else if (part !== ".") id = folder(id, part);
+      if (id == null) {
+        field.select();
+        return warn("Folder not found. Check the path or use the sidebar.");
+      }
+    }
+    go(id);
+  };
+}
+function focusSearch() {
+  const input = $(".search input");
+  input.focus();
+  input.select();
+}
+function highlight(id) {
+  cursor = id;
+  document
+    .querySelectorAll(".files [data-id]")
+    .forEach((el) => el.classList.toggle("focused", idOf(el) === id));
+  $(at(id))?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+function keyboardSelect(id, e) {
+  clearCue();
+  if (!e.shiftKey) rangeStart = id;
+  if (
+    e.shiftKey &&
+    rangeStart != null &&
+    visible().some((f) => f.id === rangeStart)
+  )
+    sel = [rangeStart];
+  if (file(id))
+    choose(id, {
+      shiftKey: e.shiftKey,
+      ctrlKey: e.key === " " && e.ctrlKey,
+      keyboard: true,
+    });
+  else sel = [];
+  highlight(id);
+}
+function navigateList(e) {
+  const list = visible().map((f) => f.id);
+  if (!list.length) return;
+  const currentIndex = list.indexOf(cursor ?? sel.at(-1));
+  const col = grid
+    ? Math.max(1, Math.floor(($(".files").clientWidth - 10) / 112))
+    : 1;
+  const change = {
+    ArrowUp: -col,
+    ArrowDown: col,
+    ArrowLeft: -1,
+    ArrowRight: 1,
+    Home: -list.length,
+    End: list.length,
+  }[e.key];
+  const id =
+    list[
+      Math.min(
+        list.length - 1,
+        Math.max(
+          0,
+          currentIndex < 0 && e.key !== "End" ? 0 : currentIndex + change,
+        ),
+      )
+    ];
+  if (e.ctrlKey) highlight(id);
+  else keyboardSelect(id, e);
+}
+function typeAhead(e) {
+  const time = Date.now(),
+    ch = e.key.toLowerCase();
+  prefix = time - lastKey < 900 ? prefix + ch : ch;
+  lastKey = time;
+  const match = visible().find((f) => f.name.toLowerCase().startsWith(prefix));
+  if (match) keyboardSelect(match.id, {});
+}
+function contextKey() {
+  const el = $(at(cursor ?? sel[0])) || $(".files");
+  const b = el.getBoundingClientRect();
+  el.dispatchEvent(
+    new MouseEvent("contextmenu", {
+      bubbles: true,
+      clientX: b.left + 40,
+      clientY: b.top + 24,
+    }),
+  );
+  $("#menu button:not(:disabled)")?.focus();
+}
+function menuKeys(e) {
+  if (menu.hidden) return false;
+  const items = Array.from(menu.querySelectorAll("button:not(:disabled)"));
+  const i = items.indexOf(document.activeElement);
+  if (e.key === "Escape") {
+    menu.hidden = true;
+    return true;
+  }
+  if (e.key === "Enter" && i >= 0) {
+    items[i].click();
+    return true;
+  }
+  if (e.key.startsWith("Arrow") && items.length) {
+    const inc = ["ArrowUp", "ArrowLeft"].includes(e.key) ? -1 : 1;
+    items[(i + inc + items.length) % items.length].focus();
+    return true;
+  }
+  return false;
+}
+function keyboardAction(e) {
+  const k = e.key.toLowerCase();
+  if (e.altKey)
+    return {
+      arrowleft: () => travel(back, forward),
+      arrowright: () => travel(forward, back),
+      arrowup: () => go(parent(r.loc)),
+      d: editPath,
+    }[k];
+  if (e.ctrlKey || e.metaKey) {
+    const fn = {
+      a: allFiles,
+      x: () => copy(true, true),
+      c: () => copy(false, true),
+      v: () => paste(true),
+      z: () => historyChange(undo, redo),
+      y: () => historyChange(redo, undo),
+      n: e.shiftKey && createFolder,
+      f: focusSearch,
+      e: focusSearch,
+      l: editPath,
+      insert: () => copy(false, true),
+    }[k];
+    if (fn) return fn;
+  }
+  if (e.shiftKey && k === "insert") return paste;
+  if (e.key.startsWith("Arrow") || k === "home" || k === "end")
+    return () => navigateList(e);
+  if (k === " " && cursor != null) return () => keyboardSelect(cursor, e);
+  if (
+    e.key.length === 1 &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.shiftKey &&
+    /[a-z0-9]/i.test(k)
+  )
+    return () => typeAhead(e);
+  return {
+    delete: removeFiles,
+    f2: () => rename(),
+    f3: focusSearch,
+    f4: editPath,
+    f5: render,
+    contextmenu: contextKey,
+    f10: e.shiftKey && contextKey,
+    backspace: () => travel(back, forward),
+    escape: () => {
+      clearCue();
+      sel = [];
+      cursor = null;
+      render();
+    },
+    enter: () => {
+      const id = cursor ?? sel[0];
+      if (id != null) go(id);
+    },
+  }[k];
+}
 document.onkeydown = (e) => {
   if (demo) {
     if (e.key === "Escape") stopDemo();
     return;
   }
+  if ($("main").hidden || dialog.open || win.hidden) return;
+  if (menuKeys(e)) {
+    e.preventDefault();
+    return;
+  }
+  if (e.target.matches("input")) {
+    if (
+      e.target.closest(".search") &&
+      ["Enter", "ArrowDown", "Escape"].includes(e.key)
+    ) {
+      e.preventDefault();
+      e.target.blur();
+      if (e.key === "Escape") {
+        query = "";
+        render();
+      } else if (visible().length) keyboardSelect(visible()[0].id, e);
+      else warn("No results. Try a shorter part of the filename.");
+    }
+    return;
+  }
   if (
-    $("main").hidden ||
-    dialog.open ||
-    win.hidden ||
-    e.target.matches("input") ||
-    (e.key === "Enter" && e.target.closest("button"))
+    ["Enter", " "].includes(e.key) &&
+    e.target.closest("button") &&
+    cursor === null
   )
     return;
-  let k = e.key.toLowerCase();
-  let fn =
-    e.ctrlKey || e.metaKey
-      ? {
-          a: allFiles,
-          x: () => copy(true, true),
-          c: () => copy(false, true),
-          v: () => paste(true),
-          z: () => historyChange(undo, redo),
-          y: () => historyChange(redo, undo),
-          n: e.shiftKey && createFolder,
-        }[k]
-      : {
-          delete: removeFiles,
-          f2: () => rename(),
-          escape: () => {
-            sel = [];
-            render();
-          },
-          enter: sel.length === 1 ? () => go(sel[0]) : null,
-          arrowleft: e.altKey && (() => travel(back, forward)),
-        }[k];
+  const fn = keyboardAction(e);
   if (typeof fn === "function") {
     e.preventDefault();
-    if (!e.repeat) fn();
+    if (!e.repeat || e.key.startsWith("Arrow")) fn();
   }
 };
 function portal() {
@@ -1434,7 +1793,7 @@ $("#icons").innerHTML = [
 ]
   .map(
     ([i, n, a]) =>
-      `<button ondblclick="${a}" onkeydown="if(event.key==='Enter')${a}">${img(i)}${n}</button>`,
+      `<button ${i === "bin" ? 'data-id="bin"' : ""} ondblclick="${a}" onkeydown="if(event.key==='Enter')${a}">${img(i)}${n}</button>`,
   )
   .join("");
 $("#tasks").innerHTML =

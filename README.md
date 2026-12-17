@@ -24,9 +24,13 @@ Use separate browser profiles for different learners. This course saves under ct
 
 The virtual files are metadata only. There is no real download, cloud sync, account, telemetry, or access to school files. Start, Edge, OneDrive, documents and the taskbar are limited simulations. Browser and OS shortcuts can take precedence. Use New > Folder if Ctrl+Shift+N is reserved.
 
+## File Explorer practice
+
+The technique on the lesson card is a suggestion. Use the toolbar, a context menu, drag and drop, Ctrl-drag to copy, or the keyboard. Try F4 and a path such as `Documents\Year 7`, Ctrl+F for search, Shift+F10 for a context menu, or Ctrl+arrow keys followed by Ctrl+Space to select separate files. The + button opens another simulated tab. Cut or copy before switching tabs, or right-click a destination folder to paste into it.
+
 ## Tests
 
-With the server running, install Playwright using `npm install --no-save playwright`, then `npx playwright install chromium` and `node tests/missions.cjs`. Set DEMOS=1 to run all 31 demonstrations at accelerated speed and verify state restoration. Alternatively set CHROMIUM to a local Chromium executable.
+With the server running, install Playwright using `npm install --no-save playwright`, then `npx playwright install chromium` and `node tests/missions.cjs`. Run `node tests/alternatives.cjs` for keyboard and mixed-method coverage. Set DEMOS=1 to run all 31 demonstrations at accelerated speed and verify state restoration. Alternatively set CHROMIUM to a local Chromium executable.
 
 ## Assets
 

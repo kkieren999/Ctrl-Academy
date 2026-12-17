@@ -1486,3 +1486,236 @@ dialog .retry:disabled {
     display: none;
   }
 }
+/* Explorer uses a translucent title bar above a solid command area. */
+#win {
+  background: #e8f0fbda;
+  backdrop-filter: blur(32px) saturate(145%);
+  border: 1px solid #ffffffb0;
+  box-shadow:
+    0 0 0 1px #26334931,
+    0 18px 46px #07194350,
+    0 4px 12px #18345414;
+}
+.caption {
+  background: linear-gradient(115deg, #f2f6fa70, #dae8fa66);
+  padding-left: 7px;
+}
+.tabs {
+  display: flex;
+  align-items: flex-end;
+  max-width: calc(100% - 180px);
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  height: 100%;
+}
+.caption .tab {
+  width: clamp(144px, 16vw, 234px);
+  height: 35px;
+  min-width: 112px;
+  margin: 0;
+  padding: 0 6px;
+  gap: 3px;
+  background: transparent;
+}
+.caption .tab.front {
+  background: #f7f9fc;
+}
+#desktop .tab .tabName {
+  flex: 1;
+  justify-content: start;
+  min-width: 0;
+  gap: 9px;
+}
+#desktop .tab .tabName:hover {
+  background: transparent;
+}
+.tab img,
+nav img {
+  height: 17px;
+  width: 17px;
+  object-fit: contain;
+  flex: none;
+}
+.tab span {
+  display: block;
+}
+.address {
+  background: #f7f9fc;
+  height: 52px;
+}
+.crumb,
+.search {
+  border-color: #00000009;
+  border-bottom-color: #0002;
+}
+.crumb:focus-within,
+.search:focus-within {
+  border-bottom: 2px solid #0067c0;
+}
+.crumb input {
+  border: 0;
+  outline: 0;
+  min-width: 0;
+  width: 100%;
+  font-size: 14px;
+}
+.crumb {
+  cursor: text;
+}
+#desktop .crumb button {
+  font-size: 14px;
+}
+.toolbar,
+.status,
+.body {
+  background: white;
+}
+.toolbar {
+  height: 50px;
+  border-bottom-color: #00000013;
+}
+.toolbar svg,
+.address svg {
+  stroke-width: 1.55;
+}
+nav,
+.files {
+  scrollbar-width: thin;
+  scrollbar-color: #a7a7a7 transparent;
+}
+.branch {
+  position: relative;
+  padding-left: var(--indent);
+}
+#desktop nav button[data-id] {
+  padding: 7px 8px 7px 22px;
+  gap: 9px;
+  position: relative;
+}
+#desktop nav button[data-id] span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#desktop nav button.twist {
+  position: absolute;
+  top: 0;
+  left: var(--indent);
+  width: 20px;
+  height: 100%;
+  padding: 0;
+  justify-content: center;
+  z-index: 1;
+  color: #656565;
+}
+#desktop nav button.active {
+  background: #ededed;
+}
+nav button.active:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  height: 56%;
+  width: 3px;
+  border-radius: 4px;
+  background: #0067c0;
+}
+#desktop nav button:hover {
+  background: #f3f3f3;
+}
+nav hr {
+  margin: 7px;
+}
+.line.focused {
+  outline: 1px solid #5792bd;
+  outline-offset: -1px;
+}
+.line.sel {
+  background: #cce8ff;
+}
+.line.sel:hover {
+  background: #baddf9;
+}
+.line input {
+  border: 1px solid #0067c0;
+  outline: 0;
+  padding: 2px 4px;
+  border-radius: 2px;
+}
+.line input::selection {
+  background: #0067c0;
+  color: white;
+}
+.status {
+  border-top: 1px solid #efefef;
+  font-size: 12px;
+}
+#menu {
+  background: #fafbfbea;
+  backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid #0002;
+  box-shadow:
+    0 6px 22px #151f372b,
+    0 1px 4px #16233814;
+  min-width: 238px;
+}
+#desktop #menu button {
+  font-size: 14px;
+  padding: 8px 12px;
+  gap: 12px;
+}
+#menu button:focus-visible {
+  outline: 2px solid #0067c0;
+  outline-offset: -2px;
+}
+#taskbar {
+  background: #e9f2ffe0;
+  border-top: 1px solid #fff9;
+}
+#desktop #tasks button {
+  height: 41px;
+  width: 41px;
+}
+#desktop #tasks button:hover {
+  background: #ffffff90;
+}
+@media (max-width: 1150px) {
+  #desktop nav button[data-id] {
+    padding-left: 16px;
+    gap: 6px;
+  }
+}
+@media (max-width: 550px) {
+  #desktop nav button[data-id] {
+    padding-left: 12px;
+    gap: 4px;
+  }
+  .tabs {
+    max-width: calc(100% - 134px);
+  }
+  .caption .tab {
+    width: 140px;
+  }
+  nav img {
+    width: 14px;
+    height: 14px;
+  }
+}
+#menu .actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  border-bottom: 1px solid #0002;
+  margin-bottom: 4px;
+  padding: 2px 0 5px;
+}
+#desktop #menu .actions button {
+  flex-flow: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  width: 54px;
+  padding: 7px 3px;
+}
