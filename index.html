@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
+  <meta charset="utf-8" /><link rel="icon" href="assets/bot.svg" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>Ctrl Academy • File management</title
@@ -42,18 +42,40 @@
     </section>
     <aside>
       <div id="lesson"></div>
+      <section id="playback" hidden>
+        <label>Demonstration</label>
+        <h2 id="demoTitle"></h2>
+        <div id="instruction" aria-live="polite"></div>
+        <div id="keycaps"></div>
+        <div id="keyboard" aria-hidden="true"></div>
+        <button class="primary" onclick="stopDemo()">Let me try</button>
+        <button onclick="togglePause()" id="pauseDemo">Pause</button>
+      </section>
       <div id="feedback" aria-live="polite"></div>
       <footer>
         <button onclick="hint()" data-icon="Lightbulb">Show hint</button
-        ><button class="primary" onclick="check()">
-          Check step <span data-icon="ArrowRight"></span></button
+        ><button class="primary" onclick="guide()">
+          <span data-icon="MousePointerClick"></span> Show me</button
         ><button class="reset" onclick="restart()" data-icon="RotateCcw">
           Restart level
         </button>
       </footer>
     </aside>
   </main>
+  <div id="pointer" hidden>
+    <svg width="32" height="38" viewBox="0 0 32 38">
+      <path
+        fill="#5228da"
+        stroke="white"
+        stroke-width="2.4"
+        stroke-linejoin="round"
+        d="M2 2 L4 30 L11 23 L18 36 L25 32 L18 20 L30 19 Z"
+      />
+    </svg>
+    <span></span>
+  </div>
   <dialog></dialog>
   <script src="icons.js"></script>
   <script src="app.js"></script>
+  <script src="demo.js"></script>
 </html>

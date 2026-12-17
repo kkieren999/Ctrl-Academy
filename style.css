@@ -1313,3 +1313,176 @@ dialog .retry:disabled {
   background: #fff2e7;
   color: #963c0b;
 }
+.watching #lesson,
+.watching footer,
+.watching #feedback {
+  display: none;
+}
+.watching #desktop {
+  box-shadow: inset 0 0 0 4px #8054fe;
+}
+.watching dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  z-index: 25;
+}
+#playback {
+  background: linear-gradient(145deg, #f5f2ff, white);
+  border: 1px solid #e4dcff;
+  border-radius: 18px;
+  padding: 20px;
+}
+#playback h2 {
+  margin: 12px 0 18px;
+}
+#instruction {
+  font-size: 17px;
+  line-height: 1.5;
+  min-height: 82px;
+}
+#keycaps {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 76px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+#keycaps kbd {
+  background: #6041df;
+  color: #fff;
+  border-color: #4425ad;
+  font-size: 17px;
+  padding: 10px 13px;
+  border-radius: 9px;
+}
+#keycaps b {
+  color: #6746d5;
+}
+#pauseDemo {
+  margin-left: 8px;
+  font-size: 14px;
+}
+#pointer {
+  position: fixed;
+  pointer-events: none;
+  z-index: 99;
+  filter: drop-shadow(0 2px 4px #27125d66);
+}
+#pointer svg {
+  transform-origin: 0 0;
+}
+#pointer.pressing svg {
+  transform: scale(0.85);
+}
+#pointer.pressing:before {
+  content: "";
+  position: absolute;
+  inset: -17px auto auto -17px;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  background: #885cff50;
+  border: 2px solid #7342ff;
+}
+#pointer span:not(:empty) {
+  position: absolute;
+  top: 31px;
+  left: 24px;
+  border-radius: 7px;
+  background: #38227d;
+  color: white;
+  padding: 6px 9px;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.beacon {
+  outline: 3px solid #7541ed !important;
+  outline-offset: -3px;
+  background: #e9e2ff !important;
+}
+@media (max-width: 820px) {
+  .watching #playback {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    z-index: 6;
+    padding: 10px;
+  }
+  .watching #playback h2,
+  .watching #playback label {
+    display: none;
+  }
+  #instruction {
+    font-size: 14px;
+    min-height: 0;
+  }
+  #keycaps {
+    display: inline-flex;
+    min-height: 46px;
+    margin: 0 10px 0 0;
+  }
+  #keycaps kbd {
+    font-size: 13px;
+    padding: 6px;
+  }
+  #playback button {
+    height: 38px;
+    padding: 7px;
+  }
+}
+@media (max-width: 550px) {
+  .watching .search,
+  .address .search {
+    display: flex;
+    width: 32%;
+  }
+}
+#keyboard {
+  background: #ecebf5;
+  border: 1px solid #e1dfed;
+  border-radius: 10px;
+  padding: 6px 4px;
+  margin: 0 -8px 24px;
+}
+#keyboard div {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  margin: 3px 0;
+}
+#keyboard span {
+  background: white;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 650;
+  color: #55556a;
+  padding: 6px 1px;
+  flex: 1;
+  max-width: 10%;
+  border-radius: 4px;
+  box-shadow: 0 2px #cccadc;
+}
+#keyboard div:last-child span,
+#keyboard div:nth-child(4) span:first-child {
+  max-width: none;
+  flex: 2;
+}
+#keyboard div:last-child span:nth-child(2) {
+  flex: 4;
+}
+#keyboard .lit {
+  background: #623fec;
+  color: white;
+  box-shadow: 0 2px #382096;
+  transform: translateY(1px);
+}
+@media (max-width: 820px) {
+  #keyboard {
+    display: none;
+  }
+}

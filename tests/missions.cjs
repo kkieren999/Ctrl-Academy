@@ -6,6 +6,24 @@ const { chromium } = require("playwright"),
     const p = await b.newPage({ viewport: { width: 1366, height: 768 } }),
       errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
+    let xp = 0,
+      demonstrations = 0;
+    const walkthrough = !!process.env.DEMOS;
+    if (walkthrough) {
+      p.on("console", (msg) => {
+        if (msg.type() === "error") errors.push(msg.text());
+      });
+      await p.route("**/demo.js", async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({
+          response,
+          body: (await response.text()).replace(
+            "const speedFactor = 1",
+            "const speedFactor = 0.004",
+          ),
+        });
+      });
+    }
     await p.goto(process.env.URL || "http://localhost:3000/");
     p.setDefaultTimeout(3000);
     const click = (s) => p.locator(s).click(),
@@ -25,20 +43,58 @@ const { chromium } = require("playwright"),
         await type(n);
       },
       check = async () => {
-        let before = await p.locator("#score").textContent();
-        await click("footer .primary");
-        assert.notEqual(
+        xp += 50;
+        assert.equal(
           await p.locator("#score").textContent(),
-          before,
+          xp + " XP",
           await p.locator("#cue").textContent(),
         );
+        if (!(await p.locator("dialog").isVisible())) await watch();
       },
-      next = () => click("dialog .primary"),
-      level = (i) =>
-        p
+      watch = async () => {
+        if (!walkthrough) return;
+        const snapshot = () =>
+          p.evaluate(() =>
+            JSON.stringify({
+              state,
+              r,
+              sel,
+              clip,
+              undo,
+              redo,
+              back,
+              forward,
+              query,
+              sort,
+              grid,
+              stored: localStorage.ctrlAcademyWeek,
+            }),
+          );
+        const before = await snapshot();
+        await click("footer .primary");
+        await p
+          .locator("#playback")
+          .waitFor({ state: "hidden", timeout: 10000 });
+        assert.equal(await snapshot(), before);
+        assert.deepEqual(errors, []);
+        demonstrations++;
+      },
+      proceed = async (i) => {
+        await p
           .locator(".node")
           .nth(i - 1)
-          .click(),
+          .click();
+        await watch();
+      },
+      next = async () => {
+        await click("dialog .primary");
+        if (
+          (await p.locator("main").isVisible()) &&
+          !(await p.locator("dialog").isVisible())
+        )
+          await watch();
+      },
+      level = proceed,
       download = async () => {
         await click('#tasks [title="Microsoft Edge"]');
         await click("dialog .choice");
@@ -51,9 +107,10 @@ const { chromium } = require("playwright"),
       };
     assert.equal(await p.locator(".node").count(), 9);
     await click(".intro button");
-    await click("footer .primary");
+    await go("pics");
     assert(await p.locator("#cue.wrong").isVisible());
-    await click("#cue button:last-child");
+    await click("#cue button:first-child");
+    await watch();
     await go("docs");
     await check();
     await create("Wrong");
@@ -178,6 +235,8 @@ const { chromium } = require("playwright"),
       await next();
     }
     assert.deepEqual(errors, []);
+    if (walkthrough) assert.equal(demonstrations, 31);
+    console.log(demonstrations, "demos");
     console.log("Passed all 9 levels, feedback, certificate and reload");
   } finally {
     await b.close();

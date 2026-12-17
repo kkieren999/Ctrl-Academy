@@ -65,7 +65,9 @@ let state = { m: 0, runs: [], earned: [] };
 try {
   state = JSON.parse(localStorage.ctrlAcademyWeek) || state;
 } catch {}
+let demo = null;
 const save = () => {
+  if (demo) return;
   try {
     localStorage.ctrlAcademyWeek = JSON.stringify(state);
   } catch {
@@ -144,6 +146,7 @@ function renameTask(id, n, reason) {
     focus: at(id),
     ok: () => name(id).toLowerCase() === n.toLowerCase(),
     kind: "rename",
+    id,
     wanted: n,
   };
 }
@@ -197,7 +200,7 @@ function selectTask(ids, range) {
     body:
       "Select only <b>" +
       ids.map((i) => sample[i]).join(", ") +
-      "</b>. Keep them selected and check this step.",
+      "</b>. Keep them selected for the next step.",
     method: range ? "Shift + click" : "Ctrl + click",
     tip: range
       ? "Click Volcanoes, hold Shift and click Book Review. Shift selects everything between them."
@@ -205,6 +208,8 @@ function selectTask(ids, range) {
     where: "down",
     focus: at(ids[0]) + "," + at(ids.at(-1)),
     kind: "select",
+    ids,
+    range,
     ok: () => sel.length === ids.length && ids.every((i) => sel.includes(i)),
   };
 }
@@ -410,6 +415,7 @@ function start(m, reset = false) {
   lesson();
   render();
   window.scrollTo(0, 0);
+  if (current()?.ok()) advance();
 }
 function lesson() {
   const [title, steps] = levels[state.m],
@@ -419,22 +425,14 @@ function lesson() {
     `<div id="hero"><img src="assets/bot.svg" alt=""><div><label>Level ${state.m + 1} of 9</label><h1>${title}</h1></div></div><div class="between">Step ${Math.min(r.step + 1, steps.length)} of ${steps.length}<span class="points">${icon("Zap", 15)} 50 XP</span></div><div id="progress">${steps.map((_, i) => '<i class="' + (i <= r.step ? "on" : "") + '"></i>').join("")}</div><h2>${s?.title || "Level complete!"}</h2><p>${s?.body || "Head back to the map to pick your next level."}</p>${s ? '<div class="tip">' + icon("Lightbulb", 20) + " " + s.method + "<p>" + s.tip + "</p></div>" : ""}`;
   $("#feedback").textContent = "";
   $("footer button").hidden = !s;
-  $("footer .primary").innerHTML =
-    (s ? "Check step" : "Level map") + icon("ArrowRight");
+  $("footer .primary").innerHTML = s
+    ? icon("MousePointerClick") + " Show me"
+    : "Level map" + icon("ArrowRight");
   save();
 }
-function check() {
+function advance() {
   const s = current();
-  if (!s) return missions();
-  if (!s.ok())
-    return correction(
-      "Try this next",
-      s.kind === "sort"
-        ? sortHint()
-        : s.kind === "new" && r.loc !== resolve(s.where)
-          ? "Open " + name(resolve(s.where)) + " first. " + s.tip
-          : s.tip,
-    );
+  if (demo || !s?.ok()) return;
   const id = state.m + "-" + r.step++,
     fresh = !state.earned.includes(id);
   if (fresh) state.earned.push(id);
@@ -453,10 +451,12 @@ function check() {
       "Level complete!",
       `<img src="assets/bot.svg" alt=""><p>${levels[state.m][0]} complete. ${total()} of 9 levels finished.</p><br><p><b>Extra challenge</b> · ${extras[state.m]}</p><button class="primary" onclick="${end ? "certificate()" : next % 3 === 0 ? "missions()" : "start(" + next + ")"}">${end ? "Get certificate" : next % 3 === 0 ? "Back to level map" : "Next level"}</button>`,
     );
-  } else
+  } else {
+    $("aside").scrollTop = 0;
     $("#feedback").textContent = fresh
       ? "Nice work! +50 XP"
       : "Correct. Keep going!";
+  }
 }
 const extras = [
   "Sketch a folder structure for your school subjects.",
@@ -515,22 +515,33 @@ function sortHint() {
     "/10 sorted. " +
     (ids.length
       ? "Try " + name(ids[0]) + " in " + subjects[ids[0] % 3] + "."
-      : "Check your step!")
+      : "All sorted!")
   );
 }
+function destination(s) {
+  if (!clip?.ids.length) return;
+  if (s.kind === "sort") return s.destFor(clip.ids[0]);
+  if (s.kind === "move" || s.kind === "copy") return resolve(s.dest);
+}
 function point(s) {
-  const el = $(
-    win.hidden
-      ? "#tasks .running"
-      : r.loc !== resolve(s.where)
-        ? side(paths(resolve(s.where))[0])
-        : resolve(s.focus),
-  );
-  el?.classList.add("glow");
+  if (!s) return;
+  const to = destination(s);
+  const where = to ?? resolve(s.where);
+  const route = paths(where);
+  let selector = resolve(s.focus);
+  if (win.hidden) selector = "#tasks .running";
+  else if (s.kind !== "download" && where !== r.loc) {
+    selector = route.includes(r.loc)
+      ? at(route[route.indexOf(r.loc) + 1])
+      : side(route[0]);
+  } else if (to) selector = '[title="Paste"]';
+  const targets = document.querySelectorAll(selector);
+  targets.forEach((el) => el.classList.add("glow"));
+  if (!targets.length && query) $(".search").classList.add("glow");
 }
 function correction(title, msg, wrong = true) {
   const s = current();
-  if (!s) return;
+  if (!s || demo) return;
   clearCue();
   menu.hidden = true;
   if (wrong) tone(false);
@@ -549,40 +560,8 @@ function correction(title, msg, wrong = true) {
   cue.hidden = false;
   point(s);
 }
-function guide() {
-  clearCue();
-  const s = current();
-  if (!s) return;
-  if (s.ok()) {
-    $("footer .primary").classList.add("glow");
-    return;
-  }
-  let loc = resolve(s.where),
-    focus = resolve(s.focus);
-  if (s.kind === "visit") {
-    win.hidden = false;
-    point(s);
-    $("#feedback").textContent = s.tip;
-    return;
-  }
-  if (clip?.ids.length && ["move", "sort", "copy"].includes(s.kind)) {
-    const p = s.kind === "sort" ? s.destFor(clip.ids[0]) : resolve(s.dest);
-    if (p !== "bin") {
-      loc = p;
-      focus = "[title=Paste]";
-    }
-  }
-  if (r.loc !== loc || win.hidden || query) go(loc);
-  const el = $(focus);
-  if (el) {
-    el.classList.add("glow");
-    el.scrollIntoView({ block: "nearest" });
-  }
-  $("#feedback").textContent = s.kind === "sort" ? sortHint() : s.tip;
-}
 function hint() {
   const s = current();
-  if (s?.ok()) return guide();
   if (s) correction("Try this", s.kind === "sort" ? sortHint() : s.tip, false);
 }
 function allowName(fresh, n, id) {
@@ -651,18 +630,37 @@ function allowed(ids, cut, p) {
   }
   return true;
 }
+// Finish the Explorer operation before changing steps or rebuilding the view.
 function report() {
-  clearCue();
+  if (demo) return;
   const s = current();
   if (!s) return;
   if (s.ok()) {
-    $("#feedback").textContent = "Looks good! Check your step to earn XP.";
-    $("footer .primary").classList.add("glow");
+    queueMicrotask(() => {
+      if (current() === s) advance();
+    });
   } else if (s.kind === "sort") $("#feedback").textContent = sortHint();
   else if (s.missing)
     $("#feedback").textContent = s.missing().length + " more to go.";
 }
-
+function selectionFeedback() {
+  if (demo) return;
+  const s = current();
+  if (!s) return;
+  if (s.ok()) return report();
+  if (s.kind === "select") {
+    if (sel.some((id) => !s.ids.includes(id)))
+      correction("Check the highlighted files", s.tip);
+    else if (sel.length)
+      $("#feedback").textContent =
+        sel.length + " of " + s.ids.length + " selected. " + s.tip;
+  } else if (s.kind === "search" && sel.length)
+    correction("Find the photo", s.tip);
+  else if (s.kind === "rename" && sel.some((id) => id !== s.id))
+    correction("Select " + name(s.id), s.tip);
+  else if (s.ids && sel.some((id) => !file(id)?.dir && !s.ids.includes(id)))
+    correction("Check your selection", s.body.replace(/<[^>]*>/g, ""));
+}
 function modal(title, html) {
   menu.hidden = true;
   dialog.innerHTML =
@@ -672,7 +670,8 @@ function modal(title, html) {
     esc(title) +
     "</h2>" +
     html;
-  dialog.showModal();
+  if (demo) dialog.show();
+  else dialog.showModal();
 }
 function openLevel(i) {
   if (state.runs[i]?.step === levels[i][1].length) return start(i, true);
@@ -826,7 +825,7 @@ function closeAward() {
 function help() {
   modal(
     "Welcome to Ctrl Academy",
-    "<p>Pick a level on the map. Each starts with fresh practice files. Read the goal, try the suggested method or choose another, then press Check step. Earn 50 XP per new step.</p><br><p>Double-click folders to open them. Right-click for options. If you get stuck, Show hint and Show me will point you in the right direction. You can mute sounds in the top bar.</p><br><p>Finish all nine levels for your certificate. There is no timer or penalty for retries.</p>",
+    "<p>Pick a level on the map. Each starts with fresh practice files. Read the goal, try the suggested method or choose another. Correct actions automatically take you to the next step. Earn 50 XP per new step.</p><br><p>Double-click folders to open them. Right-click for options. If you get stuck, use Show hint for a clue or Show me to watch a demonstration. Then try it yourself. You can mute sounds in the top bar.</p><br><p>Finish all nine levels for your certificate. There is no timer or penalty for retries.</p>",
   );
 }
 
@@ -878,6 +877,13 @@ function go(id, history = true) {
   clearCue();
   win.hidden = false;
   menu.hidden = true;
+  if (typeof id === "number" && !file(id)?.dir && current()) {
+    const s = current();
+    return correction(
+      "That opens a file",
+      s.kind === "rename" ? "Right-click the file and choose Rename." : s.tip,
+    );
+  }
   if (typeof id === "number" && !file(id)?.dir)
     return modal(
       name(id),
@@ -901,6 +907,18 @@ function go(id, history = true) {
   query = "";
   sel = [];
   render();
+  if (demo) return;
+  const s = current();
+  if (s?.ok()) return report();
+  if (!s || id === "home" || id === "pc" || s.kind === "download") return;
+  const to = destination(s);
+  const goal = to ?? resolve(s.where);
+  if (!paths(goal).includes(id) && !paths(resolve(s.where)).includes(id)) {
+    correction(
+      "Try " + name(goal),
+      to ? "Open " + name(to) + " and paste your selection there." : s.tip,
+    );
+  }
 }
 function travel(a, b) {
   while (a.length) {
@@ -1057,6 +1075,7 @@ function choose(id, e) {
       b = ids.indexOf(id);
     sel = ids.slice(Math.min(a, b), Math.max(a, b) + 1);
   } else sel = [id];
+  selectionFeedback();
   // Preserve row nodes so the second click opens the item.
   document
     .querySelectorAll(".files [data-id]")
@@ -1239,6 +1258,7 @@ function rename(fresh = false) {
     }
     sel = [];
     render();
+    if (!$("#cue").hidden) point(current());
   }
   input.onblur = () => finish(false);
   input.onkeydown = (e) => {
@@ -1250,9 +1270,9 @@ function rename(fresh = false) {
   };
 }
 function copy(cut, key = false) {
-  if (!sel.length) return;
+  if (!sel.length) return warn("Select a file first.");
+  clip = null;
   if (!allowed(sel, cut)) {
-    clip = null;
     return;
   }
   clearCue();
@@ -1317,6 +1337,7 @@ function allFiles() {
     .map((f) => f.id)
     .filter(file);
   render();
+  selectionFeedback();
 }
 win.ondragstart = (e) => {
   let el = e.target.closest(".files [data-id]");
@@ -1344,6 +1365,10 @@ win.ondrop = (e) => {
     transfer(sel, idOf(el), !e.ctrlKey);
 };
 document.onkeydown = (e) => {
+  if (demo) {
+    if (e.key === "Escape") stopDemo();
+    return;
+  }
   if (
     $("main").hidden ||
     dialog.open ||

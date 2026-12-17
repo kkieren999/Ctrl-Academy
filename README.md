@@ -16,7 +16,7 @@ Allow 15–20 minutes per session. These are planning estimates. Start with a tw
 | Smart moves | 4–6 · Select groups, copy, move and recover files | When would moving a file be a mistake? |
 | Downloads rescue | 7–9 · Download, search and organise ten files | How could you check that every file is in the right place? |
 
-Students can use Show hint → Show me without losing XP. Sound can be muted in the header. For early finishers, try the six-question method quiz below the map or replay a level with a different method. There is no time limit.
+Correct actions advance automatically. Show hint gives a clue. Show me demonstrates the current task with an animated pointer and highlighted keys on a temporary copy of the desktop. Pause, resume, or press Escape or Let me try to return early. Watching leaves XP and files unchanged. Sound can be muted in the header. For early finishers, try the six-question method quiz below the map or replay a level with a different method. There is no time limit.
 
 Each of the 31 steps earns 50 XP once. Restarting a level resets its files while retaining XP. Completing all nine unlocks a printable certificate. The name is only used to render the preview. Printing or saving as PDF creates a copy outside the app.
 
@@ -26,7 +26,7 @@ The virtual files are metadata only. There is no real download, cloud sync, acco
 
 ## Tests
 
-With the server running, install Playwright using `npm install --no-save playwright`, then `npx playwright install chromium` and `node tests/missions.cjs`. Alternatively set CHROMIUM to a local Chromium executable.
+With the server running, install Playwright using `npm install --no-save playwright`, then `npx playwright install chromium` and `node tests/missions.cjs`. Set DEMOS=1 to run all 31 demonstrations at accelerated speed and verify state restoration. Alternatively set CHROMIUM to a local Chromium executable.
 
 ## Assets
 
