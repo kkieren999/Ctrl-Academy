@@ -4,11 +4,23 @@ For a single-file version, download [Ctrl-Academy.html](https://github.com/kkier
 
 A Year 7 file management simulator. Open index.html in a desktop browser with a keyboard and mouse, or serve this folder with `python3 -m http.server 3000` and visit http://localhost:3000.
 
-* Folder basics teaches creating, moving and renaming.
-* Keyboard skills checks Ctrl-click, cutting, pasting and copying.
-* Downloads rescue simulates a school portal and challenges students to sort ten files into subject folders.
+## Classroom plan
 
-Choose **Check step** after each action. Each step awards 50 XP once. Restart mission resets that mission's virtual files and retains earned XP. Use separate browser profiles for separate learners. Progress uses localStorage when available and can be lost when clearing site data. File URL storage varies by browser.
+[Student link](https://kkieren999.github.io/Ctrl-Academy/)
+
+Allow 15–20 minutes per session. These are planning estimates. Start with a two-minute demonstration, let students work at their own pace for 10–14 minutes, then use the last few minutes for the exit question.
+
+| Session | Levels | Exit question |
+| --- | --- | --- |
+| Folder foundations | 1–3 · Navigate, build nested folders, rename and drag files | How would you find a science draft next week? |
+| Smart moves | 4–6 · Select groups, copy, move and recover files | When would moving a file be a mistake? |
+| Downloads rescue | 7–9 · Download, search and organise ten files | How could you check that every file is in the right place? |
+
+Students can use Show hint → Show me without losing XP. Sound can be muted in the header. For early finishers, try the six-question method quiz below the map or replay a level with a different method. There is no time limit.
+
+Each of the 31 steps earns 50 XP once. Restarting a level resets its files while retaining XP. Completing all nine unlocks a printable certificate. The name is only used to render the preview. Printing or saving as PDF creates a copy outside the app.
+
+Use separate browser profiles for different learners. This course saves under ctrlAcademyWeek in localStorage, separately from the earlier three-mission demo. Return to the same device, profile and URL. Clearing site data removes progress. File URL storage varies by browser.
 
 The virtual files are metadata only. There is no real download, cloud sync, account, telemetry, or access to school files. Start, Edge, OneDrive, documents and the taskbar are limited simulations. Browser and OS shortcuts can take precedence. Use New > Folder if Ctrl+Shift+N is reserved.
 

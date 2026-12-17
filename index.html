@@ -5,13 +5,18 @@
     content="width=device-width,initial-scale=1"
   /><title>Ctrl Academy • File management</title
   ><link rel="stylesheet" href="style.css" />
+  <div id="loading">
+    <img src="assets/bot.svg" width="132" alt="" />
+    <h2>Loading Ctrl Academy…</h2>
+    <progress></progress>
+  </div>
   <header>
     <strong
       ><span class="logo" data-icon="CornerDownLeft"></span>Ctrl Academy</strong
-    ><button onclick="missions()" data-icon="Map">Missions</button
+    ><button onclick="missions()" data-icon="Map">Level map</button
     ><button onclick="shortcuts()" data-icon="Keyboard">Shortcuts</button>
     <div class="space"></div>
-    <b id="score"></b
+    <button id="sound" onclick="toggleSound()"></button><b id="score"></b
     ><button title="Help" onclick="help()" data-icon="CircleHelp"></button
     ><button
       title="Full screen"
@@ -19,7 +24,12 @@
       data-icon="Maximize"
     ></button>
   </header>
-  <main>
+  <div id="storage" role="alert" hidden>
+    Saving is unavailable. Keep this tab open to retain your progress.
+  </div>
+  <div id="map"></div>
+  <div id="awardPage" hidden></div>
+  <main hidden>
     <section id="desktop">
       <div id="icons"></div>
       <div id="win"></div>
@@ -27,6 +37,7 @@
         <div id="tasks"></div>
         <div id="tray"></div>
       </div>
+      <div id="cue" role="alert" hidden></div>
       <div id="menu" hidden></div>
     </section>
     <aside>
@@ -37,7 +48,7 @@
         ><button class="primary" onclick="check()">
           Check step <span data-icon="ArrowRight"></span></button
         ><button class="reset" onclick="restart()" data-icon="RotateCcw">
-          Restart mission
+          Restart level
         </button>
       </footer>
     </aside>
