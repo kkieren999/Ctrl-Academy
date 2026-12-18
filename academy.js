@@ -14,14 +14,12 @@ const academy = (() => {
   const link = (id, ic, label) =>
     `<button ${page === id ? 'aria-current="page"' : ""} onclick="academy.home('${id}')">${icon(ic, 17)} ${label}</button>`;
   const badge = (t) => ["Medal", "Trophy", "Sparkles"][t];
-  const lessonTag = (i) =>
-    passedSkill(i)
-      ? "Independent"
-      : progressBook().taught[i]
-        ? "Ready to check"
-        : Object.values(progressBook().runs).some((s) => s.i === i)
-          ? "In progress"
-          : catalogue[i][2] + " min";
+  const lessonTag = (i) => {
+    const b = progressBook();
+    if (passedSkill(i)) return icon("CheckCircle2", 16) + " Completed";
+    if (b.runs[i + "test"] || b.runs[i + "learn"]) return "In progress";
+    return b.taught[i] ? "Try again" : catalogue[i][2] + " min";
+  };
   function home(view = "home", chosen = nextTrack()) {
     if (demo) return;
     if (view === "pc") return launchScreen(() => startLab());
@@ -77,7 +75,7 @@ const academy = (() => {
     $("header").hidden = false;
     document.body.classList.remove("atHome");
     document.body.classList.toggle("inCourse", !!activity);
-    document.body.classList.toggle("details", !!state.details);
+    applyCoachLayout();
   }
   function launchScreen(action) {
     enterPC();
@@ -116,36 +114,18 @@ const academy = (() => {
             ? button("Continue check", "academy.diagnostic()")
             : demoButton) +
           button("Start learning", "academy.begin()", "BookOpen", "acWhite")
-        : saved
-          ? button(
-              "Continue",
-              "academy.launch(" + i + ",'" + saved.mode + "')",
-            ) +
-            button(
-              "All skills",
-              "academy.home('skills')",
-              "LayoutGrid",
-              "acWhite",
-            )
-          : b.taught[i]
-            ? button("Test me", "academy.launch(" + i + ",'test')", "Target") +
-              button(
-                "Practise again",
-                "academy.launch(" + i + ",'learn')",
-                "BookOpen",
-                "acWhite",
-              )
-            : button(
-                "Teach me",
-                "academy.launch(" + i + ",'learn')",
-                "BookOpen",
-              ) +
-              button(
-                "Test me",
-                "academy.launch(" + i + ",'test')",
-                "Target",
-                "acWhite",
-              );
+        : button(
+            saved ? "Continue" : "Start skill",
+            saved?.mode === "diagnostic"
+              ? "academy.launch(" + i + ",'diagnostic')"
+              : "academy.choose(" + i + ")",
+          ) +
+          button(
+            "All skills",
+            "academy.home('skills')",
+            "LayoutGrid",
+            "acWhite",
+          );
     return `<div class="acGrid"><section class="acFeature"><div class="acCopy">
     <div class="acLabel">${check ? "Getting started" : finished ? "Digital Mastery" : tracks[trackOf(i)]} ${!finished ? " <i></i> " + (check ? "5" : catalogue[i][2]) + " min" : ""}</div>
     <h2>${next}</h2><p>${body}</p><div class="acActions">${launch}</div>
@@ -166,12 +146,12 @@ const academy = (() => {
     const b = progressBook();
     return `<div class="acTabs">${tracks.map((name, j) => `<button aria-pressed="${track === j}" onclick="academy.home('skills',${j})">${icon(badge(j), 17)}${name}</button>`).join("")}</div>
     <div class="acRow acIntro"><div><h2>${tracks[track]} · ${count(track)} / ${courseIds(track).length}</h2>
-    <p>${track && !certified(track - 1) ? "Earn " + tracks[track - 1] + " to unlock these skills." : track === 2 ? "Optional challenges for confident students. Your certificates are already secure." : "Learn with Byte or go straight to an independent check. Work at your own pace."}</p></div>
+    <p>${track && !certified(track - 1) ? "Earn " + tracks[track - 1] + " to unlock these skills." : track === 2 ? "Optional challenges for confident students. Your certificates are already secure." : "Choose a skill to start. Use Hint or Show me if you get stuck. Finish without help to earn the skill."}</p></div>
     ${track === 0 && b.diagnostic.index < 6 ? button(b.diagnostic.started ? "Resume diagnostic" : "5-minute diagnostic", "academy.diagnostic()", "Target", "acWhite") : certified(track) && track < 2 ? button("Certificate", "academy.certificate(" + track + ")", "Medal", "acWhite") : ""}</div>
     <div class="acModules">${courseIds(track)
       .map(
         (i) => `<button class="acCard acModule" onclick="academy.choose(${i})">
-    <span class="acRow">${glyphBox(catalogue[i][1], i % 4)}<span class="acStatus ${passedSkill(i) ? "acPassed" : ""}">${!unlocked(i) ? icon("Lock", 15) + " Locked" : passedSkill(i) ? icon("CheckCircle2", 16) + " Independent" : lessonTag(i)}</span></span>
+    <span class="acRow">${glyphBox(catalogue[i][1], i % 4)}<span class="acStatus ${passedSkill(i) ? "acPassed" : ""}">${!unlocked(i) ? icon("Lock", 15) + " Locked" : lessonTag(i)}</span></span>
     <strong>${catalogue[i][0]}</strong><small>${catalogue[i][3]}</small>
     <span class="acMore">${passedSkill(i) ? "Practise again" : unlocked(i) ? "Open skill" : "How to unlock"}${icon("ArrowRight", 16)}</span></button>`,
       )
@@ -188,29 +168,30 @@ const academy = (() => {
       )
       .join("")}</div>
    <div class="acExtras">${card(glyphBox("Gift", 1), "Rewards shop", coins() + " coins to spend", "shop()")}${card(byteArt, "Agent locker", esc(state.agent || "Choose an avatar"), "locker()")}${card(glitchArt, "File Rescue", total() + " of 9 missions", "missions()")}</div>
-   <div class="acIntro"><h2>My skills passport</h2><p>Pass an independent check to earn 100 XP. Guided practice earns 25 XP. Each reward is paid once.</p></div>
+   <div class="acIntro"><h2>My skills passport</h2><p>Finish a skill without help for 100 XP. Finishing with Hint or Show me earns 25 XP. Each reward is paid once.</p></div>
    <div class="acCard acPassport">${catalogue.map(([title], i) => `<div class="acRow">${title}<span class="${passedSkill(i) ? "acPassed" : ""}">${passedSkill(i) ? "Independent" : progressBook().taught[i] ? "With support" : "Still to try"}</span></div>`).join("")}</div>`;
   }
   function choose(i) {
     if (!unlocked(i))
       return modal(
         "How to unlock this skill",
-        `<p>Finish the independent checks in ${tracks[nextTrack()]} first. Your next skill is <b>${catalogue[nextSkill()][0]}</b>.</p><button class="primary" onclick="academy.choose(${nextSkill()})">Open next skill</button>`,
+        `<p>Finish the remaining skills in ${tracks[nextTrack()]} first. Your next skill is <b>${catalogue[nextSkill()][0]}</b>.</p><button class="primary" onclick="academy.choose(${nextSkill()})">Open next skill</button>`,
       );
-    const b = progressBook(),
-      final = [8, 17].includes(i);
-    modal(
-      catalogue[i][0],
-      `<p>${catalogue[i][3]}</p><p class="note">${catalogue[i][2]} min · ${tracks[trackOf(i)]}</p>
-    <button class="choice" onclick="academy.launch(${i},'learn')">${icon("BookOpen")} ${b.runs[i + "learn"] ? "Resume practice" : "Teach me"} · Hints and Show me</button>
-    <button class="primary" onclick="academy.launch(${i},'test')">${icon("Target")} ${b.runs[i + "test"] ? "Resume check" : final ? "Start final check" : "Test me"} · Independent</button>`,
-    );
+    // Preserve unfinished sessions from the old two-choice screen.
+    const { runs } = progressBook();
+    const old = runs[i + "learn"];
+    if (old?.focused && !runs[i + "test"]) {
+      // Earlier hints made a copy of a test under a practice key.
+      runs[i + "test"] = { ...old, mode: "test", helpStep: old.step };
+      delete runs[i + "learn"];
+    }
+    launch(i, old && !runs[i + "test"] ? "learn" : "test");
   }
   function begin() {
     const b = progressBook();
     b.diagnostic.declined = true;
     save();
-    launch(nextSkill(), "learn");
+    choose(nextSkill());
   }
   function diagnostic() {
     const d = progressBook().diagnostic;
@@ -229,19 +210,17 @@ const academy = (() => {
       b.diagnostic.started = true;
       b.diagnostic.declined = false;
     } else if (b.diagnostic.index < 6) b.diagnostic.declined = true;
-    // Targeted help uses the student's current practice PC, then requires
-    // a fresh independent attempt from the first task.
-    const focused = !reset && mode === "learn" && b.runs[k]?.focused;
-    const steps = courseSteps(i, focused ? "test" : mode);
-    if (focused) steps.length = b.runs[k].step + 1;
+    const steps = courseSteps(i, mode);
+    if (reset && mode === "test") delete b.runs[i + "learn"];
     if (reset || !b.runs[k] || b.runs[k].step >= steps.length)
       b.runs[k] = { ...freshPC(i), i, mode };
     b.last = k;
     save();
 
-    launchScreen(() =>
-      start(state.m, false, false, { i, mode, k, steps, run: b.runs[k] }),
-    );
+    const open = () =>
+      start(state.m, false, false, { i, mode, k, steps, run: b.runs[k] });
+    if (mode === "diagnostic") return launchScreen(open);
+    open();
   }
   function diagnosticNext(ok) {
     const b = progressBook(),
@@ -279,7 +258,7 @@ const academy = (() => {
       b = progressBook(),
       t = trackOf(i),
       before = experience(state);
-    const guided = mode === "learn",
+    const guided = usedSkillHelp(),
       was = certified(t);
     (guided ? b.taught : b.passed)[i] = true;
     if (!guided) {
@@ -297,51 +276,35 @@ const academy = (() => {
       earned = certified(t) && !was;
     home(earned ? "awards" : "skills", t);
     const next = nextSkill();
+    const retry = guided && !passedSkill(i);
     const label = earned
       ? tracks[t] + " earned!"
       : guided
-        ? "Ready to try it yourself?"
+        ? "Practice complete!"
         : "Skill demonstrated!";
     modal(
       label,
       `<div class="acWon">${earned ? icon("Trophy", 58, "#c88814") : byteArt}<p><b>${catalogue[i][0]}</b> ${xp ? " · +" + xp + " XP" : ""}</p>
-   <p>${earned ? (t === 2 ? "All optional challenges completed." : "Your personal certificate is ready.") : guided ? "Practise as often as you like. Pass the independent check to add this skill to your passport." : "You completed this task independently."}</p></div>
-   ${earned && t < 2 ? '<button class="primary" onclick="academy.certificate(' + t + ')">Get my certificate</button>' : guided ? '<button class="primary" onclick="academy.launch(' + i + ",'test',true)\">Test me</button>" : next >= 0 ? '<button class="primary" onclick="academy.choose(' + next + ')">Next · ' + catalogue[next][0] + "</button>" : ""}
+   <p>${earned ? (t === 2 ? "All optional challenges completed." : "Your personal certificate is ready.") : retry ? "Try this skill again without Hint or Show me to earn it." : guided ? "You’ve already earned this skill." : "You completed this task independently."}</p></div>
+   ${earned && t < 2 ? '<button class="primary" onclick="academy.certificate(' + t + ')">Get my certificate</button>' : retry ? '<button class="primary" onclick="academy.launch(' + i + ",'test',true)\">Try again</button>" : next >= 0 ? '<button class="primary" onclick="academy.choose(' + next + ')">Next · ' + catalogue[next][0] + "</button>" : ""}
    <button class="choice" onclick="academy.home()">Back to Home</button>`,
     );
     celebration();
   }
-  function assist() {
-    if (!activity) return;
-    if (activity.mode === "diagnostic") return diagnosticNext(false);
-    const i = activity.i;
-    modal(
-      "Practise with Byte?",
-      `<p>Byte will help you with <b>${esc(current().title)}</b> on this practice PC. Then try the full check again independently.</p><button class="primary" onclick="academy.teach(${i})">Teach me</button><button class="choice" onclick="dialog.close()">Keep trying</button>`,
-    );
-  }
-  function teach(i) {
-    const b = progressBook();
-    rememberExplorer();
-    b.runs[i + "learn"] = {
-      ...structuredClone(r),
-      mode: "learn",
-      focused: true,
-    };
-    delete b.runs[i + "test"];
-    launch(i, "learn");
+  function skipDiagnostic() {
+    if (activity?.mode === "diagnostic") diagnosticNext(false);
   }
   function restart() {
     const { i, mode } = activity;
     modal(
       "Restart this skill?",
-      `<p>Only the current attempt will restart. You keep your other skills and XP.</p><button class="primary" onclick="academy.launch(${i},'${mode}',true)">Restart skill</button>`,
+      `<p>Only the current attempt will restart. You keep your other skills and XP.</p><button class="primary" onclick="academy.launch(${i},'${mode === "diagnostic" ? mode : "test"}',true)">Restart skill</button>`,
     );
   }
   function help() {
     modal(
       "How Ctrl Academy works",
-      `<p>Start with the optional skills check or choose a skill. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. <b>Teach me</b> gives hints and demonstrations. <b>Test me</b> lets you pass independently.</p><p class="note">Pass nine Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
+      `<p>Start with the optional skills check or choose a skill. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. Finish without help to earn the skill.</p><p class="note">Pass nine Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
     );
   }
   function basics() {
@@ -388,8 +351,7 @@ const academy = (() => {
     diagnostic,
     begin,
     finish,
-    assist,
-    teach,
+    skipDiagnostic,
     restart,
     help,
     basics,

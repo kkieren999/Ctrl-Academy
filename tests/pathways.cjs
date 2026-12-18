@@ -47,8 +47,8 @@ const { chromium } = require("playwright"),
       await click(".acNav button:nth-child(2)");
       await click(".acTabs button:nth-child(" + (Math.floor(i / 9) + 1) + ")");
       await click(".acModule:nth-child(" + ((i % 9) + 1) + ")");
-      await click("dialog .primary");
       await wait("main");
+      assert.equal(await p.locator("dialog[open]").count(), 0);
       await p.waitForFunction((i) => activity?.i === i, i);
     };
     const launch = async (i) => {

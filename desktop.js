@@ -368,13 +368,17 @@ function initDesktop() {
 function openDesktopIcon(i) {
   $("#icons").children[i]?.ondblclick();
 }
-function toggleCoach() {
-  const expanded = document.body.classList.toggle("details");
-  state.details = expanded;
-  save();
+function applyCoachLayout() {
+  const expanded = state.details ?? !!activity;
+  document.body.classList.toggle("details", expanded);
   $("#expandCoach").innerHTML = icon(
     expanded ? "PanelRightClose" : "PanelRightOpen",
   );
+}
+function toggleCoach() {
+  state.details = !document.body.classList.contains("details");
+  applyCoachLayout();
+  save();
   resetWindows();
   updateTasks();
   animateIn($("aside"));

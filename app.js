@@ -693,7 +693,7 @@ function point(s) {
   keepCueClear(el);
 }
 function correction(title, msg, wrong = true) {
-  if (activity && activity.mode !== "learn") return checkFeedback();
+  if (activity && r.helpStep !== r.step) return checkFeedback();
   const s = current();
   if (!s || demo) return;
   clearCue();
@@ -722,8 +722,9 @@ function correction(title, msg, wrong = true) {
   }
   if (!wrong || state.hints !== false) point(s);
 }
-function hint() {
-  if (activity && activity.mode !== "learn") return academy.assist();
+function hint(requested = false) {
+  if (requested) requestSkillHelp();
+  if (activity && r.helpStep !== r.step) return checkFeedback();
   const s = current();
   if (s) {
     coaching = s;

@@ -5620,7 +5620,30 @@ dialog .note {
   display: inline-flex !important;
 }
 .inCourse #tray {
+  display: flex;
   cursor: pointer;
+}
+@media (max-width: 1150px) {
+  .inCourse #tray svg:nth-child(2),
+  .inCourse #tray svg:nth-child(3) {
+    display: block;
+  }
+}
+@media (max-width: 970px) {
+  .inCourse #tray div {
+    display: none;
+  }
+}
+.inCourse .helpNote {
+  display: none;
+}
+.inCourse.details .helpNote {
+  display: block;
+  flex: 0 0 100%;
+  color: #595970;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.4;
 }
 .inCourse #flyout.quick button {
   display: flex;
@@ -7517,13 +7540,17 @@ function initDesktop() {
 function openDesktopIcon(i) {
   $("#icons").children[i]?.ondblclick();
 }
-function toggleCoach() {
-  const expanded = document.body.classList.toggle("details");
-  state.details = expanded;
-  save();
+function applyCoachLayout() {
+  const expanded = state.details ?? !!activity;
+  document.body.classList.toggle("details", expanded);
   $("#expandCoach").innerHTML = icon(
     expanded ? "PanelRightClose" : "PanelRightOpen",
   );
+}
+function toggleCoach() {
+  state.details = !document.body.classList.contains("details");
+  applyCoachLayout();
+  save();
   resetWindows();
   updateTasks();
   animateIn($("aside"));
@@ -8841,10 +8868,11 @@ const wordTabs = [
 function schoolPicture() {
   return '<img data-school-picture="true" alt="Byte, the rescue robot" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzAgMTMwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icCIgeDI9Ii4zIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2I3YTRmZiIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM4OTY0ZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0YTI2Y2IiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InciIGN4PSIuMzgiIGN5PSIuMjQiIHI9Ii43OCI+PHN0b3Agc3RvcC1jb2xvcj0id2hpdGUiLz48c3RvcCBvZmZzZXQ9Ii42NSIgc3RvcC1jb2xvcj0iI2Y2ZjZmZiIvPjxzdG9wIG9mZnNldD0iLjg4IiBzdG9wLWNvbG9yPSIjZGJkY2ZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYWJhM2ViIi8+PC9yYWRpYWxHcmFkaWVudD4KPC9kZWZzPgo8ZWxsaXBzZSBjeD0iNjQiIGN5PSIxMTgiIHJ4PSIyOCIgcnk9IjQiIGZpbGw9IiM2ODQ4ZDQiIG9wYWNpdHk9Ii4xNyIvPgo8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtOCA2NSA2NSkiPgo8cGF0aCBkPSJNNjUgMzZWMTgiIHN0cm9rZT0iIzY2NDRkNCIgc3Ryb2tlLXdpZHRoPSI1Ii8+PGNpcmNsZSBjeD0iNjUiIGN5PSIxNSIgcj0iNyIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB4PSIxMyIgeT0iNDMiIHdpZHRoPSIxMDMiIGhlaWdodD0iMzIiIHJ4PSIxNCIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB4PSI0MSIgeT0iNzEiIHdpZHRoPSI0NyIgaGVpZ2h0PSI0MSIgcng9IjIwIiBmaWxsPSJ1cmwoI3cpIi8+CjxwYXRoIGQ9Ik01NiA5MWw4IDYgMTAtOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNzY1MWVkIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cmVjdCB4PSIyMiIgeT0iMjYiIHdpZHRoPSI4NSIgaGVpZ2h0PSI1NyIgcng9IjI2IiBmaWxsPSJ1cmwoI3cpIi8+CjxyZWN0IHg9IjMxIiB5PSIzNSIgd2lkdGg9IjY3IiBoZWlnaHQ9IjM5IiByeD0iMTgiIGZpbGw9IiMyMTFlNGIiLz4KPHBhdGggZD0iTTQ4IDQ5djhtMzItOHY4bS0yMSAzcTUgNyAxMSAwIiBzdHJva2U9IiM2ZGZhZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CjxlbGxpcHNlIGN4PSIzMiIgY3k9IjkyIiByeD0iOCIgcnk9IjE0IiB0cmFuc2Zvcm09InJvdGF0ZSgzMiAzMiA5MikiIGZpbGw9InVybCgjdykiLz48ZWxsaXBzZSBjeD0iMTAxIiBjeT0iODciIHJ4PSI5IiByeT0iMTUiIHRyYW5zZm9ybT0icm90YXRlKDUwIDEwMSA4NykiIGZpbGw9InVybCgjdykiLz48L2c+CjxwYXRoIGZpbGw9IiNmZmJhMjciIGQ9Ik0xNyAxM3ExIDEwIDEwIDExLTkgMi0xMCAxMS0yLTktMTAtMTEgOC0xIDEwLTExTTExMiA4M3EyIDggOCA5LTYgMS04IDktMi04LTgtOSA2LTEgOC05Ii8+CjxwYXRoIGZpbGw9IiM4NTU1ZmYiIGQ9Ik0xMDkgNXExIDExIDEwIDEyLTkgMS0xMCAxMi0yLTExLTExLTEyIDktMSAxMS0xMiIvPgo8L3N2Zz4K" width="110">';
 }
+function observationTarget() {
+  return activity?.i === 6 && activity.mode === "test" ? "Turtle" : "Coral";
+}
 function validObservation(text) {
-  return activity?.i === 6 && activity.mode === "test"
-    ? /^turtle\b/i.test(text.trim())
-    : /^coral\b/i.test(text.trim());
+  return new RegExp(`^${observationTarget()}\\b`, "i").test(text.trim());
 }
 function safeDocument(f) {
   if (!f.rich) return esc(f.content || "").replaceAll("\n", "<br>");
@@ -9468,7 +9496,7 @@ function saveReport(after) {
   if (!lab && d.id === 91 && !validObservation(d.text))
     return correction(
       "Check your observation",
-      "Type Coral in the observation box, then choose Save.",
+      `Type ${observationTarget()} in the observation box, then choose Save.`,
     );
   record();
   Object.assign(f, wordData(), { modified: Date.now() });
@@ -10225,7 +10253,7 @@ function point(s) {
   keepCueClear(el);
 }
 function correction(title, msg, wrong = true) {
-  if (activity && activity.mode !== "learn") return checkFeedback();
+  if (activity && r.helpStep !== r.step) return checkFeedback();
   const s = current();
   if (!s || demo) return;
   clearCue();
@@ -10254,8 +10282,9 @@ function correction(title, msg, wrong = true) {
   }
   if (!wrong || state.hints !== false) point(s);
 }
-function hint() {
-  if (activity && activity.mode !== "learn") return academy.assist();
+function hint(requested = false) {
+  if (requested) requestSkillHelp();
+  if (activity && r.helpStep !== r.step) return checkFeedback();
   const s = current();
   if (s) {
     coaching = s;
@@ -12484,7 +12513,7 @@ function selectionPlan(s) {
   return { ids, range, text };
 }
 function showCount(s) {
-  if (activity && activity.mode !== "learn") return;
+  if (activity && r.helpStep !== r.step) return;
   $("#feedback").textContent =
     sel.length +
     " selected · " +
@@ -12773,7 +12802,10 @@ function nextAction(s) {
         return step(".wordEdit", "Click Viewing to switch back to Editing.");
       return validObservation(pc.word.text)
         ? step("#saveDoc", "Click the disk icon or press Ctrl + S to save.")
-        : step("#observation", "Type Coral in the observation box.");
+        : step(
+            "#observation",
+            `Type ${observationTarget()} in the observation box.`,
+          );
     }
     return step(
       "#wordFile",
@@ -13289,11 +13321,11 @@ function practiceCopy() {
   };
 }
 async function guide() {
-  if (activity && activity.mode !== "learn") return academy.assist();
-  if (demo) return;
+  if (demo || activity?.mode === "diagnostic") return;
   closePanels();
   const step = current();
   if (!step) return missions();
+  requestSkillHelp();
   clearCue();
   const session = { cancel: new AbortController(), paused: false };
   demo = session;
@@ -13593,7 +13625,7 @@ function demoPlayer(session) {
       if (!validObservation(pc.word.text)) {
         if (pc.word.text)
           await show("Select the old observation first.", ["Ctrl", "A"]);
-        await fill("#observation", "Coral");
+        await fill("#observation", observationTarget());
       }
       return tap("#saveDoc", "Save your changes to Reef Report.");
     }
@@ -15517,12 +15549,26 @@ function freshPC(i) {
     work: {},
   };
 }
+// Record explicit help on the current run. A wrong click alone never costs a pass.
+function usedSkillHelp() {
+  return activity.mode === "learn" || r.helpStep != null;
+}
+function requestSkillHelp() {
+  if (!activity || activity.mode === "diagnostic" || demo || !current()) return;
+  r.helpStep = r.step;
+  $("#lesson .points").innerHTML = skillPoints();
+  $("footer .helpNote")?.remove();
+  $("#feedback").textContent = "";
+  save();
+}
+function skillPoints() {
+  return icon("Zap", 15) + (usedSkillHelp() ? " 25 XP" : " 100 XP");
+}
 function pathwayLesson() {
   const { mode, i, steps } = activity,
     s = current();
   if (!s) return;
-  const guided = mode === "learn",
-    diag = mode === "diagnostic";
+  const diag = mode === "diagnostic";
   coaching = null;
   clearCue();
   closePanels();
@@ -15548,23 +15594,16 @@ function pathwayLesson() {
     }
     showApp("office");
   }
-  const body = guided ? s.body : s.objective || s.body;
-  const label = r.focused
-    ? "Focused practice"
-    : diag
-      ? "Skills check " + (i + 1) + " / 6"
-      : guided
-        ? "Teach me"
-        : "Independent check";
+  const body = mode === "learn" ? s.body : s.objective || s.body;
+  const label = diag ? "Skills check " + (i + 1) + " / 6" : tracks[trackOf(i)];
   $("#lesson").innerHTML =
     `<div id="hero">${byteArt}<div><label>${label}</label><h1>${catalogue[i][0]}</h1></div></div>
- <div class="between">${r.focused ? "With Byte" : "Task " + (r.step + 1) + " of " + steps.length}<span class="points">${icon("Zap", 15)} ${guided ? 25 : 100} XP</span></div>
+ <div class="between">Task ${r.step + 1} of ${steps.length}<span class="points">${skillPoints()}</span></div>
  <div id="progress">${steps.map((_, j) => '<i class="' + (j <= r.step ? "on" : "") + '"></i>').join("")}</div>
- <h2>${s.title}</h2><p>${body}</p>
- ${guided ? `<div class="tip">${icon("Lightbulb")} Byte’s tip<p>${s.tip}</p></div>` : ""}`;
-  $("footer").innerHTML = guided
-    ? `<button onclick="hint()">${icon("Lightbulb")} Hint</button><button class="primary" onclick="guide()">${icon("Play")} Show me</button><button class="reset" onclick="restart()">Restart</button>`
-    : `<button onclick="academy.assist()">${icon("BookOpen")} ${diag ? "Practise later" : "Teach me"}</button><button class="reset" onclick="restart()">${icon("RotateCcw")} Retry</button>`;
+ <h2>${s.title}</h2><p>${body}</p>`;
+  $("footer").innerHTML = diag
+    ? `<button onclick="academy.skipDiagnostic()">${icon("BookOpen")} Practise later</button><button class="reset" onclick="restart()">${icon("RotateCcw")} Retry</button>`
+    : `${!passedSkill(i) && !usedSkillHelp() ? '<small class="helpNote">Finish without help to earn this skill.</small>' : ""}<button onclick="hint(true)">${icon("Lightbulb")} Hint</button><button class="primary" onclick="guide()">${icon("Play")} Show me</button><button class="reset" onclick="restart()">Restart</button>`;
   $("#feedback").removeAttribute("role");
   $("#feedback").textContent = "";
   $("aside").scrollTop = 0;
@@ -15581,7 +15620,7 @@ function checkFeedback() {
     "Check the goal and try again. " +
     (activity.mode === "diagnostic"
       ? "You can save this skill for later."
-      : "Choose Teach me for help.");
+      : "Try Hint or Show me if you need help.");
   animateIn($("#feedback"), "shake");
 }
 function advancePathway() {
@@ -15619,14 +15658,12 @@ const academy = (() => {
   const link = (id, ic, label) =>
     `<button ${page === id ? 'aria-current="page"' : ""} onclick="academy.home('${id}')">${icon(ic, 17)} ${label}</button>`;
   const badge = (t) => ["Medal", "Trophy", "Sparkles"][t];
-  const lessonTag = (i) =>
-    passedSkill(i)
-      ? "Independent"
-      : progressBook().taught[i]
-        ? "Ready to check"
-        : Object.values(progressBook().runs).some((s) => s.i === i)
-          ? "In progress"
-          : catalogue[i][2] + " min";
+  const lessonTag = (i) => {
+    const b = progressBook();
+    if (passedSkill(i)) return icon("CheckCircle2", 16) + " Completed";
+    if (b.runs[i + "test"] || b.runs[i + "learn"]) return "In progress";
+    return b.taught[i] ? "Try again" : catalogue[i][2] + " min";
+  };
   function home(view = "home", chosen = nextTrack()) {
     if (demo) return;
     if (view === "pc") return launchScreen(() => startLab());
@@ -15682,7 +15719,7 @@ const academy = (() => {
     $("header").hidden = false;
     document.body.classList.remove("atHome");
     document.body.classList.toggle("inCourse", !!activity);
-    document.body.classList.toggle("details", !!state.details);
+    applyCoachLayout();
   }
   function launchScreen(action) {
     enterPC();
@@ -15721,36 +15758,18 @@ const academy = (() => {
             ? button("Continue check", "academy.diagnostic()")
             : demoButton) +
           button("Start learning", "academy.begin()", "BookOpen", "acWhite")
-        : saved
-          ? button(
-              "Continue",
-              "academy.launch(" + i + ",'" + saved.mode + "')",
-            ) +
-            button(
-              "All skills",
-              "academy.home('skills')",
-              "LayoutGrid",
-              "acWhite",
-            )
-          : b.taught[i]
-            ? button("Test me", "academy.launch(" + i + ",'test')", "Target") +
-              button(
-                "Practise again",
-                "academy.launch(" + i + ",'learn')",
-                "BookOpen",
-                "acWhite",
-              )
-            : button(
-                "Teach me",
-                "academy.launch(" + i + ",'learn')",
-                "BookOpen",
-              ) +
-              button(
-                "Test me",
-                "academy.launch(" + i + ",'test')",
-                "Target",
-                "acWhite",
-              );
+        : button(
+            saved ? "Continue" : "Start skill",
+            saved?.mode === "diagnostic"
+              ? "academy.launch(" + i + ",'diagnostic')"
+              : "academy.choose(" + i + ")",
+          ) +
+          button(
+            "All skills",
+            "academy.home('skills')",
+            "LayoutGrid",
+            "acWhite",
+          );
     return `<div class="acGrid"><section class="acFeature"><div class="acCopy">
     <div class="acLabel">${check ? "Getting started" : finished ? "Digital Mastery" : tracks[trackOf(i)]} ${!finished ? " <i></i> " + (check ? "5" : catalogue[i][2]) + " min" : ""}</div>
     <h2>${next}</h2><p>${body}</p><div class="acActions">${launch}</div>
@@ -15771,12 +15790,12 @@ const academy = (() => {
     const b = progressBook();
     return `<div class="acTabs">${tracks.map((name, j) => `<button aria-pressed="${track === j}" onclick="academy.home('skills',${j})">${icon(badge(j), 17)}${name}</button>`).join("")}</div>
     <div class="acRow acIntro"><div><h2>${tracks[track]} · ${count(track)} / ${courseIds(track).length}</h2>
-    <p>${track && !certified(track - 1) ? "Earn " + tracks[track - 1] + " to unlock these skills." : track === 2 ? "Optional challenges for confident students. Your certificates are already secure." : "Learn with Byte or go straight to an independent check. Work at your own pace."}</p></div>
+    <p>${track && !certified(track - 1) ? "Earn " + tracks[track - 1] + " to unlock these skills." : track === 2 ? "Optional challenges for confident students. Your certificates are already secure." : "Choose a skill to start. Use Hint or Show me if you get stuck. Finish without help to earn the skill."}</p></div>
     ${track === 0 && b.diagnostic.index < 6 ? button(b.diagnostic.started ? "Resume diagnostic" : "5-minute diagnostic", "academy.diagnostic()", "Target", "acWhite") : certified(track) && track < 2 ? button("Certificate", "academy.certificate(" + track + ")", "Medal", "acWhite") : ""}</div>
     <div class="acModules">${courseIds(track)
       .map(
         (i) => `<button class="acCard acModule" onclick="academy.choose(${i})">
-    <span class="acRow">${glyphBox(catalogue[i][1], i % 4)}<span class="acStatus ${passedSkill(i) ? "acPassed" : ""}">${!unlocked(i) ? icon("Lock", 15) + " Locked" : passedSkill(i) ? icon("CheckCircle2", 16) + " Independent" : lessonTag(i)}</span></span>
+    <span class="acRow">${glyphBox(catalogue[i][1], i % 4)}<span class="acStatus ${passedSkill(i) ? "acPassed" : ""}">${!unlocked(i) ? icon("Lock", 15) + " Locked" : lessonTag(i)}</span></span>
     <strong>${catalogue[i][0]}</strong><small>${catalogue[i][3]}</small>
     <span class="acMore">${passedSkill(i) ? "Practise again" : unlocked(i) ? "Open skill" : "How to unlock"}${icon("ArrowRight", 16)}</span></button>`,
       )
@@ -15793,29 +15812,30 @@ const academy = (() => {
       )
       .join("")}</div>
    <div class="acExtras">${card(glyphBox("Gift", 1), "Rewards shop", coins() + " coins to spend", "shop()")}${card(byteArt, "Agent locker", esc(state.agent || "Choose an avatar"), "locker()")}${card(glitchArt, "File Rescue", total() + " of 9 missions", "missions()")}</div>
-   <div class="acIntro"><h2>My skills passport</h2><p>Pass an independent check to earn 100 XP. Guided practice earns 25 XP. Each reward is paid once.</p></div>
+   <div class="acIntro"><h2>My skills passport</h2><p>Finish a skill without help for 100 XP. Finishing with Hint or Show me earns 25 XP. Each reward is paid once.</p></div>
    <div class="acCard acPassport">${catalogue.map(([title], i) => `<div class="acRow">${title}<span class="${passedSkill(i) ? "acPassed" : ""}">${passedSkill(i) ? "Independent" : progressBook().taught[i] ? "With support" : "Still to try"}</span></div>`).join("")}</div>`;
   }
   function choose(i) {
     if (!unlocked(i))
       return modal(
         "How to unlock this skill",
-        `<p>Finish the independent checks in ${tracks[nextTrack()]} first. Your next skill is <b>${catalogue[nextSkill()][0]}</b>.</p><button class="primary" onclick="academy.choose(${nextSkill()})">Open next skill</button>`,
+        `<p>Finish the remaining skills in ${tracks[nextTrack()]} first. Your next skill is <b>${catalogue[nextSkill()][0]}</b>.</p><button class="primary" onclick="academy.choose(${nextSkill()})">Open next skill</button>`,
       );
-    const b = progressBook(),
-      final = [8, 17].includes(i);
-    modal(
-      catalogue[i][0],
-      `<p>${catalogue[i][3]}</p><p class="note">${catalogue[i][2]} min · ${tracks[trackOf(i)]}</p>
-    <button class="choice" onclick="academy.launch(${i},'learn')">${icon("BookOpen")} ${b.runs[i + "learn"] ? "Resume practice" : "Teach me"} · Hints and Show me</button>
-    <button class="primary" onclick="academy.launch(${i},'test')">${icon("Target")} ${b.runs[i + "test"] ? "Resume check" : final ? "Start final check" : "Test me"} · Independent</button>`,
-    );
+    // Preserve unfinished sessions from the old two-choice screen.
+    const { runs } = progressBook();
+    const old = runs[i + "learn"];
+    if (old?.focused && !runs[i + "test"]) {
+      // Earlier hints made a copy of a test under a practice key.
+      runs[i + "test"] = { ...old, mode: "test", helpStep: old.step };
+      delete runs[i + "learn"];
+    }
+    launch(i, old && !runs[i + "test"] ? "learn" : "test");
   }
   function begin() {
     const b = progressBook();
     b.diagnostic.declined = true;
     save();
-    launch(nextSkill(), "learn");
+    choose(nextSkill());
   }
   function diagnostic() {
     const d = progressBook().diagnostic;
@@ -15834,19 +15854,17 @@ const academy = (() => {
       b.diagnostic.started = true;
       b.diagnostic.declined = false;
     } else if (b.diagnostic.index < 6) b.diagnostic.declined = true;
-    // Targeted help uses the student's current practice PC, then requires
-    // a fresh independent attempt from the first task.
-    const focused = !reset && mode === "learn" && b.runs[k]?.focused;
-    const steps = courseSteps(i, focused ? "test" : mode);
-    if (focused) steps.length = b.runs[k].step + 1;
+    const steps = courseSteps(i, mode);
+    if (reset && mode === "test") delete b.runs[i + "learn"];
     if (reset || !b.runs[k] || b.runs[k].step >= steps.length)
       b.runs[k] = { ...freshPC(i), i, mode };
     b.last = k;
     save();
 
-    launchScreen(() =>
-      start(state.m, false, false, { i, mode, k, steps, run: b.runs[k] }),
-    );
+    const open = () =>
+      start(state.m, false, false, { i, mode, k, steps, run: b.runs[k] });
+    if (mode === "diagnostic") return launchScreen(open);
+    open();
   }
   function diagnosticNext(ok) {
     const b = progressBook(),
@@ -15884,7 +15902,7 @@ const academy = (() => {
       b = progressBook(),
       t = trackOf(i),
       before = experience(state);
-    const guided = mode === "learn",
+    const guided = usedSkillHelp(),
       was = certified(t);
     (guided ? b.taught : b.passed)[i] = true;
     if (!guided) {
@@ -15902,51 +15920,35 @@ const academy = (() => {
       earned = certified(t) && !was;
     home(earned ? "awards" : "skills", t);
     const next = nextSkill();
+    const retry = guided && !passedSkill(i);
     const label = earned
       ? tracks[t] + " earned!"
       : guided
-        ? "Ready to try it yourself?"
+        ? "Practice complete!"
         : "Skill demonstrated!";
     modal(
       label,
       `<div class="acWon">${earned ? icon("Trophy", 58, "#c88814") : byteArt}<p><b>${catalogue[i][0]}</b> ${xp ? " · +" + xp + " XP" : ""}</p>
-   <p>${earned ? (t === 2 ? "All optional challenges completed." : "Your personal certificate is ready.") : guided ? "Practise as often as you like. Pass the independent check to add this skill to your passport." : "You completed this task independently."}</p></div>
-   ${earned && t < 2 ? '<button class="primary" onclick="academy.certificate(' + t + ')">Get my certificate</button>' : guided ? '<button class="primary" onclick="academy.launch(' + i + ",'test',true)\">Test me</button>" : next >= 0 ? '<button class="primary" onclick="academy.choose(' + next + ')">Next · ' + catalogue[next][0] + "</button>" : ""}
+   <p>${earned ? (t === 2 ? "All optional challenges completed." : "Your personal certificate is ready.") : retry ? "Try this skill again without Hint or Show me to earn it." : guided ? "You’ve already earned this skill." : "You completed this task independently."}</p></div>
+   ${earned && t < 2 ? '<button class="primary" onclick="academy.certificate(' + t + ')">Get my certificate</button>' : retry ? '<button class="primary" onclick="academy.launch(' + i + ",'test',true)\">Try again</button>" : next >= 0 ? '<button class="primary" onclick="academy.choose(' + next + ')">Next · ' + catalogue[next][0] + "</button>" : ""}
    <button class="choice" onclick="academy.home()">Back to Home</button>`,
     );
     celebration();
   }
-  function assist() {
-    if (!activity) return;
-    if (activity.mode === "diagnostic") return diagnosticNext(false);
-    const i = activity.i;
-    modal(
-      "Practise with Byte?",
-      `<p>Byte will help you with <b>${esc(current().title)}</b> on this practice PC. Then try the full check again independently.</p><button class="primary" onclick="academy.teach(${i})">Teach me</button><button class="choice" onclick="dialog.close()">Keep trying</button>`,
-    );
-  }
-  function teach(i) {
-    const b = progressBook();
-    rememberExplorer();
-    b.runs[i + "learn"] = {
-      ...structuredClone(r),
-      mode: "learn",
-      focused: true,
-    };
-    delete b.runs[i + "test"];
-    launch(i, "learn");
+  function skipDiagnostic() {
+    if (activity?.mode === "diagnostic") diagnosticNext(false);
   }
   function restart() {
     const { i, mode } = activity;
     modal(
       "Restart this skill?",
-      `<p>Only the current attempt will restart. You keep your other skills and XP.</p><button class="primary" onclick="academy.launch(${i},'${mode}',true)">Restart skill</button>`,
+      `<p>Only the current attempt will restart. You keep your other skills and XP.</p><button class="primary" onclick="academy.launch(${i},'${mode === "diagnostic" ? mode : "test"}',true)">Restart skill</button>`,
     );
   }
   function help() {
     modal(
       "How Ctrl Academy works",
-      `<p>Start with the optional skills check or choose a skill. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. <b>Teach me</b> gives hints and demonstrations. <b>Test me</b> lets you pass independently.</p><p class="note">Pass nine Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
+      `<p>Start with the optional skills check or choose a skill. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. Finish without help to earn the skill.</p><p class="note">Pass nine Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
     );
   }
   function basics() {
@@ -15993,8 +15995,7 @@ const academy = (() => {
     diagnostic,
     begin,
     finish,
-    assist,
-    teach,
+    skipDiagnostic,
     restart,
     help,
     basics,
@@ -16192,10 +16193,7 @@ const practice = (() => {
     document.body.classList.toggle("lowMotion", !!state.reduced);
     document.body.classList.toggle("bigText", !!state.large);
     document.body.classList.toggle("contrast", !!state.contrast);
-    document.body.classList.toggle("details", !!state.details);
-    $("#expandCoach").innerHTML = icon(
-      state.details ? "PanelRightClose" : "PanelRightOpen",
-    );
+    applyCoachLayout();
     showKeys = state.showKeys !== false;
   }
   function start() {

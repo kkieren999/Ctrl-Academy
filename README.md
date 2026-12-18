@@ -7,7 +7,7 @@ A self-paced Windows 11 learning simulator for a desktop browser with a keyboard
 ## Start a self-paced week
 
 1. On **Home**, choose **Try the skills check** or **Start learning**. The optional diagnostic includes the first six Essentials skills. It has no timer. **Practise later** leaves a skill on the learning pathway. Successfully demonstrated skills count immediately.
-2. On **Skills**, open any available module. **Teach me** provides Byte’s explanations, hints and animated demonstrations. **Test me** offers the independent check. If a student asks for teaching during a check, Byte helps with the current task. The full check must then be passed independently.
+2. On **Skills**, click an unlocked card to start or resume the task immediately. **Hint** points to the next action. **Show me** demonstrates it on a copy, leaving the student's work in place. Using either counts as practice. Complete the skill without help to earn it.
 3. Return to **Home** to continue a partially completed skill. The **Practice PC** is a separate sandbox. Open **Operation File Rescue** for the original story and nine bonus missions.
 4. On **Achievements**, review the skills passport, rewards and certificates. Each guided skill earns 25 XP once. Each independent pass earns 100 XP once. Printed and downloaded certificates include the qualification, date, entered name and nine checks. A student can download another copy later by entering the name again.
 

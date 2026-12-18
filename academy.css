@@ -512,7 +512,30 @@ dialog .note {
   display: inline-flex !important;
 }
 .inCourse #tray {
+  display: flex;
   cursor: pointer;
+}
+@media (max-width: 1150px) {
+  .inCourse #tray svg:nth-child(2),
+  .inCourse #tray svg:nth-child(3) {
+    display: block;
+  }
+}
+@media (max-width: 970px) {
+  .inCourse #tray div {
+    display: none;
+  }
+}
+.inCourse .helpNote {
+  display: none;
+}
+.inCourse.details .helpNote {
+  display: block;
+  flex: 0 0 100%;
+  color: #595970;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.4;
 }
 .inCourse #flyout.quick button {
   display: flex;

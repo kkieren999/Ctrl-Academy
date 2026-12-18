@@ -27,10 +27,11 @@ const wordTabs = [
 function schoolPicture() {
   return '<img data-school-picture="true" alt="Byte, the rescue robot" src="assets/bot.svg" width="110">';
 }
+function observationTarget() {
+  return activity?.i === 6 && activity.mode === "test" ? "Turtle" : "Coral";
+}
 function validObservation(text) {
-  return activity?.i === 6 && activity.mode === "test"
-    ? /^turtle\b/i.test(text.trim())
-    : /^coral\b/i.test(text.trim());
+  return new RegExp(`^${observationTarget()}\\b`, "i").test(text.trim());
 }
 function safeDocument(f) {
   if (!f.rich) return esc(f.content || "").replaceAll("\n", "<br>");
@@ -654,7 +655,7 @@ function saveReport(after) {
   if (!lab && d.id === 91 && !validObservation(d.text))
     return correction(
       "Check your observation",
-      "Type Coral in the observation box, then choose Save.",
+      `Type ${observationTarget()} in the observation box, then choose Save.`,
     );
   record();
   Object.assign(f, wordData(), { modified: Date.now() });

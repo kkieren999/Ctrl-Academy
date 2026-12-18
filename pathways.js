@@ -549,12 +549,26 @@ function freshPC(i) {
     work: {},
   };
 }
+// Record explicit help on the current run. A wrong click alone never costs a pass.
+function usedSkillHelp() {
+  return activity.mode === "learn" || r.helpStep != null;
+}
+function requestSkillHelp() {
+  if (!activity || activity.mode === "diagnostic" || demo || !current()) return;
+  r.helpStep = r.step;
+  $("#lesson .points").innerHTML = skillPoints();
+  $("footer .helpNote")?.remove();
+  $("#feedback").textContent = "";
+  save();
+}
+function skillPoints() {
+  return icon("Zap", 15) + (usedSkillHelp() ? " 25 XP" : " 100 XP");
+}
 function pathwayLesson() {
   const { mode, i, steps } = activity,
     s = current();
   if (!s) return;
-  const guided = mode === "learn",
-    diag = mode === "diagnostic";
+  const diag = mode === "diagnostic";
   coaching = null;
   clearCue();
   closePanels();
@@ -580,23 +594,16 @@ function pathwayLesson() {
     }
     showApp("office");
   }
-  const body = guided ? s.body : s.objective || s.body;
-  const label = r.focused
-    ? "Focused practice"
-    : diag
-      ? "Skills check " + (i + 1) + " / 6"
-      : guided
-        ? "Teach me"
-        : "Independent check";
+  const body = mode === "learn" ? s.body : s.objective || s.body;
+  const label = diag ? "Skills check " + (i + 1) + " / 6" : tracks[trackOf(i)];
   $("#lesson").innerHTML =
     `<div id="hero">${byteArt}<div><label>${label}</label><h1>${catalogue[i][0]}</h1></div></div>
- <div class="between">${r.focused ? "With Byte" : "Task " + (r.step + 1) + " of " + steps.length}<span class="points">${icon("Zap", 15)} ${guided ? 25 : 100} XP</span></div>
+ <div class="between">Task ${r.step + 1} of ${steps.length}<span class="points">${skillPoints()}</span></div>
  <div id="progress">${steps.map((_, j) => '<i class="' + (j <= r.step ? "on" : "") + '"></i>').join("")}</div>
- <h2>${s.title}</h2><p>${body}</p>
- ${guided ? `<div class="tip">${icon("Lightbulb")} Byte’s tip<p>${s.tip}</p></div>` : ""}`;
-  $("footer").innerHTML = guided
-    ? `<button onclick="hint()">${icon("Lightbulb")} Hint</button><button class="primary" onclick="guide()">${icon("Play")} Show me</button><button class="reset" onclick="restart()">Restart</button>`
-    : `<button onclick="academy.assist()">${icon("BookOpen")} ${diag ? "Practise later" : "Teach me"}</button><button class="reset" onclick="restart()">${icon("RotateCcw")} Retry</button>`;
+ <h2>${s.title}</h2><p>${body}</p>`;
+  $("footer").innerHTML = diag
+    ? `<button onclick="academy.skipDiagnostic()">${icon("BookOpen")} Practise later</button><button class="reset" onclick="restart()">${icon("RotateCcw")} Retry</button>`
+    : `${!passedSkill(i) && !usedSkillHelp() ? '<small class="helpNote">Finish without help to earn this skill.</small>' : ""}<button onclick="hint(true)">${icon("Lightbulb")} Hint</button><button class="primary" onclick="guide()">${icon("Play")} Show me</button><button class="reset" onclick="restart()">Restart</button>`;
   $("#feedback").removeAttribute("role");
   $("#feedback").textContent = "";
   $("aside").scrollTop = 0;
@@ -613,7 +620,7 @@ function checkFeedback() {
     "Check the goal and try again. " +
     (activity.mode === "diagnostic"
       ? "You can save this skill for later."
-      : "Choose Teach me for help.");
+      : "Try Hint or Show me if you need help.");
   animateIn($("#feedback"), "shake");
 }
 function advancePathway() {

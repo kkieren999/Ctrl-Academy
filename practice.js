@@ -79,10 +79,7 @@ const practice = (() => {
     document.body.classList.toggle("lowMotion", !!state.reduced);
     document.body.classList.toggle("bigText", !!state.large);
     document.body.classList.toggle("contrast", !!state.contrast);
-    document.body.classList.toggle("details", !!state.details);
-    $("#expandCoach").innerHTML = icon(
-      state.details ? "PanelRightClose" : "PanelRightOpen",
-    );
+    applyCoachLayout();
     showKeys = state.showKeys !== false;
   }
   function start() {

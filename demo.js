@@ -143,11 +143,11 @@ function practiceCopy() {
   };
 }
 async function guide() {
-  if (activity && activity.mode !== "learn") return academy.assist();
-  if (demo) return;
+  if (demo || activity?.mode === "diagnostic") return;
   closePanels();
   const step = current();
   if (!step) return missions();
+  requestSkillHelp();
   clearCue();
   const session = { cancel: new AbortController(), paused: false };
   demo = session;
@@ -447,7 +447,7 @@ function demoPlayer(session) {
       if (!validObservation(pc.word.text)) {
         if (pc.word.text)
           await show("Select the old observation first.", ["Ctrl", "A"]);
-        await fill("#observation", "Coral");
+        await fill("#observation", observationTarget());
       }
       return tap("#saveDoc", "Save your changes to Reef Report.");
     }

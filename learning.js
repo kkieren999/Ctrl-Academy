@@ -570,7 +570,7 @@ function selectionPlan(s) {
   return { ids, range, text };
 }
 function showCount(s) {
-  if (activity && activity.mode !== "learn") return;
+  if (activity && r.helpStep !== r.step) return;
   $("#feedback").textContent =
     sel.length +
     " selected · " +
@@ -859,7 +859,10 @@ function nextAction(s) {
         return step(".wordEdit", "Click Viewing to switch back to Editing.");
       return validObservation(pc.word.text)
         ? step("#saveDoc", "Click the disk icon or press Ctrl + S to save.")
-        : step("#observation", "Type Coral in the observation box.");
+        : step(
+            "#observation",
+            `Type ${observationTarget()} in the observation box.`,
+          );
     }
     return step(
       "#wordFile",
