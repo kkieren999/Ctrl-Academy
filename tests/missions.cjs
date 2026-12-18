@@ -150,10 +150,16 @@ const { chromium } = require("playwright"),
     }
     assert.equal(await p.locator(".node").count(), 9);
     await click(".intro button");
+    await watch();
+    await click('#tasks [title="File Explorer"]');
+    await check();
+    await click('#win [title="Minimise"]');
+    await check();
+    await click('#tasks [title="File Explorer"]');
+    await check();
     await go("pics");
     assert(await p.locator("#cue.wrong").isVisible());
     await click("#cue button:first-child");
-    await watch();
     await go("docs");
     await check();
     await create("Wrong");
@@ -167,6 +173,7 @@ const { chromium } = require("playwright"),
     await create("English");
     await check();
     await next();
+    await level(2);
     for (let [i, n] of [
       [0, "Volcano Report"],
       [2, "English Review"],
@@ -178,6 +185,7 @@ const { chromium } = require("playwright"),
       await check();
     }
     await next();
+    await level(3);
     await create("Science");
     await check();
     await drag(0, nav("docs"));
@@ -198,6 +206,7 @@ const { chromium } = require("playwright"),
     await drag(4, nav("docs"));
     await check();
     await next();
+    await level(5);
     await click(row(0));
     await p.locator(row(2)).click({ modifiers: ["Shift"] });
     await check();
@@ -209,6 +218,7 @@ const { chromium } = require("playwright"),
     await drag(6, nav("pics"));
     await check();
     await next();
+    await level(6);
     await click(row(5));
     await key("Delete");
     await check();
@@ -234,6 +244,7 @@ const { chromium } = require("playwright"),
     await key("Control+v");
     await check();
     await next();
+    await level(8);
     await p.locator(".search input").fill("rain");
     await click(row(6));
     await check();
@@ -243,6 +254,7 @@ const { chromium } = require("playwright"),
     await drag(2, nav("docs"));
     await check();
     await next();
+    await level(9);
     await download();
     await go("docs");
     for (let n of ["Science", "Maths", "English"]) {
@@ -290,7 +302,7 @@ const { chromium } = require("playwright"),
       await p.pdf({ path: process.env.PDF, preferCSSPageSize: true });
     await p.reload();
     assert.equal(await p.locator(".node.done").count(), 9);
-    assert.equal(await p.textContent("#score"), "2150 XP");
+    assert.equal(await p.textContent("#score"), "2300 XP");
     await click("#wallet");
     await click('[data-item="gold"]');
     assert.equal(await p.evaluate(() => state.gear.Assistant), "gold");
@@ -306,7 +318,7 @@ const { chromium } = require("playwright"),
       await next();
     }
     assert.deepEqual(errors, []);
-    if (walkthrough) assert.equal(demonstrations, 43);
+    if (walkthrough) assert.equal(demonstrations, 46);
     console.log(demonstrations, "demos");
     console.log("Passed all 9 levels, feedback, certificate and reload");
   } finally {

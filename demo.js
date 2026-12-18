@@ -42,6 +42,8 @@ function practiceCopy() {
     reverse,
     grid,
     hidden: win.hidden,
+    closed: win.dataset.closed,
+    officeHidden: $("#office").hidden,
     scroll: $(".files").scrollTop,
   };
   r = structuredClone(r);
@@ -60,12 +62,16 @@ function practiceCopy() {
     ({ r, sel, clip, undo, redo, back, forward, query, sort, reverse, grid } =
       saved);
     win.hidden = saved.hidden;
+    win.dataset.closed = saved.closed;
     render();
     $(".files").scrollTop = saved.scroll;
+    drawAssignment();
+    if (saved.officeHidden) hideOffice();
   };
 }
 async function guide() {
   if (demo) return;
+  closePanels();
   const step = current();
   if (!step) return missions();
   clearCue();
@@ -97,7 +103,6 @@ async function guide() {
     }
   } finally {
     restoreSession();
-    drawAssignment();
     document.body.classList.remove("watching");
     desk.inert = $("header").inert = dialog.inert = false;
     $("#playback").hidden = pointer.hidden = true;
@@ -366,8 +371,16 @@ function demoPlayer(session) {
   }
   async function run(s) {
     await show("Watch first. Your own files will stay as they are.", [], 850);
+    if (s.kind === "boot") {
+      await click(s.focus, s.tip, toggleWin);
+      return;
+    }
     if (win.hidden)
-      await click("#tasks .running", "Open File Explorer.", toggleWin);
+      await click(
+        "#tasks [title='File Explorer']",
+        "Open File Explorer.",
+        toggleWin,
+      );
     if (s.kind === "assignment") return demoAssignment(s.phase);
     if (s.kind === "download") {
       await click(s.focus, "Open Microsoft Edge.", portal);

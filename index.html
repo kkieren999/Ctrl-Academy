@@ -5,6 +5,7 @@
     content="width=device-width,initial-scale=1"
   /><title>Operation File Rescue • Ctrl Academy</title
   ><link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="journey.css" />
   <div id="loading">
     <img src="assets/bot.svg" width="132" alt="" />
     <h2>Starting Operation File Rescue…</h2>
@@ -13,7 +14,7 @@
   <header>
     <strong
       ><span class="logo" data-icon="CornerDownLeft"></span>Ctrl Academy</strong
-    ><button onclick="missions()" data-icon="Map">Level map</button
+    ><button onclick="missions()" data-icon="Map">Mission map</button
     ><button onclick="shortcuts()" data-icon="Keyboard">Shortcuts</button>
     <button onclick="shop()" id="shopLink">
       <svg
@@ -29,6 +30,12 @@
       Shop
     </button>
     <div class="space"></div>
+    <button
+      id="expandCoach"
+      title="Toggle detailed coaching"
+      data-icon="PanelRightOpen"
+      onclick="toggleCoach()"
+    ></button>
     <button id="locker" onclick="locker()" title="Agent locker"></button
     ><button id="wallet" title="Rewards shop" onclick="shop()"></button>
     <button id="sound" onclick="toggleSound()"></button><b id="score"></b
@@ -54,6 +61,8 @@
         <div id="tray"></div>
       </div>
       <div id="cue" role="alert" hidden></div>
+      <div id="flyout" hidden></div>
+      <div id="success" role="status" hidden></div>
       <div id="menu" hidden></div>
     </section>
     <aside>
@@ -93,6 +102,8 @@
   <dialog></dialog>
   <script src="icons.js"></script>
   <script src="rescue.js"></script>
+  <script src="journey.js"></script>
+  <script src="desktop.js"></script>
   <script src="app.js"></script>
   <script src="demo.js"></script>
 </html>

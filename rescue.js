@@ -236,29 +236,37 @@ function getTemplate() {
   progressAssignment();
 }
 function openTemplate() {
-  if (phase() === 1) progressAssignment();
+  if (phase() === 1) {
+    win.hidden = false;
+    progressAssignment();
+  }
 }
 function officeButton(id, title, fn) {
   return `<button id="${id}" onclick="${fn}">${title}</button>`;
 }
 function drawAssignment(i = phase()) {
   const panel = $("#office");
+  const opening = panel.hidden;
   panel.hidden = i < 2;
   win.inert = i >= 2 && !(i === 5 && !r.portalOpen);
   panel.innerHTML = "";
+  syncDesktop();
   if (panel.hidden) return;
   const word = i < 5;
-  panel.innerHTML = `<div class="windowTop">${img(word ? "winWord" : "edge")}${word ? (i === 2 ? "Field Notes.docx" : "Reef Report.docx") + " · Word" : "School portal · Microsoft Edge"}<small>Practice only</small></div>
+  panel.className =
+    (word ? "wordApp" : "schoolApp") +
+    (panel.classList.contains("max") ? " max" : "");
+  panel.innerHTML = `<div class="windowTop">${img(word ? "winWord" : "edge")}${word ? (i === 2 ? "Field Notes.docx" : "Reef Report.docx") + " · Word" : "School portal · Microsoft Edge"}${officeControls()}</div>
  ${
    word
-     ? `<div class="ribbon">${officeButton("saveDoc", "Save", "saveReport()")}${officeButton("saveAs", "Save As", "saveDialog()")}${officeButton("exportPDF", "Export PDF", "exportReport()")}</div>
+     ? `<div class="ribbon">${officeButton("saveDoc", icon("CheckCircle2") + "Save", "saveReport()")}${officeButton("saveAs", icon("FileText") + "Save As", "saveDialog()")}${officeButton("exportPDF", icon("Download") + "Export PDF", "exportReport()")}</div>
  <section class="sheet"><label>Year 7 Science &nbsp; / &nbsp; Field notes</label><h2>Life on the reef</h2>
  <p>You spotted a colony of tiny animals that build the reef. Record the observation below.</p>
  <label for="observation">What did you observe?</label>
  <input id="observation" placeholder="Type your observation" maxlength="36" ${i !== 3 ? "readonly" : ""} value="${i === 4 ? "Coral" : esc(r.draft || "")}">
  <div class="docStatus">${i === 2 ? "Downloads · Original template" : i === 3 ? "OneDrive · Working copy" : "OneDrive · Saved"}</div>
  </section>`
-     : `<div class="portalBar">School portal &nbsp; / &nbsp; Science &nbsp; / &nbsp; Assignments</div><section class="sheet">
+     : `${edgeBar()}<div class="portalBar">School portal &nbsp; / &nbsp; Science &nbsp; / &nbsp; Assignments</div><section class="sheet">
  <label>${i === 7 ? "✓ Submitted" : i === 6 ? "Draft · Not submitted" : "Awaiting upload"}</label>
  <h2>Life on the reef</h2><p>Hand in one PDF of your field report.</p>
  ${i >= 6 ? '<div class="attachment">' + icon("FileText") + " Reef Report.pdf</div>" : ""}
@@ -266,6 +274,12 @@ function drawAssignment(i = phase()) {
  </section>`
  }`;
   if (i === 5 && !r.portalOpen) panel.hidden = true;
+  bindWindow(panel, $(".windowTop"));
+  if (opening && !panel.hidden) {
+    fitWindows();
+    animateIn(panel, "open");
+  }
+  syncDesktop();
   if (i === 3)
     $("#observation").oninput = (e) => {
       r.draft = e.target.value;
@@ -339,6 +353,7 @@ function exportReport() {
     content: file(91).content,
   });
   r.portalOpen = false;
+  win.hidden = false;
   r.loc = "cloud";
   query = "";
   sel = [];
@@ -374,9 +389,9 @@ function attachFile(id) {
 }
 function assignmentPortal() {
   if (phase() === 0)
-    return modal(
-      "School portal",
-      '<p>Year 7 Science · Life on the reef</p><button id="getTemplate" class="choice" onclick="getTemplate()">' +
+    return edgePage(
+      "Year 7 Science · Life on the reef",
+      '<button id="getTemplate" class="choice" onclick="getTemplate()">' +
         icon("Download") +
         ' Field Notes.docx <span class="space"></span> Download</button>',
     );
@@ -387,6 +402,7 @@ function assignmentPortal() {
     clearCue();
     return;
   }
+  if (phase() >= 2) drawAssignment();
   correction("Back to the worksheet", current().tip);
 }
 
@@ -477,4 +493,17 @@ function trap(i = 0) {
         );
       }),
   );
+}
+
+function edgeBar() {
+  return `<div class="edgePath">${icon("Lock", 14)} school.example / Year 7 / Science <small>Simulation</small></div>`;
+}
+function edgePage(title, html) {
+  modal(
+    "School portal",
+    `<div class="edgeHead">${img("edge")} School portal · Microsoft Edge</div>${edgeBar()}<div class="portalBar">School portal &nbsp; / &nbsp; Year 7</div>
+    <div class="resource"><label>Class materials</label><h3>${title}</h3>${html}
+    <p>Download a practice copy to the Downloads folder on this PC.</p></div>`,
+  );
+  dialog.classList.add("edgeDialog");
 }

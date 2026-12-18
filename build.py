@@ -15,7 +15,8 @@ images = {path.stem: inline(path) for path in sorted(assets.glob("*.png"))}
 html = Path("index.html").read_text()
 css = Path("style.css").read_text()
 html = html.replace('<link rel="stylesheet" href="style.css" />', f"<style>{css}</style>")
-for script in ["icons.js", "rescue.js", "app.js", "demo.js"]:
+html = html.replace('<link rel="stylesheet" href="journey.css" />', "<style>" + Path("journey.css").read_text() + "</style>")
+for script in ["icons.js", "rescue.js", "journey.js", "desktop.js", "app.js", "demo.js"]:
     source = Path(script).read_text()
     html = html.replace(f'<script src="{script}"></script>', f"<script>{source}</script>")
 html = html.replace('const asset = (n) => "assets/" + n + ".png";',

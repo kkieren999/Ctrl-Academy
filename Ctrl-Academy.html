@@ -884,236 +884,9 @@ progress {
   background: #f6f7fc;
   padding: clamp(18px, 3vw, 42px) 5vw;
 }
-.banner,
-.trail {
-  max-width: 1150px;
-  margin: auto;
-}
-.banner {
-  position: relative;
-  isolation: isolate;
-  background:
-    radial-gradient(ellipse at 90% 110%, #a99cff, transparent 57%),
-    linear-gradient(115deg, #4725bb, #7044ee 57%, #6741da);
-  color: white;
-  overflow: hidden;
-  border-radius: 26px;
-  box-shadow: 0 7px 18px #39299b16;
-}
-.banner:before,
-.banner:after {
-  content: "";
-  position: absolute;
-  width: 540px;
-  height: 540px;
-  border-radius: 50%;
-  background: #ffffff0a;
-  top: -160px;
-  right: -60px;
-  z-index: -2;
-}
-.banner:after {
-  right: 90px;
-  top: -260px;
-}
-.intro {
-  padding: 30px 38px;
-  width: 57%;
-}
-.intro label {
-  color: #e4ddff;
-  font-size: 12px;
-}
-.intro h1 {
-  font-size: clamp(34px, 3.5vw, 50px);
-  letter-spacing: -2px;
-  margin: 6px 0 10px;
-}
-.intro p {
-  color: #f5f3ff;
-  line-height: 1.5;
-  max-width: 510px;
-}
-.intro .primary {
-  background: white;
-  color: #4927bd;
-  margin-top: 22px;
-  height: 44px;
-  padding: 0 20px;
-}
-.intro .primary:hover {
-  background: #eee8ff;
-}
-.scene {
-  position: absolute;
-  inset: 0 0 0 54%;
-  background: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MjAgMjQ1Ij4KPGRlZnM+CiA8bGluZWFyR3JhZGllbnQgaWQ9ImJhY2siIHgyPSIuNSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmNlNDIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZDg1MDAiLz48L2xpbmVhckdyYWRpZW50PgogPGxpbmVhckdyYWRpZW50IGlkPSJmcm9udCIgeDI9Ii4zIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmZTk4MyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmYjQwMCIvPjwvbGluZWFyR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9InBhZ2UiIHgyPSIuNCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkOGNiZmYiLz48L2xpbmVhckdyYWRpZW50PgogPGxpbmVhckdyYWRpZW50IGlkPSJzdGFyIiB4Mj0iLjUiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZmZmMzk3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZhZDAwIi8+PC9saW5lYXJHcmFkaWVudD4KIDxwYXRoIGlkPSJzcGFyayIgZD0iTTAtMTVRMi0yIDE0IDBRMiAyIDAgMTVRLTIgMi0xNCAwUS0yLTIgMC0xNSIgZmlsbD0id2hpdGUiLz4KIDxwYXRoIGlkPSJnb2xkIiBkPSJNLTQtMThRMC0yNiA0LTE4TDktOUwyMC03UTI2LTYgMjEgMEwxMyA4TDE0IDE5UTE1IDI1IDkgMjJMMCAxN0wtMTAgMjJRLTE2IDI1LTE1IDE4TC0xMyA3TC0yMS0xUS0yNS03LTE4LThMLTgtMTBaIiBmaWxsPSJ1cmwoI3N0YXIpIiBzdHJva2U9IiNmZmJhMjAiIHN0cm9rZS13aWR0aD0iMiIvPgo8L2RlZnM+CjxwYXRoIGQ9Ik0tMTAgMjEwIFE5NSAyNDQgMTAyIDE0NSBUMTkwIDExMSBDMjgwIDE5MCAzMjAgMzAgNDQ1IDYwIFE0OTAgNzQgNDY4IDEwMiBRNDQ2IDEyNSA0NDAgOTkgUTQ0MCA2NiA1MzQgNzIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii43IiBzdHJva2Utd2lkdGg9IjIuNyIgc3Ryb2tlLWRhc2hhcnJheT0iNiA4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHVzZSBocmVmPSIjc3BhcmsiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzMyA0NSkgc2NhbGUoLjcpIi8+PHVzZSBocmVmPSIjc3BhcmsiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQyNyAxNDgpIi8+PHVzZSBocmVmPSIjc3BhcmsiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI3OCAxODgpIHNjYWxlKC42KSIvPjx1c2UgaHJlZj0iI3NwYXJrIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NCAxMzIpIHNjYWxlKC41NSkiLz4KPHVzZSBocmVmPSIjZ29sZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzQgNzcpIHJvdGF0ZSgtMjIpIHNjYWxlKC44KSIvPjx1c2UgaHJlZj0iI2dvbGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM1OSA0NCkgcm90YXRlKDE0KSIvPjx1c2UgaHJlZj0iI2dvbGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ3NSAxODYpIHJvdGF0ZSgxNSkgc2NhbGUoLjYpIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzNSA4OSkgcm90YXRlKC0xMiA3OCA1MikiPgo8cGF0aCBkPSJNMCAxMSBRMCAwIDEzIDAgSDU0IFE2MCAwIDY1IDcgTDcyIDE2IEgxNDUgUTE1NSAxNiAxNTUgMjYgVjEwNCBRMTU1IDExOCAxNDUgMTE4IEgxNCBRMyAxMTggMyAxMDdaIiBmaWxsPSJ1cmwoI2JhY2spIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ0IC0yMSkgcm90YXRlKDExIDU0IDUwKSI+PHJlY3Qgd2lkdGg9Ijk5IiBoZWlnaHQ9IjExMCIgcng9IjgiIGZpbGw9InVybCgjcGFnZSkiLz48cGF0aCBkPSJNMTYgMTlINTJNMTYgMzNIODBNMTYgNDdINjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2IxYWNmYSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L2c+CjxwYXRoIGQ9Ik00IDEwN0wxMyA0OFExNCAzOCAyNiAzOEgxNTRRMTY2IDM4IDE2NCA1MEwxNTYgMTA1UTE1NCAxMTkgMTQxIDExOUgxNlE0IDExOSA0IDEwNyIgZmlsbD0idXJsKCNmcm9udCkiIHN0cm9rZT0iI2ZmZTY5MSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxyZWN0IHg9IjI0IiB5PSI1NCIgd2lkdGg9IjQzIiBoZWlnaHQ9IjEwIiByeD0iNCIgZmlsbD0id2hpdGUiIG9wYWNpdHk9Ii44OCIvPgo8L2c+PC9zdmc+Cg==) center/contain no-repeat;
-  z-index: -1;
-}
-.scene img {
-  width: 40%;
-  position: absolute;
-  top: 48%;
-  left: 60%;
-  transform: translate(-50%, -50%) rotate(14deg);
-  filter: drop-shadow(0 12px 10px #4721c434);
-}
-.trailhead,
-.chapter,
-.reward,
-.node,
-.chapter > span,
-.node b {
-  display: flex;
-  align-items: center;
-}
-.trailhead {
-  margin: 30px 0 17px;
-  gap: 14px;
-  font-weight: 550;
-  color: #595970;
-  font-size: 14px;
-}
-.trailhead h2 {
-  font-size: 25px;
-  color: #191932;
-  margin: 0 auto 0 0;
-}
-.trailhead progress {
-  width: 140px;
-  height: 12px;
-}
-.chapters {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-}
-article,
-.reward {
-  background: white;
-  border-radius: 19px;
-  border: 1px solid #e2e4ef;
-  box-shadow: 0 3px 7px #16145904;
-  padding: 19px;
-  --ink: #6342e7;
-  --tint: #eeeaff;
-}
-article:nth-child(2) {
-  --ink: #047d75;
-  --tint: #dcf8f1;
-}
-article:nth-child(3) {
-  --ink: #2465d3;
-  --tint: #e6f1ff;
-}
-.chapter {
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.chapter > span {
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  justify-content: center;
-  color: var(--ink);
-  background: var(--tint);
-}
-.chapter label {
-  color: var(--ink);
-  font-size: 11px;
-  letter-spacing: 0.8px;
-  margin-bottom: 4px;
-}
-.chapter h3 {
-  letter-spacing: -0.55px;
-  font-size: 19px;
-}
-.node {
-  position: relative;
-  width: 100%;
-  justify-content: start;
-  padding: 10px 8px;
-  gap: 10px;
-  font-size: 14px;
-  text-align: left;
-  border: 1px solid transparent;
-  border-radius: 11px;
-}
-.node b {
-  background: var(--tint);
-  color: var(--ink);
-  width: 29px;
-  height: 29px;
-  justify-content: center;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.node + .node:before {
-  content: "";
-  position: absolute;
-  top: -12px;
-  left: 22px;
-  height: 20px;
-  border-left: 2px dashed #dedfeb;
-}
-.node small {
-  margin-left: auto;
-  color: #747589;
-  white-space: nowrap;
-  font-size: 12px;
-  font-weight: 500;
-}
-.node svg {
-  color: #9192a4;
-}
-.node.active,
-.node:hover {
-  background: var(--tint);
-  color: var(--ink);
-}
-.node.active {
-  border-color: #cac0fb;
-}
-.node.active b,
-.node.done b {
-  background: var(--ink);
-  color: white;
-}
-.node.active small,
-.node.active svg {
-  color: inherit;
-}
-.node.done b,
-.node.done b svg {
-  color: white;
-  background: #138671;
-}
-.reward {
-  margin-top: 18px;
-  gap: 17px;
-  padding: 18px 25px;
-  background: #fffcf3;
-  border-color: #f1e5c3;
-}
-.reward h3 {
-  margin-bottom: 4px;
-  font-size: 17px;
-  letter-spacing: -0.3px;
-}
-.reward span,
 .note {
   font-size: 14px;
   color: #666477;
-}
-.reward button {
-  margin-left: auto;
-  background: #ffedc2;
-  color: #8d5406;
-}
-.reward button:disabled {
-  opacity: 1;
-  color: #826832;
-  background: #f5eedb;
 }
 .note {
   text-align: center;
@@ -1187,91 +960,6 @@ article:nth-child(3) {
   border-radius: 9px;
   border: 1px solid #bbb;
   margin-top: 15px;
-}
-@media (max-width: 1100px) {
-  #map {
-    padding: 22px 3vw;
-  }
-  .chapters {
-    gap: 10px;
-  }
-  article {
-    padding: 12px;
-  }
-  .node {
-    gap: 6px;
-  }
-  .chapter h3 {
-    font-size: 17px;
-  }
-  .node small {
-    font-size: 11px;
-  }
-  .intro {
-    padding: 26px;
-  }
-}
-@media (max-width: 940px) {
-  .chapters {
-    grid-template-columns: 1fr;
-  }
-  .node {
-    font-size: 15px;
-  }
-  .intro {
-    width: 65%;
-  }
-  .scene {
-    left: 62%;
-  }
-  .trailhead progress {
-    display: none;
-  }
-  .reward {
-    flex-wrap: wrap;
-  }
-  .chapter {
-    margin-bottom: 6px;
-  }
-  #sound {
-    font-size: 11px;
-  }
-}
-@media (max-width: 620px) {
-  .intro {
-    width: auto;
-    padding: 24px;
-  }
-  .scene {
-    inset: auto 4px 0 auto;
-    width: 130px;
-    height: 95px;
-  }
-  .intro p {
-    font-size: 14px;
-  }
-  .intro h1 {
-    font-size: 29px;
-  }
-  .trailhead span {
-    font-size: 12px;
-  }
-  header strong {
-    font-size: 14px;
-    gap: 5px;
-  }
-  header button {
-    padding: 4px;
-  }
-  #sound {
-    font-size: 0;
-  }
-  #sound[title="Enable sound"] {
-    opacity: 0.45;
-  }
-  .reward {
-    padding: 14px;
-  }
 }
 @media print {
   @page {
@@ -1726,100 +1414,6 @@ nav hr {
   padding: 7px 3px;
 }
 /* Operation File Rescue */
-#map {
-  background:
-    radial-gradient(#e3e4f2 0.8px, transparent 0.8px) 0 0/18px 18px,
-    #f6f7fc;
-  padding-top: 27px;
-}
-.banner {
-  background:
-    radial-gradient(ellipse at 66% 90%, #6345e8, transparent 47%),
-    radial-gradient(ellipse at right, #85277f, transparent 46%),
-    linear-gradient(115deg, #20185d, #4830bb 68%, #341558);
-}
-.banner:before {
-  width: 100%;
-  height: 100%;
-  inset: 0;
-  border-radius: 0;
-  background:
-    linear-gradient(#ffffff0c 1px, transparent 1px),
-    linear-gradient(90deg, #ffffff0c 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: linear-gradient(90deg, transparent, black);
-}
-.banner:after {
-  inset: auto -30% -160% auto;
-  width: 95%;
-  height: 200%;
-  transform: rotate(-16deg);
-  background: #ff89d126;
-}
-.intro {
-  width: 59%;
-}
-.intro h1 {
-  font-size: clamp(33px, 3.6vw, 52px);
-  font-weight: 850;
-  letter-spacing: -2.5px;
-}
-.intro em {
-  font-style: normal;
-  color: #ffdb59;
-}
-.intro .primary {
-  background: #ffdb59;
-  color: #271650;
-  box-shadow: 0 4px #de9825;
-  font-weight: 750;
-}
-.intro .primary:hover {
-  background: #ffe789;
-}
-.scene {
-  inset: 0 0 0 55%;
-  background: none;
-}
-.scene img.byte {
-  left: 21%;
-  top: 45%;
-  width: 40%;
-  transform: translate(-50%, -50%) rotate(-7deg);
-}
-.scene img.glitch {
-  left: 79%;
-  top: 43%;
-  width: 35%;
-  transform: translate(-50%, -50%) rotate(1deg);
-}
-.scene .loot {
-  position: absolute;
-  inset: 0 0 0 0;
-  background: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MjAgMjQ1Ij4KPGRlZnM+CiA8bGluZWFyR3JhZGllbnQgaWQ9ImJhY2siIHgyPSIuNSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmNlNDIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZDg1MDAiLz48L2xpbmVhckdyYWRpZW50PgogPGxpbmVhckdyYWRpZW50IGlkPSJmcm9udCIgeDI9Ii4zIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmZTk4MyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmYjQwMCIvPjwvbGluZWFyR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9InBhZ2UiIHgyPSIuNCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkOGNiZmYiLz48L2xpbmVhckdyYWRpZW50PgogPGxpbmVhckdyYWRpZW50IGlkPSJzdGFyIiB4Mj0iLjUiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZmZmMzk3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZhZDAwIi8+PC9saW5lYXJHcmFkaWVudD4KIDxwYXRoIGlkPSJzcGFyayIgZD0iTTAtMTVRMi0yIDE0IDBRMiAyIDAgMTVRLTIgMi0xNCAwUS0yLTIgMC0xNSIgZmlsbD0id2hpdGUiLz4KIDxwYXRoIGlkPSJnb2xkIiBkPSJNLTQtMThRMC0yNiA0LTE4TDktOUwyMC03UTI2LTYgMjEgMEwxMyA4TDE0IDE5UTE1IDI1IDkgMjJMMCAxN0wtMTAgMjJRLTE2IDI1LTE1IDE4TC0xMyA3TC0yMS0xUS0yNS03LTE4LThMLTgtMTBaIiBmaWxsPSJ1cmwoI3N0YXIpIiBzdHJva2U9IiNmZmJhMjAiIHN0cm9rZS13aWR0aD0iMiIvPgo8L2RlZnM+CjxwYXRoIGQ9Ik0tMTAgMjEwIFE5NSAyNDQgMTAyIDE0NSBUMTkwIDExMSBDMjgwIDE5MCAzMjAgMzAgNDQ1IDYwIFE0OTAgNzQgNDY4IDEwMiBRNDQ2IDEyNSA0NDAgOTkgUTQ0MCA2NiA1MzQgNzIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii43IiBzdHJva2Utd2lkdGg9IjIuNyIgc3Ryb2tlLWRhc2hhcnJheT0iNiA4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHVzZSBocmVmPSIjc3BhcmsiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzMyA0NSkgc2NhbGUoLjcpIi8+PHVzZSBocmVmPSIjc3BhcmsiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQyNyAxNDgpIi8+PHVzZSBocmVmPSIjc3BhcmsiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI3OCAxODgpIHNjYWxlKC42KSIvPjx1c2UgaHJlZj0iI3NwYXJrIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NCAxMzIpIHNjYWxlKC41NSkiLz4KPHVzZSBocmVmPSIjZ29sZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzQgNzcpIHJvdGF0ZSgtMjIpIHNjYWxlKC44KSIvPjx1c2UgaHJlZj0iI2dvbGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM1OSA0NCkgcm90YXRlKDE0KSIvPjx1c2UgaHJlZj0iI2dvbGQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ3NSAxODYpIHJvdGF0ZSgxNSkgc2NhbGUoLjYpIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzNSA4OSkgcm90YXRlKC0xMiA3OCA1MikiPgo8cGF0aCBkPSJNMCAxMSBRMCAwIDEzIDAgSDU0IFE2MCAwIDY1IDcgTDcyIDE2IEgxNDUgUTE1NSAxNiAxNTUgMjYgVjEwNCBRMTU1IDExOCAxNDUgMTE4IEgxNCBRMyAxMTggMyAxMDdaIiBmaWxsPSJ1cmwoI2JhY2spIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ0IC0yMSkgcm90YXRlKDExIDU0IDUwKSI+PHJlY3Qgd2lkdGg9Ijk5IiBoZWlnaHQ9IjExMCIgcng9IjgiIGZpbGw9InVybCgjcGFnZSkiLz48cGF0aCBkPSJNMTYgMTlINTJNMTYgMzNIODBNMTYgNDdINjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2IxYWNmYSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L2c+CjxwYXRoIGQ9Ik00IDEwN0wxMyA0OFExNCAzOCAyNiAzOEgxNTRRMTY2IDM4IDE2NCA1MEwxNTYgMTA1UTE1NCAxMTkgMTQxIDExOUgxNlE0IDExOSA0IDEwNyIgZmlsbD0idXJsKCNmcm9udCkiIHN0cm9rZT0iI2ZmZTY5MSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxyZWN0IHg9IjI0IiB5PSI1NCIgd2lkdGg9IjQzIiBoZWlnaHQ9IjEwIiByeD0iNCIgZmlsbD0id2hpdGUiIG9wYWNpdHk9Ii44OCIvPgo8L2c+PC9zdmc+Cg==) center/100% auto no-repeat;
-  z-index: -1;
-  transform: translate(7%, 7%) scale(0.77);
-}
-.tag {
-  position: absolute;
-  top: 80%;
-  padding: 5px 15px;
-  border-radius: 8px;
-  background: #241859;
-  color: #bcfaff;
-  font-size: 13px;
-  letter-spacing: 1px;
-  font-weight: 800;
-  transform: translateX(-50%) rotate(-4deg);
-}
-.tag.left {
-  left: 21%;
-}
-.tag.right {
-  left: 79%;
-  color: #ffacc2;
-  transform: translateX(-50%) rotate(5deg);
-}
 @keyframes hoverbot {
   50% {
     translate: 0 -7px;
@@ -1878,19 +1472,10 @@ nav hr {
   font-size: 14px;
   font-weight: 700;
 }
-.trailhead h2 {
-  margin-right: 0;
-}
 .identity {
   margin-right: auto;
   background: white;
   border: 1px solid #e3e1f2;
-}
-.bossNode:not(.done) b {
-  background: #ffe4ed;
-}
-.bossNode img {
-  width: 34px;
 }
 #identity input:not([type="radio"]) {
   width: 100%;
@@ -2249,26 +1834,8 @@ body[data-gear~="laser"] #desktop :not(input) {
     gap: 3px;
     padding: 0 10px;
   }
-  .intro h1 {
-    font-size: 35px;
-  }
-  .scene .tag {
-    top: 73%;
-  }
 }
 @media (max-width: 820px) {
-  .scene {
-    inset: 0 0 0 60%;
-  }
-  .intro {
-    width: 64%;
-  }
-  .intro h1 {
-    font-size: 32px;
-  }
-  .trailhead {
-    flex-wrap: wrap;
-  }
   #locker,
   #wallet {
     font-size: 12px;
@@ -2278,20 +1845,6 @@ body[data-gear~="laser"] #desktop :not(input) {
   }
 }
 @media (max-width: 620px) {
-  .scene {
-    width: 148px;
-    inset: auto -1px 9px auto;
-  }
-  .scene .tag {
-    display: none;
-  }
-  .intro {
-    width: auto;
-  }
-  .intro h1 {
-    font-size: 27px;
-    letter-spacing: -1px;
-  }
   header strong {
     font-size: 0;
     gap: 0;
@@ -2302,15 +1855,6 @@ body[data-gear~="laser"] #desktop :not(input) {
   }
   #wallet {
     gap: 2px;
-  }
-  .identity {
-    order: 3;
-  }
-  .intro .primary {
-    max-width: 54%;
-  }
-  .trailhead span {
-    font-size: 11px;
   }
 }
 .practiceRow {
@@ -2407,6 +1951,1248 @@ dialog .keyNotice + p {
   border-color: #83d6c5;
 }
 </style>
+  <style>/* The path scrolls with the document. Keep the launch and reward controls close. */
+body {
+  background: #f4f5fc;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: #fff;
+}
+header button[data-icon="Map"] {
+  color: #5834d3;
+  background: #f1edff;
+}
+header button:hover,
+.identity:hover {
+  background: #e8e4ff;
+}
+#map {
+  padding: 26px 4vw 52px;
+  background: #f4f5fc;
+}
+.atlas {
+  max-width: 1130px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(295px, 27vw, 348px);
+  gap: 32px;
+  align-items: start;
+}
+.pathway,
+.dispatch,
+.labLink {
+  border: 1px solid #dcdff0;
+  border-radius: 23px;
+  background: white;
+  box-shadow: 0 4px 0 #e3e5f3;
+}
+.pathway {
+  overflow: hidden;
+}
+.rail {
+  position: sticky;
+  top: 94px;
+  display: grid;
+  gap: 19px;
+}
+.dispatch {
+  padding: clamp(19px, 2vw, 30px);
+}
+.badgeLine,
+.region,
+.dispatch .rowflex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.badgeLine {
+  color: #5d3cda;
+  font-weight: 800;
+}
+.badgeLine svg {
+  fill: #805dfa;
+}
+.badgeLine small,
+.region small {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 1.25px;
+}
+.dispatch h1 {
+  font-size: clamp(31px, 3vw, 41px);
+  line-height: 1.04;
+  letter-spacing: -1.9px;
+  font-weight: 850;
+  margin: 17px 0;
+}
+.dispatch em {
+  font-style: normal;
+  color: #6844e9;
+}
+.dispatch p,
+.finish p {
+  color: #5d637f;
+  line-height: 1.58;
+  font-size: 15px;
+}
+.dispatch .rowflex {
+  margin: 23px 0 6px;
+  font-size: 13px;
+}
+.dispatch .identity {
+  color: #5133b6;
+  max-width: 57%;
+  overflow-wrap: anywhere;
+  padding: 6px;
+}
+.meter {
+  display: flex;
+  gap: 4px;
+  height: 9px;
+  margin: 4px 0 22px;
+}
+.meter i {
+  flex: 1;
+  border-radius: 8px;
+  background: #e6e8f5;
+}
+.meter .filled {
+  background: #0ebb93;
+}
+.dispatch .intro {
+  width: auto;
+  padding: 0;
+}
+.dispatch .intro button,
+.finish .primary,
+.labLink {
+  width: 100%;
+  max-width: none;
+}
+.primary,
+.labLink {
+  transition:
+    transform 0.14s,
+    background 0.14s;
+}
+.primary {
+  border-radius: 13px;
+  box-shadow: 0 4px #4323ad;
+  margin-bottom: 4px;
+  font-weight: 750;
+}
+.primary:hover,
+.labLink:hover {
+  transform: translateY(-2px);
+}
+.primary:active,
+.labLink:active {
+  transform: translateY(2px);
+}
+.labLink {
+  padding: 19px 20px;
+  text-align: left;
+  gap: 13px;
+  color: #5b35cc;
+  border-radius: 17px;
+}
+.labLink span {
+  margin-right: auto;
+}
+.labLink small {
+  display: block;
+  font-weight: 500;
+  color: #636782;
+  margin-top: 4px;
+}
+.rail .note {
+  margin: 0 auto;
+  max-width: 285px;
+  text-align: center;
+  font-size: 13px;
+  color: #636782;
+  line-height: 1.55;
+}
+.district {
+  --zone: #7851f5;
+  --shade: #4a27b8;
+  padding: 20px 20px 0;
+  background:
+    radial-gradient(
+        color-mix(in srgb, var(--zone) 14%, transparent) 1px,
+        transparent 1.45px
+      )
+      0 0/21px 21px,
+    color-mix(in srgb, var(--zone) 4%, white);
+}
+.zone1 {
+  --zone: #059886;
+  --shade: #006454;
+}
+.zone2 {
+  --zone: #3475e5;
+  --shade: #203c9d;
+}
+.region {
+  background:
+    radial-gradient(
+      circle at 86% 120%,
+      #fff1 0 18%,
+      transparent 18.2% 22%,
+      #fff1 22.2% 30%,
+      transparent 30.3%
+    ),
+    linear-gradient(118deg, var(--shade), var(--zone));
+  color: white;
+  border-radius: 17px;
+  box-shadow: 0 5px var(--shade);
+  padding: 17px 24px;
+  gap: 12px;
+}
+.region h2 {
+  font-size: clamp(21px, 2.1vw, 29px);
+  letter-spacing: -1px;
+  font-weight: 850;
+  margin: 4px 0;
+}
+.region p {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #fff;
+}
+.ring {
+  height: 64px;
+  width: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(#86feda var(--arc), #ffffff45 0);
+  flex: none;
+}
+.ring b {
+  height: 51px;
+  width: 51px;
+  background: var(--shade);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 16px;
+}
+.route {
+  position: relative;
+  height: 574px;
+  max-width: 730px;
+  margin: auto;
+}
+.circuits {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  color: var(--zone);
+}
+.stop {
+  position: absolute;
+  flex-direction: column;
+  width: 216px;
+  margin-left: -108px;
+  padding: 0;
+  gap: 4px;
+  color: #252443;
+  scroll-margin-top: 88px;
+}
+.stop:hover {
+  background: none;
+}
+.stop b {
+  display: grid;
+  place-items: center;
+  width: 82px;
+  height: 68px;
+  border-radius: 50%;
+  background: #d9dff1;
+  color: #7481a1;
+  box-shadow:
+    0 8px #adb7d1,
+    inset 0 6px #ffffff55;
+  margin-bottom: 11px;
+  transition: transform 0.18s;
+}
+.stop b svg {
+  stroke-width: 2.8;
+}
+.stop strong {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+.stop small {
+  font-size: 12px;
+  font-weight: 650;
+  color: #606786;
+}
+.stop:hover b {
+  transform: translateY(-4px) rotate(-6deg);
+}
+.stop:active b {
+  transform: translateY(4px);
+}
+.done b {
+  background: #0bc39a;
+  box-shadow:
+    0 8px #078c72,
+    inset 0 5px #ffffff50;
+  color: white;
+}
+.active.stop b {
+  background: var(--zone);
+  color: white;
+  box-shadow:
+    0 8px var(--shade),
+    inset 0 5px #ffffff4a,
+    0 4px 0 8px white,
+    0 4px 0 13px color-mix(in srgb, var(--zone) 48%, white);
+}
+.active.stop svg {
+  fill: white;
+}
+.active.stop strong {
+  background: var(--shade);
+  color: white;
+  padding: 7px 13px;
+  border-radius: 10px;
+  margin-top: 5px;
+  font-size: 14px;
+}
+.step0 {
+  left: 50%;
+  top: 31px;
+}
+.step1 {
+  left: 28.86%;
+  top: 171px;
+}
+.step2 {
+  left: 55%;
+  top: 311px;
+}
+.loot {
+  left: 34.43%;
+  top: 453px;
+}
+.sideQuest {
+  left: 75%;
+  top: 445px;
+}
+.loot b,
+.sideQuest b {
+  background: #ffc632;
+  box-shadow:
+    0 7px #dc8411,
+    inset 0 5px #ffe8a1;
+  color: #874510;
+  width: 73px;
+  height: 60px;
+}
+.claimed b {
+  background: #fff0ad;
+}
+.scene {
+  position: absolute;
+  width: 22%;
+  max-width: 155px;
+  pointer-events: none;
+}
+.scene img {
+  width: 100%;
+}
+.guideArt {
+  left: 66%;
+  top: 84px;
+}
+.villainArt {
+  left: 5%;
+  top: 269px;
+  width: 19%;
+}
+.finish {
+  text-align: center;
+  padding: 32px 16px;
+  color: #5835c0;
+}
+.finish h2 {
+  font-size: 26px;
+  margin: 6px auto;
+}
+.finish button {
+  max-width: 260px !important;
+  margin: 18px auto 6px;
+}
+.medal {
+  display: grid;
+  place-items: center;
+  color: #c37c00;
+  padding: 20px;
+}
+#success {
+  position: absolute;
+  z-index: 8;
+  pointer-events: none;
+  bottom: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #03684f;
+  border: 2px solid #8affd1;
+  border-radius: 30px;
+  color: white;
+  box-shadow: 0 6px 22px #06273942;
+  font: 15px Inter;
+  white-space: nowrap;
+}
+#success i {
+  position: absolute;
+  left: 50%;
+  width: 6px;
+  height: 9px;
+  border-radius: 2px;
+}
+#success svg {
+  stroke-width: 3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guideArt {
+    animation: drift 3.2s ease-in-out infinite;
+  }
+  .ready b,
+  .active.stop svg {
+    animation: drift 1.7s ease-in-out infinite;
+  }
+  #cue:not([hidden]),
+  .picker,
+  #menu:not([hidden]),
+  #flyout:not([hidden]) {
+    animation: fly 0.18s ease-out;
+  }
+  dialog[open],
+  .won img {
+    animation: bloom 0.26s ease-out;
+  }
+  .playing:not(.watching) #win:not([hidden]),
+  .playing:not(.watching) #office:not([hidden]) {
+    animation: bloom 0.22s ease-out;
+  }
+  .playing:not(.watching) .sheet {
+    animation: fly 0.24s ease-out;
+  }
+  .playing:not(.watching) .files {
+    animation: fade 0.15s ease-in;
+  }
+  .playing:not(.watching) #progress .on:last-of-type {
+    animation: fade 0.4s ease-in;
+  }
+  .playing:not(.watching) #hero img {
+    animation: drift 3.3s ease-in-out infinite;
+  }
+}
+@keyframes drift {
+  50% {
+    translate: 0 -5px;
+    rotate: 3deg;
+  }
+}
+@keyframes fly {
+  from {
+    opacity: 0;
+    translate: 0 7px;
+  }
+}
+@keyframes bloom {
+  from {
+    opacity: 0.3;
+    scale: 0.965;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0.6;
+  }
+}
+@media (max-width: 970px) {
+  .atlas {
+    grid-template-columns: 1fr;
+    max-width: 720px;
+  }
+  .rail {
+    position: static;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rail .note,
+  .dispatch p,
+  .badgeLine,
+  .dispatch h1 br,
+  .dispatch .rowflex,
+  .meter,
+  .labLink small {
+    display: none;
+  }
+  .dispatch h1 {
+    font-size: 20px;
+    letter-spacing: -0.8px;
+    margin: 0;
+  }
+  .dispatch h1 em:before {
+    content: " ";
+  }
+  .dispatch {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex: 1;
+    justify-content: space-between;
+    background: none;
+    box-shadow: none;
+    border: none;
+    padding: 0;
+  }
+  .labLink {
+    width: auto;
+    padding: 12px;
+  }
+  .labLink svg:last-child {
+    display: none;
+  }
+  #map {
+    padding: 16px;
+  }
+  .atlas {
+    gap: 16px;
+  }
+}
+@media (max-width: 670px) {
+  .stop {
+    width: 138px;
+    margin-left: -69px;
+  }
+  .stop strong {
+    font-size: 13px;
+  }
+  .active.stop strong {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .stop small {
+    font-size: 11px;
+  }
+  .stop b {
+    width: 70px;
+    height: 58px;
+  }
+  .district {
+    padding: 12px 6px 0;
+  }
+  .region {
+    padding: 13px;
+    gap: 5px;
+  }
+  .region p {
+    font-size: 12px;
+  }
+  .region small {
+    font-size: 10px;
+  }
+  .ring {
+    width: 50px;
+    height: 50px;
+  }
+  .ring b {
+    width: 40px;
+    height: 40px;
+    font-size: 13px;
+  }
+  .dispatch h1 {
+    display: none;
+  }
+  .dispatch .intro {
+    flex: 1;
+  }
+  .labLink {
+    font-size: 12px;
+    padding: 11px 8px;
+    gap: 6px;
+  }
+  .dispatch button.primary {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .sideQuest {
+    left: 77%;
+  }
+  .loot {
+    left: 27%;
+  }
+  #map {
+    padding: 9px 6px;
+  }
+}
+@media (max-width: 420px) {
+  header {
+    padding: 0 3px;
+  }
+  header button {
+    padding: 4px;
+  }
+  header #locker {
+    display: none;
+  }
+  header #wallet {
+    font-size: 11px;
+  }
+  header .logo {
+    width: 28px;
+    height: 28px;
+  }
+  .sideQuest,
+  .loot {
+    width: 116px;
+    margin-left: -58px;
+  }
+}
+/* Desktop surfaces */
+aside {
+  background: white;
+}
+#desktop {
+  container-type: inline-size;
+}
+#icons {
+  height: calc(100% - 75px);
+  flex-wrap: wrap;
+}
+#icons button {
+  width: 83px;
+  overflow-wrap: anywhere;
+}
+#icons button > svg {
+  height: 40px;
+  width: 40px;
+  background: white;
+  border-radius: 5px;
+}
+#desktop #tasks .minimised:after {
+  width: 7px;
+  background: #707984;
+}
+#desktop #tasks .minimised {
+  background: transparent;
+}
+#tasks .minimised {
+  position: relative;
+}
+#tasks .minimised:after {
+  content: "";
+  height: 3px;
+  position: absolute;
+  bottom: -1px;
+  border-radius: 2px;
+}
+#tray {
+  padding: 5px 9px;
+  border-radius: 6px;
+}
+#tray:hover {
+  background: #fff9;
+}
+#win,
+#office {
+  resize: both;
+  max-width: 100%;
+  max-height: calc(100% - 50px);
+  min-width: min(100%, 445px);
+}
+#win.max,
+#office.max {
+  resize: none;
+  width: 100% !important;
+  height: calc(100% - 50px) !important;
+  inset: 0 !important;
+  border-radius: 0;
+}
+#win {
+  container-type: inline-size;
+}
+#office {
+  min-height: min(360px, 90%);
+  width: 88%;
+  height: 82%;
+  right: auto;
+  bottom: auto;
+}
+#menu {
+  z-index: 5;
+}
+#flyout {
+  position: absolute;
+  z-index: 6;
+  bottom: 60px;
+  background: #f6fafff7;
+  border: 1px solid #fff9;
+  box-shadow: 0 13px 46px #0916474a;
+  backdrop-filter: blur(30px);
+  border-radius: 12px;
+  max-height: calc(100% - 70px);
+  overflow: auto;
+}
+#flyout.startPanel {
+  width: min(545px, 96%);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 22px 26px 0;
+}
+#flyout .searchBox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 24px;
+  padding: 9px 12px;
+  background: white;
+  border: 1px solid #ccc;
+}
+#flyout input {
+  background: transparent;
+  border: none;
+  flex: 1;
+  min-width: 0;
+}
+.matches b {
+  display: block;
+  margin: 18px 8px 9px;
+}
+.pinned,
+.recent {
+  display: grid;
+  gap: 4px;
+}
+.pinned {
+  grid-template-columns: repeat(5, 1fr);
+}
+.pinned button {
+  flex-direction: column;
+  text-align: center;
+  font-size: 12px;
+}
+.pinned img {
+  width: 33px;
+}
+.recent {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#desktop .recent button {
+  justify-content: start;
+  font-size: 13px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.recent img {
+  width: 24px;
+}
+.account {
+  background: #e6edf8;
+  display: flex;
+  padding: 16px 38px;
+  margin: 16px -26px 0;
+}
+#flyout.quick {
+  padding: 20px 24px;
+  width: min(324px, 94%);
+  right: 3%;
+}
+.quick .rowflex {
+  margin: 16px 0;
+  gap: 10px;
+}
+.quick label {
+  font:
+    13px "Segoe UI",
+    Arial;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.prop {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-block: 1px solid #e5e8f0;
+}
+.prop img {
+  width: 32px;
+  margin: 0;
+}
+dialog dl {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 10px;
+}
+dialog dd {
+  margin: 0;
+}
+dialog textarea {
+  width: 100%;
+  min-height: 180px;
+  font: 15px/1.5 monospace;
+  padding: 12px;
+}
+dialog h2,
+.prop,
+dialog dd {
+  overflow-wrap: anywhere;
+}
+#desktop .tip button,
+.inLab .tip button {
+  margin-top: 10px;
+  background: #6341dd;
+  color: white;
+  padding: 9px 13px;
+}
+.windowTop,
+.caption {
+  touch-action: none;
+}
+.windowTop,
+.edgeHead {
+  height: 39px;
+  gap: 7px;
+  padding: 0 0 0 15px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  background: #e0e8f6;
+}
+.windowTop .control {
+  padding: 0 !important;
+  flex: none;
+  border-radius: 0 !important;
+}
+.wordApp .windowTop {
+  color: white;
+  background: #2054a2;
+}
+#desktop .wordApp .ribbon button {
+  color: #2054a2;
+  font-weight: 500;
+  padding: 6px 12px;
+}
+.wordApp .ribbon {
+  padding: 6px 8px;
+  gap: 6px;
+  border-bottom: 1px solid #dde0ea;
+}
+.wordApp .sheet {
+  margin: 16px auto;
+  padding: clamp(18px, 2vw, 40px);
+}
+#office .picker {
+  z-index: 2;
+}
+#office:has(.picker) :is(.windowTop, .ribbon, .sheet, .portalBar, .edgePath) {
+  pointer-events: none;
+}
+#office .sheet h2 {
+  letter-spacing: -0.5px;
+}
+dialog.edgeDialog {
+  width: min(690px, 90vw);
+  border-radius: 10px;
+  padding: 0;
+  background: #f3f6fa;
+  font:
+    15px "Segoe UI",
+    Arial;
+  color: #202633;
+}
+.edgeDialog > h2 {
+  display: none;
+}
+.edgeDialog .close {
+  margin: 0;
+  width: 45px;
+  height: 38px;
+  border-radius: 0;
+}
+.edgeDialog .close:hover {
+  background: #d92a39;
+  color: white;
+}
+.edgeHead img,
+dialog .choice img {
+  width: 22px;
+  margin: 0;
+}
+.edgePath {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  background: white;
+  border: 6px solid #f4f6fb;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+.edgePath small {
+  margin-left: auto;
+}
+.resource {
+  width: 89%;
+  margin: 28px auto;
+  background: white;
+  padding: 24px;
+  border-radius: 11px;
+  border: 1px solid #dde4ef;
+}
+.resource h3 {
+  margin: 12px 0;
+}
+.resource p {
+  font-size: 14px;
+  margin: 14px 0 0;
+  color: #53617b;
+}
+.resource button {
+  background: #f4f8ff;
+  color: #134da1;
+}
+#desktop .sheet label {
+  font-size: 15px;
+}
+#desktop .schoolApp .sheet {
+  padding: 22px 28px;
+  margin: 26px auto;
+}
+#desktop .schoolApp .sheet button {
+  min-width: 105px;
+}
+#desktop .schoolApp .attachment {
+  margin-bottom: 10px;
+}
+#desktop .sheet:has(#confirmReceipt) label {
+  color: #007557;
+}
+#desktop .sheet:has(#handIn) label {
+  color: #935700;
+}
+@container (max-width:650px) {
+  #win .line {
+    min-width: 0;
+    grid-template-columns: 63% 37%;
+  }
+  #win .line > div:nth-child(n + 3) {
+    display: none;
+  }
+  #win .line > div:nth-child(2) {
+    display: block;
+  }
+  #win .grid .line > div:nth-child(2) {
+    display: none;
+  }
+  #win .toolbar {
+    overflow: auto;
+    gap: 3px;
+  }
+  #win .toolbar i {
+    margin: 0 3px;
+  }
+  #win .address {
+    gap: 2px;
+    padding: 4px;
+  }
+  #win .search {
+    width: 24%;
+  }
+  #desktop nav button[data-id] {
+    padding-left: 14px;
+    gap: 4px;
+  }
+  #win nav {
+    min-width: 125px;
+  }
+}
+@container (max-width:480px) {
+  #win .line {
+    grid-template-columns: 100%;
+  }
+  #win .line > div:nth-child(2) {
+    display: none;
+  }
+  #win .search {
+    display: flex;
+    width: 34%;
+  }
+  #win .address button[title="Refresh"],
+  #win .address button[title="Forward"] {
+    display: none;
+  }
+  #win .crumb {
+    min-width: 0;
+  }
+  .pinned {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .recent {
+    grid-template-columns: 1fr;
+  }
+  .windowTop {
+    font-size: 11px;
+  }
+  .sheet {
+    width: 96%;
+  }
+}
+@media (min-width: 821px) {
+  .playing header {
+    height: 54px;
+  }
+  .playing main {
+    height: calc(100dvh - 54px);
+    min-height: 555px;
+  }
+  .playing:not(.watching, .inLab, .details) main {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(460px, 1fr) auto;
+    min-height: 620px;
+  }
+  .playing:not(.watching, .inLab, .details) aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 251px;
+    align-items: center;
+    gap: 4px 20px;
+    padding: 15px 3%;
+    min-height: 126px;
+    box-shadow: 0 -1px 10px #0001;
+    max-height: 185px;
+  }
+  .playing:not(.watching, .inLab, .details) #lesson {
+    display: grid;
+    grid-template-columns: clamp(165px, 18vw, 250px) 1fr;
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    column-gap: 2.5vw;
+    row-gap: 3px;
+  }
+  .playing:not(.watching, .inLab, .details) #lesson #hero {
+    grid-area: 1/1/3/2;
+  }
+  .playing:not(.watching, .inLab, .details) #hero img {
+    width: clamp(50px, 6vw, 78px);
+  }
+  .playing:not(.watching, .inLab, .details) #hero h1 {
+    font-size: clamp(15px, 1.4vw, 19px);
+    letter-spacing: -0.5px;
+    margin-top: 4px;
+  }
+  .playing:not(.watching, .inLab, .details) #lesson .between {
+    grid-area: 3/1;
+    margin: 0;
+    font-size: 12px;
+  }
+  .playing:not(.watching, .inLab, .details) #lesson #progress {
+    grid-area: 4/1;
+    margin: 0;
+  }
+  .playing:not(.watching, .inLab, .details) #lesson > h2 {
+    grid-area: 1/2;
+    font-size: 19px;
+    margin: 0;
+  }
+  .playing:not(.watching, .inLab, .details) #lesson > p {
+    grid-area: 2/2;
+    font-size: 15px;
+    margin: 0;
+  }
+  .playing:not(.watching, .inLab, .details) #lesson .tip {
+    display: none;
+  }
+  .playing:not(.watching, .inLab, .details) #lesson .speech {
+    grid-area: 3/2/5/3;
+    margin: 0;
+    font-size: 13px;
+  }
+  .playing:not(.watching, .inLab, .details) #lesson .health {
+    grid-area: 5/1;
+    padding: 4px 8px;
+    margin: 0;
+    font-size: 11px;
+  }
+  .playing:not(.watching, .inLab, .details) .health progress {
+    display: none;
+  }
+  .playing:not(.watching, .inLab, .details) #feedback {
+    grid-column: 1;
+    margin: 0 0 0 calc(clamp(165px, 18vw, 250px) + 2.5vw);
+    font-size: 13px;
+  }
+  .playing:not(.watching, .inLab, .details) footer {
+    margin: auto;
+    grid-area: 1/2/3/3;
+    gap: 6px;
+  }
+  .playing:not(.watching, .inLab, .details) footer button {
+    font-size: 13px;
+  }
+  .playing:not(.watching, .inLab, .details) footer .reset {
+    font-size: 12px;
+    height: 30px;
+  }
+  .playing:not(.watching, .inLab, .details) #win:not(.max) {
+    width: 78%;
+    left: 12%;
+    height: 82%;
+    top: 4%;
+  }
+}
+body:not(.playing) #expandCoach,
+.inLab #expandCoach {
+  display: none;
+}
+@media (max-width: 820px) {
+  #expandCoach {
+    display: none;
+  }
+  #desktop {
+    height: 60dvh;
+    min-height: 475px;
+  }
+  aside {
+    padding: 12px 18px;
+  }
+  .playing:not(.watching) #lesson {
+    display: flex;
+    flex-direction: column;
+  }
+  .playing:not(.watching) #lesson h2 {
+    order: -3;
+    margin: 0 0 4px;
+    font-size: 18px;
+  }
+  .playing:not(.watching) #lesson > p {
+    order: -2;
+    font-size: 14px;
+    margin: 0 0 12px;
+  }
+  .playing:not(.watching) #lesson .between {
+    order: -1;
+    margin: 0;
+    font-size: 12px;
+  }
+  .playing:not(.watching) #lesson #progress {
+    margin: 8px 0;
+  }
+  .playing:not(.watching) #lesson .speech {
+    margin: 0;
+  }
+  #desktop #office .ribbon button {
+    padding: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* Keep hit targets stable while the demo gives control back. */
+.playing:not(.watching) #win:not([hidden]),
+.playing:not(.watching) #office:not([hidden]) {
+  animation: none;
+}
+.searchBox input:focus {
+  outline: none;
+}
+.searchBox:focus-within {
+  box-shadow: 0 0 0 2px #1876c4;
+}
+.files {
+  overflow-anchor: none;
+  scroll-behavior: auto;
+}
+@media (min-width: 821px) and (max-height: 820px) {
+  .playing:not(.watching, .inLab, .details) #win:not(.max) {
+    top: 2.5%;
+    height: calc(97% - 59px);
+  }
+  .line {
+    height: 27px;
+  }
+  .caption,
+  .address,
+  .toolbar {
+    min-height: 38px;
+    height: 40px;
+  }
+  .status {
+    min-height: 24px;
+    height: 24px;
+  }
+}
+.windowMotion {
+  pointer-events: none;
+  position: absolute;
+  z-index: 4;
+  border-radius: 10px;
+  background: #d6eaffb5;
+  border: 2px solid #e3f4ff;
+  box-shadow: 0 6px 20px #09357826;
+}
+#desktop .glow {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glow {
+    animation: promptGlow 1s ease-in-out 2;
+  }
+  .playing #tasks button:active img {
+    scale: 0.84;
+  }
+  .playing #tasks img {
+    transition: scale 0.18s;
+  }
+  .playing .right,
+  .playing .retry {
+    animation: bloom 0.3s;
+  }
+  .playing:not(.watching) #progress .on {
+    animation: growBar 0.33s ease-out;
+  }
+  .playing:not(.watching) .health progress {
+    transition: all 0.25s;
+  }
+}
+@keyframes promptGlow {
+  50% {
+    outline-color: #ac95ff;
+    box-shadow: inset 0 0 10px #986aff6b;
+  }
+}
+@keyframes growBar {
+  from {
+    scale: 0.8 0.65;
+  }
+  to {
+    scale: 1;
+  }
+}
+</style>
   <div id="loading">
     <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzAgMTMwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icCIgeDI9Ii4zIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2I3YTRmZiIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM4OTY0ZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0YTI2Y2IiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InciIGN4PSIuMzgiIGN5PSIuMjQiIHI9Ii43OCI+PHN0b3Agc3RvcC1jb2xvcj0id2hpdGUiLz48c3RvcCBvZmZzZXQ9Ii42NSIgc3RvcC1jb2xvcj0iI2Y2ZjZmZiIvPjxzdG9wIG9mZnNldD0iLjg4IiBzdG9wLWNvbG9yPSIjZGJkY2ZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYWJhM2ViIi8+PC9yYWRpYWxHcmFkaWVudD4KPC9kZWZzPgo8ZWxsaXBzZSBjeD0iNjQiIGN5PSIxMTgiIHJ4PSIyOCIgcnk9IjQiIGZpbGw9IiM2ODQ4ZDQiIG9wYWNpdHk9Ii4xNyIvPgo8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtOCA2NSA2NSkiPgo8cGF0aCBkPSJNNjUgMzZWMTgiIHN0cm9rZT0iIzY2NDRkNCIgc3Ryb2tlLXdpZHRoPSI1Ii8+PGNpcmNsZSBjeD0iNjUiIGN5PSIxNSIgcj0iNyIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB4PSIxMyIgeT0iNDMiIHdpZHRoPSIxMDMiIGhlaWdodD0iMzIiIHJ4PSIxNCIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB4PSI0MSIgeT0iNzEiIHdpZHRoPSI0NyIgaGVpZ2h0PSI0MSIgcng9IjIwIiBmaWxsPSJ1cmwoI3cpIi8+CjxwYXRoIGQ9Ik01NiA5MWw4IDYgMTAtOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNzY1MWVkIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cmVjdCB4PSIyMiIgeT0iMjYiIHdpZHRoPSI4NSIgaGVpZ2h0PSI1NyIgcng9IjI2IiBmaWxsPSJ1cmwoI3cpIi8+CjxyZWN0IHg9IjMxIiB5PSIzNSIgd2lkdGg9IjY3IiBoZWlnaHQ9IjM5IiByeD0iMTgiIGZpbGw9IiMyMTFlNGIiLz4KPHBhdGggZD0iTTQ4IDQ5djhtMzItOHY4bS0yMSAzcTUgNyAxMSAwIiBzdHJva2U9IiM2ZGZhZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CjxlbGxpcHNlIGN4PSIzMiIgY3k9IjkyIiByeD0iOCIgcnk9IjE0IiB0cmFuc2Zvcm09InJvdGF0ZSgzMiAzMiA5MikiIGZpbGw9InVybCgjdykiLz48ZWxsaXBzZSBjeD0iMTAxIiBjeT0iODciIHJ4PSI5IiByeT0iMTUiIHRyYW5zZm9ybT0icm90YXRlKDUwIDEwMSA4NykiIGZpbGw9InVybCgjdykiLz48L2c+CjxwYXRoIGZpbGw9IiNmZmJhMjciIGQ9Ik0xNyAxM3ExIDEwIDEwIDExLTkgMi0xMCAxMS0yLTktMTAtMTEgOC0xIDEwLTExTTExMiA4M3EyIDggOCA5LTYgMS04IDktMi04LTgtOSA2LTEgOC05Ii8+CjxwYXRoIGZpbGw9IiM4NTU1ZmYiIGQ9Ik0xMDkgNXExIDExIDEwIDEyLTkgMS0xMCAxMi0yLTExLTExLTEyIDktMSAxMS0xMiIvPgo8L3N2Zz4K" width="132" alt="" />
     <h2>Starting Operation File Rescue…</h2>
@@ -2415,7 +3201,7 @@ dialog .keyNotice + p {
   <header>
     <strong
       ><span class="logo" data-icon="CornerDownLeft"></span>Ctrl Academy</strong
-    ><button onclick="missions()" data-icon="Map">Level map</button
+    ><button onclick="missions()" data-icon="Map">Mission map</button
     ><button onclick="shortcuts()" data-icon="Keyboard">Shortcuts</button>
     <button onclick="shop()" id="shopLink">
       <svg
@@ -2431,6 +3217,12 @@ dialog .keyNotice + p {
       Shop
     </button>
     <div class="space"></div>
+    <button
+      id="expandCoach"
+      title="Toggle detailed coaching"
+      data-icon="PanelRightOpen"
+      onclick="toggleCoach()"
+    ></button>
     <button id="locker" onclick="locker()" title="Agent locker"></button
     ><button id="wallet" title="Rewards shop" onclick="shop()"></button>
     <button id="sound" onclick="toggleSound()"></button><b id="score"></b
@@ -2456,6 +3248,8 @@ dialog .keyNotice + p {
         <div id="tray"></div>
       </div>
       <div id="cue" role="alert" hidden></div>
+      <div id="flyout" hidden></div>
+      <div id="success" role="status" hidden></div>
       <div id="menu" hidden></div>
     </section>
     <aside>
@@ -2581,6 +3375,45 @@ dialog .keyNotice + p {
     '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/>',
   LayoutGrid:
     '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+  Play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+  Gem: '<path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/>',
+  Gift: '<path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/>',
+  VolumeX:
+    '<path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"/><path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/>',
+  Sparkles:
+    '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+  Info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  Clock3: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/>',
+  GraduationCap:
+    '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+  FolderOpen:
+    '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
+  FileCheck2:
+    '<path d="M10.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v6"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="m14 20 2 2 4-4"/>',
+  BookOpen:
+    '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/>',
+  FolderSearch:
+    '<path d="M10.7 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v4.1"/><path d="m21 21-1.9-1.9"/><circle cx="17" cy="17" r="3"/>',
+  Shrink:
+    '<path d="m15 15 6 6m-6-6v4.8m0-4.8h4.8"/><path d="M9 19.8V15m0 0H4.2M9 15l-6 6"/><path d="M15 4.2V9m0 0h4.8M15 9l6-6"/><path d="M9 4.2V9m0 0H4.2M9 9 3 3"/>',
+  NotepadText:
+    '<path d="M8 2v4"/><path d="M12 2v4"/><path d="M16 2v4"/><rect width="16" height="18" x="4" y="4" rx="2"/><path d="M8 10h6"/><path d="M8 14h8"/><path d="M8 18h5"/>',
+  Target:
+    '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  CheckCheck: '<path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/>',
+  ArrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+  PanelRightOpen:
+    '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m10 15-3-3 3-3"/>',
+  PanelRightClose:
+    '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m8 9 3 3-3 3"/>',
+  Medal:
+    '<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>',
+  PanelTop:
+    '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/>',
+  WifiOff:
+    '<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',
+  Volume1:
+    '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/>',
 };
 </script>
   <script>// The assignment is a virtual document. No device file picker or network submission is used.
@@ -2821,29 +3654,37 @@ function getTemplate() {
   progressAssignment();
 }
 function openTemplate() {
-  if (phase() === 1) progressAssignment();
+  if (phase() === 1) {
+    win.hidden = false;
+    progressAssignment();
+  }
 }
 function officeButton(id, title, fn) {
   return `<button id="${id}" onclick="${fn}">${title}</button>`;
 }
 function drawAssignment(i = phase()) {
   const panel = $("#office");
+  const opening = panel.hidden;
   panel.hidden = i < 2;
   win.inert = i >= 2 && !(i === 5 && !r.portalOpen);
   panel.innerHTML = "";
+  syncDesktop();
   if (panel.hidden) return;
   const word = i < 5;
-  panel.innerHTML = `<div class="windowTop">${img(word ? "winWord" : "edge")}${word ? (i === 2 ? "Field Notes.docx" : "Reef Report.docx") + " · Word" : "School portal · Microsoft Edge"}<small>Practice only</small></div>
+  panel.className =
+    (word ? "wordApp" : "schoolApp") +
+    (panel.classList.contains("max") ? " max" : "");
+  panel.innerHTML = `<div class="windowTop">${img(word ? "winWord" : "edge")}${word ? (i === 2 ? "Field Notes.docx" : "Reef Report.docx") + " · Word" : "School portal · Microsoft Edge"}${officeControls()}</div>
  ${
    word
-     ? `<div class="ribbon">${officeButton("saveDoc", "Save", "saveReport()")}${officeButton("saveAs", "Save As", "saveDialog()")}${officeButton("exportPDF", "Export PDF", "exportReport()")}</div>
+     ? `<div class="ribbon">${officeButton("saveDoc", icon("CheckCircle2") + "Save", "saveReport()")}${officeButton("saveAs", icon("FileText") + "Save As", "saveDialog()")}${officeButton("exportPDF", icon("Download") + "Export PDF", "exportReport()")}</div>
  <section class="sheet"><label>Year 7 Science &nbsp; / &nbsp; Field notes</label><h2>Life on the reef</h2>
  <p>You spotted a colony of tiny animals that build the reef. Record the observation below.</p>
  <label for="observation">What did you observe?</label>
  <input id="observation" placeholder="Type your observation" maxlength="36" ${i !== 3 ? "readonly" : ""} value="${i === 4 ? "Coral" : esc(r.draft || "")}">
  <div class="docStatus">${i === 2 ? "Downloads · Original template" : i === 3 ? "OneDrive · Working copy" : "OneDrive · Saved"}</div>
  </section>`
-     : `<div class="portalBar">School portal &nbsp; / &nbsp; Science &nbsp; / &nbsp; Assignments</div><section class="sheet">
+     : `${edgeBar()}<div class="portalBar">School portal &nbsp; / &nbsp; Science &nbsp; / &nbsp; Assignments</div><section class="sheet">
  <label>${i === 7 ? "✓ Submitted" : i === 6 ? "Draft · Not submitted" : "Awaiting upload"}</label>
  <h2>Life on the reef</h2><p>Hand in one PDF of your field report.</p>
  ${i >= 6 ? '<div class="attachment">' + icon("FileText") + " Reef Report.pdf</div>" : ""}
@@ -2851,6 +3692,12 @@ function drawAssignment(i = phase()) {
  </section>`
  }`;
   if (i === 5 && !r.portalOpen) panel.hidden = true;
+  bindWindow(panel, $(".windowTop"));
+  if (opening && !panel.hidden) {
+    fitWindows();
+    animateIn(panel, "open");
+  }
+  syncDesktop();
   if (i === 3)
     $("#observation").oninput = (e) => {
       r.draft = e.target.value;
@@ -2924,6 +3771,7 @@ function exportReport() {
     content: file(91).content,
   });
   r.portalOpen = false;
+  win.hidden = false;
   r.loc = "cloud";
   query = "";
   sel = [];
@@ -2959,9 +3807,9 @@ function attachFile(id) {
 }
 function assignmentPortal() {
   if (phase() === 0)
-    return modal(
-      "School portal",
-      '<p>Year 7 Science · Life on the reef</p><button id="getTemplate" class="choice" onclick="getTemplate()">' +
+    return edgePage(
+      "Year 7 Science · Life on the reef",
+      '<button id="getTemplate" class="choice" onclick="getTemplate()">' +
         icon("Download") +
         ' Field Notes.docx <span class="space"></span> Download</button>',
     );
@@ -2972,6 +3820,7 @@ function assignmentPortal() {
     clearCue();
     return;
   }
+  if (phase() >= 2) drawAssignment();
   correction("Back to the worksheet", current().tip);
 }
 
@@ -3062,6 +3911,690 @@ function trap(i = 0) {
         );
       }),
   );
+}
+
+function edgeBar() {
+  return `<div class="edgePath">${icon("Lock", 14)} school.example / Year 7 / Science <small>Simulation</small></div>`;
+}
+function edgePage(title, html) {
+  modal(
+    "School portal",
+    `<div class="edgeHead">${img("edge")} School portal · Microsoft Edge</div>${edgeBar()}<div class="portalBar">School portal &nbsp; / &nbsp; Year 7</div>
+    <div class="resource"><label>Class materials</label><h3>${title}</h3>${html}
+    <p>Download a practice copy to the Downloads folder on this PC.</p></div>`,
+  );
+  dialog.classList.add("edgeDialog");
+}
+</script>
+  <script>// Map and feedback share progress with the desktop. Returning to the map never
+// resets a run. Only explicit replays start a fresh set of practice files.
+const regions = [
+  [
+    "Operation Boot Up",
+    "Take control of the PC and organise your first files.",
+    "Folder Fixer",
+    "Which method?",
+    "quiz()",
+  ],
+  [
+    "Operation File Rescue",
+    "Move a batch, recover a draft and save a working copy.",
+    "Recovery Expert",
+    "Glitch traps",
+    "trap()",
+  ],
+  [
+    "Operation Hand In",
+    "Download, investigate and turn in your report.",
+    "Rescue Champion",
+    "Open lab",
+    "startLab()",
+  ],
+];
+let mapY = 0,
+  lab = false;
+const nextLevel = () => levels.findIndex((_, i) => !complete(i));
+const accessible = (i) => i === nextLevel() || complete(i) || !!state.runs[i];
+function enterStop(i) {
+  if (!accessible(i)) {
+    const next = nextLevel();
+    tone(false);
+    return modal(
+      "Mission locked",
+      `<p>Complete <b>${levels[next][0]}</b> to move further along the path. Bonus missions are always open.</p><button class="primary" onclick="enterStop(${next})">Play ${levels[next][0]} ${icon("ArrowRight")}</button>`,
+    );
+  }
+  openLevel(i);
+}
+function treasure(j) {
+  if (![0, 1, 2].every((n) => complete(3 * j + n))) {
+    tone(false);
+    return modal(
+      "Treasure chest",
+      `<p>Complete all three missions in lesson ${j + 1} to collect the <b>${regions[j][2]}</b> badge and 30 bonus coins.</p>`,
+    );
+  }
+  state.chests ??= [];
+  const fresh = !state.chests.includes(j);
+  if (fresh) {
+    state.chests.push(j);
+    state.bonus = (state.bonus || 0) + 30;
+    save();
+    score();
+    $("#chest" + j).classList.add("claimed");
+    $("#chest" + j + " strong").textContent = "Badge earned";
+  }
+  modal(
+    regions[j][2],
+    `<div class="medal">${icon("Medal", 64)}</div><p>${fresh ? "Treasure unlocked! You earned 30 bonus coins." : "You’ve already collected this badge and its 30 coins."}</p><button class="primary" onclick="shop()">Visit the shop</button>`,
+  );
+  if (fresh) {
+    chime("treasure");
+    celebration();
+  }
+}
+function mapRegion([title, sub, badge, extra, action], j) {
+  const count = [0, 1, 2].filter((i) => complete(j * 3 + i)).length;
+  const claimed = state.chests?.includes(j);
+  const road =
+    "M350 68 C350 139 202 104 202 208 S385 257 385 348 S241 401 241 491 Q241 567 350 574";
+  return `<section class="district zone${j}" aria-label="Lesson ${j + 1}">
+    <div class="region"><div><small>LESSON 0${j + 1} &nbsp; • &nbsp; 15–20 MIN</small><h2>${title}</h2><p>${sub}</p></div><span class="ring" style="--arc:${count * 120}deg"><b>${count}/3</b></span></div>
+    <div class="route">
+    <svg class="circuits" viewBox="0 0 700 574" preserveAspectRatio="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="3" opacity=".16" fill="none">
+      <path d="M0 57H75L134 116H197 M0 74H70L126 130H148 M700 281H619L561 339V371 M700 302H629L580 351V400 M0 406H57L108 457V495 M465 41H569L608 80H700"/>
+      <circle cx="197" cy="116" r="6"/><circle cx="148" cy="130" r="6"/><circle cx="561" cy="371" r="6"/><circle cx="580" cy="400" r="6"/><circle cx="108" cy="495" r="6"/><circle cx="465" cy="41" r="6"/></g>
+      <g fill="none" stroke-linecap="round"><path d="${road}" stroke="#dcdff2" stroke-width="16"/><path d="${road}" stroke="currentColor" opacity=".4" stroke-width="6" stroke-dasharray="2 16"/>
+      <path d="M385 348 Q519 337 525 483" stroke="#eda929" stroke-width="6" stroke-dasharray="3 15"/></g>
+    </svg>
+    <div class="scene guideArt">${byteArt}</div><div class="scene villainArt">${glitchArt}</div>
+    ${[0, 1, 2]
+      .map((n) => {
+        const i = n + j * 3,
+          [title, steps] = levels[i],
+          done = complete(i),
+          active = !done && accessible(i);
+        return `<button class="node stop step${n} ${active ? "active" : done ? "done" : "locked"}" id="stop${i}" onclick="enterStop(${i})">
+      <b>${icon(active ? "Play" : done ? "Check" : "Lock", 30)}</b>
+      <strong>${active ? (state.runs[i]?.step ? "Resume" : "Play") + " · " : ""}${title}</strong>
+      <small>${done ? "Replay" : active && state.runs[i]?.step ? state.runs[i].step + " / " + steps.length + " steps" : steps.length + " steps"}</small></button>`;
+      })
+      .join("")}
+    <button id="chest${j}" class="stop loot ${claimed ? "claimed" : count === 3 ? "ready" : ""}" onclick="treasure(${j})"><b>${icon(claimed ? "Medal" : "Gift", 31)}</b><strong>${claimed ? "Badge earned" : count === 3 ? "Open chest" : "Reward chest"}</strong></button>
+    <button class="stop sideQuest ${j === 0 ? "bonus" : ""}" onclick="${action}"><b>${icon("Gem", 31)}</b><strong>${extra}</strong><small>Bonus trail</small></button>
+    </div></section>`;
+}
+function missions(follow = false) {
+  const fresh = !$("#map").children.length;
+  if (!fresh && !$("#map").hidden) mapY = window.scrollY;
+  lab = false;
+  document.body.classList.remove("boss", "playing", "inLab");
+  $("#awardPage").hidden = true;
+  $("#awardPage").replaceChildren();
+  dialog.close();
+  clearCue();
+  closePanels();
+  $("main").hidden = true;
+  $("#map").hidden = false;
+  score();
+  const next = nextLevel(),
+    end = next < 0;
+  const currentLevel = end
+    ? -1
+    : !complete(state.m) && state.runs[state.m]
+      ? state.m
+      : next;
+  $("#map").innerHTML = `<div class="atlas"><div class="pathway">
+  ${regions.map(mapRegion).join("")}
+  <div class="finish">${icon("GraduationCap", 44)}<h2>Graduation</h2><p>${end ? "Glitch defeated! Personalise your certificate." : "Complete the nine main missions to earn your certificate."}</p>
+  <button class="primary" onclick="certificate()" ${end ? "" : "disabled"}>${icon(end ? "Trophy" : "Lock")}${end ? "Get my certificate" : "Certificate locked"}</button></div></div>
+  <div class="rail">
+  <section class="dispatch"><div class="badgeLine"><small>YEAR 7 &nbsp; / &nbsp; CTRL ACADEMY</small>${icon("Zap", 19)}</div>
+  <h1>Operation<br><em>File Rescue</em></h1>
+  <p>${end ? "You rescued the school computer! Collect your rewards or replay any mission." : "Glitch has scrambled the school PC. Join Byte to rescue your files and hand in your assignment."}</p>
+  <div class="rowflex"><b>${total()} / 9 missions</b><button class="identity" onclick="locker()">${esc(state.avatar || "🦊")} ${esc(state.agent || "Set nickname")}</button></div>
+  <div class="meter">${levels.map((_, i) => '<i class="' + (complete(i) ? "filled" : "") + '"></i>').join("")}</div>
+  <div class="intro"><button class="primary" onclick="${end ? "certificate()" : "enterStop(" + currentLevel + ")"}">${end ? "Get certificate" : (state.runs[currentLevel]?.step ? "Continue" : "Start") + " · " + levels[currentLevel][0]} ${icon("ArrowRight")}</button></div></section>
+  <button class="labLink" onclick="startLab()">${icon("Monitor", 26)}<span><b>Open lab</b><small>Practise on your own desktop</small></span>${icon("ChevronRight")}</button>
+  <p class="note">Progress saves on this browser and device. Use the same school profile each time.</p>
+  </div></div>`;
+  const focus = end ? $(".finish") : $("#stop" + currentLevel);
+  if (follow || (fresh && (end || currentLevel > 0))) {
+    focus.scrollIntoView({ block: "center", behavior: "instant" });
+    if (follow) {
+      animateIn(focus, "unlock");
+      chime("map");
+    }
+  } else window.scrollTo({ top: mapY, behavior: "instant" });
+  if (!fresh) animateIn($("#map"));
+}
+const sounds = {
+  step: [523, 659, 784, 1047],
+  wrong: [330, 247],
+  progress: [622, 830],
+  open: [392, 523, 659],
+  map: [659, 880],
+  tap: [760],
+  paste: [420, 630],
+  treasure: [659, 784, 988, 1318, 1568],
+  level: [523, 659, 784, 1046, 784, 1046, 1318],
+  boss: [392, 523, 659, 784, 1047, 1319, 1568, 2093],
+  down: [880, 660, 440],
+  up: [440, 660, 880],
+};
+let audio;
+function chime(event) {
+  if (state.muted || demo) return;
+  try {
+    if (state.volume === 0) return;
+    audio ??= new AudioContext();
+    audio.resume();
+    const light = ["tap", "paste", "map", "down", "up"].includes(event),
+      t = audio.currentTime,
+      delay = light ? 0.05 : event === "wrong" ? 0.13 : 0.085;
+    sounds[event].forEach((hz, i) => {
+      const start = t + i * delay,
+        osc = audio.createOscillator(),
+        gain = audio.createGain();
+      osc.type = event === "wrong" ? "triangle" : "sine";
+      osc.frequency.value = hz;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(
+        Math.max(0.0001, ((light ? 0.028 : 0.075) * (state.volume ?? 70)) / 70),
+        start + 0.012,
+      );
+      const end = start + (light ? 0.115 : event === "wrong" ? 0.21 : 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(start);
+      osc.stop(end + 0.01);
+    });
+  } catch {}
+}
+function tone(good) {
+  chime(good ? "step" : "wrong");
+}
+const motion = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+function animateIn(el, style = "enter") {
+  if (!motion() || !el || demo) return;
+  const frames = {
+    enter: [
+      { opacity: 0.25, transform: "translateY(7px)" },
+      { opacity: 1, transform: "none" },
+    ],
+    unlock: [{ scale: ".87" }, { scale: "1.1" }, { scale: "1" }],
+    pulse: [{ scale: "1" }, { scale: "1.14" }, { scale: "1" }],
+    shake: [0, -6, 5, -4, 2, 0].map((x) => ({ translate: x + "px 0px" })),
+    open: [
+      { opacity: 0, scale: ".92", translate: "0 14px" },
+      { opacity: 1, scale: "1", translate: "0 0" },
+    ],
+  };
+  el.animate(frames[style], {
+    duration: style === "unlock" ? 520 : 270,
+    easing: "ease-out",
+  });
+}
+let flashTimeout;
+function success(text, partial = false) {
+  if (demo) return;
+  const flash = $("#success");
+  clearTimeout(flashTimeout);
+  flash.hidden = false;
+  flash.innerHTML = icon("Check", 21) + "<b>" + esc(text) + "</b>";
+  flash.getAnimations().forEach((a) => a.cancel());
+  if (motion()) {
+    flash.animate(
+      [
+        { opacity: 0, translate: "0 13px" },
+        { opacity: 1, translate: "0 0", offset: 0.15 },
+        { opacity: 1, translate: "0 0", offset: 0.78 },
+        { opacity: 0, translate: "0 -14px" },
+      ],
+      { duration: 1500, fill: "both" },
+    );
+    for (let i = 0; i < 12; i++) {
+      let dot = document.createElement("i");
+      flash.append(dot);
+      dot.style.background = ["#ffb417", "#14bd94", "#a583ff", "#f67899"][
+        i % 4
+      ];
+      const a = (i * Math.PI) / 6;
+      dot.animate(
+        [
+          { opacity: 1 },
+          {
+            opacity: 0,
+            transform: `translate(${Math.cos(a) * 126}px,${Math.sin(a) * 62}px) rotate(250deg)`,
+          },
+        ],
+        { duration: 660, fill: "forwards" },
+      );
+    }
+  }
+  flashTimeout = setTimeout(() => (flash.hidden = true), 1500);
+  chime(partial ? "progress" : "step");
+  animateIn($("#score"), "pulse");
+  animateIn($("#wallet"), "pulse");
+  if (!partial) animateIn($("#lesson"));
+}
+</script>
+  <script>// No file, search, volume or network action here touches the host PC.
+function startLab(reset = false) {
+  if (reset || !state.lab)
+    state.lab = {
+      files: sample.map((name, id) => ({ name, id, p: "down" })),
+      next: 100,
+      step: 0,
+      loc: "home",
+    };
+  start(state.m, false, true);
+}
+function labLesson() {
+  $("footer .reset").textContent = "Reset lab";
+  $("#lesson").innerHTML =
+    `<div id="hero">${byteArt}<div><label>Bonus practice</label><h1>Open lab</h1></div></div>
+  <h2>Try it yourself</h2><p>Explore a separate PC. Your lab files stay here when you return.</p>
+  <div class="tip">File detective<p>Sort Downloads by Date modified. Copy the most recent Word document to Documents and rename the copy <b>Research.docx</b>.</p>
+  <button onclick="checkLab()">Check my files</button></div>`;
+  $("#feedback").textContent = "";
+  $("footer button").hidden = true;
+  $("footer .primary").innerHTML = "Mission map " + icon("Map");
+  save();
+}
+function checkLab() {
+  const f = r.files.find(
+    (x) => x.name.toLowerCase() === "research.docx" && x.p === "docs",
+  );
+  const pass = f?.source === 0 && moved(0, "down");
+  $("#feedback").textContent = pass
+    ? "Great detective work! Volcanoes was the newest Word document."
+    : !moved(0, "down")
+      ? "Keep the original in Downloads."
+      : !f
+        ? "Look for the latest .docx file, then copy and rename it in Documents."
+        : "Check the modification dates. Copy the most recent Word document.";
+  if (pass) success("Case solved!");
+  else {
+    tone(false);
+    animateIn($("#feedback"), "shake");
+  }
+}
+function newText() {
+  if (!lab || !writable(r.loc)) return warn("Open a writable folder first.");
+  const id = r.next++;
+  r.files.unshift({ id, p: r.loc, name: "New Text Document.txt", content: "" });
+  sel = [id];
+  query = "";
+  render();
+  rename(true);
+}
+function properties(id) {
+  const f = file(id);
+  if (!f) return warn("Select a file first.");
+  const data = info(f);
+  modal(
+    name(id) + " Properties",
+    `<div class="prop">${glyph(id)}<b>${esc(name(id))}</b></div><dl>${[
+      ["Type", data[2]],
+      ["Location", paths(f.p).map(name).join(" › ")],
+      ["Size", data[3] || "—"],
+      ["Modified", data[1]],
+      [
+        "Status",
+        f.p === "cloud" ? "Synced to school OneDrive" : "On this practice PC",
+      ],
+    ]
+      .map(([k, v]) => "<dt>" + k + "</dt><dd>" + esc(v) + "</dd>")
+      .join(
+        "",
+      )}</dl><button class="primary" onclick="dialog.close()">OK</button>`,
+  );
+}
+function preview(id) {
+  const f = file(id);
+  if (!f.name.endsWith(".txt")) return properties(id);
+  modal(
+    "Notepad · " + f.name,
+    `<textarea aria-label="Practice text" maxlength="1800" placeholder="Try typing a sentence here.">${esc(f.content || "")}</textarea><button class="primary" onclick="saveText(${id})">Save</button>`,
+  );
+  const text = $("dialog textarea");
+  text.focus();
+  text.onkeydown = (e) => {
+    if (e.ctrlKey && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      saveText(id);
+    }
+  };
+}
+function saveText(id) {
+  record();
+  file(id).content = $("dialog textarea").value;
+  save();
+  dialog.close();
+  success("Saved in " + name(r.loc));
+}
+function closePanels() {
+  $("#flyout").hidden = true;
+  menu.hidden = true;
+  $("#success").hidden = true;
+}
+function syncDesktop() {
+  const visible = !$("#office").hidden;
+  const task = (title) => $('#tasks [title="' + title + '"]');
+  task("File Explorer").classList.toggle("running", !win.hidden);
+  task("File Explorer").classList.toggle(
+    "minimised",
+    (win.hidden && win.dataset.closed !== "yes") || visible,
+  );
+  task("Word documents").classList.toggle("running", visible && phase() < 5);
+  task("Microsoft Edge").classList.toggle("running", visible && phase() >= 5);
+  if (!win.hidden) win.dataset.closed = "no";
+  $("#icons")
+    .querySelectorAll(".virtual")
+    .forEach((el) => el.remove());
+  for (const f of r.files.filter((f) => f.p === "desktop")) {
+    const b = document.createElement("button");
+    b.className = "virtual";
+    b.innerHTML = glyph(f.id) + esc(f.name);
+    b.title = f.name;
+    b.ondblclick = () =>
+      f.dir ? go(f.id) : lab ? preview(f.id) : properties(f.id);
+    b.onkeydown = (e) => {
+      if (e.key === "Enter") b.ondblclick();
+    };
+    if (f.dir) b.dataset.id = f.id;
+    $("#icons").append(b);
+  }
+}
+function closeExplorer() {
+  if (current()?.kind === "boot")
+    return correction("Keep Explorer running", current().tip);
+  win.hidden = true;
+  win.dataset.closed = "yes";
+  menu.hidden = true;
+  tabs = [{}];
+  activeTab = 0;
+  back = [];
+  forward = [];
+  sel = [];
+  query = "";
+  cursor = null;
+  render();
+  chime("down");
+}
+function resetWindows() {
+  for (const el of [win, $("#office")]) {
+    el.classList.remove("max");
+    el.removeAttribute("style");
+    delete el.dataset.snap;
+  }
+  win.dataset.closed =
+    current()?.kind === "boot" && r.step === 0 ? "yes" : "no";
+}
+function resizeWindow(el) {
+  if (el.dataset.snap) {
+    el.removeAttribute("style");
+    delete el.dataset.snap;
+  }
+  el.classList.toggle("max");
+  chime("tap");
+}
+function bindWindow(el, handle) {
+  handle.ondblclick = (e) => {
+    if (!e.target.closest("button")) resizeWindow(el);
+  };
+  handle.onpointerdown = (e) => {
+    if (
+      e.target.closest("button") ||
+      el.classList.contains("max") ||
+      e.button !== 0
+    )
+      return;
+    let x = e.clientX - el.offsetLeft,
+      y = e.clientY - el.offsetTop;
+    handle.setPointerCapture(e.pointerId);
+    handle.onpointermove = (a) => {
+      el.style.left =
+        Math.max(
+          0,
+          Math.min(a.clientX - x, desk.clientWidth - el.offsetWidth),
+        ) + "px";
+      el.style.top =
+        Math.max(
+          0,
+          Math.min(a.clientY - y, desk.clientHeight - el.offsetHeight - 50),
+        ) + "px";
+    };
+    handle.onlostpointercapture = () => (handle.onpointermove = null);
+    handle.onpointerup = (a) => {
+      const rect = desk.getBoundingClientRect();
+      if (a.clientY - rect.top < 6) resizeWindow(el);
+      else if (
+        desk.clientWidth >= 880 &&
+        (a.clientX - rect.left < 8 || rect.right - a.clientX < 8)
+      ) {
+        Object.assign(el.style, {
+          left: a.clientX - rect.left < 8 ? "0" : "50%",
+          top: "0",
+          width: "50%",
+          height: "calc(100% - 50px)",
+        });
+        el.dataset.snap = "1";
+        chime("tap");
+      }
+    };
+  };
+}
+function wordApp() {
+  closePanels();
+  if (phase() === 1) return openTemplate();
+  if ([2, 3, 4].includes(phase())) return drawAssignment();
+  const words = r.files.filter(
+    (f) => f.name.endsWith(".docx") && f.p !== "bin",
+  );
+  modal(
+    "Word · Recent",
+    words
+      .map((f) =>
+        button(
+          "dialog.close();go(" + f.id + ")",
+          img("winWord") + esc(f.name) + " · " + esc(name(f.p)),
+          "Open",
+          false,
+          "choice",
+        ),
+      )
+      .join("") || "No recent documents.",
+  );
+}
+function hideOffice() {
+  windowMotion($("#office"), true);
+  $("#office").hidden = true;
+  win.inert = false;
+  syncDesktop();
+}
+function officeControls() {
+  return (
+    '<div class="space"></div>' +
+    ["Minus", "Square", "X"]
+      .map((ic, i) =>
+        button(
+          i === 1 ? "resizeWindow($('#office'))" : "hideOffice()",
+          icon(ic, 14),
+          ["Minimise", "Maximise", "Close"][i],
+          false,
+          "control " + (i === 2 ? "exit" : ""),
+        ),
+      )
+      .join("")
+  );
+}
+function startMenu() {
+  menu.hidden = true;
+  const f = $("#flyout");
+  if (!f.hidden && f.className === "startPanel") return closePanels();
+  f.hidden = false;
+  f.className = "startPanel";
+  const apps = [
+    ["File Explorer", "explorer", "if(win.hidden)toggleWin();else go('home')"],
+    ["Microsoft Edge", "edge", "portal()"],
+    ["Word", "winWord", "wordApp()"],
+    ["This PC", "thispc", "go('pc')"],
+    ["Downloads", "down", "go('down')"],
+    ["Documents", "docs", "go('docs')"],
+    ["OneDrive", "onedrive", "go('cloud')"],
+    ["Pictures", "pics", "go('pics')"],
+    ["Recycle Bin", "bin", "go('bin')"],
+  ];
+  f.innerHTML = `<div class="searchBox">${icon("Search")}<input type="search" aria-label="Search this PC" placeholder="Search for apps and files"></div><div class="matches"></div><div class="account">${esc(state.avatar || "🦊")} &nbsp; ${esc(state.agent || "Student")}<span class="space"></span>School PC</div>`;
+  const input = $("#flyout input");
+  function results() {
+    const term = input.value.trim().toLowerCase();
+    const links = apps
+      .filter(([n]) => n.toLowerCase().includes(term))
+      .map(([n, p, fn]) => button("closePanels();" + fn, img(p) + n, n));
+    const files = r.files
+      .filter((v) => v.p !== "bin" && v.name.toLowerCase().includes(term))
+      .slice(0, 6)
+      .map((v) =>
+        button(
+          "closePanels();locate(" + v.id + ")",
+          glyph(v.id) + esc(v.name),
+          "Show in folder",
+        ),
+      )
+      .join("");
+    $(".matches").innerHTML =
+      "<b>" +
+      (term ? "Apps" : "Pinned") +
+      '</b><div class="pinned">' +
+      links.join("") +
+      "</div><b>" +
+      (term ? "Files" : "Recommended") +
+      '</b><div class="recent">' +
+      (files || "No matching files.") +
+      "</div>";
+  }
+  input.oninput = results;
+  results();
+  input.focus();
+  input.onkeydown = (e) => {
+    if (e.key === "Enter") $(".matches button")?.click();
+  };
+  chime("tap");
+}
+function locate(id) {
+  go(parent(id));
+  if (r.loc === parent(id)) {
+    choose(id, {});
+    $(at(id))?.scrollIntoView({ block: "nearest" });
+  }
+}
+function quickSettings(refresh = false) {
+  const f = $("#flyout");
+  if (!f.hidden && f.className === "quick" && refresh !== true)
+    return closePanels();
+  f.hidden = false;
+  f.className = "quick";
+  f.innerHTML = `<b>Quick settings</b><div class="rowflex">${icon("Wifi")} School Wi-Fi · Connected</div><label for="volume">Simulation volume</label><div class="rowflex">${icon("Volume2")}<input id="volume" type="range" value="${state.volume ?? 70}"></div><button onclick="toggleSound();quickSettings(true)">${state.muted ? "Enable" : "Mute"} sound</button>`;
+  $("#volume").oninput = (e) => {
+    state.volume = Number(e.target.value);
+    save();
+  };
+  $("#volume").onchange = () => chime("step");
+}
+function initDesktop() {
+  const f = $("#flyout");
+  new ResizeObserver(fitWindows).observe(desk);
+  document.addEventListener("pointerdown", (e) => {
+    if (
+      !f.hidden &&
+      !f.contains(e.target) &&
+      !e.target.closest("#tasks [title=Start],#tasks [title=Search],#tray")
+    )
+      f.hidden = true;
+  });
+  $("#tray").role = "button";
+  $("#tray").tabIndex = 0;
+  $("#tray").title = "Quick settings";
+  $("#tray").onclick = quickSettings;
+  $("#tray").onkeydown = (e) => {
+    if (["Enter", " "].includes(e.key)) {
+      e.preventDefault();
+      quickSettings();
+    }
+  };
+  desk.addEventListener("contextmenu", (e) => {
+    if (e.target.closest("#win,#office,#taskbar,#menu,#flyout,input")) return;
+    e.preventDefault();
+    const btn = e.target.closest("#icons button");
+    if (btn)
+      return popup(e.clientX, e.clientY, [
+        [
+          "openDesktopIcon(" + [...$("#icons").children].indexOf(btn) + ")",
+          "FolderOpen",
+          "Open",
+        ],
+      ]);
+    popup(e.clientX, e.clientY, [
+      ["go('desktop')", "Monitor", "Open Desktop"],
+      ["syncDesktop()", "RotateCw", "Refresh"],
+      ["pasteInto('desktop')", "ClipboardPaste", "Paste", "", !clip],
+      ["shop()", "Image", "Personalise"],
+    ]);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !demo && !dialog.open) f.hidden = true;
+  });
+}
+function openDesktopIcon(i) {
+  $("#icons").children[i]?.ondblclick();
+}
+function toggleCoach() {
+  const expanded = document.body.classList.toggle("details");
+  $("#expandCoach").innerHTML = icon(
+    expanded ? "PanelRightClose" : "PanelRightOpen",
+  );
+  resetWindows();
+  animateIn($("aside"));
+}
+// Animate a non-interactive frame instead of scaling live click targets.
+function windowMotion(el, closing = false) {
+  if (!motion() || demo || el.hidden) return;
+  const frame = document.createElement("div");
+  frame.className = "windowMotion";
+  Object.assign(frame.style, {
+    top: el.offsetTop + "px",
+    left: el.offsetLeft + "px",
+    width: el.offsetWidth + "px",
+    height: el.offsetHeight + "px",
+  });
+  desk.append(frame);
+  const dx = desk.clientWidth / 2 - el.offsetLeft - el.offsetWidth / 2;
+  const dy = desk.clientHeight - el.offsetTop - el.offsetHeight / 2 - 32;
+  const frames = [
+    { transform: "none", opacity: 0.7 },
+    {
+      transform: "translate(" + dx + "px," + dy + "px) scale(.05)",
+      opacity: 0.05,
+    },
+  ];
+  frame.animate(closing ? frames : frames.reverse(), {
+    duration: 185,
+    easing: "ease-in-out",
+  }).onfinish = () => frame.remove();
+}
+function fitWindows() {
+  if ($("main").hidden) return;
+  for (const el of [win, $("#office")]) {
+    if (el.hidden || el.classList.contains("max")) continue;
+    const x = Math.max(0, desk.clientWidth - el.offsetWidth),
+      y = Math.max(0, desk.clientHeight - 50 - el.offsetHeight);
+    if (el.offsetLeft > x) el.style.left = x + "px";
+    if (el.offsetTop > y) el.style.top = y + "px";
+  }
 }
 </script>
   <script>const $ = (s) => document.querySelector(s),
@@ -3159,15 +4692,6 @@ const folder = (p, n) =>
     (f) => f.dir && f.p === p && f.name.toLowerCase() === n.toLowerCase(),
   )?.id;
 const moved = (i, p) => !!p && file(i)?.p === p;
-const sessions = [
-  ["Digital disaster", "FolderPlus", "Set up your school workspace."],
-  [
-    "Glitch strikes back",
-    "MousePointerClick",
-    "Choose a method and fix mistakes.",
-  ],
-  ["The final rescue", "Download", "Sort real school scenarios."],
-];
 const at = (id) => '.files [data-id="' + id + '"]';
 const side = (id) => 'nav [data-id="' + id + '"]';
 const findFolder = (p, n) => folder(resolve(p), n);
@@ -3310,10 +4834,56 @@ const finalSort = {
   focus: () => at(finalSort.missing()[0]),
   ok: () => !finalSort.missing().length,
 };
+const bootSteps = [
+  [
+    "Open File Explorer",
+    "Click the yellow folder on the taskbar to open <b>File Explorer</b>.",
+    "The taskbar is the strip at the bottom. Click once, or search for File Explorer in Start.",
+    "#tasks [title='File Explorer']",
+  ],
+  [
+    "Minimise the window",
+    "Keep File Explorer running but hide its window.",
+    "Choose the minus sign at the top right. Closing with × ends the window instead.",
+    "#win [title=Minimise]",
+  ],
+  [
+    "Bring it back",
+    "Restore <b>File Explorer</b> from the taskbar.",
+    "Click its yellow folder again. The line under the icon means the app is still open.",
+    "#tasks [title='File Explorer']",
+  ],
+].map(([title, body, tip, focus], index) => ({
+  title,
+  body,
+  tip,
+  focus,
+  kind: "boot",
+  index,
+  method: "Window controls",
+  where: () => r.loc,
+  ok: () => r.boot > index,
+}));
+// Earlier players who already used Explorer keep their completed steps and rewards.
+if (!state.pathVersion) {
+  if (state.runs[0] && (state.runs[0].step || state.earned.includes("0-0"))) {
+    state.runs[0].step += bootSteps.length;
+    state.runs[0].boot = bootSteps.length;
+    state.earned = state.earned.map((id) =>
+      id.startsWith("0-")
+        ? "0-" + (Number(id.slice(2)) + bootSteps.length)
+        : id,
+    );
+    state.earned.push(...bootSteps.map((_, i) => "0-" + i));
+  }
+  state.pathVersion = 1;
+  save();
+}
 const levels = [
   [
     "First folders",
     [
+      ...bootSteps,
       visit("docs", "Documents"),
       make("docs", "Documents", "Year 7"),
       make(school, "Documents → Year 7", "Science"),
@@ -3458,19 +5028,31 @@ const levels = [
   ],
 ];
 function current() {
-  return levels[state.m][1][r.step];
+  return lab ? undefined : levels[state.m][1][r.step];
 }
 function complete(i) {
   return levels[i][1].every((_, j) => state.earned.includes(i + "-" + j));
 }
 const total = () => levels.filter((_, i) => complete(i)).length;
-function start(m, reset = false) {
-  state.m = m;
-  if (reset || !state.runs[m]) {
-    const files = sample.map((name, id) => ({ name, id, p: "down" }));
-    state.runs[m] = { files, loc: "down", next: 11, step: 0 };
+function start(m, reset = false, free = false) {
+  if (!$("#map").hidden) mapY = window.scrollY;
+  lab = free;
+  document.body.classList.toggle("inLab", lab);
+  document.body.classList.add("playing");
+  if (!lab) state.m = m;
+  if (lab) r = state.lab;
+  else {
+    if (reset || !state.runs[m]) {
+      const files = sample.map((name, id) => ({ name, id, p: "down" }));
+      state.runs[m] = {
+        files,
+        loc: m === 0 ? "home" : "down",
+        next: 11,
+        step: 0,
+      };
+    }
+    r = state.runs[m];
   }
-  r = state.runs[m];
   tabs = [{}];
   activeTab = 0;
   cursor = rangeStart = null;
@@ -3487,13 +5069,16 @@ function start(m, reset = false) {
   dialog.close();
   $("#map").hidden = true;
   $("main").hidden = false;
-  win.hidden = false;
-  win.classList.remove("max");
-  win.style.left = win.style.top = "";
+  closePanels();
+  win.hidden = current()?.kind === "boot" && current().index !== 1;
+  resetWindows();
+  $("aside").scrollTop = 0;
+  chime("open");
   clearCue();
   lesson();
   render();
   window.scrollTo(0, 0);
+  animateIn($("main"));
   if (current()?.ok()) advance();
 }
 function lesson() {
@@ -3502,6 +5087,8 @@ function lesson() {
   const [title, steps] = levels[state.m],
     s = current();
   score();
+  if (lab) return labLesson();
+  $("footer .reset").textContent = "Restart level";
   $("#lesson").innerHTML =
     `<div id="hero"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzAgMTMwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icCIgeDI9Ii4zIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2I3YTRmZiIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM4OTY0ZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0YTI2Y2IiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InciIGN4PSIuMzgiIGN5PSIuMjQiIHI9Ii43OCI+PHN0b3Agc3RvcC1jb2xvcj0id2hpdGUiLz48c3RvcCBvZmZzZXQ9Ii42NSIgc3RvcC1jb2xvcj0iI2Y2ZjZmZiIvPjxzdG9wIG9mZnNldD0iLjg4IiBzdG9wLWNvbG9yPSIjZGJkY2ZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYWJhM2ViIi8+PC9yYWRpYWxHcmFkaWVudD4KPC9kZWZzPgo8ZWxsaXBzZSBjeD0iNjQiIGN5PSIxMTgiIHJ4PSIyOCIgcnk9IjQiIGZpbGw9IiM2ODQ4ZDQiIG9wYWNpdHk9Ii4xNyIvPgo8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtOCA2NSA2NSkiPgo8cGF0aCBkPSJNNjUgMzZWMTgiIHN0cm9rZT0iIzY2NDRkNCIgc3Ryb2tlLXdpZHRoPSI1Ii8+PGNpcmNsZSBjeD0iNjUiIGN5PSIxNSIgcj0iNyIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB4PSIxMyIgeT0iNDMiIHdpZHRoPSIxMDMiIGhlaWdodD0iMzIiIHJ4PSIxNCIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB4PSI0MSIgeT0iNzEiIHdpZHRoPSI0NyIgaGVpZ2h0PSI0MSIgcng9IjIwIiBmaWxsPSJ1cmwoI3cpIi8+CjxwYXRoIGQ9Ik01NiA5MWw4IDYgMTAtOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNzY1MWVkIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cmVjdCB4PSIyMiIgeT0iMjYiIHdpZHRoPSI4NSIgaGVpZ2h0PSI1NyIgcng9IjI2IiBmaWxsPSJ1cmwoI3cpIi8+CjxyZWN0IHg9IjMxIiB5PSIzNSIgd2lkdGg9IjY3IiBoZWlnaHQ9IjM5IiByeD0iMTgiIGZpbGw9IiMyMTFlNGIiLz4KPHBhdGggZD0iTTQ4IDQ5djhtMzItOHY4bS0yMSAzcTUgNyAxMSAwIiBzdHJva2U9IiM2ZGZhZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CjxlbGxpcHNlIGN4PSIzMiIgY3k9IjkyIiByeD0iOCIgcnk9IjE0IiB0cmFuc2Zvcm09InJvdGF0ZSgzMiAzMiA5MikiIGZpbGw9InVybCgjdykiLz48ZWxsaXBzZSBjeD0iMTAxIiBjeT0iODciIHJ4PSI5IiByeT0iMTUiIHRyYW5zZm9ybT0icm90YXRlKDUwIDEwMSA4NykiIGZpbGw9InVybCgjdykiLz48L2c+CjxwYXRoIGZpbGw9IiNmZmJhMjciIGQ9Ik0xNyAxM3ExIDEwIDEwIDExLTkgMi0xMCAxMS0yLTktMTAtMTEgOC0xIDEwLTExTTExMiA4M3EyIDggOCA5LTYgMS04IDktMi04LTgtOSA2LTEgOC05Ii8+CjxwYXRoIGZpbGw9IiM4NTU1ZmYiIGQ9Ik0xMDkgNXExIDExIDEwIDEyLTkgMS0xMCAxMi0yLTExLTExLTEyIDktMSAxMS0xMiIvPgo8L3N2Zz4K" alt=""><div><label>Level ${state.m + 1} of 9</label><h1>${title}</h1></div></div><div class="between">Step ${Math.min(r.step + 1, steps.length)} of ${steps.length}<span class="points">${icon("Zap", 15)} 50 XP</span></div><div id="progress">${steps.map((_, i) => '<i class="' + (i <= r.step ? "on" : "") + '"></i>').join("")}</div><h2>${s?.title || "Level complete!"}</h2><p>${s?.body || "Head back to the map to pick your next level."}</p>${s ? '<div class="tip">' + icon("Lightbulb", 20) + " " + "Try this · " + s.method + "<p>" + s.tip + "</p></div>" : ""}`;
   if (s) {
@@ -3519,21 +5106,25 @@ function lesson() {
         ? `<div class="health"><b>System restored</b> <span id="integrity">${percent}%</span><progress max="100" value="${percent}"></progress></div>`
         : "",
     );
-    const jab = r.step === 1 || (isBoss && phase() === 6);
+    const jab = r.step === (state.m === 0 ? 4 : 1) || (isBoss && phase() === 6);
     const line =
-      r.step === 0
-        ? message[0]
-        : isBoss && r.step === 1
-          ? "I buried your assignment under ten downloads. Good luck!"
-          : jab
-            ? message[1]
-            : s.kind === "sort"
-              ? "The assignment is locked. Sort the ten files to break Glitch’s lock."
-              : s.kind === "assignment" && s.phase === 0
-                ? isBoss
-                  ? "The portal is open! We need a report before Glitch can shut it down."
-                  : "Draft recovered! Practise protecting a new file before Glitch strikes again."
-                : "";
+      s.kind === "boot"
+        ? r.step === 0
+          ? "Welcome to the practice desktop! Nothing here changes your real computer."
+          : ""
+        : r.step === (state.m === 0 ? 3 : 0)
+          ? message[0]
+          : isBoss && r.step === 1
+            ? "I buried your assignment under ten downloads. Good luck!"
+            : jab
+              ? message[1]
+              : s.kind === "sort"
+                ? "The assignment is locked. Sort the ten files to break Glitch’s lock."
+                : s.kind === "assignment" && s.phase === 0
+                  ? isBoss
+                    ? "The portal is open! We need a report before Glitch can shut it down."
+                    : "Draft recovered! Practise protecting a new file before Glitch strikes again."
+                  : "";
     if (line)
       $("#lesson .between").insertAdjacentHTML(
         "beforebegin",
@@ -3565,19 +5156,19 @@ function advance() {
   clearCue();
   lesson();
   render();
-  tone(true);
   if (!current()) {
-    const end = total() === 9,
-      next = state.m + 1;
+    chime(state.m === 8 ? "boss" : "level");
+    const end = total() === 9;
     modal(
       state.m === 8 ? "Glitch defeated!" : "Level complete!",
-      `<div class="won">${byteArt}</div>${state.m === 8 ? '<div class="health complete"><b>System restored</b> <span>100%</span><progress max="100" value="100"></progress></div>' : ""}<p><b>${victory[state.m]}</b></p><p>${gained ? coin + " +" + (gained / 5 + 25) + " coins · " : ""} ${total()} of 9 levels finished.</p><br><p><b>Extra challenge</b> · ${extras[state.m]}</p><button class="primary" onclick="${end ? "certificate()" : next % 3 === 0 ? "missions()" : "start(" + next + ")"}">${end ? "Get certificate" : next % 3 === 0 ? "Back to level map" : "Next level"}</button>`,
+      `<div class="won">${byteArt}</div>${state.m === 8 ? '<div class="health complete"><b>System restored</b> <span>100%</span><progress max="100" value="100"></progress></div>' : ""}<p><b>${victory[state.m]}</b></p><p>${gained ? "+" + gained + " XP · " + coin + " +" + (gained / 5 + 25) + " coins · " : ""} ${total()} of 9 levels finished.</p><br><p><b>Extra challenge</b> · ${extras[state.m]}</p><button class="primary" onclick="${end ? "certificate()" : "missions(true)"}">${end ? "Get certificate" : "Back to mission map →"}</button>`,
     );
     celebration();
   } else {
+    success(gained ? "Correct!  +" + gained + " XP" : "Correct!");
     $("aside").scrollTop = 0;
     $("#feedback").textContent = gained
-      ? "Byte · +" + gained + " XP · +" + gained / 5 + " coins!"
+      ? "✓ " + s.title + "  ·  +" + gained + " XP  ·  +" + gained / 5 + " coins"
       : "Correct. Keep going!";
   }
 }
@@ -3592,38 +5183,21 @@ const extras = [
   "Try finding the photo by its file extension.",
   "Teach a partner how to move a batch of files.",
 ];
-let audio;
-function tone(good) {
-  if (state.muted) return;
-  try {
-    audio ??= new AudioContext();
-    audio.resume();
-    const t = audio.currentTime;
-    (good ? [523, 784] : [370, 294]).forEach((f, i) => {
-      let o = audio.createOscillator(),
-        g = audio.createGain(),
-        a = t + i * 0.12;
-      o.frequency.value = f;
-      g.gain.setValueAtTime(0.001, a);
-      g.gain.exponentialRampToValueAtTime(0.07, a + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.001, a + 0.18);
-      o.connect(g).connect(audio.destination);
-      o.start(a);
-      o.stop(a + 0.2);
-    });
-  } catch {}
-}
 function score() {
   applyGear();
   $("#score").innerHTML = icon("Zap") + state.earned.length * 50 + " XP";
-  $("#sound").innerHTML = icon("Volume2") + (state.muted ? "Off" : "On");
+  $("#sound").innerHTML =
+    icon(state.muted ? "VolumeX" : "Volume2") + (state.muted ? "Off" : "On");
   $("#sound").title = state.muted ? "Enable sound" : "Mute sound";
 }
 function toggleSound() {
   state.muted = !state.muted;
   save();
   score();
-  tone(true);
+  if (state.muted) {
+    audio?.close();
+    audio = null;
+  } else tone(true);
 }
 function clearCue() {
   $("#cue").hidden = true;
@@ -3648,7 +5222,19 @@ function destination(s) {
   if (s.kind === "move" || s.kind === "copy") return resolve(s.dest);
 }
 function point(s) {
+  if (s?.kind === "boot") {
+    $(s.focus)?.classList.add("glow");
+    return;
+  }
   if (s?.kind === "assignment") {
+    if ($("#office").hidden && phase() > 1) {
+      $(
+        phase() < 5
+          ? "#tasks [title='Word documents']"
+          : "#tasks [title='Microsoft Edge']",
+      ).classList.add("glow");
+      return;
+    }
     const focus = $("#savePrompt")
       ? "#saveName"
       : $("#office .picker")
@@ -3666,7 +5252,7 @@ function point(s) {
   const where = to ?? resolve(s.where);
   const route = paths(where);
   let selector = resolve(s.focus);
-  if (win.hidden) selector = "#tasks .running";
+  if (win.hidden) selector = "#tasks [title='File Explorer']";
   else if (s.kind !== "download" && where !== r.loc) {
     selector = route.includes(r.loc)
       ? at(route[route.indexOf(r.loc) + 1])
@@ -3682,6 +5268,7 @@ function correction(title, msg, wrong = true) {
   clearCue();
   menu.hidden = true;
   if (wrong) tone(false);
+  else chime("tap");
   const cue = $("#cue");
   cue.className = wrong ? "wrong" : "";
   cue.innerHTML =
@@ -3696,6 +5283,7 @@ function correction(title, msg, wrong = true) {
     icon("ArrowRight", 15) +
     "</button>";
   cue.hidden = false;
+  if (wrong) animateIn(cue, "shake");
   point(s);
 }
 function hint() {
@@ -3822,6 +5410,7 @@ function modal(title, html) {
     esc(title) +
     "</h2>" +
     html;
+  dialog.classList.remove("edgeDialog");
   if (demo) dialog.show();
   else dialog.showModal();
 }
@@ -3911,46 +5500,6 @@ function quiz(i = 0) {
   );
 }
 
-function missions() {
-  document.body.classList.remove("boss");
-  $("#awardPage").hidden = true;
-  $("#awardPage").replaceChildren();
-  dialog.close();
-  clearCue();
-  $("main").hidden = true;
-  $("#map").hidden = false;
-  score();
-  const finished = total() === 9;
-  const next = !complete(state.m)
-    ? state.m
-    : levels.findIndex((_, i) => !complete(i));
-  $("#map").innerHTML = `<section class="banner">
- <div class="intro"><label>Ctrl Academy &nbsp; / &nbsp; Year 7 mission</label>
- <h1>Operation <em>File Rescue</em></h1>
- <p>${finished ? "You defeated Glitch and rescued the school’s files. Collect your certificate or replay a level." : "Glitch has scrambled the school computer! Team up with Byte to recover files and submit your assignment before Glitch takes over."}</p>
- <button class="primary" onclick="${finished ? "certificate()" : "openLevel(" + next + ")"}">${finished ? "Get my certificate" : state.runs[next] ? "Continue level " + (next + 1) : "Start level " + (next + 1)} ${icon("ArrowRight")}</button></div>
- <div class="scene">${byteArt}<div class="loot"></div>${glitchArt}<span class="tag left">Byte</span><span class="tag right">Glitch</span></div></section>
- <section class="trail"><div class="trailhead"><h2>Mission map</h2><button class="identity" onclick="locker()">${state.avatar || "🦊"} ${state.agent ? esc(state.agent) : "Create agent"}</button><span>${total()} / 9 levels complete</span><progress value="${total()}" max="9"></progress></div>
- <div class="chapters">${sessions
-   .map(
-     (
-       [title, i, d],
-       j,
-     ) => `<article><div class="chapter"><span>${icon(i, 25)}</span><div><label>Lesson ${j + 1} · 15–20 min</label><h3>${title}</h3></div></div>
- ${levels
-   .map(([t, steps], k) => {
-     if (Math.floor(k / 3) !== j) return "";
-     const done = complete(k),
-       active = k === next;
-     return `<button class="node ${k === 8 ? "bossNode" : ""} ${active ? "active" : ""} ${done ? "done" : ""}" onclick="openLevel(${k})"><b>${done ? icon("Check", 16) : k === 8 ? glitchArt : k + 1}</b>${t}<small>${done ? "Replay" : state.runs[k]?.step ? state.runs[k].step + "/" + steps.length : active ? "Start" : steps.length + " steps"}</small>${icon("ChevronRight", 16)}</button>`;
-   })
-   .join("")}</article>`,
-   )
-   .join("")}</div>
- <div class="reward">${icon("Trophy", 30, "#b16a09")}<div><h3>Rescue agent certificate</h3><span>${finished ? "You did it! Add your name and print your certificate." : "Finish all 9 levels to unlock your personalised certificate."}</span></div><button onclick="certificate()" ${finished ? "" : "disabled"}>${icon(finished ? "Trophy" : "Lock", 16)} ${finished ? "Claim certificate" : "Locked"}</button></div>
- <div class="practiceRow"><button class="bonus" onclick="quiz()">${icon("Lightbulb")} Bonus practice · Which method? ${icon("ArrowRight", 16)}</button><button class="traps" onclick="trap()">${glitchArt} Glitch traps · Earn bonus coins</button></div><p class="note">Progress saves in this browser. Return on the same device and browser profile to continue.</p></section>`;
-  window.scrollTo(0, 0);
-}
 function certificate() {
   if (total() !== 9) return;
   modal(
@@ -3964,6 +5513,7 @@ function certificate() {
     dialog.close();
     $("#awardPage").innerHTML =
       `<section class="paper"><label>Ctrl Academy · Year 7 · Rescue Champion</label>${icon("Trophy", 60, "#b77c1e")}<h1>Certificate of completion</h1><p>Awarded to</p><h2>${esc(n)}</h2><p>for completing all nine levels of <b>Operation File Rescue</b> at Ctrl Academy.</p><p>Folder organisation · File recovery · Assignment submission</p><strong>${new Date().toLocaleDateString("en-GB", { dateStyle: "long" })} &nbsp; • &nbsp; ${state.earned.length * 50} XP</strong></section><button onclick="closeAward()">Back to map</button><button onclick="closeAward();certificate()">Edit name</button><button class="primary" onclick="window.print()">Print / Save PDF</button>`;
+    chime("treasure");
     $("#awardPage").hidden = false;
     $("#map").hidden = true;
     $("main").hidden = true;
@@ -3978,7 +5528,7 @@ function closeAward() {
 function help() {
   modal(
     "Operation File Rescue",
-    "<p>Byte needs help defeating Glitch. Pick a level on the map. All files, uploads and submissions are simulated. Each starts with fresh practice files. Read the goal, try the suggested method or choose another. Correct actions automatically take you to the next step. Earn 50 XP and 10 coins per new step. Visit the shop for cosmetic rewards.</p><br><p>Double-click folders to open them. Right-click for options. If you get stuck, use Show hint for a clue or Show me to watch a demonstration. Then try it yourself. You can mute sounds in the top bar.</p><br><p>Finish all nine levels for your certificate. There is no timer or penalty for retries.</p>",
+    "<p>Byte needs help defeating Glitch. Choose the glowing mission on the map. Each lesson has three missions, a reward chest and a bonus activity. In Open lab you can experiment with your own persistent practice files. All files, uploads and submissions are simulated. Each mission starts with its own practice files. Read the goal, try the suggested method or choose another. Correct actions automatically take you to the next step. Earn 50 XP and 10 coins per new step. Visit the shop for cosmetic rewards.</p><br><p>Double-click folders to open them. Right-click for options. If you get stuck, use Show hint for a clue or Show me to watch a demonstration. Then try it yourself. You can mute sounds in the top bar.</p><br><p>Finish all nine levels for your certificate. There is no timer or penalty for retries.</p>",
   );
 }
 
@@ -3986,8 +5536,9 @@ function help() {
 // Clicking a keycap calls the simulator action only, never a native key event.
 function virtualShortcut() {
   if ($("main").hidden || demo) return null;
-  if (current()?.kind === "new" && !win.hidden)
+  if ((lab || current()?.kind === "new") && !win.hidden)
     return ["New folder", ["Ctrl", "Shift", "N"], createFolder];
+  if ($("#office").hidden) return null;
   if (phase() === 2 && !$("#savePrompt"))
     return ["Save As", ["Ctrl", "Shift", "S"], saveDialog];
   if (phase() === 3) return ["Save", ["Ctrl", "S"], saveReport];
@@ -4058,6 +5609,11 @@ function shortcuts() {
   );
 }
 function restart() {
+  if (lab)
+    return modal(
+      "Reset the practice lab?",
+      '<p>Only your lab files will be replaced. Mission progress and rewards stay safe.</p><button class="primary" onclick="startLab(true)">Reset lab</button>',
+    );
   modal(
     "Restart level?",
     '<p>This resets this level’s files and steps. You keep your XP.</p><button class="primary" onclick="start(state.m,true)">Restart level</button>',
@@ -4082,8 +5638,18 @@ const idOf = (el) =>
   /^\d+$/.test(el.dataset.id) ? +el.dataset.id : el.dataset.id;
 function go(id, history = true) {
   clearCue();
+  if (win.hidden && current()?.kind === "boot") {
+    toggleWin();
+    return;
+  }
   win.hidden = false;
   menu.hidden = true;
+  closePanels();
+  if (!$("#office").hidden) hideOffice();
+  if (current()?.kind === "boot") return hint();
+  if (id === 91 && [2, 3, 4].includes(phase())) return drawAssignment();
+  if (id === 92 && phase() === 5) return properties(id);
+  if (id === 90 && phase() >= 2 && phase() <= 4) return drawAssignment();
   if (id === 90 && phase() === 1) return openTemplate();
   if (typeof id === "number" && !file(id)?.dir && current()) {
     const s = current();
@@ -4092,6 +5658,7 @@ function go(id, history = true) {
       s.kind === "rename" ? "Right-click the file and choose Rename." : s.tip,
     );
   }
+  if (lab && file(id) && !file(id).dir) return preview(id);
   if (typeof id === "number" && !file(id)?.dir)
     return modal(
       name(id),
@@ -4123,6 +5690,7 @@ function go(id, history = true) {
   if (demo) return;
   const s = current();
   if (s?.ok()) return report();
+  chime("tap");
   if (phase() === 1 && id !== "down")
     return correction(
       "Find your template",
@@ -4177,7 +5745,7 @@ function render() {
   const loc = r.loc,
     l = esc(name(loc));
   const tool = (fn, i, t, d = false, c) => button(fn, icon(i, 17, c), t, d);
-  win.innerHTML = `<div class="caption">${tabStrip()}${tool("switchTab(tabs.length)", "Plus", "New tab")}<div class="space"></div>${["Minus", "Square", "X"].map((i, j) => button(j === 1 ? "maximize()" : "toggleWin()", icon(i, 14), ["Minimise", "Maximise", "Close"][j], false, "control " + (j === 2 ? "exit" : ""))).join("")}</div>
+  win.innerHTML = `<div class="caption">${tabStrip()}${tool("switchTab(tabs.length)", "Plus", "New tab")}<div class="space"></div>${["Minus", "Square", "X"].map((i, j) => button(j === 1 ? "maximize()" : j === 2 ? "closeExplorer()" : "toggleWin()", icon(i, 14), ["Minimise", "Maximise", "Close"][j], false, "control " + (j === 2 ? "exit" : ""))).join("")}</div>
  <div class="address">${tool("travel(back,forward)", "ArrowLeft", "Back", !back.length)}${tool("travel(forward,back)", "ArrowRight", "Forward", !forward.length)}${tool("go(" + JSON.stringify(parent(loc)).replaceAll('"', "'") + ")", "ArrowUp", "Up", loc === "pc")}${tool("render()", "RotateCw", "Refresh")}
  <div class="crumb" title="Edit folder path" onclick="if(!event.target.closest('button,input'))editPath()">${icon("Laptop", 18)}${paths(
    loc,
@@ -4198,33 +5766,14 @@ function render() {
    .map((id) => (["desktop", "pc"].includes(id) ? "<hr>" : "") + treeItem(id))
    .join("")}</nav><div class="files"></div></div><div class="status"></div>`;
   rows();
-  $(".caption").ondblclick = (e) => {
-    if (!e.target.closest("button")) maximize();
-  };
+  bindWindow(win, $(".caption"));
   if (!demo && cursor !== null && !$(at(cursor))) cursor = null;
   $(".tabs .front")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   if (!demo && cursor !== null) highlight(cursor);
-
-  $(".caption").onpointerdown = (e) => {
-    if (e.target.closest("button") || win.classList.contains("max")) return;
-    let x = e.clientX - win.offsetLeft,
-      y = e.clientY - win.offsetTop;
-    document.onpointermove = (a) => {
-      win.style.left =
-        Math.max(
-          0,
-          Math.min(a.clientX - x, desk.clientWidth - win.offsetWidth),
-        ) + "px";
-      win.style.top =
-        Math.max(
-          0,
-          Math.min(a.clientY - y, desk.clientHeight - win.offsetHeight - 50),
-        ) + "px";
-    };
-    document.onpointerup = () => (document.onpointermove = null);
-  };
+  syncDesktop();
 }
 function info(f) {
+  if (places[f.id]) return [name(f.id), "", "System folder", ""];
   return [
     f.name,
     new Date(2026, 2, 18 - (f.id % 14)).toLocaleDateString("en-GB") + "  09:15",
@@ -4292,12 +5841,28 @@ function rows() {
     button("grid=true;rows()", icon("LayoutGrid", 16), "Icons");
 }
 function maximize() {
-  win.style.left = win.style.top = "";
-  win.classList.toggle("max");
+  resizeWindow(win);
 }
 function toggleWin() {
-  win.hidden = !win.hidden;
+  closePanels();
+  if (!$("#office").hidden) {
+    hideOffice();
+    win.hidden = false;
+  } else {
+    if (!win.hidden) windowMotion(win, true);
+    win.hidden = !win.hidden;
+    if (!win.hidden) {
+      fitWindows();
+      windowMotion(win);
+    }
+  }
   menu.hidden = true;
+  syncDesktop();
+  const s = current();
+  if (s?.kind === "boot" && win.hidden === (s.index === 1)) {
+    r.boot = s.index + 1;
+    if (!demo) advance();
+  } else chime(win.hidden ? "down" : "up");
 }
 function choose(id, e) {
   if (!demo && !e.keyboard) {
@@ -4376,6 +5941,7 @@ function popup(x, y, items) {
       )
       .join("");
   menu.hidden = false;
+  chime("tap");
   let rect = desk.getBoundingClientRect();
   menu.style.left =
     Math.max(0, Math.min(x - rect.left, desk.clientWidth - menu.offsetWidth)) +
@@ -4390,13 +5956,17 @@ function anchor(el, items) {
 }
 const newItem = ["createFolder()", "FolderPlus", "Folder"];
 function newMenu(el) {
-  anchor(el, [newItem]);
+  anchor(
+    el,
+    lab ? [newItem, ["newText()", "FileText", "Text Document"]] : [newItem],
+  );
 }
 function more(el) {
   anchor(el, [
     ["historyChange(undo,redo)", "Undo2", "Undo", "Ctrl+Z", !undo.length],
     ["historyChange(redo,undo)", "RotateCw", "Redo", "Ctrl+Y", !redo.length],
     ["allFiles()", "List", "Select all", "Ctrl+A"],
+    ["properties(sel[0])", "Info", "Properties", "Alt+Enter", sel.length !== 1],
   ]);
 }
 function viewMenu(el) {
@@ -4445,6 +6015,7 @@ win.oncontextmenu = (e) => {
       ["copy(false)", "Copy", "Copy", "Ctrl+C"],
       ["rename()", "TextCursorInput", "Rename", "F2", sel.length !== 1],
       ["removeFiles()", "Trash2", "Delete", "Del"],
+      ["properties(sel[0])", "Info", "Properties", "Alt+Enter"],
       ...(r.loc === "bin" ? [["restore()", "Undo2", "Restore"]] : []),
     ]);
   } else
@@ -4496,6 +6067,7 @@ function createFolder() {
   if (!writable(r.loc))
     return warn("Open a location such as Downloads or Documents first.");
   query = "";
+  while ([90, 91, 92].includes(r.next)) r.next++;
   let id = r.next++,
     n = "New folder";
   while (folder(r.loc, n)) n += " (2)";
@@ -4522,7 +6094,7 @@ function rename(fresh = false) {
     if (done) return;
     done = true;
     let n = input.value.trim();
-    if (fresh) r.files.shift();
+    if (fresh) r.files = r.files.filter((a) => a.id !== f.id);
     if (!cancel) {
       if (!n || /[\\/:*?"<>|]/.test(n) || n.endsWith("."))
         warn("Choose a valid Windows filename.");
@@ -4572,6 +6144,7 @@ function copy(cut, key = false) {
     sel.length +
     " selected. Open the destination and paste.";
   clip = { cut, ids: [...sel], key };
+  chime("tap");
   render();
 }
 function pasteInto(p) {
@@ -4615,6 +6188,14 @@ function transfer(ids, p, cut, key = false) {
     } else duplicate(f, p, n);
   }
   report();
+  if (lab) success((cut ? "Moved" : "Copied") + " to " + name(p), true);
+  else if (current() && !current().ok())
+    success(
+      current().kind === "sort"
+        ? 10 - finalSort.missing().length + " / 10 sorted"
+        : "File organised!",
+      true,
+    );
   if (cut) clip = null;
   if (!demo) cursor = null;
   sel = [];
@@ -4646,9 +6227,9 @@ function target(e) {
 }
 desk.ondragover = (e) => {
   let el = target(e);
-  if (el) {
+  if (el || e.target === desk || e.target === $("#icons")) {
     e.preventDefault();
-    el.classList.add("over");
+    el?.classList.add("over");
   }
 };
 desk.ondragleave = (e) => e.target.closest(".over")?.classList.remove("over");
@@ -4656,8 +6237,11 @@ desk.ondrop = (e) => {
   e.preventDefault();
   let el = target(e);
   el?.classList.remove("over");
-  if (el && sel.length && e.dataTransfer.getData("text/plain") === "virtual")
-    transfer(sel, idOf(el), !e.ctrlKey);
+  if (sel.length && e.dataTransfer.getData("text/plain") === "virtual") {
+    if (el) transfer(sel, idOf(el), !e.ctrlKey);
+    else if (e.target === desk || e.target === $("#icons"))
+      transfer(sel, "desktop", !e.ctrlKey);
+  }
 };
 // The active tab uses the same Explorer state as toolbar and mouse actions.
 let tabs = [],
@@ -4703,7 +6287,7 @@ function switchTab(i, loc = "home") {
   render();
 }
 function closeTab(i) {
-  if (tabs.length === 1) return toggleWin();
+  if (tabs.length === 1) return closeExplorer();
   if (i === activeTab) switchTab(i ? i - 1 : 1);
   tabs.splice(i, 1);
   if (activeTab > i) activeTab--;
@@ -4861,6 +6445,7 @@ function keyboardAction(e) {
   const k = e.key.toLowerCase();
   if (e.altKey)
     return {
+      enter: () => properties(cursor ?? sel[0]),
       arrowleft: () => travel(back, forward),
       arrowright: () => travel(forward, back),
       arrowup: () => go(parent(r.loc)),
@@ -4926,11 +6511,20 @@ document.onkeydown = (e) => {
     return;
   }
   if ($("main").hidden || dialog.open) return;
+  if (!$("#flyout").hidden) {
+    if (e.key === "Escape") closePanels();
+    return;
+  }
+  if (
+    e.target.closest("#tasks, #icons, header, footer, #cue, #tray") &&
+    ["Enter", " "].includes(e.key)
+  )
+    return;
   if (!$("#office").hidden) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
       e.preventDefault();
       if ($("#savePrompt")) saveCopy();
-      else if (e.shiftKey) saveDialog();
+      else if (e.shiftKey && phase() < 5) saveDialog();
       else if (phase() < 5) saveReport();
     }
     if (e.key === "Escape" && $(".picker")) drawAssignment();
@@ -4969,10 +6563,11 @@ document.onkeydown = (e) => {
   }
 };
 function portal() {
+  closePanels();
   if (phase() >= 0) return assignmentPortal();
-  modal(
-    "School portal",
-    '<p>Science · Lesson resources</p><button class="choice" onclick="downloadFile()">' +
+  edgePage(
+    "Science · Lesson resources",
+    '<button class="choice" onclick="downloadFile()">' +
       icon("Download") +
       ' Cells.pdf <span class="space"></span>' +
       (file(9) ? "Show in folder" : "Download") +
@@ -4990,6 +6585,7 @@ function downloadFile() {
   }
   dialog.close();
   go(parent(9));
+  if (lab) success("Cells.pdf · Downloaded");
   report();
 }
 $("#icons").innerHTML = [
@@ -5003,26 +6599,11 @@ $("#icons").innerHTML = [
   )
   .join("");
 $("#tasks").innerHTML =
-  button("startMenu(this)", "<i></i>", "Start") +
-  button(
-    "win.hidden=false;$('.search input').focus()",
-    icon("Search", 24),
-    "Search",
-  ) +
+  button("startMenu()", "<i></i>", "Start") +
+  button("startMenu()", icon("Search", 24), "Search") +
   button("toggleWin()", img("explorer"), "File Explorer", false, "running") +
   button("portal()", img("edge"), "Microsoft Edge") +
-  button(
-    "if(phase()===1)openTemplate();else if(phase()<0)go('docs')",
-    img("winWord"),
-    "Word documents",
-  );
-function startMenu(el) {
-  anchor(el, [
-    ["go('down')", "Download", "Downloads"],
-    ["go('docs')", "FileText", "Documents"],
-    ["portal()", "Cloud", "School portal"],
-  ]);
-}
+  button("wordApp()", img("winWord"), "Word documents");
 function clock() {
   let d = new Date();
   $("#tray").innerHTML =
@@ -5035,6 +6616,7 @@ function clock() {
     d.toLocaleDateString("en-GB") +
     "</div>";
 }
+initDesktop();
 clock();
 setInterval(clock, 30000);
 missions();
@@ -5091,6 +6673,8 @@ function practiceCopy() {
     reverse,
     grid,
     hidden: win.hidden,
+    closed: win.dataset.closed,
+    officeHidden: $("#office").hidden,
     scroll: $(".files").scrollTop,
   };
   r = structuredClone(r);
@@ -5109,12 +6693,16 @@ function practiceCopy() {
     ({ r, sel, clip, undo, redo, back, forward, query, sort, reverse, grid } =
       saved);
     win.hidden = saved.hidden;
+    win.dataset.closed = saved.closed;
     render();
     $(".files").scrollTop = saved.scroll;
+    drawAssignment();
+    if (saved.officeHidden) hideOffice();
   };
 }
 async function guide() {
   if (demo) return;
+  closePanels();
   const step = current();
   if (!step) return missions();
   clearCue();
@@ -5146,7 +6734,6 @@ async function guide() {
     }
   } finally {
     restoreSession();
-    drawAssignment();
     document.body.classList.remove("watching");
     desk.inert = $("header").inert = dialog.inert = false;
     $("#playback").hidden = pointer.hidden = true;
@@ -5415,8 +7002,16 @@ function demoPlayer(session) {
   }
   async function run(s) {
     await show("Watch first. Your own files will stay as they are.", [], 850);
+    if (s.kind === "boot") {
+      await click(s.focus, s.tip, toggleWin);
+      return;
+    }
     if (win.hidden)
-      await click("#tasks .running", "Open File Explorer.", toggleWin);
+      await click(
+        "#tasks [title='File Explorer']",
+        "Open File Explorer.",
+        toggleWin,
+      );
     if (s.kind === "assignment") return demoAssignment(s.phase);
     if (s.kind === "download") {
       await click(s.focus, "Open Microsoft Edge.", portal);
