@@ -38,7 +38,7 @@ function practiceOptions() {
     add("Save", ["Ctrl", "S"], saveText);
     if (lab) add("New tab", ["Ctrl", "T"], newNoteTab);
   }
-  return tasks;
+  return wm.options(tasks);
 }
 
 function shortcutHelp(title, message) {
@@ -523,20 +523,7 @@ function taskMenu(e) {
 }
 
 function edgeMenu(e) {
-  const tab = pc.tabs[pc.index],
-    target = e.target.closest(".edgeTab");
-  if (target) {
-    const i = [...target.parentNode.children].indexOf(target);
-    return [
-      [() => edgeOpen("new", true), "Plus", "New tab"],
-      [
-        () => edgeOpen(pc.tabs[i].history[pc.tabs[i].pos], true),
-        "Copy",
-        "Duplicate tab",
-      ],
-      [() => edgeTab(i, true), "X", "Close tab"],
-    ];
-  }
+  const tab = pc.tabs[pc.index];
   const items = [];
   const link = e.target.closest(".edgeResource, [data-show], #attach");
   if (link)
@@ -593,6 +580,13 @@ function wordMenu() {
       [edit("cut"), "Scissors", "Cut", "Ctrl+X", !selected],
       [edit("copy"), "Copy", "Copy", "Ctrl+C", !selected],
       [edit("paste"), "ClipboardPaste", "Paste", "Ctrl+V", !pc.text],
+      [
+        edit("paste"),
+        "Clipboard",
+        "Paste as plain text",
+        "Ctrl+Shift+V",
+        !pc.text,
+      ],
       [edit("selectAll"), "List", "Select all", "Ctrl+A"],
       [edit("bold"), "Bold", "Bold", "Ctrl+B"],
       [edit("italic"), "Italic", "Italic", "Ctrl+I"],
@@ -649,7 +643,8 @@ desk.addEventListener("contextmenu", (e) => {
     return popup(e.clientX, e.clientY, [[() => pc.cancel(), "X", "Close"]]);
   }
   let items;
-  if (e.target.closest("#browser")) items = edgeMenu(e);
+  if (e.target.closest("#browser,#edgeOther"))
+    items = web.menu(e) || edgeMenu(e);
   if (e.target.closest("#office")) items = wordMenu();
   if (e.target.closest("#notepad"))
     items = [

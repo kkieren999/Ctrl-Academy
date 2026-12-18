@@ -98,6 +98,7 @@ function wordApp() {
   closePanels();
   if ($("#office").firstChild) return showApp("office");
 
+  if (current()?.multi && file(80)) return openWord(80);
   if (phase() >= 2) return openWord(phase() === 2 ? 90 : 91);
   pc.word = null;
   showApp("office");
@@ -192,6 +193,7 @@ function wordReturn() {
     if (text) {
       pc.text = text;
       pc.ribbonCopy = false;
+      wm.remember(pc.text);
     }
   };
   ed.onpaste = (e) => {
@@ -275,6 +277,10 @@ function wordChanged() {
   d.text = ed.innerText;
   d.rich = safeDocument({ rich: ed.innerHTML });
   d.dirty = true;
+  if (current()?.multi && d.id === 80) {
+    save();
+    report();
+  }
   if (current()?.word && d.id === 0) {
     r.wordDraft = { text: d.text, rich: d.rich, dirty: true };
     save();
@@ -506,6 +512,7 @@ function wordCommand(cmd) {
   if (cmd === "copy" || cmd === "cut") {
     pc.text = window.getSelection().toString();
     pc.ribbonCopy = !!pc.text;
+    wm.remember(pc.text);
     if (cmd === "cut") document.execCommand("delete");
     return;
   }
@@ -663,6 +670,10 @@ function saveReport(after) {
   record();
   Object.assign(f, wordData(), { modified: Date.now() });
   d.dirty = false;
+  if (current()?.multi && d.id === 80) {
+    pc.layout.saved = true;
+    report();
+  }
   if (current()?.word && d.id === 0) {
     delete r.wordDraft;
     report();

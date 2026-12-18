@@ -5,8 +5,8 @@ const keyRows = [
   "1 2 3 4 5 6 7 8 9 0",
   "Q W E R T Y U I O P",
   "A S D F G H J K L",
-  "Shift Z X C V B N M",
-  "Ctrl Space Enter Delete",
+  "Shift Z X C V B N M Delete",
+  "Ctrl Win Alt Tab Space Enter ← →",
 ];
 $("#keyboard").innerHTML = keyRows
   .map(
@@ -83,6 +83,9 @@ function practiceCopy() {
   // document, picker location, selections and clipboard exactly as found.
   pc = {
     ...saved.pc,
+    layout: structuredClone(saved.pc.layout),
+    side: structuredClone(saved.pc.side),
+    closedTabs: structuredClone(saved.pc.closedTabs),
     stack: [...saved.pc.stack],
     tabs: structuredClone(saved.pc.tabs),
     word: structuredClone(saved.pc.word),
@@ -132,6 +135,7 @@ function practiceCopy() {
     ({ r, sel, clip, undo, redo, back, forward, query, sort, reverse, grid } =
       saved);
     dismissPC(false);
+    wm.reset();
     window.removeEventListener("pagehide", clearDraft);
     saved.windows.forEach(([node, temporary]) => temporary.replaceWith(node));
     for (const el of saved.inert) el.inert = true;
@@ -575,7 +579,17 @@ function demoPlayer(session) {
         dismissPC(false),
       );
     if (s.beforeDemo) await s.beforeDemo({ click });
-    if (s.show) return s.show({ click, show, aim, wait, navigate, mark });
+    if (s.show)
+      return s.show({
+        click,
+        show,
+        aim,
+        wait,
+        navigate,
+        mark,
+        drag: (selector, end, label) =>
+          wm.demonstrateDrag(selector, end, label, { aim, wait }),
+      });
     if (s.kind === "boot") {
       if (s.index === 1) await explorer();
       await click(s.focus, s.tip, toggleWin);

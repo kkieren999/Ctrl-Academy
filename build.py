@@ -12,7 +12,7 @@ def inline(path):
 
 assets = Path("assets")
 images = {path.stem: inline(path) for path in sorted(assets.glob("*.png"))}
-html = Path("index.html").read_text().replace("?v=path5", "")
+html = Path("index.html").read_text().replace("?v=path6", "")
 css = Path("style.css").read_text()
 html = html.replace('<link rel="stylesheet" href="style.css" />', f"<style>{css}</style>")
 html = html.replace('<link rel="stylesheet" href="journey.css" />', "<style>" + Path("journey.css").read_text() + "</style>")
@@ -20,7 +20,8 @@ html = html.replace('<link rel="stylesheet" href="settings.css" />', "<style>" +
 html = html.replace('<link rel="stylesheet" href="simulator.css" />', "<style>" + Path("simulator.css").read_text() + "</style>")
 html = html.replace('<link rel="stylesheet" href="academy.css" />', "<style>" + Path("academy.css").read_text() + "</style>")
 html = html.replace('<link rel="stylesheet" href="password.css" />', "<style>" + Path("password.css").read_text() + "</style>")
-for script in ["icons.js", "rescue.js", "journey.js", "desktop.js", "simulator.js", "word.js", "app.js", "learning.js", "demo.js", "controls.js", "workshops.js", "password.js", "pathways.js", "checks.js", "academy.js", "practice.js"]:
+html = html.replace('<link rel="stylesheet" href="multitask.css" />', "<style>" + Path("multitask.css").read_text() + "</style>")
+for script in ["icons.js", "rescue.js", "journey.js", "desktop.js", "simulator.js", "word.js", "app.js", "learning.js", "demo.js", "controls.js", "workshops.js", "password.js", "windows.js", "browsing.js", "multitask.js", "pathways.js", "checks.js", "academy.js", "practice.js"]:
     source = Path(script).read_text()
     html = html.replace(f'<script src="{script}"></script>', f"<script>{source}</script>")
 html = html.replace('const asset = (n) => "assets/" + n + ".png";',

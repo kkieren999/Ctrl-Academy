@@ -73,6 +73,7 @@ const practice = (() => {
   function save() {
     if (resetting || demo || status === "changed" || status === "invalid")
       return;
+    if (pc && current()?.multi) rememberMulti();
     write(state);
   }
   function applyPreferences() {

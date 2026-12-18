@@ -14,12 +14,16 @@ const academy = (() => {
   const link = (id, ic, label) =>
     `<button ${page === id ? 'aria-current="page"' : ""} onclick="academy.home('${id}')">${icon(ic, 17)} ${label}</button>`;
   const badge = (t) => ["Medal", "Trophy", "Sparkles"][t];
+  const addedPractice = (i) =>
+    [1, 9].includes(i) &&
+    passedSkill(i) &&
+    !progressBook().workspacePassed?.[i];
   const lessonTag = (i) => {
     const b = progressBook();
-    if (passedSkill(i)) return icon("CheckCircle2", 16) + " Completed";
     const run = b.runs[i + "test"] || b.runs[i + "learn"];
     if (run?.review?.total) return checksLeft(run);
     if (run) return "In progress";
+    if (passedSkill(i)) return icon("CheckCircle2", 16) + " Completed";
     return b.taught[i] ? "Try again" : catalogue[i][2] + " min";
   };
   function checksLeft(run) {
@@ -28,6 +32,7 @@ const academy = (() => {
   }
   function home(view = "home", chosen = nextTrack()) {
     if (demo) return;
+    wm.reset();
     if ($("#pwNew")) {
       clearPasswordPractice();
       $("#studio").replaceChildren();
@@ -115,7 +120,7 @@ const academy = (() => {
     const body = finished
       ? "Both certificates are ready. Revisit your skills or open a practice PC to experiment."
       : check
-        ? "Try six short tasks on a Windows 11 practice PC. Skip the lessons you already know."
+        ? "Try six short checks on a Windows 11 practice PC. Skip the tasks you already know."
         : saved?.review?.total
           ? checksLeft(saved) +
             ". Show what you can do on the tasks where you used help."
@@ -144,7 +149,7 @@ const academy = (() => {
     <h2>${next}</h2><p>${body}</p><div class="acActions">${launch}</div>
     </div><img src="assets/course.svg" alt=""></section>
     <section class="acCard acTracks"><div class="acRow"><h2>Your pathway</h2>${pill(courseCount() + " / " + catalogue.length)}</div>
-    ${tracks.map((name, t) => `<button class="acTrack" onclick="academy.home('skills',${t})">${glyphBox(badge(t), t)}<span><b>${name}</b><small>${count(t)} of ${courseIds(t).length} skills · ${t === 2 ? "Optional" : certified(t) ? "Earned" : t === 0 ? "35–50 min" : "80–105 min total"}</small><span class="acMeter"><i style="width:${(100 * count(t)) / courseIds(t).length}%"></i></span></span>${icon(certified(t) ? "CheckCircle2" : "ChevronRight", 17)}</button>`).join("")}
+    ${tracks.map((name, t) => `<button class="acTrack" onclick="academy.home('skills',${t})">${glyphBox(badge(t), t)}<span><b>${name}</b><small>${count(t)} of ${courseIds(t).length} skills · ${t === 2 ? "Optional" : certified(t) ? "Earned" : t === 0 ? "40–55 min" : "85–115 min total"}</small><span class="acMeter"><i style="width:${(100 * count(t)) / courseIds(t).length}%"></i></span></span>${icon(certified(t) ? "CheckCircle2" : "ChevronRight", 17)}</button>`).join("")}
     <button class="acLink" onclick="academy.home('skills')">Explore all skills ${icon("ArrowRight", 16)}</button></section>
     </div>
     <div class="acExtras">
@@ -168,7 +173,7 @@ const academy = (() => {
         ) => `<button class="acCard acModule" data-skill="${i}" onclick="academy.choose(${i})">
     <span class="acRow">${glyphBox(catalogue[i][1], i % 4)}<span class="acStatus ${passedSkill(i) ? "acPassed" : ""}">${!unlocked(i) ? icon("Lock", 15) + " Locked" : lessonTag(i)}</span></span>
     <strong>${catalogue[i][0]}</strong><small>${catalogue[i][3]}</small>
-    <span class="acMore">${passedSkill(i) ? "Practise again" : unlocked(i) ? "Open skill" : "How to unlock"}${icon("ArrowRight", 16)}</span></button>`,
+    <span class="acMore">${addedPractice(i) ? "Try new tasks" : passedSkill(i) ? "Practise again" : unlocked(i) ? "Open skill" : "How to unlock"}${icon("ArrowRight", 16)}</span></button>`,
       )
       .join("")}</div>
       ${track === 2 ? masteryGame() : ""}`;
@@ -204,6 +209,10 @@ const academy = (() => {
     // Preserve unfinished sessions from the old two-choice screen.
     const { runs } = progressBook();
     const old = runs[i + "learn"];
+    if (addedPractice(i) && !old && !runs[i + "test"]) {
+      const step = courseSteps(i, "test").findIndex((s) => s.multi);
+      runs[i + "test"] = { ...freshPC(i), i, mode: "test", step };
+    }
     if (old?.focused && !runs[i + "test"]) {
       // Earlier hints made a copy of a test under a practice key.
       runs[i + "test"] = { ...old, mode: "test", helpStep: old.step };
@@ -262,7 +271,7 @@ const academy = (() => {
     home();
     modal(
       "Skill demonstrated",
-      `<p>${catalogue[i][0]} counts towards Digital Essentials. You can skip its tutorial.</p>
+      `<p>${i === 1 && !passedSkill(i) ? "You’ve covered the File Explorer tasks. Continue with tabs and split screen in Windows & multitasking." : catalogue[i][0] + " counts towards Digital Essentials. You can skip its tutorial."}</p>
     <button class="primary" id="nextCheck" onclick="academy.launch(${d.index},'diagnostic')">Next · ${catalogue[d.index][0]} ${icon("ArrowRight")}</button>`,
     );
   }
@@ -272,7 +281,7 @@ const academy = (() => {
     modal(
       "Your starting point",
       `<p>You demonstrated <b>${d.passed.length} of 6 skills</b> independently.</p>
-   ${d.passed.length ? '<p class="note">Already covered · ' + d.passed.map((i) => catalogue[i][0]).join(", ") + "</p>" : ""}
+   ${d.passed.length ? '<p class="note">Already covered · ' + d.passed.map((i) => (i === 1 && !passedSkill(i) ? "File Explorer basics" : catalogue[i][0])).join(", ") + "</p>" : ""}
    <p>${d.skips.length ? "Practise next · " + d.skips.map((i) => catalogue[i][0]).join(", ") : "You can move straight to the remaining challenges."}</p>
    <button class="primary" onclick="academy.home('skills',0)">See my pathway</button>`,
     );
@@ -284,6 +293,20 @@ const academy = (() => {
       t = trackOf(i),
       before = experience(state);
     const was = certified(t);
+    // The short diagnostic covers only the original Explorer section.
+    if (mode === "diagnostic" && i === 1) {
+      if (!passedSkill(i) && !b.runs["1test"] && !b.runs["1learn"])
+        b.runs["1test"] = {
+          ...freshPC(i),
+          i,
+          mode: "test",
+          step: activity.steps.length,
+          boot: 3,
+        };
+      return diagnosticNext(true);
+    }
+    if ([1, 9].includes(i))
+      b.workspacePassed = { ...b.workspacePassed, [i]: true };
     b.passed[i] = true;
     delete b.runs[i + "learn"];
     delete b.runs[i + "test"];

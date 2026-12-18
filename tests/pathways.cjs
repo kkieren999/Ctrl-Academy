@@ -133,7 +133,8 @@ const { chromium } = require("playwright"),
     await click("#win [title=Minimise]");
     await click(explorer);
     await go("pics");
-    await passed(1);
+    await wait("#nextCheck");
+    assert.equal(await p.evaluate(() => passedSkill(1)), false);
     await launch(2);
     await multi(2, 8);
     await step(1);
@@ -179,6 +180,9 @@ const { chromium } = require("playwright"),
     await go("docs");
     await key("Control+v");
     await passed(5);
+    await moduleStart(1);
+    await require("./multitask.cjs")(p, 1);
+    await passed(1);
     await launch(6);
     await download(90);
     await open(90);
@@ -246,10 +250,17 @@ const { chromium } = require("playwright"),
     await key("Control+x");
     await go("docs");
     await key("Control+v");
+    await require("./multitask.cjs")(p, 9);
     await passed(9);
     await launch(10);
+    assert.match(await p.innerText(".webArticle"), /Fieldwork.docx/);
+    await wait("#wmDivider");
     await fill("#observation", "Reef survey");
     await step(1);
+    await p.reload();
+    await click(".acFeature .acPrimary");
+    await step(1);
+    assert.equal(await p.innerText("#observation"), "Reef survey");
     await click("#observation");
     await key("Control+a");
     await key("Control+b");

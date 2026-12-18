@@ -25,6 +25,7 @@ function checkExample(run, steps) {
   const original = steps[n],
     second = variant === 2;
   const pick = (a, b) => (second ? b : a);
+  if (original.multi) return multiStep(original.multi, variant);
   if (original.app === "password") return passwordStep(variant);
   if (original.app) {
     const { app } = original;

@@ -6,6 +6,7 @@ const pcApps = {
   notepad: "Notepad",
   viewer: "Preview",
   studio: "School apps",
+  edgeOther: "Second Edge window",
 };
 let pc;
 const appWindows = () => Object.keys(pcApps).map((id) => $("#" + id));
@@ -26,11 +27,15 @@ function initPC() {
   });
 }
 function resetPC() {
+  wm.reset();
   clearPasswordPractice();
   $("#publishNotice")?.remove();
   pc = {
     active: win.hidden ? null : "win",
     stack: ["win"],
+    layout: wm.fresh(),
+    side: { tabs: [], index: 0 },
+    closedTabs: [],
     tabs: [],
     index: 0,
     lastPhase: null,
@@ -56,16 +61,18 @@ function updateTasks() {
     const running =
       w.id === "win" ? !w.hidden || w.dataset.closed !== "yes" : !!w.firstChild;
     if (!w.hidden && w === win) w.dataset.closed = "no";
+    if (w.id === "edgeOther") t.disabled = false;
     t.hidden =
       w.id === "studio"
         ? !current()?.app
         : !running &&
-          (["notepad", "viewer"].includes(w.id) ||
+          (["notepad", "viewer", "edgeOther"].includes(w.id) ||
             (w.id === "browser" && current()?.app === "password"));
     t.classList.toggle("running", running && w.id === pc.active);
     t.classList.toggle("minimised", running && w.id !== pc.active);
     w.style.zIndex = String(Math.max(0, pc.stack.indexOf(w.id)) + 1);
   }
+  wm.sync();
 }
 function raiseApp(id) {
   pc.active = id;
@@ -82,7 +89,7 @@ function showApp(id) {
   fitWindows();
   if (wasHidden) windowMotion(w);
   if (id === "office") scheduleWordSave();
-  if (current()?.windowTask) report();
+  if (current()?.windowTask || current()?.multi) report();
   // On a pointer launch, the taskbar must not keep Enter and Space.
   if (document.activeElement.closest("#tasks")) document.activeElement.blur();
 }
@@ -105,7 +112,7 @@ function minimiseApp(id, close = false) {
   );
   if (pc.active === "win") report();
   if (pc.active === "office") scheduleWordSave();
-  if (current()?.windowTask) report();
+  if (current()?.windowTask || current()?.multi) report();
 }
 function taskApp(id) {
   if (id === "studio" && !$("#studio").firstChild && current()?.app)
@@ -164,10 +171,7 @@ function closeApp(id) {
     pc.word = null;
   }
   if (id === "notepad") pc.note = null;
-  if (id === "browser") {
-    pc.tabs = [];
-    pc.index = 0;
-  }
+  if (id === "browser" || id === "edgeOther") web.closeWindow(id);
   minimiseApp(id, true);
 }
 function unsaved(id, next) {
@@ -558,36 +562,16 @@ function saveText() {
 }
 // Edge has local history for each tab. Addresses never leave the simulation.
 function portal() {
-  edgeOpen("school");
+  edgeOpen(current()?.multi ? current().source : "school");
 }
 function edgeOpen(page, newTab = false) {
-  let tab = pc.tabs[pc.index];
-  if (!tab || newTab) {
-    pc.index = pc.tabs.length;
-    pc.tabs.push({ history: [page], pos: 0, zoom: 100 });
-  } else if (tab.history[tab.pos] !== page) {
-    tab.history.splice(++tab.pos, Infinity, page);
-  }
-  renderEdge();
-  showApp("browser");
+  web.open("browser", page, newTab);
 }
 function edgeTravel(n) {
-  const tab = pc.tabs[pc.index];
-  if (tab.history[tab.pos + n] !== undefined) {
-    tab.pos += n;
-    renderEdge();
-  }
+  web.travel("browser", n);
 }
 function edgeTab(i, close) {
-  if (close) {
-    pc.tabs.splice(i, 1);
-    if (!pc.tabs.length) return closeApp("browser");
-    pc.index = Math.max(
-      0,
-      Math.min(pc.index - (i < pc.index ? 1 : 0), pc.tabs.length - 1),
-    );
-  } else pc.index = i;
-  renderEdge();
+  web.select("browser", i, close);
 }
 function pdfBody(f) {
   if (!f) return "File unavailable";
@@ -657,42 +641,7 @@ function schoolPage(i) {
  </section></div>`;
 }
 function renderEdge(i = phase()) {
-  const w = $("#browser"),
-    t = pc.tabs[pc.index];
-  if (!t) return;
-  const page = t.history[t.pos],
-    pdf = typeof page === "number",
-    blank = page === "new";
-  const tabs = pc.tabs
-    .map((tab, n) => {
-      const v = tab.history[tab.pos];
-      return `<div class="edgeTab ${n === pc.index ? "edgeSelected" : ""}"><button onclick="edgeTab(${n})">${icon(typeof v === "number" ? "FileText" : "Globe", 15)}<span>${typeof v === "number" ? esc(name(v) || "PDF") : v === "new" ? "New tab" : "School portal"}</span></button><button title="Close tab" onclick="edgeTab(${n},true)">${icon("X", 13)}</button></div>`;
-    })
-    .join("");
-  const addr = pdf
-    ? pcPath(parent(page)) + "\\" + name(page)
-    : blank
-      ? ""
-      : "https://school.example/year-7/science";
-  w.innerHTML = `<div class="sysTop">${img("edge")}<div class="edgeStrip">${tabs}</div>${button("edgeOpen('new',true)", icon("Plus"), "New Edge tab")}<span class="space"></span>${pcControls("browser")}</div>
- <div class="edgeNav">${button("edgeTravel(-1)", icon("ArrowLeft"), "Back", !t.pos)}${button("edgeTravel(1)", icon("ArrowRight"), "Forward", t.pos === t.history.length - 1)}${button("renderEdge()", icon("RotateCw"), "Refresh")}<label>${icon(pdf ? "FileText" : blank ? "Search" : "LockKeyhole", 14)}<input aria-label="Simulated address bar" value="${esc(addr)}" placeholder="school.example"></label><button id="edgeDownloads" onclick="downloadPanel()" title="Downloads">${icon("Download")}</button></div>
- ${pdf ? `<div class="pdfTools"><button onclick="portal()">${icon("Globe")} School portal</button><span class="space"></span><button onclick="pdfZoom(-10)">${icon("Minus")}</button>${t.zoom}% <button onclick="pdfZoom(10)">${icon("Plus")}</button> &nbsp; 1 / 1 <span class="space"></span></div><div class="pdfPage"><div class="wordPaper" style="zoom:${t.zoom}%">${pdfBody(file(page))}</div></div>` : blank ? '<div class="edgeBlank"><button onclick="portal()">' + icon("Globe") + " School portal</button></div>" : schoolPage(i)}`;
-  bindWindow(w, w.firstChild);
-  const input = $(".edgeNav input");
-  input.onfocus = () => input.select();
-  input.onkeydown = (e) => {
-    if (e.key === "Enter") {
-      if (/^(https?:\/\/)?school\.example(\/.*)?$/i.test(input.value.trim()))
-        portal();
-      else {
-        input.value = addr;
-        warn(
-          "This practice browser only opens school.example and your simulated PDFs.",
-        );
-      }
-    }
-  };
-  $(".edgeSelected")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  web.render("browser", i);
 }
 function pdfZoom(delta) {
   const t = pc.tabs[pc.index];

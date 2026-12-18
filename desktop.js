@@ -119,9 +119,9 @@ function resetWindows() {
     current()?.kind === "boot" && r.step === 0 ? "yes" : "no";
 }
 function resizeWindow(el) {
+  wm.dismiss();
   if (el.dataset.snap) {
-    el.removeAttribute("style");
-    delete el.dataset.snap;
+    wm.unplace(el);
   }
   el.classList.toggle("max");
   const control = el.querySelector(
@@ -135,63 +135,11 @@ function resizeWindow(el) {
     );
   }
   updateTasks();
+  wm.changed();
   chime("tap");
 }
 function bindWindow(el, handle) {
-  handle.ondblclick = (e) => {
-    if (!e.target.closest("button")) resizeWindow(el);
-  };
-  handle.onpointerdown = (e) => {
-    if (
-      e.target.closest("button,input,select") ||
-      el.classList.contains("max") ||
-      e.button !== 0
-    )
-      return;
-    let x = e.clientX - el.offsetLeft,
-      y = e.clientY - el.offsetTop;
-    handle.setPointerCapture(e.pointerId);
-    let dragged = false;
-    handle.onpointermove = (a) => {
-      dragged = true;
-      if (el.dataset.snap) {
-        el.removeAttribute("style");
-        delete el.dataset.snap;
-        x = el.offsetWidth / 2;
-        y = 15;
-        updateTasks();
-      }
-      el.style.left =
-        Math.max(
-          0,
-          Math.min(a.clientX - x, desk.clientWidth - el.offsetWidth),
-        ) + "px";
-      el.style.top =
-        Math.max(
-          0,
-          Math.min(a.clientY - y, desk.clientHeight - el.offsetHeight - 50),
-        ) + "px";
-    };
-    handle.onlostpointercapture = () => (handle.onpointermove = null);
-    handle.onpointerup = (a) => {
-      if (!dragged) return;
-      const rect = desk.getBoundingClientRect();
-      if (a.clientY - rect.top < 6) resizeWindow(el);
-      else if (
-        desk.clientWidth >= 880 &&
-        (a.clientX - rect.left < 8 || rect.right - a.clientX < 8)
-      ) {
-        Object.assign(el.style, {
-          left: a.clientX - rect.left < 8 ? "0" : "50%",
-          top: "0",
-          width: "50%",
-          height: "calc(100% - 50px)",
-        });
-        el.dataset.snap = "1";
-        chime("tap");
-      }
-    };
-  };
+  wm.bind(el, handle);
 }
 function startMenu() {
   menu.hidden = true;
@@ -412,7 +360,7 @@ function windowMotion(el, closing = false) {
 function fitWindows() {
   if ($("main").hidden) return;
   for (const el of appWindows()) {
-    if (el.hidden || el.classList.contains("max")) continue;
+    if (el.hidden || el.dataset.snap || el.classList.contains("max")) continue;
     const x = Math.max(0, desk.clientWidth - el.offsetWidth),
       y = Math.max(0, desk.clientHeight - 50 - el.offsetHeight);
     if (el.offsetLeft > x) el.style.left = x + "px";

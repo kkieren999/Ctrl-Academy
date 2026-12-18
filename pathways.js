@@ -8,10 +8,10 @@ const catalogue = [
     "Connect to the school network and adjust your sound.",
   ],
   [
-    "Windows 11",
+    "Windows & multitasking",
     "LayoutGrid",
-    5,
-    "Open, minimise and restore an app, then find a folder.",
+    8,
+    "Manage windows and tabs, then take notes with Edge and Word side by side.",
   ],
   [
     "Keyboard & mouse",
@@ -58,8 +58,8 @@ const catalogue = [
   [
     "Efficient workflows",
     "Keyboard",
-    5,
-    "Find a file fast and move several documents in one go.",
+    9,
+    "Find files, switch apps, organise tabs and compare two sources in Edge.",
   ],
   [
     "Microsoft Word",
@@ -133,6 +133,12 @@ const catalogue = [
     4,
     "Make and confirm a passphrase for a fictional student.",
   ],
+  [
+    "Productivity power user",
+    "Monitor",
+    9,
+    "Set up desktops, two displays, Snap Layouts and a keyboard-only study session.",
+  ],
 ];
 const tracks = ["Digital Essentials", "Digital Proficiency", "Digital Mastery"];
 // Codes also identify saved runs, so presentation order is independent of ID.
@@ -140,7 +146,7 @@ const passwordSkill = 21;
 const pathwayOrder = [
   [0, 1, 2, 3, 4, 5, 6, 7, passwordSkill, 8],
   [9, 10, 11, 12, 13, 14, 15, 16, 17],
-  [18, 19, 20],
+  [18, 19, 20, 22],
 ];
 const trackOf = (i) => pathwayOrder.findIndex((ids) => ids.includes(i));
 const courseIds = (track) => pathwayOrder[track];
@@ -268,7 +274,7 @@ function networkPanel(f) {
 function wordTasks(
   test,
   title = test ? "Reef survey" : "Science report",
-  filename = "Volcanoes.docx",
+  filename = "Fieldwork.docx",
 ) {
   const returnToWord = () => {
     if (pc.word?.id !== 0) openWord(0, true);
@@ -280,6 +286,7 @@ function wordTasks(
   const base = {
     kind: "skill",
     word: true,
+    brief: { title, filename },
     where: () => r.loc,
     focus: "#observation",
   };
@@ -404,7 +411,7 @@ function courseSteps(i, mode) {
           goal(
             s,
             [
-              "Open File Explorer.",
+              "An app is a program. Open the File Explorer app to see its window.",
               "Minimise File Explorer without closing it.",
               "Bring File Explorer back.",
             ][j],
@@ -414,6 +421,7 @@ function courseSteps(i, mode) {
           visit(test ? "pics" : "docs", test ? "Pictures" : "Documents"),
           "Open " + (test ? "Pictures" : "Documents") + " in File Explorer.",
         ),
+        ...(mode === "diagnostic" ? [] : multiCourse("essentials")),
       ];
     case 2:
       return [
@@ -511,6 +519,7 @@ function courseSteps(i, mode) {
           "Cut and paste",
           "Select a group with Ctrl, cut and paste into Documents.",
         ),
+        ...multiCourse("proficiency"),
       ];
     case 10:
       return wordTasks(test);
@@ -558,6 +567,8 @@ function courseSteps(i, mode) {
         ...workshopSteps("excel", false, true),
         ...workshopSteps("slides", false, true),
       ];
+    case 22:
+      return multiCourse("mastery");
     case 20:
       return [
         ...workshopSteps("phishing", true),
@@ -568,6 +579,12 @@ function courseSteps(i, mode) {
 }
 function freshPC(i) {
   const files = sample.map((name, id) => ({ id, name, p: "down" }));
+  if (i === 10)
+    Object.assign(files[0], {
+      name: "Fieldwork.docx",
+      p: "docs",
+      content: "Add your report title here",
+    });
   if ([7, 8].includes(i)) Object.assign(files[5], { p: "bin", prev: "down" });
   return {
     loc: i === 1 ? "home" : [0, 3, 8, 18].includes(i) ? "docs" : "down",
@@ -694,6 +711,13 @@ function pathwayLesson() {
   if (s.app) workshopOpen(s);
   else if ($("#studio").firstChild) minimiseApp("studio", true);
   if (s.word) {
+    const firstOpen = !pc.tabs.length && !pc.word;
+    // Earlier saves used the shared sample document for this exercise.
+    if (firstOpen && file(0)?.name === sample[0]) {
+      file(0).name = s.brief.filename;
+      file(0).content ??= "Add your report title here";
+    }
+    if (firstOpen) web.open("browser", "brief");
     if (pc.word?.id !== 0) {
       openWord(0, true);
       if (r.wordDraft) {
@@ -702,10 +726,16 @@ function pathwayLesson() {
           rich: safeDocument(r.wordDraft),
           dirty: true,
         });
+        $("#observation").innerHTML = pc.word.rich;
         wordReturn();
       }
     }
     showApp("office");
+    if (firstOpen && desk.clientWidth >= 650) {
+      pc.layout.ratio = 0.39;
+      wm.place("browser", "left");
+      wm.place("office", "right");
+    }
   }
   rememberTaskStart();
   const body = mode === "learn" && !r.variant ? s.body : s.objective || s.body;
@@ -722,6 +752,7 @@ function pathwayLesson() {
   $("footer").innerHTML = diag
     ? `<button onclick="academy.skipDiagnostic()">${icon("BookOpen")} Practise later</button><button class="reset" onclick="restart()">${icon("RotateCcw")} Retry</button>`
     : `<small class="helpNote">${taskHelpNote()}</small><button onclick="hint(true)">${icon("Lightbulb")} Hint</button><button class="primary" onclick="guide()">${icon("Play")} Show me</button><button class="reset" onclick="restart()">Restart</button>`;
+  if (s.multi) multiControls(s);
   $("#feedback").removeAttribute("role");
   $("#feedback").textContent = "";
   $("aside").scrollTop = 0;

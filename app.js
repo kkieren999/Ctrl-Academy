@@ -808,6 +808,7 @@ function report() {
   const s = current();
   if (!s) return;
   if (s.ok()) {
+    if (s.multi && showWorkspaceResult(s)) return;
     queueMicrotask(() => {
       if (current() === s) advance();
     });
@@ -1017,7 +1018,7 @@ function shortcuts() {
   const tasks = practiceOptions();
   modal(
     "Keyboard shortcuts",
-    '<div class="keyNotice"><b>Keep your practice in this tab</b><p>Some keys can open a real tab or a private window. Use New → Folder, the + tab button or Word’s Save As. You can also click the keys below.</p>' +
+    '<div class="keyNotice"><b>Keep your practice in this tab</b><p>Windows and your browser may use these shortcuts first. Click the on-screen keys here to practise safely.</p>' +
       tasks
         .map(
           ([action], i) =>
@@ -2292,7 +2293,7 @@ document.onkeydown = (e) => {
     ["Enter", " "].includes(e.key)
   )
     return;
-  if (routeShortcut(e) || pcKeys(e)) return;
+  if (wm.shortcut(e) || routeShortcut(e) || pcKeys(e)) return;
   if (win.hidden || !pc.active) return;
   if (
     e.target.matches("input, textarea, select") ||
@@ -2340,6 +2341,7 @@ $("#icons").innerHTML = [
 $("#tasks").innerHTML =
   button("startMenu()", "<i></i>", "Start") +
   button("startMenu()", icon("Search", 24), "Search") +
+  button("wm.taskView()", icon("Copy", 21), "Task view") +
   button(
     "if(event.detail<2) toggleWin()",
     img("explorer"),
@@ -2348,6 +2350,7 @@ $("#tasks").innerHTML =
     "running",
   ) +
   button("taskApp('browser')", img("edge"), "Microsoft Edge") +
+  button("taskApp('edgeOther')", img("edge"), "Second Edge window", true) +
   button("taskApp('office')", img("winWord"), "Word documents") +
   button("taskApp('notepad')", icon("NotebookPen", 24, "#1669ac"), "Notepad") +
   button("taskApp('viewer')", icon("Image", 24, "#1269ac"), "Preview") +

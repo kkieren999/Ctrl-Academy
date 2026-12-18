@@ -6568,6 +6568,656 @@ dialog .note {
   }
 }
 </style>
+  <style>/* Desktop overlays are confined to the simulated work area. */
+#wmLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  font:
+    14px/1.4 "Segoe UI",
+    Arial,
+    sans-serif;
+}
+#wmLayer .wmBox,
+#wmDivider {
+  pointer-events: auto;
+}
+#desktop .pcWindow,
+#desktop #win {
+  resize: none;
+  min-width: min(304px, 100%);
+  min-height: min(206px, 80%);
+}
+#desktop :is(.pcWindow, #win)[data-snap] {
+  border-radius: 5px;
+  min-height: 0;
+  min-width: 0;
+  box-shadow: 0 0 0 1px #74798666;
+}
+#desktop #win {
+  container-type: inline-size;
+}
+#desktop .wmGrip {
+  position: absolute;
+  display: block;
+  z-index: 4;
+  touch-action: none;
+}
+#desktop :is(.max, [data-snap]) > .wmGrip {
+  display: none;
+}
+[data-edge="n"],
+[data-edge="s"] {
+  left: 10px;
+  right: 10px;
+  height: 5px;
+  cursor: ns-resize;
+}
+[data-edge="n"] {
+  top: 0;
+}
+[data-edge="s"] {
+  bottom: 0;
+}
+[data-edge="e"],
+[data-edge="w"] {
+  top: 10px;
+  bottom: 10px;
+  width: 5px;
+  cursor: ew-resize;
+}
+[data-edge="e"] {
+  right: 0;
+}
+[data-edge="w"] {
+  left: 0;
+}
+[data-edge="se"],
+[data-edge="sw"],
+[data-edge="ne"],
+[data-edge="nw"] {
+  width: 13px;
+  height: 13px;
+  cursor: nwse-resize;
+}
+[data-edge="se"] {
+  bottom: 0;
+  right: 0;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 2px,
+    #8391a16b 2px 3px
+  );
+  clip-path: polygon(0 100%, 100% 0, 100% 100%);
+}
+[data-edge="sw"] {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+[data-edge="nw"] {
+  top: 0;
+  left: 0;
+}
+[data-edge="ne"] {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+#wmDivider {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 50px;
+  transform: translateX(-50%);
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+  background: linear-gradient(
+    90deg,
+    transparent 3px,
+    #8dabc6 3px 6px,
+    transparent 6px
+  );
+}
+#wmDivider:after,
+.webSeparator:after {
+  content: "";
+  height: 38px;
+  width: 5px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 5px;
+  background: #355e89;
+  box-shadow: 0 0 0 2px #fff;
+}
+#wmDivider:hover,
+#wmDivider:focus,
+.webSeparator:hover {
+  background: #98c4ff;
+}
+#wmPreview,
+#webGhost,
+.wmBox {
+  position: absolute;
+  background: #f7faffed;
+  border: 1px solid #a5b3ce85;
+  box-shadow:
+    0 10px 26px #102e5530,
+    0 1px 4px #273b4817;
+  backdrop-filter: blur(24px);
+  border-radius: 12px;
+}
+#wmPreview {
+  background: #84bdec56;
+  backdrop-filter: blur(4px);
+  border: 3px solid #a2d5ff;
+  box-shadow: inset 0 0 24px #1486e53b;
+}
+#webGhost {
+  padding: 9px 16px;
+  opacity: 0.95;
+}
+.wmBox {
+  padding: 14px;
+  max-width: 100%;
+  z-index: 2;
+  overflow: auto;
+}
+.wmLayouts {
+  display: grid;
+  grid-template-columns: repeat(2, 111px);
+  gap: 14px;
+}
+.wmLayouts > div {
+  position: relative;
+  height: 66px;
+}
+#desktop .wmLayouts button {
+  position: absolute;
+  border-radius: 6px;
+  border: 2px solid #f0f6fd;
+  box-shadow: inset 0 0 0 1px #78889a;
+  background: #d9e1ec;
+}
+#desktop .wmLayouts button:hover,
+#desktop .wmLayouts button:focus-visible {
+  background: #0067c0;
+  box-shadow: none;
+}
+.wmAssist,
+.wmOverview,
+.wmClipboard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 9px;
+  background: #ebf4ffee;
+}
+.wmAssist {
+  box-shadow: inset 0 0 0 3px #fff7;
+}
+.wmAssist > b,
+.wmClipboard > b {
+  font-weight: 600;
+  font-size: 17px;
+}
+.wmAssist > span {
+  font-size: 13px;
+  color: #465362;
+}
+#desktop .wmBox:not(.wmLayouts) button {
+  background: white;
+  box-shadow: 0 1px 4px #25395520;
+  border: 1px solid #bac9da8a;
+  border-radius: 8px;
+  padding: 13px;
+  min-height: 46px;
+}
+#desktop .wmBox:not(.wmLayouts) button:hover,
+#desktop .wmBox:not(.wmLayouts) button:focus-visible {
+  border-color: #1583e3;
+  background: #f3faff;
+}
+#desktop .wmAssist button {
+  width: min(93%, 230px);
+  justify-content: start;
+}
+.wmBox img {
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+}
+.wmOverview {
+  inset: 0 0 50px;
+  gap: 24px;
+  background: #e2eff9db;
+}
+.wmOverview h3 {
+  margin: 0;
+  font-weight: 500;
+}
+.wmOverview > div {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+#desktop .wmOverview button {
+  flex-direction: column;
+  min-width: 128px;
+  height: 100px;
+}
+#desktop .wmOverview button[aria-pressed="true"] {
+  box-shadow: 0 3px #0067c0;
+}
+.wmClipboard {
+  right: 20px;
+  bottom: 58px;
+  width: 310px;
+  max-height: 75%;
+  align-items: stretch;
+  text-align: left;
+}
+#desktop .wmClipboard button {
+  text-align: left;
+  justify-content: start;
+  overflow-wrap: anywhere;
+}
+#desktop[data-dual] {
+  background-size: 50% 100%;
+  background-repeat: repeat-x;
+}
+#wmScreens {
+  position: absolute;
+  inset: 0 0 50px;
+  display: flex;
+  justify-content: space-around;
+  border-top: 1px solid #e2f5ff33;
+}
+#wmScreens:after {
+  content: "";
+  position: absolute;
+  height: 100%;
+  width: 5px;
+  background: #142958;
+}
+#wmScreens b {
+  font-size: 18px;
+  align-self: end;
+  padding: 6px 15px;
+  background: #0f2446da;
+  color: white;
+  margin: 9px;
+  border-radius: 7px;
+}
+/* Tabs, the second browser window and the two independent page panes. */
+#desktop #edgeOther {
+  top: 21%;
+  left: 26%;
+  width: 67%;
+  height: 64%;
+}
+#desktop .webTop {
+  background: #e1e9f3;
+  padding: 0 0 0 8px;
+  gap: 4px;
+  align-items: end;
+}
+.webTop > img {
+  margin: 0 3px 9px;
+  width: 17px;
+  height: 17px;
+}
+.webTop .edgeStrip {
+  overflow: auto;
+  min-width: 0;
+  max-width: calc(100% - 222px);
+  flex: 0 1 auto;
+  gap: 2px;
+}
+.webTop .edgeTab {
+  width: 192px;
+  max-width: 218px;
+  flex: 1 1 192px;
+  min-width: 85px;
+  padding: 2px;
+  overflow: hidden;
+}
+#desktop .webTop .webSelect {
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  background: transparent;
+  flex: 1;
+  touch-action: none;
+  padding: 6px;
+  gap: 6px;
+}
+#desktop .webTop .webSelect[aria-pressed="true"] {
+  background: transparent;
+  color: inherit;
+}
+.webSelect span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.webTop .edgeTab:not(.edgeSelected):hover {
+  background: #f4f7fba8;
+}
+#desktop .webTop .webClose {
+  padding: 4px;
+}
+#desktop .webTop .webClose:hover {
+  background: #d2dce6;
+}
+.webTop .webHandle {
+  min-width: 32px;
+  align-self: stretch;
+}
+.webTop .webPlus {
+  align-self: center;
+}
+.webTop .webPinned {
+  flex: 0 0 33px;
+  min-width: 33px;
+}
+.webPinned span {
+  display: none;
+}
+#desktop .webTop .webGroup {
+  background: #1764a9;
+  color: white;
+  border-radius: 5px;
+  white-space: nowrap;
+  max-width: 118px;
+  overflow: hidden;
+  flex-shrink: 0;
+  margin-bottom: 3px;
+}
+.webGrouped {
+  box-shadow: inset 0 -3px #1764a9;
+}
+.webDragging {
+  z-index: 1;
+  opacity: 0.75;
+  background: #fff;
+  box-shadow: 0 2px 8px #14365324;
+}
+.webPair {
+  display: grid;
+  min-height: 0;
+  height: 100%;
+  background: #dae5f4;
+  overflow: hidden;
+}
+.webPane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: auto;
+  background: white;
+}
+.webSeparator {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+}
+.webArticle {
+  flex: 1;
+  overflow: auto;
+  background: #f3f6f9;
+  font:
+    15px/1.5 "Segoe UI",
+    Arial,
+    sans-serif;
+  user-select: text;
+  min-width: 0;
+}
+.webBanner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 5%;
+  color: white;
+  background: var(--subject);
+}
+.webBanner span {
+  margin-left: auto;
+  font-size: 13px;
+}
+.webArticle article {
+  max-width: 640px;
+  width: 90%;
+  margin: 19px auto 30px;
+  padding: clamp(14px, 2.8cqw, 30px);
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 1px 4px #0b29411a;
+}
+.webArticle small {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--subject);
+}
+.webArticle h2 {
+  margin: 5px 0 9px;
+  font:
+    650 clamp(21px, 3.5cqw, 30px)/1.14 "Segoe UI",
+    Arial,
+    sans-serif;
+  color: #16293d;
+  letter-spacing: -0.6px;
+}
+.webArticle ol {
+  padding-left: 20px;
+}
+.webArticle li {
+  margin-block: 10px;
+}
+.webArticle p {
+  color: #435972;
+  margin: 0;
+}
+.webQuote {
+  padding: 14px 16px;
+  border-left: 3px solid var(--subject);
+  margin-top: 17px;
+  background: color-mix(in srgb, var(--subject) 7%, white);
+}
+.webQuote b {
+  font-size: 13px;
+  color: var(--subject);
+}
+.webFact {
+  margin: 3px 0 10px;
+}
+#desktop .webArticle .webCopy {
+  background: var(--subject);
+  color: white;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+#desktop .webArticle .webCopy:hover {
+  filter: brightness(0.92);
+}
+.webLinks {
+  max-width: 540px;
+  margin: 4% auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.webLinks h2 {
+  grid-column: 1/-1;
+  color: #24415f;
+  font-size: 19px;
+  font-weight: 500;
+}
+#desktop .webLinks button {
+  background: white;
+  min-height: 55px;
+  box-shadow: 0 1px 3px #001c3424;
+  border-radius: 8px;
+}
+#desktop .webLinks button:hover {
+  background: #e5f2ff;
+}
+#keyboard div:nth-child(5) span {
+  max-width: none;
+}
+#keyboard div:last-child span {
+  max-width: 16%;
+}
+#keyboard div:last-child span:nth-child(2) {
+  flex: 2;
+}
+#keyboard div:nth-child(4) span:last-child {
+  max-width: 16%;
+  flex: 2;
+}
+.multiTools {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 13px;
+}
+.multiTools button {
+  border-radius: 8px;
+  border: 1px solid #d0d9eb;
+  color: #424ea6;
+  font:
+    600 12px Inter,
+    Arial;
+  gap: 5px;
+}
+.multiWarning {
+  display: block;
+  font-size: 12px;
+  line-height: 1.48;
+  margin-top: 8px;
+  color: #4b6080;
+}
+#hub .acModules:has([data-skill="22"]) {
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (max-width: 650px) {
+  #hub .acModules:has([data-skill="22"]) {
+    grid-template-columns: 1fr;
+  }
+}
+@container (max-width:620px) {
+  #desktop .webTop > img,
+  #desktop .edgeNav button[title="Forward"],
+  #desktop .edgeNav button[title="Refresh"] {
+    display: none;
+  }
+  .webTop .edgeStrip {
+    max-width: calc(100% - 165px);
+  }
+  #desktop .webTop .webHandle {
+    min-width: 16px;
+  }
+  #desktop .sysControls button,
+  #desktop #office .sysControls button {
+    width: 31px;
+  }
+  #desktop .edgeNav {
+    gap: 3px;
+    padding-inline: 5px;
+  }
+  .wordTop .wordAvatar,
+  .wordTop img,
+  .wordEdit,
+  .docFoot span:nth-child(3) {
+    display: none;
+  }
+  #desktop .wordRibbon {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .webLinks {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #win .body {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+  #win nav {
+    width: 120px;
+    min-width: 112px;
+  }
+  #win .search {
+    max-width: 28%;
+  }
+  #desktop .webArticle {
+    font-size: 14px;
+  }
+  .webArticle article {
+    margin-block: 12px;
+  }
+  .webQuote {
+    padding: 10px;
+    margin-top: 10px;
+  }
+}
+@container (max-width:410px) {
+  .webBanner span,
+  .edgeNav #edgeDownloads,
+  .webTop .webSelect svg {
+    display: none;
+  }
+  .webTop .edgeTab {
+    min-width: 75px;
+  }
+  .webTop .webPinned svg {
+    display: block;
+  }
+  #desktop .webSelect span {
+    font-size: 12px;
+  }
+  #desktop .webTop .edgeStrip {
+    max-width: calc(100% - 151px);
+  }
+  #desktop .webTop .webHandle {
+    min-width: 9px;
+  }
+  #desktop #office .wordTop,
+  #desktop .webTop {
+    height: 33px;
+    min-height: 33px;
+  }
+  #desktop .wordTabs {
+    overflow: auto;
+  }
+  #desktop .wordTabs button {
+    flex: none;
+  }
+  #desktop .wordRibbon {
+    height: 73px;
+    min-height: 73px;
+  }
+  #desktop .docFoot {
+    font-size: 11px;
+  }
+  .webArticle h2 {
+    font-size: 19px;
+  }
+}
+@media (max-width: 1120px) {
+  #desktop[data-workspace] #tasks {
+    gap: 1px;
+  }
+  #desktop[data-workspace] #tasks button {
+    padding: 4px;
+  }
+}
+</style>
   <body>
     <div id="hub" hidden></div>
     <div id="loading">
@@ -6634,6 +7284,8 @@ dialog .note {
         <div id="notepad" class="pcWindow" hidden></div>
         <div id="viewer" class="pcWindow" hidden></div>
         <div id="studio" class="pcWindow" hidden></div>
+        <div id="edgeOther" class="pcWindow" hidden></div>
+        <div id="wmLayer"></div>
         <div id="pcLayer" hidden></div>
         <div id="taskbar">
           <div id="tasks"></div>
@@ -7668,9 +8320,9 @@ function resetWindows() {
     current()?.kind === "boot" && r.step === 0 ? "yes" : "no";
 }
 function resizeWindow(el) {
+  wm.dismiss();
   if (el.dataset.snap) {
-    el.removeAttribute("style");
-    delete el.dataset.snap;
+    wm.unplace(el);
   }
   el.classList.toggle("max");
   const control = el.querySelector(
@@ -7684,63 +8336,11 @@ function resizeWindow(el) {
     );
   }
   updateTasks();
+  wm.changed();
   chime("tap");
 }
 function bindWindow(el, handle) {
-  handle.ondblclick = (e) => {
-    if (!e.target.closest("button")) resizeWindow(el);
-  };
-  handle.onpointerdown = (e) => {
-    if (
-      e.target.closest("button,input,select") ||
-      el.classList.contains("max") ||
-      e.button !== 0
-    )
-      return;
-    let x = e.clientX - el.offsetLeft,
-      y = e.clientY - el.offsetTop;
-    handle.setPointerCapture(e.pointerId);
-    let dragged = false;
-    handle.onpointermove = (a) => {
-      dragged = true;
-      if (el.dataset.snap) {
-        el.removeAttribute("style");
-        delete el.dataset.snap;
-        x = el.offsetWidth / 2;
-        y = 15;
-        updateTasks();
-      }
-      el.style.left =
-        Math.max(
-          0,
-          Math.min(a.clientX - x, desk.clientWidth - el.offsetWidth),
-        ) + "px";
-      el.style.top =
-        Math.max(
-          0,
-          Math.min(a.clientY - y, desk.clientHeight - el.offsetHeight - 50),
-        ) + "px";
-    };
-    handle.onlostpointercapture = () => (handle.onpointermove = null);
-    handle.onpointerup = (a) => {
-      if (!dragged) return;
-      const rect = desk.getBoundingClientRect();
-      if (a.clientY - rect.top < 6) resizeWindow(el);
-      else if (
-        desk.clientWidth >= 880 &&
-        (a.clientX - rect.left < 8 || rect.right - a.clientX < 8)
-      ) {
-        Object.assign(el.style, {
-          left: a.clientX - rect.left < 8 ? "0" : "50%",
-          top: "0",
-          width: "50%",
-          height: "calc(100% - 50px)",
-        });
-        el.dataset.snap = "1";
-        chime("tap");
-      }
-    };
-  };
+  wm.bind(el, handle);
 }
 function startMenu() {
   menu.hidden = true;
@@ -7961,7 +8561,7 @@ function windowMotion(el, closing = false) {
 function fitWindows() {
   if ($("main").hidden) return;
   for (const el of appWindows()) {
-    if (el.hidden || el.classList.contains("max")) continue;
+    if (el.hidden || el.dataset.snap || el.classList.contains("max")) continue;
     const x = Math.max(0, desk.clientWidth - el.offsetWidth),
       y = Math.max(0, desk.clientHeight - 50 - el.offsetHeight);
     if (el.offsetLeft > x) el.style.left = x + "px";
@@ -7977,6 +8577,7 @@ const pcApps = {
   notepad: "Notepad",
   viewer: "Preview",
   studio: "School apps",
+  edgeOther: "Second Edge window",
 };
 let pc;
 const appWindows = () => Object.keys(pcApps).map((id) => $("#" + id));
@@ -7997,11 +8598,15 @@ function initPC() {
   });
 }
 function resetPC() {
+  wm.reset();
   clearPasswordPractice();
   $("#publishNotice")?.remove();
   pc = {
     active: win.hidden ? null : "win",
     stack: ["win"],
+    layout: wm.fresh(),
+    side: { tabs: [], index: 0 },
+    closedTabs: [],
     tabs: [],
     index: 0,
     lastPhase: null,
@@ -8027,16 +8632,18 @@ function updateTasks() {
     const running =
       w.id === "win" ? !w.hidden || w.dataset.closed !== "yes" : !!w.firstChild;
     if (!w.hidden && w === win) w.dataset.closed = "no";
+    if (w.id === "edgeOther") t.disabled = false;
     t.hidden =
       w.id === "studio"
         ? !current()?.app
         : !running &&
-          (["notepad", "viewer"].includes(w.id) ||
+          (["notepad", "viewer", "edgeOther"].includes(w.id) ||
             (w.id === "browser" && current()?.app === "password"));
     t.classList.toggle("running", running && w.id === pc.active);
     t.classList.toggle("minimised", running && w.id !== pc.active);
     w.style.zIndex = String(Math.max(0, pc.stack.indexOf(w.id)) + 1);
   }
+  wm.sync();
 }
 function raiseApp(id) {
   pc.active = id;
@@ -8053,7 +8660,7 @@ function showApp(id) {
   fitWindows();
   if (wasHidden) windowMotion(w);
   if (id === "office") scheduleWordSave();
-  if (current()?.windowTask) report();
+  if (current()?.windowTask || current()?.multi) report();
   // On a pointer launch, the taskbar must not keep Enter and Space.
   if (document.activeElement.closest("#tasks")) document.activeElement.blur();
 }
@@ -8076,7 +8683,7 @@ function minimiseApp(id, close = false) {
   );
   if (pc.active === "win") report();
   if (pc.active === "office") scheduleWordSave();
-  if (current()?.windowTask) report();
+  if (current()?.windowTask || current()?.multi) report();
 }
 function taskApp(id) {
   if (id === "studio" && !$("#studio").firstChild && current()?.app)
@@ -8135,10 +8742,7 @@ function closeApp(id) {
     pc.word = null;
   }
   if (id === "notepad") pc.note = null;
-  if (id === "browser") {
-    pc.tabs = [];
-    pc.index = 0;
-  }
+  if (id === "browser" || id === "edgeOther") web.closeWindow(id);
   minimiseApp(id, true);
 }
 function unsaved(id, next) {
@@ -8529,36 +9133,16 @@ function saveText() {
 }
 // Edge has local history for each tab. Addresses never leave the simulation.
 function portal() {
-  edgeOpen("school");
+  edgeOpen(current()?.multi ? current().source : "school");
 }
 function edgeOpen(page, newTab = false) {
-  let tab = pc.tabs[pc.index];
-  if (!tab || newTab) {
-    pc.index = pc.tabs.length;
-    pc.tabs.push({ history: [page], pos: 0, zoom: 100 });
-  } else if (tab.history[tab.pos] !== page) {
-    tab.history.splice(++tab.pos, Infinity, page);
-  }
-  renderEdge();
-  showApp("browser");
+  web.open("browser", page, newTab);
 }
 function edgeTravel(n) {
-  const tab = pc.tabs[pc.index];
-  if (tab.history[tab.pos + n] !== undefined) {
-    tab.pos += n;
-    renderEdge();
-  }
+  web.travel("browser", n);
 }
 function edgeTab(i, close) {
-  if (close) {
-    pc.tabs.splice(i, 1);
-    if (!pc.tabs.length) return closeApp("browser");
-    pc.index = Math.max(
-      0,
-      Math.min(pc.index - (i < pc.index ? 1 : 0), pc.tabs.length - 1),
-    );
-  } else pc.index = i;
-  renderEdge();
+  web.select("browser", i, close);
 }
 function pdfBody(f) {
   if (!f) return "File unavailable";
@@ -8628,42 +9212,7 @@ function schoolPage(i) {
  </section></div>`;
 }
 function renderEdge(i = phase()) {
-  const w = $("#browser"),
-    t = pc.tabs[pc.index];
-  if (!t) return;
-  const page = t.history[t.pos],
-    pdf = typeof page === "number",
-    blank = page === "new";
-  const tabs = pc.tabs
-    .map((tab, n) => {
-      const v = tab.history[tab.pos];
-      return `<div class="edgeTab ${n === pc.index ? "edgeSelected" : ""}"><button onclick="edgeTab(${n})">${icon(typeof v === "number" ? "FileText" : "Globe", 15)}<span>${typeof v === "number" ? esc(name(v) || "PDF") : v === "new" ? "New tab" : "School portal"}</span></button><button title="Close tab" onclick="edgeTab(${n},true)">${icon("X", 13)}</button></div>`;
-    })
-    .join("");
-  const addr = pdf
-    ? pcPath(parent(page)) + "\\" + name(page)
-    : blank
-      ? ""
-      : "https://school.example/year-7/science";
-  w.innerHTML = `<div class="sysTop">${img("edge")}<div class="edgeStrip">${tabs}</div>${button("edgeOpen('new',true)", icon("Plus"), "New Edge tab")}<span class="space"></span>${pcControls("browser")}</div>
- <div class="edgeNav">${button("edgeTravel(-1)", icon("ArrowLeft"), "Back", !t.pos)}${button("edgeTravel(1)", icon("ArrowRight"), "Forward", t.pos === t.history.length - 1)}${button("renderEdge()", icon("RotateCw"), "Refresh")}<label>${icon(pdf ? "FileText" : blank ? "Search" : "LockKeyhole", 14)}<input aria-label="Simulated address bar" value="${esc(addr)}" placeholder="school.example"></label><button id="edgeDownloads" onclick="downloadPanel()" title="Downloads">${icon("Download")}</button></div>
- ${pdf ? `<div class="pdfTools"><button onclick="portal()">${icon("Globe")} School portal</button><span class="space"></span><button onclick="pdfZoom(-10)">${icon("Minus")}</button>${t.zoom}% <button onclick="pdfZoom(10)">${icon("Plus")}</button> &nbsp; 1 / 1 <span class="space"></span></div><div class="pdfPage"><div class="wordPaper" style="zoom:${t.zoom}%">${pdfBody(file(page))}</div></div>` : blank ? '<div class="edgeBlank"><button onclick="portal()">' + icon("Globe") + " School portal</button></div>" : schoolPage(i)}`;
-  bindWindow(w, w.firstChild);
-  const input = $(".edgeNav input");
-  input.onfocus = () => input.select();
-  input.onkeydown = (e) => {
-    if (e.key === "Enter") {
-      if (/^(https?:\/\/)?school\.example(\/.*)?$/i.test(input.value.trim()))
-        portal();
-      else {
-        input.value = addr;
-        warn(
-          "This practice browser only opens school.example and your simulated PDFs.",
-        );
-      }
-    }
-  };
-  $(".edgeSelected")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  web.render("browser", i);
 }
 function pdfZoom(delta) {
   const t = pc.tabs[pc.index];
@@ -9353,6 +9902,7 @@ function wordApp() {
   closePanels();
   if ($("#office").firstChild) return showApp("office");
 
+  if (current()?.multi && file(80)) return openWord(80);
   if (phase() >= 2) return openWord(phase() === 2 ? 90 : 91);
   pc.word = null;
   showApp("office");
@@ -9447,6 +9997,7 @@ function wordReturn() {
     if (text) {
       pc.text = text;
       pc.ribbonCopy = false;
+      wm.remember(pc.text);
     }
   };
   ed.onpaste = (e) => {
@@ -9530,6 +10081,10 @@ function wordChanged() {
   d.text = ed.innerText;
   d.rich = safeDocument({ rich: ed.innerHTML });
   d.dirty = true;
+  if (current()?.multi && d.id === 80) {
+    save();
+    report();
+  }
   if (current()?.word && d.id === 0) {
     r.wordDraft = { text: d.text, rich: d.rich, dirty: true };
     save();
@@ -9761,6 +10316,7 @@ function wordCommand(cmd) {
   if (cmd === "copy" || cmd === "cut") {
     pc.text = window.getSelection().toString();
     pc.ribbonCopy = !!pc.text;
+    wm.remember(pc.text);
     if (cmd === "cut") document.execCommand("delete");
     return;
   }
@@ -9918,6 +10474,10 @@ function saveReport(after) {
   record();
   Object.assign(f, wordData(), { modified: Date.now() });
   d.dirty = false;
+  if (current()?.multi && d.id === 80) {
+    pc.layout.saved = true;
+    report();
+  }
   if (current()?.word && d.id === 0) {
     delete r.wordDraft;
     report();
@@ -10785,6 +11345,7 @@ function report() {
   const s = current();
   if (!s) return;
   if (s.ok()) {
+    if (s.multi && showWorkspaceResult(s)) return;
     queueMicrotask(() => {
       if (current() === s) advance();
     });
@@ -10994,7 +11555,7 @@ function shortcuts() {
   const tasks = practiceOptions();
   modal(
     "Keyboard shortcuts",
-    '<div class="keyNotice"><b>Keep your practice in this tab</b><p>Some keys can open a real tab or a private window. Use New → Folder, the + tab button or Word’s Save As. You can also click the keys below.</p>' +
+    '<div class="keyNotice"><b>Keep your practice in this tab</b><p>Windows and your browser may use these shortcuts first. Click the on-screen keys here to practise safely.</p>' +
       tasks
         .map(
           ([action], i) =>
@@ -12269,7 +12830,7 @@ document.onkeydown = (e) => {
     ["Enter", " "].includes(e.key)
   )
     return;
-  if (routeShortcut(e) || pcKeys(e)) return;
+  if (wm.shortcut(e) || routeShortcut(e) || pcKeys(e)) return;
   if (win.hidden || !pc.active) return;
   if (
     e.target.matches("input, textarea, select") ||
@@ -12317,6 +12878,7 @@ $("#icons").innerHTML = [
 $("#tasks").innerHTML =
   button("startMenu()", "<i></i>", "Start") +
   button("startMenu()", icon("Search", 24), "Search") +
+  button("wm.taskView()", icon("Copy", 21), "Task view") +
   button(
     "if(event.detail<2) toggleWin()",
     img("explorer"),
@@ -12325,6 +12887,7 @@ $("#tasks").innerHTML =
     "running",
   ) +
   button("taskApp('browser')", img("edge"), "Microsoft Edge") +
+  button("taskApp('edgeOther')", img("edge"), "Second Edge window", true) +
   button("taskApp('office')", img("winWord"), "Word documents") +
   button("taskApp('notepad')", icon("NotebookPen", 24, "#1669ac"), "Notepad") +
   button("taskApp('viewer')", icon("Image", 24, "#1269ac"), "Preview") +
@@ -13600,8 +14163,8 @@ const keyRows = [
   "1 2 3 4 5 6 7 8 9 0",
   "Q W E R T Y U I O P",
   "A S D F G H J K L",
-  "Shift Z X C V B N M",
-  "Ctrl Space Enter Delete",
+  "Shift Z X C V B N M Delete",
+  "Ctrl Win Alt Tab Space Enter ← →",
 ];
 $("#keyboard").innerHTML = keyRows
   .map(
@@ -13678,6 +14241,9 @@ function practiceCopy() {
   // document, picker location, selections and clipboard exactly as found.
   pc = {
     ...saved.pc,
+    layout: structuredClone(saved.pc.layout),
+    side: structuredClone(saved.pc.side),
+    closedTabs: structuredClone(saved.pc.closedTabs),
     stack: [...saved.pc.stack],
     tabs: structuredClone(saved.pc.tabs),
     word: structuredClone(saved.pc.word),
@@ -13727,6 +14293,7 @@ function practiceCopy() {
     ({ r, sel, clip, undo, redo, back, forward, query, sort, reverse, grid } =
       saved);
     dismissPC(false);
+    wm.reset();
     window.removeEventListener("pagehide", clearDraft);
     saved.windows.forEach(([node, temporary]) => temporary.replaceWith(node));
     for (const el of saved.inert) el.inert = true;
@@ -14170,7 +14737,17 @@ function demoPlayer(session) {
         dismissPC(false),
       );
     if (s.beforeDemo) await s.beforeDemo({ click });
-    if (s.show) return s.show({ click, show, aim, wait, navigate, mark });
+    if (s.show)
+      return s.show({
+        click,
+        show,
+        aim,
+        wait,
+        navigate,
+        mark,
+        drag: (selector, end, label) =>
+          wm.demonstrateDrag(selector, end, label, { aim, wait }),
+      });
     if (s.kind === "boot") {
       if (s.index === 1) await explorer();
       await click(s.focus, s.tip, toggleWin);
@@ -14308,7 +14885,7 @@ function practiceOptions() {
     add("Save", ["Ctrl", "S"], saveText);
     if (lab) add("New tab", ["Ctrl", "T"], newNoteTab);
   }
-  return tasks;
+  return wm.options(tasks);
 }
 
 function shortcutHelp(title, message) {
@@ -14793,20 +15370,7 @@ function taskMenu(e) {
 }
 
 function edgeMenu(e) {
-  const tab = pc.tabs[pc.index],
-    target = e.target.closest(".edgeTab");
-  if (target) {
-    const i = [...target.parentNode.children].indexOf(target);
-    return [
-      [() => edgeOpen("new", true), "Plus", "New tab"],
-      [
-        () => edgeOpen(pc.tabs[i].history[pc.tabs[i].pos], true),
-        "Copy",
-        "Duplicate tab",
-      ],
-      [() => edgeTab(i, true), "X", "Close tab"],
-    ];
-  }
+  const tab = pc.tabs[pc.index];
   const items = [];
   const link = e.target.closest(".edgeResource, [data-show], #attach");
   if (link)
@@ -14863,6 +15427,13 @@ function wordMenu() {
       [edit("cut"), "Scissors", "Cut", "Ctrl+X", !selected],
       [edit("copy"), "Copy", "Copy", "Ctrl+C", !selected],
       [edit("paste"), "ClipboardPaste", "Paste", "Ctrl+V", !pc.text],
+      [
+        edit("paste"),
+        "Clipboard",
+        "Paste as plain text",
+        "Ctrl+Shift+V",
+        !pc.text,
+      ],
       [edit("selectAll"), "List", "Select all", "Ctrl+A"],
       [edit("bold"), "Bold", "Bold", "Ctrl+B"],
       [edit("italic"), "Italic", "Italic", "Ctrl+I"],
@@ -14919,7 +15490,8 @@ desk.addEventListener("contextmenu", (e) => {
     return popup(e.clientX, e.clientY, [[() => pc.cancel(), "X", "Close"]]);
   }
   let items;
-  if (e.target.closest("#browser")) items = edgeMenu(e);
+  if (e.target.closest("#browser,#edgeOther"))
+    items = web.menu(e) || edgeMenu(e);
   if (e.target.closest("#office")) items = wordMenu();
   if (e.target.closest("#notepad"))
     items = [
@@ -15939,6 +16511,2320 @@ function openPasswordPractice(step) {
   update();
 }
 </script>
+    <script>// Geometry is relative to the practice desktop, with space reserved for its taskbar.
+const wm = (() => {
+  const layer = $("#wmLayer");
+  const fresh = () => ({
+    ratio: 0.5,
+    desk: 0,
+    desks: [{}],
+    clips: [],
+    viaKeys: [],
+  });
+  const layouts = [
+    ["left", "right"],
+    ["wide", "narrow"],
+    ["left", "tr", "br"],
+    ["tl", "tr", "bl", "br"],
+  ];
+  const names = {
+    left: "Left half",
+    right: "Right half",
+    wide: "Left two thirds",
+    narrow: "Right third",
+    tl: "Top left",
+    tr: "Top right",
+    bl: "Bottom left",
+    br: "Bottom right",
+  };
+  const size = () => ({ x: desk.clientWidth, y: desk.clientHeight - 50 });
+  const shown = () => appWindows().filter((el) => !el.hidden);
+  const open = () =>
+    appWindows().filter((el) =>
+      el === win ? win.dataset.closed !== "yes" : !!el.firstChild,
+    );
+  const appTitle = (id) =>
+    ({
+      win: "File Explorer",
+      browser: "Microsoft Edge",
+      edgeOther: "Edge · Window 2",
+      office: "Word",
+      notepad: "Notepad",
+      studio: "School apps",
+      viewer: "Preview",
+    })[id];
+  const art = (id) =>
+    ({
+      win: img("explorer"),
+      browser: img("edge"),
+      edgeOther: img("edge"),
+      office: img("winWord"),
+    })[id] || icon(id === "notepad" ? "NotebookPen" : "PanelTop", 24);
+  let hover, leave;
+  function dismiss() {
+    clearTimeout(hover);
+    clearTimeout(leave);
+    $("#wmPopup")?.remove();
+    $("#wmPreview")?.remove();
+  }
+  function reset() {
+    dismiss();
+    layer.replaceChildren();
+    delete desk.dataset.dual;
+    delete desk.dataset.workspace;
+  }
+  function changed(action) {
+    if (!current()?.multi || pc.layout.building || demo) return;
+    save();
+    const step = current();
+    if (step.ok()) report();
+    else if (typeof action === "string") multiFeedback(step, action);
+    refreshCoach();
+  }
+  function coords(slot, ratio = pc.layout.ratio) {
+    const [x, y, width, height] = {
+      left: [0, 0, ratio, 1],
+      right: [ratio, 0, 1 - ratio, 1],
+      wide: [0, 0, 2 / 3, 1],
+      narrow: [2 / 3, 0, 1 / 3, 1],
+      tl: [0, 0, 0.5, 0.5],
+      tr: [0.5, 0, 0.5, 0.5],
+      bl: [0, 0.5, 0.5, 0.5],
+      br: [0.5, 0.5, 0.5, 0.5],
+      max: [0, 0, 1, 1],
+    }[slot];
+    return {
+      left: x * 100 + "%",
+      width: width * 100 + "%",
+      top: `calc(${y * 100}% - ${y * 50}px)`,
+      height: `calc(${height * 100}% - ${height * 50}px)`,
+    };
+  }
+  function setControl(el) {
+    const control = el.querySelector(
+      ".control[title='Restore down'],.control[title='Maximise']",
+    );
+    if (!control) return;
+    const max = el.classList.contains("max");
+    control.title = max ? "Restore down" : "Maximise";
+    control.innerHTML = icon(max ? "Copy" : "Square", 14);
+  }
+  function unplace(el) {
+    for (const prop of ["left", "top", "width", "height"])
+      el.style.removeProperty(prop);
+    delete el.dataset.snap;
+    el.classList.remove("max");
+    setControl(el);
+  }
+  function place(id, slot) {
+    const el = $("#" + id);
+    unplace(el);
+    if (slot === "max") el.classList.add("max");
+    else {
+      el.dataset.snap = slot;
+      Object.assign(el.style, coords(slot));
+    }
+    setControl(el);
+    el.hidden = false;
+    raiseApp(id);
+  }
+  function preview(slot) {
+    $("#wmPreview")?.remove();
+    if (!slot) return;
+    const pane = document.createElement("div");
+    pane.id = "wmPreview";
+    Object.assign(pane.style, coords(slot));
+    layer.prepend(pane);
+  }
+  function panel(type, body) {
+    dismiss();
+    const node = document.createElement("div");
+    node.id = "wmPopup";
+    node.className = "wmBox " + type;
+    node.innerHTML = body;
+    layer.append(node);
+    return node;
+  }
+  function layoutsFor(id) {
+    if (!id || $("#" + id).hidden) return;
+    const p = panel(
+      "wmLayouts",
+      layouts
+        .map(
+          (slots, i) =>
+            `<div>${slots
+              .map(
+                (s) =>
+                  `<button title="${names[s]}" data-slot="${s}" data-layout="${i}" style="${Object.entries(
+                    coords(s, 0.5),
+                  )
+                    .map(([k, v]) => k + ":" + v.replace(/ - [\d.]+px/, ""))
+                    .join(";")}"></button>`,
+              )
+              .join("")}</div>`,
+        )
+        .join(""),
+    );
+    const m =
+      $("#" + id + " .control[title='Maximise']") ||
+      $("#" + id + " .control[title='Restore down']");
+    const rect = (m || $("#" + id)).getBoundingClientRect(),
+      d = desk.getBoundingClientRect();
+    p.style.right =
+      Math.max(
+        6,
+        Math.min(d.right - rect.right - 48, d.width - p.offsetWidth - 5),
+      ) + "px";
+    p.style.top =
+      Math.min(d.height - p.offsetHeight - 55, rect.bottom - d.top + 2) + "px";
+    p.onpointerenter = () => clearTimeout(leave);
+    p.onpointerleave = () => (leave = setTimeout(dismiss, 470));
+    for (const btn of p.querySelectorAll("button")) {
+      btn.onpointerenter = () => preview(btn.dataset.slot);
+      btn.onclick = () => snap(id, btn.dataset.slot, +btn.dataset.layout);
+    }
+  }
+  function cards(list) {
+    return list
+      .map(
+        (el) =>
+          `<button data-window="${el.id}">${art(el.id)}<span>${appTitle(el.id)}</span></button>`,
+      )
+      .join("");
+  }
+  function snap(id, slot, index, used = []) {
+    dismiss();
+    if (!id) return;
+    if (!used.length) pc.layout.ratio = 0.5;
+    place(id, slot);
+    chime("tap");
+    const order = layouts[index] || layouts.find((set) => set.includes(slot));
+    const occupied = shown().filter((el) => order?.includes(el.dataset.snap));
+    const free = order?.find(
+      (s) => !occupied.some((el) => el.dataset.snap === s),
+    );
+    const rest = open().filter(
+      (el) => !occupied.includes(el) && !used.includes(el.id),
+    );
+    if (free && rest.length && !pc.layout.dual) {
+      const p = panel(
+        "wmAssist",
+        `<b>Snap Assist</b><span>Choose a window</span>${cards(rest)}`,
+      );
+      Object.assign(p.style, coords(free));
+      for (const b of p.querySelectorAll("button"))
+        b.onclick = () => snap(b.dataset.window, free, index, [...used, id]);
+    }
+    changed("snap");
+  }
+  function sync() {
+    if (!pc?.layout) return;
+    const visible = shown();
+    const a = visible.find((el) => el.dataset.snap === "left"),
+      b = visible.find((el) => el.dataset.snap === "right");
+    const bar = $("#wmDivider");
+    if (!a || !b || pc.layout.dual || ![a, b].includes($("#" + pc.active))) {
+      bar?.remove();
+    } else if (!bar || bar.dataset.pair !== a.id + b.id) {
+      bar?.remove();
+      const split = document.createElement("div");
+      split.id = "wmDivider";
+      split.dataset.pair = a.id + b.id;
+      split.role = "separator";
+      split.tabIndex = 0;
+      split.title = "Resize both windows";
+      split.setAttribute("aria-orientation", "vertical");
+      const adjust = (v) => {
+        pc.layout.ratio = Math.min(0.69, Math.max(0.31, v));
+        for (const el of [a, b])
+          Object.assign(el.style, coords(el.dataset.snap));
+        split.style.left = 100 * pc.layout.ratio + "%";
+        split.setAttribute("aria-valuenow", Math.round(100 * pc.layout.ratio));
+      };
+      adjust(pc.layout.ratio);
+      split.onpointerdown = (e) =>
+        track(
+          e,
+          split,
+          (t) =>
+            adjust((t.clientX - desk.getBoundingClientRect().left) / size().x),
+          changed,
+        );
+      split.onkeydown = (e) => {
+        if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        adjust(pc.layout.ratio + (e.key === "ArrowLeft" ? -0.05 : 0.05));
+        changed();
+      };
+      layer.append(split);
+    }
+    if (pc.layout.dual) {
+      desk.dataset.dual = "yes";
+      if (!$("#wmScreens"))
+        layer.insertAdjacentHTML(
+          "afterbegin",
+          '<div id="wmScreens"><b>1</b><b>2</b></div>',
+        );
+    }
+    if (current()?.multi) desk.dataset.workspace = "yes";
+  }
+  // One drag path for real pointers and Show Me's synthetic practice pointer.
+  function track(e, handle, move, finish) {
+    e.preventDefault();
+    if (e.isTrusted) handle.setPointerCapture(e.pointerId);
+    function end(event) {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", end);
+      handle.removeEventListener("pointercancel", end);
+      finish(event);
+    }
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", end);
+    handle.addEventListener("pointercancel", end);
+  }
+  function bind(el, handle) {
+    handle.ondblclick = (e) => {
+      if (!e.target.closest("button,input,.edgeTab,.tabs")) resizeWindow(el);
+    };
+    handle.onpointerdown = (e) => {
+      if (
+        e.button !== 0 ||
+        e.target.closest("button,input,select,.edgeTab,.tabs")
+      )
+        return;
+      const d = desk.getBoundingClientRect(),
+        area = size();
+      let dx = e.clientX - d.left - el.offsetLeft,
+        dy = e.clientY - d.top - el.offsetTop;
+      let dragged = false,
+        slot;
+      track(
+        e,
+        handle,
+        (t) => {
+          if (
+            !dragged &&
+            Math.hypot(t.clientX - e.clientX, t.clientY - e.clientY) < 4
+          )
+            return;
+          if (!dragged && (el.dataset.snap || el.classList.contains("max"))) {
+            const fraction = dx / el.offsetWidth;
+            unplace(el);
+            dx = el.offsetWidth * fraction;
+            dy = 16;
+          }
+          dragged = true;
+          const x = t.clientX - d.left,
+            y = t.clientY - d.top;
+          el.style.left =
+            Math.max(0, Math.min(area.x - el.offsetWidth, x - dx)) + "px";
+          el.style.top =
+            Math.max(0, Math.min(area.y - el.offsetHeight, y - dy)) + "px";
+          const side = x < 19 ? "left" : x > area.x - 19 ? "right" : null;
+          slot = pc.layout.dual
+            ? x < area.x / 2
+              ? "left"
+              : "right"
+            : side && (y < 32 || y > area.y - 32)
+              ? (y < 32 ? "t" : "b") + side[0]
+              : side || (y < 12 ? "max" : null);
+          preview(slot);
+        },
+        () => {
+          if (!dragged) return;
+          dismiss();
+          if (slot) snap(el.id, slot, slot.length === 2 ? 3 : undefined);
+          else {
+            sync();
+            changed();
+          }
+        },
+      );
+    };
+    for (const edge of ["n", "e", "s", "w", "se", "sw", "nw", "ne"]) {
+      const grip = document.createElement("span");
+      grip.className = "wmGrip";
+      grip.dataset.edge = edge;
+      grip.onpointerdown = (e) => {
+        if (e.button !== 0) return;
+        const x = el.offsetLeft,
+          y = el.offsetTop,
+          w = el.offsetWidth,
+          h = el.offsetHeight,
+          a = size();
+        const minW = Math.min(304, a.x),
+          minH = Math.min(206, a.y);
+        track(
+          e,
+          grip,
+          (t) => {
+            const dx = t.clientX - e.clientX,
+              dy = t.clientY - e.clientY;
+            let l = x,
+              top = y,
+              right = x + w,
+              bottom = y + h;
+            if (edge.includes("w"))
+              l = Math.max(0, Math.min(x + w - minW, x + dx));
+            if (edge.includes("e"))
+              right = Math.min(a.x, Math.max(x + minW, x + w + dx));
+            if (edge.includes("n"))
+              top = Math.max(0, Math.min(y + h - minH, y + dy));
+            if (edge.includes("s"))
+              bottom = Math.min(a.y, Math.max(y + minH, y + h + dy));
+            Object.assign(el.style, {
+              left: l + "px",
+              top: top + "px",
+              width: right - l + "px",
+              height: bottom - top + "px",
+            });
+          },
+          () => {
+            if (
+              Math.abs(el.offsetWidth - w) + Math.abs(el.offsetHeight - h) >
+              15
+            )
+              pc.layout.resized = el.id;
+            changed();
+          },
+        );
+      };
+      el.append(grip);
+    }
+  }
+  async function demonstrateDrag(selector, end, label, { aim, wait }) {
+    const target = await aim(selector, label, ["Drag"], true);
+    const b = target.getBoundingClientRect(),
+      d = desk.getBoundingClientRect();
+    const x = b.left + b.width / 2,
+      y = b.top + b.height / 2,
+      [tx, ty] = end(target, d);
+    const send = (type, x, y) =>
+      target.dispatchEvent(
+        new PointerEvent(type, {
+          clientX: x,
+          clientY: y,
+          bubbles: true,
+          button: 0,
+          cancelable: true,
+          pointerId: 98,
+        }),
+      );
+    pointer.classList.add("pressing");
+    try {
+      send("pointerdown", x, y);
+      const count = motion() ? 24 : 2;
+      for (let i = 1; i <= count; i++) {
+        const px = x + ((tx - x) * i) / count,
+          py = y + ((ty - y) * i) / count;
+        pointer.style.left = px + "px";
+        pointer.style.top = py + "px";
+        send("pointermove", px, py);
+        await wait(24);
+      }
+    } finally {
+      send("pointerup", tx, ty);
+      target.classList.remove("beacon");
+      pointer.classList.remove("pressing");
+    }
+    await wait(480);
+  }
+
+  function switchDesk(n) {
+    const l = pc.layout;
+    if (n < 0 || n > 5) return;
+    const here = l.desks[l.desk];
+    for (const el of open()) {
+      if (
+        l.desks.some((other, i) => i !== l.desk && Object.hasOwn(other, el.id))
+      )
+        continue;
+      here[el.id] = !el.hidden;
+    }
+    if (n === l.desks.length) l.desks.push({});
+    l.desk = n;
+    dismiss();
+    for (const el of open()) el.hidden = !l.desks[n][el.id];
+    raiseApp(shown().at(-1)?.id || null);
+    changed();
+  }
+  function taskView() {
+    const l = pc.layout;
+    const p = panel(
+      "wmOverview",
+      `<h3>Task view</h3><div>${cards(open().filter((el) => !l.desks.some((d, i) => i !== l.desk && Object.hasOwn(d, el.id)))) || "No open windows on this desktop."}</div>
+     <div class="wmDesks">${l.desks.map((_, i) => `<button data-desktop="${i}" aria-pressed="${i === l.desk}">${icon("Monitor", 25)} Desktop ${i + 1}</button>`).join("")}
+     ${l.desks.length < 6 ? `<button id="wmNewDesk">${icon("Plus", 25)} New desktop</button>` : ""}</div>`,
+    );
+    p.querySelectorAll("[data-desktop]").forEach(
+      (b) => (b.onclick = () => switchDesk(+b.dataset.desktop)),
+    );
+    p.querySelectorAll("[data-window]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          dismiss();
+          showApp(b.dataset.window);
+        }),
+    );
+    if ($("#wmNewDesk"))
+      $("#wmNewDesk").onclick = () => switchDesk(l.desks.length);
+  }
+  function otherApp() {
+    const list = pc.stack.filter(
+      (id) =>
+        open().includes($("#" + id)) &&
+        !pc.layout.desks.some(
+          (d, i) => i !== pc.layout.desk && Object.hasOwn(d, id),
+        ),
+    );
+    const id = list.reverse().find((id) => id !== pc.active);
+    if (id) {
+      showApp(id);
+      changed();
+    }
+  }
+  function remember(text) {
+    if (!text || !pc?.layout || current()?.app === "password") return;
+    pc.layout.clips = [
+      text,
+      ...pc.layout.clips.filter((s) => s !== text),
+    ].slice(0, 8);
+  }
+  function clipboard() {
+    const p = panel(
+      "wmClipboard",
+      `<b>Clipboard history</b>${pc.layout.clips.map((text, i) => `<button data-clip="${i}">${esc(text.slice(0, 160))}</button>`).join("") || "<p>Copy some practice text first.</p>"}`,
+    );
+    p.querySelectorAll("button").forEach(
+      (b) =>
+        (b.onclick = () => {
+          pc.text = pc.layout.clips[+b.dataset.clip];
+          pc.ribbonCopy = true;
+          dismiss();
+          if (pc.active === "office" && $("#observation")) {
+            pc.layout.historyUsed = true;
+            web.paste();
+          } else if (pc.active === "notepad") {
+            const area = $("#notepad textarea");
+            area?.focus();
+            document.execCommand("insertText", false, pc.text);
+          } else if (current()?.multi)
+            multiMessage(
+              "Open Word, click on the page and try Clipboard history again.",
+            );
+        }),
+    );
+  }
+  function commands() {
+    const id = pc.active,
+      l = pc.layout;
+    const list = [
+      ["Switch app", ["Alt", "Tab"], otherApp],
+      ["Task view", ["Win", "Tab"], taskView],
+      ["New desktop", ["Win", "Ctrl", "D"], () => switchDesk(l.desks.length)],
+      ["Previous desktop", ["Win", "Ctrl", "←"], () => switchDesk(l.desk - 1)],
+      ["Next desktop", ["Win", "Ctrl", "→"], () => switchDesk(l.desk + 1)],
+      ["Clipboard history", ["Win", "V"], clipboard],
+    ];
+    if (id)
+      list.push(
+        ["Snap left", ["Win", "←"], () => snap(id, "left")],
+        ["Snap right", ["Win", "→"], () => snap(id, "right")],
+        ["Snap layouts", ["Win", "Z"], () => layoutsFor(id)],
+        [
+          "Maximise",
+          ["Win", "↑"],
+          () => {
+            if (!$("#" + id).classList.contains("max"))
+              resizeWindow($("#" + id));
+          },
+        ],
+        [
+          "Restore or minimise",
+          ["Win", "↓"],
+          () => {
+            const el = $("#" + id);
+            if (el.classList.contains("max")) resizeWindow(el);
+            else if (el.dataset.snap) {
+              unplace(el);
+              sync();
+              changed();
+            } else minimiseApp(id);
+          },
+        ],
+      );
+    if (l.dual && id)
+      for (const [dir, k] of [
+        ["right", "→"],
+        ["left", "←"],
+      ])
+        list.push([
+          "Move to " + dir + " display",
+          ["Win", "Shift", k],
+          () => snap(id, dir),
+        ]);
+    if (["browser", "edgeOther"].includes(id)) list.push(...web.commands(id));
+    if (id === "office" && pc.word)
+      list.push(["Paste as plain text", ["Ctrl", "Shift", "V"], web.paste]);
+    return list;
+  }
+  function invoke(cmd) {
+    const [name, keys, run] = cmd;
+    if (current()?.multi === "keyboard" && name !== current().keyGoal) {
+      multiMessage(
+        "For this round, find the shortcut for " +
+          current().keyGoal.toLowerCase() +
+          ".",
+      );
+      return;
+    }
+    if (current()?.multi === "keyboard") {
+      if (name === "Switch app" && pc.active !== "office") {
+        multiMessage(
+          "Select Reset task. Start in Word and use the on-screen keys to switch to Edge.",
+        );
+        return;
+      }
+      pc.layout.viaKeys.push(name);
+    }
+    run();
+    changed();
+  }
+  function options(tasks) {
+    const extra = commands()
+      .filter(([name]) => !tasks.some((t) => t[0] === name))
+      .map((c) => [c[0], c[1], () => invoke(c)]);
+    if (current()?.multi) return [...extra, ...tasks];
+    return [...tasks, ...extra];
+  }
+  function shortcut(e) {
+    if (
+      !usingSimulator() ||
+      !$("#pcLayer").hidden ||
+      e.target.closest(".pwField")
+    )
+      return false;
+    if (e.key === "Escape" && $("#wmPopup")) {
+      dismiss();
+      e.preventDefault();
+      return true;
+    }
+    const k = e.key.toLowerCase();
+    if (pc.active === "browser" || pc.active === "edgeOther") {
+      if ((e.ctrlKey || e.metaKey) && k === "c" && web.copySelection()) {
+        e.preventDefault();
+        return true;
+      }
+      if (e.ctrlKey && /^[1-9]$/.test(k)) {
+        e.preventDefault();
+        web.select(
+          pc.active,
+          k === "9" ? web.model(pc.active).tabs.length - 1 : +k - 1,
+        );
+        return true;
+      }
+    }
+    if (!e.metaKey && !e.ctrlKey && !e.altKey) return false;
+    const key =
+      { arrowleft: "←", arrowright: "→", arrowup: "↑", arrowdown: "↓" }[k] || k;
+    const cmd = commands().find(
+      ([, keys]) =>
+        keys.at(-1).toLowerCase() === key &&
+        keys.includes("Win") === e.metaKey &&
+        keys.includes("Shift") === e.shiftKey &&
+        keys.includes("Ctrl") === e.ctrlKey &&
+        keys.includes("Alt") === e.altKey,
+    );
+    if (!cmd) return false;
+    e.preventDefault();
+    if (!e.repeat) invoke(cmd);
+    return true;
+  }
+  const maxButton = ".control[title='Maximise'],.control[title='Restore down']";
+  desk.addEventListener("pointerover", (e) => {
+    const b = e.target.closest(maxButton);
+    if (!b || demo || !pc || e.pointerType === "touch") return;
+    clearTimeout(hover);
+    clearTimeout(leave);
+    hover = setTimeout(() => {
+      if (b.isConnected && b.matches(":hover") && !demo)
+        layoutsFor(b.closest(".pcWindow,#win").id);
+    }, 440);
+  });
+  desk.addEventListener("pointerout", (e) => {
+    if (!e.target.closest(maxButton)) return;
+    clearTimeout(hover);
+    if ($(".wmLayouts")) leave = setTimeout(dismiss, 490);
+  });
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (!e.target.closest("#wmPopup")) dismiss();
+    },
+    true,
+  );
+  return {
+    fresh,
+    reset,
+    dismiss,
+    changed,
+    sync,
+    bind,
+    unplace,
+    place,
+    snap,
+    layoutsFor,
+    track,
+    demonstrateDrag,
+    taskView,
+    remember,
+    clipboard,
+    options,
+    shortcut,
+    commands,
+    invoke,
+    appTitle,
+  };
+})();
+</script>
+    <script>// Both Edge windows use the same tab model. Each tab keeps its own history.
+const web = (() => {
+  const pages = {
+    reef: [
+      "Reef",
+      "Great Barrier Reef",
+      "The Great Barrier Reef is off the coast of Queensland.",
+      "Tiny coral animals build the reef. Many different species live together in this habitat.",
+      "#007b91",
+      "Science",
+    ],
+    ocean: [
+      "Oceans",
+      "Our oceans",
+      "The Pacific is the largest ocean on Earth.",
+      "Warm and cold currents move water around the globe.",
+      "#2563a8",
+      "Science",
+    ],
+    space: [
+      "Space",
+      "Exploring space",
+      "Earth takes about one year to orbit the Sun.",
+      "Our planet also spins on its axis once a day.",
+      "#6348a4",
+      "Science",
+    ],
+    moon: [
+      "Moon",
+      "Our Moon",
+      "The Moon reflects light from the Sun.",
+      "The Moon travels around Earth in a little under a month.",
+      "#40548c",
+      "Science",
+    ],
+    forest: [
+      "Forests",
+      "Rainforests",
+      "The Daintree is in northern Queensland.",
+      "Rainforests have several layers of plants and trees.",
+      "#197557",
+      "Geography",
+    ],
+    river: [
+      "Rivers",
+      "River systems",
+      "The Murray is Australia’s longest river.",
+      "Rivers carry water from high ground towards lakes and oceans.",
+      "#097996",
+      "Geography",
+    ],
+    atlas: [
+      "Atlas",
+      "Using an atlas",
+      "An atlas is a collection of maps.",
+      "A scale shows how distances on a map relate to real distances.",
+      "#896016",
+      "Geography",
+    ],
+    library: [
+      "Library",
+      "School library",
+      "A catalogue helps you find a book.",
+      "Check the details on a book’s title page before citing it.",
+      "#8f4657",
+      "English",
+    ],
+    plan: [
+      "Classwork",
+      "Year 7 assignments",
+      "Write a title and save your work.",
+      "Keep the assignment instructions visible while you work in Word.",
+      "#4146a0",
+      "English",
+    ],
+  };
+  const model = (id) => (id === "edgeOther" ? pc.side : pc);
+  const other = (id) => (id === "edgeOther" ? "browser" : "edgeOther");
+  const make = (page) => ({ history: [page], pos: 0, zoom: 100 });
+  const page = (t) => t?.history[t.pos];
+  const title = (k) =>
+    k === "brief"
+      ? "Word assignment"
+      : pages[k]?.[0] ||
+        (typeof k === "number"
+          ? name(k) || "PDF"
+          : k === "new"
+            ? "New tab"
+            : "School portal");
+  const address = (k) =>
+    typeof k === "number"
+      ? pcPath(parent(k)) + "\\" + name(k)
+      : k === "new"
+        ? ""
+        : "https://school.example/" + (k === "school" ? "year-7/science" : k);
+  const currentPage = (id) => page(model(id).tabs[model(id).index]);
+  const favicon = (k) =>
+    icon(
+      typeof k === "number"
+        ? "FileText"
+        : k === "library"
+          ? "BookOpen"
+          : "Globe",
+      15,
+      pages[k]?.[4] || "#2864a5",
+    );
+  function update(id) {
+    const m = model(id);
+    if (!m.tabs.length) {
+      closeApp(id);
+      return;
+    }
+    m.index = Math.max(0, Math.min(m.index, m.tabs.length - 1));
+    render(id);
+    wm.changed();
+  }
+  function open(id, key, newTab = false) {
+    const m = model(id),
+      t = m.tabs[m.index];
+    if (!t || newTab) {
+      m.index = m.tabs.length;
+      m.tabs.push(make(key));
+      delete m.split;
+    } else if (page(t) !== key) t.history.splice(++t.pos, Infinity, key);
+    update(id);
+    showApp(id);
+  }
+  function travel(id, n) {
+    const t = model(id).tabs[model(id).index];
+    if (!t) return;
+    if (t.history[t.pos + n] !== undefined) {
+      t.pos += n;
+      update(id);
+    }
+  }
+  function remember(t, i) {
+    pc.closedTabs.unshift({ tab: t, index: i });
+    pc.closedTabs.length = Math.min(12, pc.closedTabs.length);
+  }
+  function closeWindow(id) {
+    const m = model(id);
+    m.tabs.forEach(remember);
+    m.tabs = [];
+    m.index = 0;
+    delete m.split;
+  }
+  function reopen(id) {
+    const entry = pc.closedTabs.shift();
+    if (!entry) return warn("No closed tabs in this practice window yet.");
+    const m = model(id);
+    m.index = Math.min(m.tabs.length, entry.index);
+    m.tabs.splice(m.index, 0, entry.tab);
+    delete m.split;
+    pc.layout.reopened = page(entry.tab);
+    update(id);
+    showApp(id);
+  }
+  function select(id, i, close = false) {
+    const m = model(id);
+    if (!m.tabs[i]) return;
+    if (close) {
+      remember(m.tabs.splice(i, 1)[0], i);
+      if (i < m.index) m.index--;
+      delete m.split;
+    } else {
+      if (m.index !== i) delete m.split;
+      m.index = i;
+    }
+    update(id);
+    wm.changed(close ? "closed" : "selected");
+  }
+  function move(id, i, to, j) {
+    const from = model(id),
+      dest = model(to),
+      t = from.tabs[i];
+    if (!t) return;
+    if (id !== to && from.tabs.length === 1 && !dest.tabs.length) return;
+    from.tabs.splice(i, 1);
+    delete from.split;
+    delete dest.split;
+    const pins = dest.tabs.filter((x) => x.pin).length;
+    const pos = Math.min(
+      dest.tabs.length,
+      t.pin ? Math.min(j, pins) : Math.max(j, pins),
+    );
+    dest.tabs.splice(pos, 0, t);
+    dest.index = pos;
+    if (id !== to) {
+      if (i < from.index) from.index--;
+      update(id);
+    }
+    update(to);
+    showApp(to);
+    wm.changed(id === to ? "reorder" : "detach");
+  }
+  function detach(id, i, point) {
+    const dest = other(id),
+      w = $("#" + dest),
+      fresh = !model(dest).tabs.length;
+    move(id, i, dest, model(dest).tabs.length);
+    if (fresh && model(dest).tabs.length) {
+      const d = desk.getBoundingClientRect();
+      const x = point ? point.clientX - d.x - 120 : d.width * 0.27,
+        y = point ? point.clientY - d.y - 14 : 100;
+      Object.assign(w.style, {
+        left: Math.max(0, Math.min(x, d.width - w.offsetWidth)) + "px",
+        top: Math.max(0, Math.min(y, d.height - 50 - w.offsetHeight)) + "px",
+      });
+    }
+  }
+  function group(id, i, label) {
+    const m = model(id),
+      t = m.tabs[i];
+    t.group = label.trim().slice(0, 22);
+    t.pin = false;
+    const target = m.tabs.findLastIndex(
+      (tab) => tab.group === t.group && tab !== t,
+    );
+    if (t.group && target !== -1)
+      move(id, i, id, target + (i > target ? 1 : 0));
+    else update(id);
+    wm.changed("grouped");
+  }
+  function groupDialog(id, i) {
+    systemDialog(
+      "New tab group",
+      `<div class="sysMessage"><label>Group name <input id="groupName" maxlength="22" autocomplete="off" placeholder="Subject"></label></div><div class="sysFoot"><button class="sysPrimary" id="createGroup">Create group</button><button onclick="dismissPC()">Cancel</button></div>`,
+      { kind: "sysPrompt", art: img("edge"), focus: "#groupName" },
+    );
+    $("#createGroup").onclick = () => {
+      const v = $("#groupName").value.trim();
+      if (!v) return $("#groupName").focus();
+      dismissPC();
+      group(id, i, v);
+    };
+    $("#groupName").onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        $("#createGroup").click();
+      }
+    };
+  }
+  function split(id, i) {
+    const m = model(id);
+    if (i === undefined && m.split != null) {
+      delete m.split;
+      return update(id);
+    }
+    if (i != null && i !== m.index) {
+      m.split = i;
+      m.webRatio = 0.5;
+      update(id);
+      wm.changed("split");
+      return;
+    }
+    if (m.tabs.length < 2) {
+      open(id, "new", true);
+      m.split = m.index;
+      m.index = 0;
+      return update(id);
+    }
+    anchor(
+      $("#" + id + " .webSplit"),
+      m.tabs.flatMap((t, n) =>
+        n === m.index
+          ? []
+          : [[() => split(id, n), "Columns2", esc(title(page(t)))]],
+      ),
+    );
+  }
+  function tabMenu(id, i) {
+    const m = model(id),
+      t = m.tabs[i];
+    const groups = [...new Set(m.tabs.map((x) => x.group).filter(Boolean))];
+    return [
+      [() => open(id, "new", true), "Plus", "New tab", "Ctrl+T"],
+      [
+        () => reopen(id),
+        "RotateCcw",
+        "Reopen closed tab",
+        "Ctrl+Shift+T",
+        !pc.closedTabs.length,
+      ],
+      [() => open(id, page(t), true), "Copy", "Duplicate tab"],
+      [
+        () => {
+          t.pin = !t.pin;
+          t.group = "";
+          move(id, i, id, 0);
+        },
+        "Pin",
+        t.pin ? "Unpin tab" : "Pin tab",
+      ],
+      [() => groupDialog(id, i), "FolderPlus", "Add tab to new group"],
+      ...groups
+        .filter((g) => g !== t.group)
+        .map((g) => [
+          () => group(id, i, g),
+          "FolderClosed",
+          "Add to " + esc(g),
+        ]),
+      ...(t.group ? [[() => group(id, i, ""), "X", "Remove from group"]] : []),
+      [
+        () => detach(id, i),
+        "PanelTop",
+        model(other(id)).tabs.length
+          ? "Move to other window"
+          : "Move to new window",
+        "",
+        m.tabs.length < 2 && !model(other(id)).tabs.length,
+      ],
+      [() => split(id, i), "Columns2", "Open in split screen"],
+      [() => select(id, i, true), "X", "Close tab", "Ctrl+W"],
+    ];
+  }
+  function menu(e) {
+    const id = e.target.closest(".pcWindow").id;
+    const tab = e.target.closest(".edgeTab");
+    if (tab) return tabMenu(id, +tab.dataset.tab);
+    if (e.target.closest(".sysTop")) return tabMenu(id, model(id).index);
+    const fact = e.target.closest(".webFact,.webArticle");
+    if (fact && fact.closest(".webArticle").querySelector(".webFact")) {
+      const text =
+        selection() ||
+        fact.closest(".webArticle").querySelector(".webFact").textContent;
+      return [
+        [() => copy(text), "Copy", "Copy", "Ctrl+C"],
+        [() => split(id), "Columns2", "Split screen"],
+      ];
+    }
+    if (id === "edgeOther")
+      return [
+        [() => open(id, "new", true), "Plus", "New tab"],
+        [() => travel(id, -1), "ArrowLeft", "Back"],
+        [() => travel(id, 1), "ArrowRight", "Forward"],
+      ];
+  }
+  function copy(text) {
+    pc.text = text.trim();
+    pc.ribbonCopy = true;
+    wm.remember(pc.text);
+    pc.layout.copied = pc.text;
+    if (!demo) success("Copied to the practice clipboard");
+    wm.changed();
+  }
+  function selection() {
+    const sel = window.getSelection();
+    return sel.anchorNode?.parentElement?.closest(".webArticle")
+      ? sel.toString().trim()
+      : "";
+  }
+  function copySelection() {
+    const text = selection();
+    if (!text) return false;
+    copy(text);
+    return true;
+  }
+  function paste() {
+    const ed = $("#observation");
+    if (!ed) return;
+    if (!pc.text) return warn("Copy some practice text first.");
+    ed.focus();
+    if (demo) {
+      ed.textContent = pc.text;
+      wordChanged();
+    } else wordCommand("paste");
+    wm.changed();
+  }
+  function commands(id) {
+    const m = model(id);
+    return [
+      ["New tab", ["Ctrl", "T"], () => open(id, "new", true)],
+      [
+        "Next tab",
+        ["Ctrl", "Tab"],
+        () => select(id, (m.index + 1) % m.tabs.length),
+      ],
+      [
+        "Previous tab",
+        ["Ctrl", "Shift", "Tab"],
+        () => select(id, (m.index + m.tabs.length - 1) % m.tabs.length),
+      ],
+      ["Close tab", ["Ctrl", "W"], () => select(id, m.index, true)],
+      ["Reopen closed tab", ["Ctrl", "Shift", "T"], () => reopen(id)],
+      ["Split screen", ["Ctrl", "Shift", "2"], () => split(id)],
+    ];
+  }
+  function article(key) {
+    const [short, heading, fact, detail, colour, topic] = pages[key];
+    return `<div class="webArticle" style="--subject:${colour}">
+   <div class="webBanner">${icon("GraduationCap", 22)} <b>School library</b> <span>${topic}</span></div>
+   <article><small>YEAR 7 &nbsp; / &nbsp; ${short.toUpperCase()}</small>
+    <h2>${heading}</h2><p>${detail}</p>
+    <div class="webQuote"><b>Key fact</b><div class="webFact">${fact}</div><button class="webCopy" title="Copy fact">${icon("Copy", 15)} Copy fact</button></div>
+    </article></div>`;
+  }
+  function body(key, t, i, id) {
+    if (key === "brief" && current()?.brief) {
+      const { title, filename } = current().brief;
+      return `<div class="webArticle" style="--subject:#335991"><div class="webBanner">${icon("BookOpen", 19)} Year 7 · Word assignment</div><article><small>CLASS INSTRUCTIONS</small><h2>Edit a document</h2>
+     <p>Use the Word window beside this page.</p><ol>
+     <li>Replace the existing text with <b>${esc(title)}</b>.</li><li>Make the full title bold.</li><li>Save the changes to <b>${esc(filename)}</b>.</li></ol>
+     </article></div>`;
+    }
+    if (pages[key]) return article(key);
+    if (key === "new")
+      return `<div class="edgeBlank"><div class="webLinks"><h2>New tab</h2>${["school", ...Object.keys(pages)].map((k) => `<button data-link="${k}">${favicon(k)}${title(k)}</button>`).join("")}</div></div>`;
+    if (typeof key === "number")
+      return `<div class="pdfTools"><button data-link="school">${icon("Globe")} School portal</button><span class="space"></span><button data-zoom="-10">${icon("Minus")}</button>${t.zoom}% <button data-zoom="10">${icon("Plus")}</button> &nbsp; 1 / 1 <span class="space"></span></div><div class="pdfPage"><div class="wordPaper" style="zoom:${t.zoom}%">${pdfBody(file(key))}</div></div>`;
+    return schoolPage(i);
+  }
+  function dragTab(e, id, i, tab) {
+    if (e.button !== 0 || e.target.closest(".webClose")) return;
+    // A click stays a click. Start capture only after the drag threshold.
+    const strip = tab.closest(".edgeStrip"),
+      bounds = strip.getBoundingClientRect();
+    let moving = false;
+    const handle = tab.querySelector(".webSelect");
+    const slide = (t) => {
+      if (
+        !moving &&
+        Math.hypot(t.clientX - e.clientX, t.clientY - e.clientY) < 6
+      )
+        return;
+      moving = true;
+      tab.classList.add("webDragging");
+      tab.style.transform = `translate(${t.clientX - e.clientX}px,0)`;
+      if (Math.abs(t.clientY - e.clientY) > 35) {
+        if (!$("#webGhost"))
+          $("#wmLayer").insertAdjacentHTML(
+            "beforeend",
+            `<span id="webGhost">${favicon(page(model(id).tabs[i]))} ${esc(title(page(model(id).tabs[i])))}</span>`,
+          );
+        const rect = desk.getBoundingClientRect();
+        Object.assign($("#webGhost").style, {
+          left: t.clientX - rect.left - 48 + "px",
+          top: t.clientY - rect.top - 14 + "px",
+        });
+      } else $("#webGhost")?.remove();
+    };
+    const end = (t) => {
+      document.removeEventListener("pointermove", slide, true);
+      document.removeEventListener("pointerup", end, true);
+      document.removeEventListener("pointercancel", end, true);
+      $("#webGhost")?.remove();
+      tab.classList.remove("webDragging");
+      tab.style.transform = "";
+      if (!moving || !handle.isConnected || t.type === "pointercancel") return;
+      const dest = $("#" + other(id));
+      const row = dest.querySelector(".webTop")?.getBoundingClientRect();
+      if (
+        row &&
+        !dest.hidden &&
+        t.clientY >= row.top &&
+        t.clientY <= row.bottom &&
+        t.clientX >= row.left &&
+        t.clientX <= row.right &&
+        (t.clientX < bounds.left ||
+          t.clientX > bounds.right ||
+          Math.abs(t.clientY - e.clientY) > 30)
+      )
+        return move(id, i, other(id), model(other(id)).tabs.length);
+      if (t.clientY < bounds.top - 28 || t.clientY > bounds.bottom + 28)
+        return detach(id, i, t);
+      const peers = [...strip.querySelectorAll(".edgeTab")].filter(
+        (x) => x !== tab,
+      );
+      const j = peers.filter(
+        (el) => t.clientX > el.getBoundingClientRect().x + el.offsetWidth / 2,
+      ).length;
+      move(id, i, id, j);
+    };
+    document.addEventListener("pointermove", slide, true);
+    document.addEventListener("pointerup", end, true);
+    document.addEventListener("pointercancel", end, true);
+  }
+
+  function render(id, i = phase()) {
+    const m = model(id),
+      t = m.tabs[m.index],
+      w = $("#" + id);
+    if (!t) return;
+    const key = page(t),
+      side = m.tabs[m.split];
+    const pane = (tab, n) =>
+      `<section class="webPane" data-pane="${n}">${body(page(tab), tab, i, id)}</section>`;
+    const tabs = m.tabs
+      .map((tab, n) => {
+        const k = page(tab),
+          g = tab.group;
+        const label =
+          g && m.tabs[n - 1]?.group !== g
+            ? `<button class="webGroup" data-group="${n}" title="${esc(g)}">${esc(g)}</button>`
+            : "";
+        const active = n === m.index || n === m.split;
+        return (
+          label +
+          `<div class="edgeTab ${active ? "edgeSelected" : ""} ${tab.pin ? "webPinned" : ""} ${g ? "webGrouped" : ""}" data-tab="${n}" data-page="${typeof k === "number" ? "pdf" : k}" ${tab.folded && !active ? "hidden" : ""}>
+     <button class="webSelect" title="${esc(title(k))}" aria-pressed="${active}">${favicon(k)}<span>${esc(title(k))}</span></button>
+     ${tab.pin ? "" : `<button title="Close tab" class="webClose">${icon("X", 13)}</button>`}</div>`
+        );
+      })
+      .join("");
+    w.innerHTML = `<div class="sysTop webTop">${img("edge")}<div class="edgeStrip">${tabs}</div><button title="New Edge tab" class="webPlus">${icon("Plus")}</button><span class="space webHandle"></span>${pcControls(id)}</div>
+   <div class="edgeNav"><button title="Back" ${!t.pos ? "disabled" : ""}>${icon("ArrowLeft")}</button><button title="Forward" ${t.pos === t.history.length - 1 ? "disabled" : ""}>${icon("ArrowRight")}</button><button title="Refresh">${icon("RotateCw")}</button>
+   <label>${icon(typeof key === "number" ? "FileText" : key === "new" ? "Search" : "LockKeyhole", 14)}<input aria-label="Simulated address bar" value="${esc(address(key))}" placeholder="school.example"></label>
+   <button class="webSplit" title="Split screen" aria-pressed="${!!side}">${icon("Columns2")}</button>
+   ${id === "browser" ? `<button id="edgeDownloads" onclick="downloadPanel()" title="Downloads">${icon("Download")}</button>` : ""}
+   <button title="Tab actions" class="webActions">${icon("Ellipsis")}</button></div>
+   ${side ? `<div class="webPair">${pane(t, m.index)}<div class="webSeparator" tabindex="0" role="separator" aria-label="Resize split screen"></div>${pane(side, m.split)}</div>` : body(key, t, i, id)}`;
+    bindWindow(w, w.firstChild);
+    const one = (s) => w.querySelector(s);
+    one(".webPlus").onclick = () => open(id, "new", true);
+    one(".webSplit").onclick = () => split(id);
+    one(".webActions").onclick = (e) =>
+      anchor(e.currentTarget, tabMenu(id, m.index));
+    one("[title=Back]").onclick = () => travel(id, -1);
+    one("[title=Forward]").onclick = () => travel(id, 1);
+    one("[title=Refresh]").onclick = () => render(id);
+    for (const b of w.querySelectorAll("[data-group]"))
+      b.onclick = () => {
+        const g = m.tabs[+b.dataset.group].group,
+          fold = !m.tabs[+b.dataset.group].folded;
+        m.tabs.forEach((x) => {
+          if (x.group === g) x.folded = fold;
+        });
+        render(id);
+      };
+    for (const tab of w.querySelectorAll(".edgeTab")) {
+      const n = +tab.dataset.tab;
+      tab.onpointerdown = (e) => dragTab(e, id, n, tab);
+      tab.querySelector(".webSelect").onclick = () => select(id, n);
+      tab.onauxclick = (e) => {
+        if (e.button === 1) select(id, n, true);
+      };
+      const close = tab.querySelector(".webClose");
+      if (close) close.onclick = () => select(id, n, true);
+    }
+    for (const b of w.querySelectorAll("[data-link]"))
+      b.onclick = () => {
+        const n = b.closest(".webPane")?.dataset.pane;
+        if (n != null && +n !== m.index) {
+          m.split = m.index;
+          m.index = +n;
+        }
+        open(id, b.dataset.link);
+      };
+    for (const b of w.querySelectorAll("[data-zoom]"))
+      b.onclick = () => {
+        const tab = m.tabs[b.closest(".webPane")?.dataset.pane ?? m.index];
+        tab.zoom = Math.min(
+          200,
+          Math.max(50, tab.zoom + Number(b.dataset.zoom)),
+        );
+        render(id);
+      };
+    for (const b of w.querySelectorAll(".webCopy"))
+      b.onclick = () => copy(b.previousElementSibling.textContent);
+    if (side) {
+      const pair = one(".webPair"),
+        bar = one(".webSeparator");
+      const adjust = (v) => {
+        m.webRatio = Math.max(0.25, Math.min(0.75, v));
+        pair.style.gridTemplateColumns = `${m.webRatio}fr 7px ${1 - m.webRatio}fr`;
+      };
+      adjust(m.webRatio || 0.5);
+      bar.onpointerdown = (e) =>
+        wm.track(
+          e,
+          bar,
+          (t) =>
+            adjust(
+              (t.clientX - pair.getBoundingClientRect().left) /
+                pair.clientWidth,
+            ),
+          wm.changed,
+        );
+      bar.onkeydown = (e) => {
+        if (e.key.startsWith("Arrow"))
+          adjust(m.webRatio + (e.key === "ArrowLeft" ? -0.05 : 0.05));
+      };
+    }
+    const input = one(".edgeNav input");
+    input.onfocus = () => input.select();
+    input.onkeydown = (e) => {
+      if (e.key !== "Enter") return;
+      const url = input.value.trim().toLowerCase();
+      const k = Object.keys(pages).find(
+        (k) =>
+          url === k || address(k) === url || title(k).toLowerCase() === url,
+      );
+      if (k) open(id, k);
+      else if (/^(https?:\/\/)?school\.example(\/.*)?$/i.test(url))
+        open(id, "school");
+      else {
+        input.value = address(key);
+        warn("Use school.example or open a New tab to choose a practice page.");
+      }
+    };
+    one(".edgeSelected")?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+    });
+  }
+  return {
+    pages,
+    model,
+    page,
+    title,
+    make,
+    currentPage,
+    open,
+    travel,
+    select,
+    reopen,
+    closeWindow,
+    render,
+    menu,
+    commands,
+    copySelection,
+    paste,
+  };
+})();
+</script>
+    <script>// A checkpoint describes a goal, not a click sequence. Each alternate has
+// its own starting PC so an individual task can be assessed out of order.
+const multiCourses = {
+  essentials: [
+    "tab",
+    "maximise",
+    "restore",
+    "resize",
+    "new",
+    "moveTab",
+    "closeTab",
+    "detach",
+    "research",
+    "notes",
+    "pair",
+    "divider",
+    "transfer",
+    "saveNotes",
+  ],
+  proficiency: [
+    "lost",
+    "switch",
+    "cycle",
+    "recover",
+    "pin",
+    "group",
+    "compare",
+    "plain",
+  ],
+  mastery: [
+    "desktop",
+    "return",
+    "display",
+    "three",
+    "four",
+    "groups",
+    "history",
+    "keyboard",
+    "workspace",
+  ],
+};
+function multiCourse(course) {
+  return multiCourses[course].map((id) => multiStep(id));
+}
+const scenarios = [
+  ["reef", "ocean", "forest", "river", "Library"],
+  ["forest", "river", "space", "moon", "Atlas"],
+  ["space", "moon", "reef", "ocean", "Classwork"],
+];
+function multiStep(id, v = 0) {
+  const [a, b, c, d, extra] = scenarios[v],
+    other = extra.toLowerCase() === "classwork" ? "plan" : extra.toLowerCase();
+  const [target, , fact, , , subject] = web.pages[a],
+    second = web.title(b),
+    third = web.title(c);
+  const alternateTopic = web.pages[c][5];
+  const groupTitle = subject === alternateTopic ? "Astronomy" : subject;
+  const secondGroup =
+    subject === alternateTopic ? "Marine Science" : alternateTopic;
+  const side = v === 1 ? "right" : "left",
+    opposite = side === "left" ? "right" : "left";
+  const noteName = target + " notes.docx";
+  const keys = v === 1 ? "Previous tab" : "Next tab";
+  const sourceTab = (key) => `#browser [data-page="${key}"] .webSelect`;
+  const taskBar = (app) => `#tasks [title="${pcApps[app]}"]`;
+  const tab = (key) => pc.tabs.find((t) => web.page(t) === key);
+  const active = (app) => pc.active === app && !$("#" + app).hidden;
+  const visible = (app) => !$("#" + app).hidden;
+  const atSlot = (app, slot) =>
+    visible(app) && $("#" + app).dataset.snap === slot;
+  const paired = () => atSlot("browser", side) && atSlot("office", opposite);
+  const hasFact = () => pc.word?.id === 80 && pc.word.text.trim() === fact;
+  const named = (key, group) =>
+    tab(key)?.group?.toLowerCase() === group.toLowerCase();
+  const pick = (options) => options[v];
+  const focusTab = sourceTab(a);
+  const titleControl = v === 1 ? "office" : "browser";
+  const app = titleControl === "office" ? "Word" : "Edge";
+  const full = () => $("#" + titleControl).classList.contains("max");
+  const pairTip = `Hover over Edge’s maximise button. Pick the ${side} half, then choose Word in Snap Assist. Or drag each title bar to its edge.`;
+  const groupTip = `Right-click ${target} and choose Add tab to new group. Name it ${groupTitle}. Right-click ${second} and add it to that group.`;
+  const picker = '#browser .control[title="Maximise"]';
+  const actions = {
+    tab: [
+      "What’s a tab?",
+      `Edge is an <b>app</b>. Its window holds several pages. Each page has a <b>tab</b> at the top. Switch to <b>${target}</b>.`,
+      `Click the ${target} tab at the top of Edge.`,
+      focusTab,
+      () => web.currentPage("browser") === a && active("browser"),
+    ],
+    maximise: [
+      "Fill the desktop",
+      `Maximise the ${app} window so it fills your practice desktop.`,
+      "Click the square at the top right, or double-click an empty part of the title bar.",
+      `#${titleControl} [title="Maximise"]`,
+      full,
+    ],
+    restore: [
+      "Restore down",
+      `Return ${app} to a smaller window. Keep the app open.`,
+      "Choose the overlapping squares beside Close. The window will return to its previous size.",
+      `#${titleControl} [title="Restore down"]`,
+      () =>
+        visible(titleControl) && !full() && !$("#" + titleControl).dataset.snap,
+    ],
+    resize: [
+      "Make your own window size",
+      `Make the ${app} window a little smaller by dragging an edge or corner.`,
+      "Drag the bottom right corner towards the middle of the window, then release it.",
+      `#${titleControl} [data-edge="se"]`,
+      () =>
+        pc.layout.resized === titleControl &&
+        ($("#" + titleControl).offsetWidth < pc.layout.startW - 12 ||
+          $("#" + titleControl).offsetHeight < pc.layout.startH - 12),
+    ],
+    new: [
+      "Make room for another page",
+      `Open a <b>new tab</b> in Edge. Keep ${target} open.`,
+      "Click the + beside the tabs. A new tab opens in the same window.",
+      "#browser .webPlus",
+      () => !!tab("new") && !!tab(a),
+    ],
+    moveTab: [
+      "Rearrange your tabs",
+      `Move the <b>${target}</b> tab to the ${v === 1 ? "end" : "start"} of the row. Keep all three tabs open.`,
+      "Hold the tab name, drag it along the row past the other tabs, then let go.",
+      focusTab,
+      () =>
+        pc.tabs.length === 3 &&
+        !!tab(b) &&
+        !!tab(other) &&
+        web.page(pc.tabs.at(v === 1 ? -1 : 0)) === a,
+    ],
+    closeTab: [
+      "Close just one tab",
+      `Close <b>${extra}</b>. Leave ${target} and ${second} open.`,
+      "Choose the small × on that tab. The larger × closes the whole window.",
+      `#browser [data-page="${other}"] .webClose`,
+      () => !tab(other) && !!tab(a) && !!tab(b),
+    ],
+    detach: [
+      "Turn a tab into a window",
+      `Give <b>${target}</b> its own Edge window. Keep ${second} in the first one.`,
+      "Drag the tab name down into the page. You can also right-click it and choose Move to new window.",
+      focusTab,
+      () =>
+        !!tab(b) && web.currentPage("edgeOther") === a && visible("edgeOther"),
+    ],
+    research: [
+      "Research and record",
+      `You need a fact about <b>${target}</b>. Open Microsoft Edge from the taskbar to see the library article.`,
+      "Click the blue and green swirl at the bottom. The school page will open.",
+      taskBar("browser"),
+      () => active("browser") && web.currentPage("browser") === a,
+    ],
+    notes: [
+      "Open your notes",
+      `Bring up <b>Word</b> from the taskbar. Your teacher has prepared ${noteName}. Keep Edge open.`,
+      "Click the blue W on the taskbar. You can switch back to Edge later.",
+      taskBar("office"),
+      () => active("office") && pc.word?.id === 80 && !!tab(a),
+    ],
+    pair: [
+      "Work side by side",
+      `Snap <b>Edge on the ${side}</b> and <b>Word on the ${opposite}</b>. Both windows should fill the desktop together.`,
+      pairTip,
+      () =>
+        $(".wmAssist [data-window=office]")
+          ? ".wmAssist [data-window=office]"
+          : active("browser")
+            ? picker
+            : taskBar("browser"),
+      paired,
+    ],
+    divider: [
+      "Give your notes more room",
+      "Make <b>Word wider than Edge</b>. Keep both windows side by side.",
+      `Drag the line between the windows towards the ${side} until Word has more room.`,
+      "#wmDivider",
+      () =>
+        paired() && $("#office").offsetWidth > $("#browser").offsetWidth + 30,
+    ],
+    transfer: [
+      "Collect a fact",
+      `Copy the <b>key fact</b> from ${target} into your empty Word document.`,
+      "Choose Copy fact or select the sentence and press Ctrl + C. Click the Word page, then press Ctrl + V.",
+      () => (pc.text === fact ? "#observation" : "#browser .webCopy"),
+      () => pc.layout.copied === fact && hasFact(),
+    ],
+    saveNotes: [
+      "Keep your research",
+      `Save the fact in <b>${noteName}</b>.`,
+      "Click the small floppy disk at the top of Word, or use Ctrl + S.",
+      "#saveDoc",
+      () => !!pc.layout.saved && file(80)?.content?.trim() === fact,
+    ],
+    lost: [
+      "Find a hidden window",
+      `Your ${app} window is minimised. Bring it back without opening a new file.`,
+      "A small line under an app on the taskbar means it’s running. Select its icon.",
+      taskBar(titleControl),
+      () => active(titleControl),
+    ],
+    switch: [
+      "Switch apps",
+      `Switch from ${app} to ${app === "Word" ? "Edge" : "Word"} without closing either app. Try the on-screen Alt + Tab keys.`,
+      "Choose On-screen keys to try Alt + Tab, or click the other app on the taskbar.",
+      taskBar(app === "Word" ? "browser" : "office"),
+      () =>
+        active(app === "Word" ? "browser" : "office") &&
+        !!tab(a) &&
+        pc.word?.id === 80,
+    ],
+    cycle: [
+      "Switch tabs in one window",
+      `Switch to <b>${target}</b> without closing any tabs. Try the on-screen ${keys === "Next tab" ? "Ctrl + Tab" : "Ctrl + Shift + Tab"}.`,
+      "Use On-screen keys to move through tabs, or click the tab title.",
+      focusTab,
+      () => pc.tabs.length === 3 && web.currentPage("browser") === a,
+    ],
+    recover: [
+      "Recover a closed tab",
+      `You closed <b>${target}</b> by mistake. Reopen the closed tab.`,
+      "Right-click a tab and choose Reopen closed tab, or use the on-screen Ctrl + Shift + T.",
+      "#browser .webActions",
+      () => pc.layout.reopened === a && !!tab(a),
+    ],
+    pin: [
+      "Keep a useful page handy",
+      `Pin <b>${target}</b> in Edge so it stays at the start of the tab row.`,
+      "Right-click the tab and choose Pin tab. A pinned tab becomes a small icon.",
+      focusTab,
+      () => !!tab(a)?.pin,
+    ],
+    group: [
+      "Group related tabs",
+      `Put <b>${target}</b> and <b>${second}</b> in one tab group called <b>${groupTitle}</b>. Leave ${extra} out.`,
+      groupTip,
+      () => (named(a, groupTitle) ? sourceTab(b) : focusTab),
+      () =>
+        named(a, groupTitle) &&
+        named(b, groupTitle) &&
+        !!tab(other) &&
+        !tab(other).group,
+    ],
+    compare: [
+      "Compare two pages",
+      `Show <b>${target}</b> and <b>${second}</b> side by side <b>inside one Edge window</b>.`,
+      `Open ${target}, click the Split screen icon next to the address bar, then choose ${second}.`,
+      "#browser .webSplit",
+      () =>
+        [web.currentPage("browser"), web.page(pc.tabs[pc.split])]
+          .sort()
+          .join() === [a, b].sort().join(),
+    ],
+    plain: [
+      "Keep the document style",
+      `Copy the <b>${target}</b> fact into Word as plain text. Keep the document’s formatting.`,
+      "Choose Copy fact. In Word press Ctrl + Shift + V or right-click the page and choose Paste as plain text.",
+      () => (pc.text === fact ? "#observation" : "#browser .webCopy"),
+      () =>
+        pc.layout.copied === fact &&
+        hasFact() &&
+        !/<(b|strong|span|font|i|em)\b/i.test(pc.word.rich),
+    ],
+    desktop: [
+      "Another desktop",
+      `Start a clean workspace for ${subject}. Create a new <b>virtual desktop</b>.`,
+      "Choose Task view beside Search on the taskbar. Click New desktop.",
+      '#tasks [title="Task view"]',
+      () => pc.layout.desk === v + 1,
+    ],
+    return: [
+      "Return to your work",
+      `Switch to <b>Desktop ${v + 1}</b> to find your ${target} article.`,
+      "Open Task view and click the numbered desktop at the bottom.",
+      '#tasks [title="Task view"]',
+      () => pc.layout.desk === v && visible("browser"),
+    ],
+    display: [
+      "Two displays",
+      `Move ${app} to <b>display ${v === 1 ? 1 : 2}</b>. The two numbered halves represent two monitors.`,
+      `Drag the ${app} title bar across the middle, or use the on-screen Win + Shift + arrow keys.`,
+      `#${titleControl} .sysTop .space`,
+      () => atSlot(titleControl, v === 1 ? "left" : "right"),
+    ],
+    three: [
+      "Arrange three windows",
+      `Put ${app} on the left half. Put the other two windows in the top and bottom right corners.`,
+      "Hover over maximise, pick the large left box in the three-window layout, then choose both suggested apps.",
+      `#${titleControl} [title=Maximise]`,
+      () =>
+        atSlot(titleControl, "left") &&
+        ["tr", "br"].every((s) =>
+          ["win", "browser", "office"].some((k) => atSlot(k, s)),
+        ),
+    ],
+    four: [
+      "Use four corners",
+      `Snap ${app} to the <b>${v === 1 ? "bottom left" : v === 2 ? "top right" : "top left"}</b> corner. Fill the other corners with the other three windows.`,
+      "Choose a corner in the four-part Snap Layout, then pick a different window for each remaining space.",
+      `#${titleControl} [title=Maximise]`,
+      () =>
+        atSlot(titleControl, pick(["tl", "bl", "tr"])) &&
+        ["tl", "tr", "bl", "br"].every((s) =>
+          ["win", "browser", "office", "notepad"].some((k) => atSlot(k, s)),
+        ),
+    ],
+    groups: [
+      "Separate two topics",
+      `Keep the ${groupTitle} group. Create <b>${secondGroup}</b> for the <b>${third}</b> and <b>${web.title(d)}</b> tabs.`,
+      "Right-click a tab to create another group. Add the matching tab to it.",
+      sourceTab(c),
+      () =>
+        named(a, groupTitle) &&
+        named(b, groupTitle) &&
+        named(c, secondGroup) &&
+        named(d, secondGroup),
+    ],
+    history: [
+      "Use clipboard history",
+      `Your last copy replaced a fact. Find the entry about <b>${target}</b> in clipboard history and paste it into Word.`,
+      "Click the document. Use the on-screen Win + V, then choose the fact that matches the article.",
+      "#observation",
+      () => pc.layout.historyUsed && hasFact(),
+    ],
+    keyboard: [
+      "Keyboard-only round",
+      `Leave the mouse off the desktop. Switch to Edge with <b>Alt + Tab</b>, then reach <b>${target}</b> with <b>${keys === "Next tab" ? "Ctrl + Tab" : "Ctrl + Shift + Tab"}</b>. Use the on-screen keys below.`,
+      "Use On-screen keys twice. First switch apps, then switch tabs.",
+      "#multiKeys",
+      () =>
+        pc.layout.viaKeys.includes("Switch app") &&
+        pc.layout.viaKeys.includes(keys) &&
+        active("browser") &&
+        web.currentPage("browser") === a,
+    ],
+    workspace: [
+      "Set up for an assignment",
+      `Choose a layout so you can read <b>${target}</b> in Edge and write in Word at once. Copy the key fact into Word, then save it.`,
+      "Snap the windows side by side. Copy the fact, paste it on the Word page, then use Save.",
+      () =>
+        !visible("browser")
+          ? taskBar("browser")
+          : !visible("office")
+            ? taskBar("office")
+            : !pc.layout.copied
+              ? "#browser .webCopy"
+              : !hasFact()
+                ? "#observation"
+                : "#saveDoc",
+      () =>
+        visible("browser") &&
+        visible("office") &&
+        $("#office").offsetWidth + $("#browser").offsetWidth <=
+          desk.clientWidth + 4 &&
+        Math.min(
+          $("#office").getBoundingClientRect().right,
+          $("#browser").getBoundingClientRect().right,
+        ) <=
+          Math.max(
+            $("#office").getBoundingClientRect().left,
+            $("#browser").getBoundingClientRect().left,
+          ) +
+            4 &&
+        pc.layout.copied === fact &&
+        pc.layout.saved &&
+        file(80)?.content?.trim() === fact,
+    ],
+  };
+  const [title, objective, tip, focus, ok] = actions[id];
+  const scene = {
+    id,
+    v,
+    a,
+    b,
+    c,
+    d,
+    other,
+    side,
+    opposite,
+    keys,
+    titleControl,
+    groupTitle,
+    secondGroup,
+    noteName,
+    fact,
+  };
+  const shortcuts = {
+    new: "New tab",
+    closeTab: "Close tab",
+    pair: side === "left" ? "Snap left" : "Snap right",
+    switch: "Switch app",
+    cycle: keys,
+    recover: "Reopen closed tab",
+    desktop: "New desktop",
+    return: "Previous desktop",
+    history: "Clipboard history",
+    display: v === 1 ? "Move to left display" : "Move to right display",
+    three: "Snap layouts",
+    four: "Snap layouts",
+    plain: "Paste as plain text",
+  };
+  return {
+    kind: "skill",
+    multi: id,
+    source: a,
+    title,
+    objective,
+    body: objective,
+    tip,
+    focus,
+    where: () => r.loc,
+    get keyGoal() {
+      return id === "pair" && pc.active === "office"
+        ? opposite === "left"
+          ? "Snap left"
+          : "Snap right"
+        : id === "keyboard"
+          ? pc.layout.viaKeys.includes("Switch app")
+            ? keys
+            : "Switch app"
+          : shortcuts[id];
+    },
+    ok: () => !pc.layout.building && pc.layout.scene === id && ok(),
+    setup: () => prepareMulti(scene),
+    scene,
+    async show(player) {
+      prepareMulti(scene, true);
+      await showMulti(scene, player);
+    },
+  };
+}
+
+// Leave a changed layout visible long enough to learn from it before
+// a different exercise replaces the desktop. Recheck if the student edits it.
+function showWorkspaceResult(step) {
+  const captions = {
+    new: "The new tab is in the same window.",
+    detach: "You now have two separate Edge windows.",
+    display: "The app is on the other display.",
+    desktop: "A new desktop gives you a clean workspace.",
+    return: "Your windows are still here.",
+    pin: "A pinned page uses a small icon at the start.",
+    group: "Your related tabs share a group.",
+    groups: "Each topic has its own group.",
+    compare: "Two pages, one Edge window.",
+    three: "Three windows share the screen.",
+    four: "Each window has its own corner.",
+    recover: "Your closed tab is back.",
+    history: "You pasted an earlier copy.",
+    keyboard: "You switched both apps and tabs.",
+  };
+  const label = captions[step.multi];
+  if (!label) return false;
+  if (step.showing) return true;
+  step.showing = true;
+  $("#feedback").textContent = "✓ " + label;
+  setTimeout(() => {
+    step.showing = false;
+    if (!activity || current() !== step || demo) return;
+    if (step.ok()) advance();
+    else $("#feedback").textContent = "";
+  }, 1100);
+  return true;
+}
+function multiFeedback(step, action) {
+  const { id, a, b, c, d, other, side, groupTitle, secondGroup } = step.scene;
+  const has = (key) => pc.tabs.some((tab) => web.page(tab) === key);
+  const messages = {
+    selected: ["tab", "cycle"].includes(id)
+      ? "That’s another page. Look for the " + web.title(a) + " tab."
+      : "",
+    closed:
+      id === "closeTab"
+        ? "You still need that page. Reopen the closed tab, then close " +
+          web.title(other) +
+          "."
+        : "That tab is closed. Reopen it from the tab menu or reset just this task.",
+    reorder:
+      id === "moveTab"
+        ? "Keep holding the tab until it reaches the end named in the task."
+        : id === "detach"
+          ? "That moved the tab along the row. Drag it down into the page to make a window."
+          : id === "pin"
+            ? "Check which tab is now pinned. You can right-click to unpin it."
+            : "",
+    detach:
+      id === "moveTab"
+        ? "You made a new window. Drag back to the tab row or reset this task."
+        : id === "detach"
+          ? "Check which tab is in the new window. Reset this task to try again."
+          : "",
+    snap:
+      id === "pair" &&
+      ($("#browser").dataset.snap === step.scene.opposite ||
+        $("#office").dataset.snap === side)
+        ? "Swap the sides. Edge belongs on the " + side + "."
+        : "",
+    split:
+      id === "compare"
+        ? "Choose the two pages named in the task. Click Split screen again to start over."
+        : "",
+  };
+  if (action === "grouped" && ["group", "groups"].includes(id)) {
+    const label = id === "group" ? groupTitle : secondGroup;
+    const wanted = id === "group" ? [a, b] : [c, d];
+    const done = wanted.filter((key) =>
+      pc.tabs.some(
+        (t) =>
+          web.page(t) === key && t.group?.toLowerCase() === label.toLowerCase(),
+      ),
+    );
+    if (done.length === 1 && wanted.every(has)) {
+      $("#feedback").textContent =
+        "Now add " +
+        web.title(wanted.find((key) => !done.includes(key))) +
+        " to the same group.";
+      return;
+    }
+    messages.grouped =
+      "Check the group name and the two tabs. You can remove a tab from the group and try again.";
+  }
+  if (messages[action]) multiMessage(messages[action]);
+}
+function multiMessage(msg) {
+  if (demo) return;
+  $("#feedback").textContent = msg;
+  tone(false);
+  animateIn($("#feedback"), "shake");
+}
+function multiControls(s) {
+  const keys = s.keyGoal;
+  $("#lesson").insertAdjacentHTML(
+    "beforeend",
+    `<div class="multiTools">
+ ${keys ? `<button id="multiKeys">${icon("Keyboard", 16)} On-screen keys</button>` : ""}
+ <button id="multiRetry">${icon("RotateCcw", 15)} Reset task</button></div>
+ ${keys ? '<small class="multiWarning">Use on-screen keys for shortcuts that could switch real apps or tabs.</small>' : ""}`,
+  );
+  $("#multiRetry").onclick = () => {
+    clearCue();
+    dismissPC(false);
+    delete r.work.resume;
+    s.setup();
+    render();
+    $("#feedback").textContent = "Task reset. Your other work is safe.";
+  };
+  if (keys)
+    $("#multiKeys").onclick = () => {
+      const index = practiceOptions().findIndex(
+        ([action]) => action === s.keyGoal,
+      );
+      if (index < 0)
+        return multiMessage(
+          s.multi === "plain"
+            ? "Click inside Word first."
+            : "Bring the task window to the front first.",
+        );
+      practiceKeys(index);
+    };
+}
+function prepareMulti(info, watch = false) {
+  const {
+    id,
+    v,
+    a,
+    b,
+    c,
+    d,
+    other,
+    side,
+    opposite,
+    titleControl,
+    groupTitle,
+    noteName,
+    fact,
+  } = info;
+  const resume =
+    !watch && r.work.resume?.id === id && r.work.resume.v === v
+      ? r.work.resume
+      : null;
+  const match = (...ids) => ids.includes(id);
+  const carry =
+    !watch &&
+    !r.review?.total &&
+    {
+      restore: "maximise",
+      resize: "restore",
+      notes: "research",
+      pair: "notes",
+      divider: "pair",
+      transfer: "divider",
+      saveNotes: "transfer",
+    }[id] === pc.layout.scene &&
+    pc.layout.scene;
+  if (!carry) {
+    resetPC();
+    resetWindows();
+    win.hidden = true;
+    win.dataset.closed = "yes";
+    pc.stack = [];
+    pc.active = null;
+  }
+  const l = pc.layout;
+  l.building = true;
+  l.scene = id;
+  l.saved = false;
+  if (match("notes", "research")) {
+    if (!file(80)) r.files.push({ id: 80, p: "docs", content: "" });
+    file(80).name = noteName;
+  }
+  const onEdge = (pages, index = 0) => {
+    pc.tabs = pages.map(web.make);
+    pc.index = index;
+    renderEdge();
+    showApp("browser");
+  };
+  const notes = () => {
+    let f = file(80);
+    if (!f) {
+      f = { id: 80, name: noteName, p: "docs" };
+      r.files.push(f);
+    }
+    Object.assign(f, { name: noteName, content: "", rich: "" });
+    openWord(80, true);
+  };
+  const pair = () => {
+    onEdge([a]);
+    notes();
+    l.ratio =
+      id === "transfer" || id === "saveNotes"
+        ? side === "left"
+          ? 0.42
+          : 0.58
+        : 0.5;
+    wm.place("browser", side);
+    wm.place("office", opposite);
+  };
+  if (!carry) {
+    if (match("tab", "cycle", "keyboard"))
+      onEdge(v === 1 ? [a, b, other] : [b, a, other], v === 1 ? 1 : 0);
+    if (match("maximise", "restore", "resize")) {
+      if (titleControl === "office") notes();
+      else onEdge([a, b]);
+      if (id === "restore") wm.place(titleControl, "max");
+    }
+    if (id === "new") onEdge([a]);
+    if (match("moveTab", "pin", "group", "compare"))
+      onEdge(
+        v === 1 ? [a, other, b] : [other, b, a],
+        id === "compare" ? (v === 1 ? 0 : 2) : 1,
+      );
+    if (id === "closeTab") onEdge([a, other, b], 1);
+    if (id === "detach") onEdge([a, b]);
+    if (
+      match(
+        "notes",
+        "pair",
+        "workspace",
+        "switch",
+        "lost",
+        "display",
+        "three",
+        "four",
+      )
+    ) {
+      if (match("three", "four")) {
+        win.hidden = false;
+        win.dataset.closed = "no";
+        raiseApp("win");
+      }
+      if (id === "four") {
+        if (!file(81))
+          r.files.push({
+            id: 81,
+            name: "Checklist.txt",
+            p: "docs",
+            content: "Research\nFirst draft\nReview",
+          });
+        openNote(81);
+      }
+      onEdge([a]);
+      if (id !== "notes") {
+        notes();
+        raiseApp(titleControl);
+        if (id === "lost") minimiseApp(titleControl);
+        if (id === "display") {
+          l.dual = true;
+          wm.place(titleControl, v === 1 ? "right" : "left");
+          minimiseApp(titleControl === "office" ? "browser" : "office");
+        }
+      }
+    }
+    if (match("divider", "transfer", "saveNotes", "plain", "history")) pair();
+    if (id === "recover") {
+      onEdge([b, other]);
+      pc.closedTabs.push({ tab: web.make(a), index: 1 });
+    }
+    if (id === "groups") {
+      onEdge([a, b, c, d], 2);
+      pc.tabs.slice(0, 2).forEach((t) => (t.group = groupTitle));
+      renderEdge();
+    }
+    if (id === "history") {
+      l.clips = [web.pages[b][2], fact, web.pages[c][2]];
+      if (v === 1) l.clips.reverse();
+      if (v === 2) l.clips.push(l.clips.splice(1, 1)[0]);
+      pc.text = l.clips[0];
+      pc.ribbonCopy = true;
+    }
+    if (id === "keyboard") notes();
+    if (match("desktop", "return")) {
+      onEdge([a]);
+      l.desks = Array.from({ length: v + 1 }, () => ({}));
+      l.desk = v;
+      if (id === "return") {
+        l.desks[v].browser = true;
+        l.desks.push({});
+        l.desk++;
+        minimiseApp("browser");
+      }
+    }
+    if (match("transfer", "plain", "workspace", "history", "saveNotes")) {
+      const value = id === "saveNotes" ? fact : resume?.text || "";
+      if (value) {
+        $("#observation").textContent = value;
+        wordChanged();
+      }
+      if (resume?.copied) {
+        pc.text = l.copied = fact;
+        pc.ribbonCopy = true;
+      }
+      if (id === "workspace" && resume?.paired) {
+        wm.place("browser", side);
+        wm.place("office", opposite);
+      }
+    }
+  }
+  if (id === "resize") {
+    const el = $("#" + titleControl);
+    l.startW = el.offsetWidth;
+    l.startH = el.offsetHeight;
+  }
+  if (id === "pair") raiseApp("browser");
+  if (id === "divider" && (!$("#wmDivider") || Math.abs(l.ratio - 0.5) > 0.01))
+    pair();
+  if (match("group", "groups", "compare", "moveTab", "cycle"))
+    wm.place("browser", "max");
+
+  if (match("group", "groups") && resume?.groups) {
+    for (const t of pc.tabs)
+      t.group = String(resume.groups[web.page(t)] || "").slice(0, 22);
+    renderEdge();
+  }
+  if (match("three", "four", "pair") && Array.isArray(resume?.slots)) {
+    for (const [app, slot] of resume.slots.filter(Array.isArray))
+      if (
+        ["win", "browser", "office", "notepad"].includes(app) &&
+        ["left", "right", "tl", "tr", "bl", "br"].includes(slot)
+      )
+        wm.place(app, slot);
+  }
+  if (id === "keyboard" && resume?.switched) {
+    l.viaKeys = ["Switch app"];
+    showApp("browser");
+  }
+  l.building = false;
+  updateTasks();
+}
+function rememberMulti() {
+  const s = current();
+  if (
+    !s?.multi ||
+    demo ||
+    pc?.layout?.building ||
+    s.multi !== pc?.layout?.scene
+  )
+    return;
+  const id = s.multi,
+    slots = appWindows()
+      .filter((el) => el.dataset.snap && !el.hidden)
+      .map((el) => [el.id, el.dataset.snap]);
+  r.work.resume = {
+    id,
+    v: r.variant || 0,
+    copied: !!pc.layout.copied,
+    paired: slots.length === 2,
+    switched: pc.layout.viaKeys.includes("Switch app"),
+    slots,
+    groups: Object.fromEntries(
+      pc.tabs.map((t) => [web.page(t), t.group || ""]),
+    ),
+    text: pc.word?.id === 80 ? pc.word.text : "",
+  };
+}
+
+async function showMulti(info, { click, aim, drag, show, wait }) {
+  const {
+    id,
+    v,
+    a,
+    b,
+    c,
+    d,
+    other,
+    side,
+    opposite,
+    keys,
+    titleControl,
+    groupTitle,
+    secondGroup,
+    fact,
+  } = info;
+  const tap = (sel, label) => click(sel, label, (el) => el.click());
+  const tab = (k) => `#browser [data-page="${k}"] .webSelect`;
+  const task = (k) => `#tasks [title="${pcApps[k]}"]`;
+  async function shortcut(name) {
+    const command = wm.commands().find(([s]) => s === name);
+    await show(
+      "Use the on-screen shortcut for " + name.toLowerCase() + ".",
+      command[1],
+      1500,
+    );
+    wm.invoke(command);
+    await wait(460);
+  }
+  async function context(k, label) {
+    await click(
+      tab(k),
+      "Right-click the " + web.title(k) + " tab.",
+      (el) => {
+        const box = el.getBoundingClientRect();
+        el.dispatchEvent(
+          new MouseEvent("contextmenu", {
+            bubbles: true,
+            cancelable: true,
+            clientX: box.left,
+            clientY: box.bottom,
+          }),
+        );
+      },
+      "",
+      "Right-click",
+    );
+    await tap(`#menu [title="${label}"]`, "Choose " + label + ".");
+  }
+  const position = async (app, slot, layout, others) => {
+    const hover = await aim(
+      `#${app} [title=Maximise]`,
+      "Rest the pointer on the maximise button.",
+    );
+    wm.layoutsFor(app);
+    await wait(660);
+    hover.classList.remove("beacon");
+    await tap(
+      `[data-layout="${layout}"][data-slot="${slot}"]`,
+      "Choose the highlighted part of the layout.",
+    );
+    for (const target of others)
+      await tap(
+        `#wmPopup [data-window="${target}"]`,
+        "Fill the space with " + wm.appTitle(target) + ".",
+      );
+  };
+  const transfer = async () => {
+    await tap("#browser .webCopy", "Copy only the key fact.");
+    await click("#observation", "Click the page in Word.", () => {});
+    await show(
+      id === "plain"
+        ? "Paste without the original formatting."
+        : "Paste the copied sentence.",
+      id === "plain" ? ["Ctrl", "Shift", "V"] : ["Ctrl", "V"],
+      1250,
+    );
+    web.paste();
+  };
+  switch (id) {
+    case "tab":
+      return tap(tab(a), "Select the tab by its title.");
+    case "maximise":
+      return tap(
+        `#${titleControl} [title=Maximise]`,
+        "The square fills the desktop.",
+      );
+    case "restore":
+      return tap(
+        `#${titleControl} [title="Restore down"]`,
+        "The overlapping squares restore the window.",
+      );
+    case "resize":
+      return drag(
+        `#${titleControl} [data-edge=se]`,
+        (el) => {
+          const r = el.getBoundingClientRect();
+          return [r.x - 86, r.y - 52];
+        },
+        "Drag the corner inwards to shrink the window.",
+      );
+    case "new":
+      return tap("#browser .webPlus", "Add a tab in this window.");
+    case "moveTab":
+      return drag(
+        tab(a),
+        () => {
+          const r = $("#browser .edgeStrip").getBoundingClientRect();
+          return [v === 1 ? r.right - 4 : r.left + 3, r.y + 14];
+        },
+        "Drag the tab along the row and let go.",
+      );
+    case "closeTab":
+      return tap(
+        `#browser [data-page="${other}"] .webClose`,
+        "Close the tab with its own ×.",
+      );
+    case "detach":
+      return drag(
+        tab(a),
+        (el, d) => [d.left + d.width * 0.6, d.top + 185],
+        "Drag down, away from the tab row. Release to make a new window.",
+      );
+    case "research":
+      return tap(task("browser"), "Open Edge from the taskbar.");
+    case "notes":
+      return tap(task("office"), "Click the Word icon to open your notes.");
+    case "pair":
+      return position("browser", side, 0, ["office"]);
+    case "divider":
+      return drag(
+        "#wmDivider",
+        (el, d) => [
+          d.left + d.width * (side === "left" ? 0.39 : 0.61),
+          d.top + d.height * 0.45,
+        ],
+        "Drag the divider towards Edge.",
+      );
+    case "plain":
+    case "transfer":
+      return transfer();
+    case "saveNotes":
+      return tap("#saveDoc", "Save your work in the open document.");
+    case "lost":
+      return tap(task(titleControl), "Click the app with a line underneath.");
+    case "switch":
+      return shortcut("Switch app");
+    case "cycle":
+      return shortcut(keys);
+    case "recover":
+      return shortcut("Reopen closed tab");
+    case "pin":
+      return context(a, "Pin tab");
+    case "group":
+    case "groups": {
+      const label = id === "group" ? groupTitle : secondGroup;
+      await context(id === "group" ? a : c, "Add tab to new group");
+      await click(
+        "#groupName",
+        "Type the group name.",
+        (el) => (el.value = label),
+      );
+      await show("Name the group " + label + ".", [label], 850);
+      await tap("#createGroup", "Create the group.");
+      return context(id === "group" ? b : d, "Add to " + label);
+    }
+    case "compare":
+      await tap("#browser .webSplit", "Split the current tab.");
+      return tap(
+        `#menu [title="${web.title(b)}"]`,
+        "Choose the page to compare.",
+      );
+    case "desktop":
+    case "return":
+      await tap('#tasks [title="Task view"]', "Open Task view.");
+      return tap(
+        id === "desktop" ? "#wmNewDesk" : `#wmPopup [data-desktop="${v}"]`,
+        id === "desktop"
+          ? "Add a clean desktop."
+          : "Return to the desktop with Edge.",
+      );
+    case "display":
+      return shortcut(
+        v === 1 ? "Move to left display" : "Move to right display",
+      );
+    case "three":
+    case "four":
+      return position(
+        titleControl,
+        id === "three" ? "left" : ["tl", "bl", "tr"][v],
+        id === "three" ? 2 : 3,
+        [
+          titleControl === "office" ? "browser" : "office",
+          "win",
+          ...(id === "four" ? ["notepad"] : []),
+        ],
+      );
+    case "history":
+      await click("#observation", "Click where the text should go.", () => {});
+      await shortcut("Clipboard history");
+      return tap(
+        `#wmPopup [data-clip="${pc.layout.clips.indexOf(fact)}"]`,
+        "Choose the correct earlier copy.",
+      );
+    case "keyboard":
+      await shortcut("Switch app");
+      return shortcut(keys);
+    case "workspace":
+      if (pc.active !== "browser")
+        await tap(task("browser"), "Bring Edge forward.");
+      await position("browser", side, 0, ["office"]);
+      await transfer();
+      return tap("#saveDoc", "Save the fact before finishing.");
+  }
+}
+</script>
     <script>// Course checkpoints use the same Explorer, Word, portal, shortcut and demo
 // engines as File Rescue. Practice, checks and the diagnostic have separate PCs.
 const catalogue = [
@@ -15949,10 +18835,10 @@ const catalogue = [
     "Connect to the school network and adjust your sound.",
   ],
   [
-    "Windows 11",
+    "Windows & multitasking",
     "LayoutGrid",
-    5,
-    "Open, minimise and restore an app, then find a folder.",
+    8,
+    "Manage windows and tabs, then take notes with Edge and Word side by side.",
   ],
   [
     "Keyboard & mouse",
@@ -15999,8 +18885,8 @@ const catalogue = [
   [
     "Efficient workflows",
     "Keyboard",
-    5,
-    "Find a file fast and move several documents in one go.",
+    9,
+    "Find files, switch apps, organise tabs and compare two sources in Edge.",
   ],
   [
     "Microsoft Word",
@@ -16074,6 +18960,12 @@ const catalogue = [
     4,
     "Make and confirm a passphrase for a fictional student.",
   ],
+  [
+    "Productivity power user",
+    "Monitor",
+    9,
+    "Set up desktops, two displays, Snap Layouts and a keyboard-only study session.",
+  ],
 ];
 const tracks = ["Digital Essentials", "Digital Proficiency", "Digital Mastery"];
 // Codes also identify saved runs, so presentation order is independent of ID.
@@ -16081,7 +18973,7 @@ const passwordSkill = 21;
 const pathwayOrder = [
   [0, 1, 2, 3, 4, 5, 6, 7, passwordSkill, 8],
   [9, 10, 11, 12, 13, 14, 15, 16, 17],
-  [18, 19, 20],
+  [18, 19, 20, 22],
 ];
 const trackOf = (i) => pathwayOrder.findIndex((ids) => ids.includes(i));
 const courseIds = (track) => pathwayOrder[track];
@@ -16209,7 +19101,7 @@ function networkPanel(f) {
 function wordTasks(
   test,
   title = test ? "Reef survey" : "Science report",
-  filename = "Volcanoes.docx",
+  filename = "Fieldwork.docx",
 ) {
   const returnToWord = () => {
     if (pc.word?.id !== 0) openWord(0, true);
@@ -16221,6 +19113,7 @@ function wordTasks(
   const base = {
     kind: "skill",
     word: true,
+    brief: { title, filename },
     where: () => r.loc,
     focus: "#observation",
   };
@@ -16345,7 +19238,7 @@ function courseSteps(i, mode) {
           goal(
             s,
             [
-              "Open File Explorer.",
+              "An app is a program. Open the File Explorer app to see its window.",
               "Minimise File Explorer without closing it.",
               "Bring File Explorer back.",
             ][j],
@@ -16355,6 +19248,7 @@ function courseSteps(i, mode) {
           visit(test ? "pics" : "docs", test ? "Pictures" : "Documents"),
           "Open " + (test ? "Pictures" : "Documents") + " in File Explorer.",
         ),
+        ...(mode === "diagnostic" ? [] : multiCourse("essentials")),
       ];
     case 2:
       return [
@@ -16452,6 +19346,7 @@ function courseSteps(i, mode) {
           "Cut and paste",
           "Select a group with Ctrl, cut and paste into Documents.",
         ),
+        ...multiCourse("proficiency"),
       ];
     case 10:
       return wordTasks(test);
@@ -16499,6 +19394,8 @@ function courseSteps(i, mode) {
         ...workshopSteps("excel", false, true),
         ...workshopSteps("slides", false, true),
       ];
+    case 22:
+      return multiCourse("mastery");
     case 20:
       return [
         ...workshopSteps("phishing", true),
@@ -16509,6 +19406,12 @@ function courseSteps(i, mode) {
 }
 function freshPC(i) {
   const files = sample.map((name, id) => ({ id, name, p: "down" }));
+  if (i === 10)
+    Object.assign(files[0], {
+      name: "Fieldwork.docx",
+      p: "docs",
+      content: "Add your report title here",
+    });
   if ([7, 8].includes(i)) Object.assign(files[5], { p: "bin", prev: "down" });
   return {
     loc: i === 1 ? "home" : [0, 3, 8, 18].includes(i) ? "docs" : "down",
@@ -16635,6 +19538,13 @@ function pathwayLesson() {
   if (s.app) workshopOpen(s);
   else if ($("#studio").firstChild) minimiseApp("studio", true);
   if (s.word) {
+    const firstOpen = !pc.tabs.length && !pc.word;
+    // Earlier saves used the shared sample document for this exercise.
+    if (firstOpen && file(0)?.name === sample[0]) {
+      file(0).name = s.brief.filename;
+      file(0).content ??= "Add your report title here";
+    }
+    if (firstOpen) web.open("browser", "brief");
     if (pc.word?.id !== 0) {
       openWord(0, true);
       if (r.wordDraft) {
@@ -16643,10 +19553,16 @@ function pathwayLesson() {
           rich: safeDocument(r.wordDraft),
           dirty: true,
         });
+        $("#observation").innerHTML = pc.word.rich;
         wordReturn();
       }
     }
     showApp("office");
+    if (firstOpen && desk.clientWidth >= 650) {
+      pc.layout.ratio = 0.39;
+      wm.place("browser", "left");
+      wm.place("office", "right");
+    }
   }
   rememberTaskStart();
   const body = mode === "learn" && !r.variant ? s.body : s.objective || s.body;
@@ -16663,6 +19579,7 @@ function pathwayLesson() {
   $("footer").innerHTML = diag
     ? `<button onclick="academy.skipDiagnostic()">${icon("BookOpen")} Practise later</button><button class="reset" onclick="restart()">${icon("RotateCcw")} Retry</button>`
     : `<small class="helpNote">${taskHelpNote()}</small><button onclick="hint(true)">${icon("Lightbulb")} Hint</button><button class="primary" onclick="guide()">${icon("Play")} Show me</button><button class="reset" onclick="restart()">Restart</button>`;
+  if (s.multi) multiControls(s);
   $("#feedback").removeAttribute("role");
   $("#feedback").textContent = "";
   $("aside").scrollTop = 0;
@@ -16741,6 +19658,7 @@ function checkExample(run, steps) {
   const original = steps[n],
     second = variant === 2;
   const pick = (a, b) => (second ? b : a);
+  if (original.multi) return multiStep(original.multi, variant);
   if (original.app === "password") return passwordStep(variant);
   if (original.app) {
     const { app } = original;
@@ -17068,12 +19986,16 @@ const academy = (() => {
   const link = (id, ic, label) =>
     `<button ${page === id ? 'aria-current="page"' : ""} onclick="academy.home('${id}')">${icon(ic, 17)} ${label}</button>`;
   const badge = (t) => ["Medal", "Trophy", "Sparkles"][t];
+  const addedPractice = (i) =>
+    [1, 9].includes(i) &&
+    passedSkill(i) &&
+    !progressBook().workspacePassed?.[i];
   const lessonTag = (i) => {
     const b = progressBook();
-    if (passedSkill(i)) return icon("CheckCircle2", 16) + " Completed";
     const run = b.runs[i + "test"] || b.runs[i + "learn"];
     if (run?.review?.total) return checksLeft(run);
     if (run) return "In progress";
+    if (passedSkill(i)) return icon("CheckCircle2", 16) + " Completed";
     return b.taught[i] ? "Try again" : catalogue[i][2] + " min";
   };
   function checksLeft(run) {
@@ -17082,6 +20004,7 @@ const academy = (() => {
   }
   function home(view = "home", chosen = nextTrack()) {
     if (demo) return;
+    wm.reset();
     if ($("#pwNew")) {
       clearPasswordPractice();
       $("#studio").replaceChildren();
@@ -17169,7 +20092,7 @@ const academy = (() => {
     const body = finished
       ? "Both certificates are ready. Revisit your skills or open a practice PC to experiment."
       : check
-        ? "Try six short tasks on a Windows 11 practice PC. Skip the lessons you already know."
+        ? "Try six short checks on a Windows 11 practice PC. Skip the tasks you already know."
         : saved?.review?.total
           ? checksLeft(saved) +
             ". Show what you can do on the tasks where you used help."
@@ -17198,7 +20121,7 @@ const academy = (() => {
     <h2>${next}</h2><p>${body}</p><div class="acActions">${launch}</div>
     </div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNDAgMzEwIiBmaWxsPSJub25lIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0idGFiIiB4MT0iMCIgeDI9Ii4yIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmY2Q1MSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2U3ODUwYiIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImNvdmVyIiB4MT0iLjI1IiB5MT0iMCIgeDI9Ii41NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmUyOTAiLz48c3RvcCBvZmZzZXQ9Ii41MiIgc3RvcC1jb2xvcj0iI2ZmY2E0OSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmYjExOCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InBhcGVyIiB4Mj0iLjY1IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0id2hpdGUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlM2VhZmYiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJibHVlIiB4Mj0iLjMiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjNTQ5YWZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjc1MGM4Ii8+PC9saW5lYXJHcmFkaWVudD4KICAgIDxmaWx0ZXIgaWQ9ImJsdXIiPjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjciLz48L2ZpbHRlcj4KICAgIDxmaWx0ZXIgaWQ9ImRlcHRoIiB4PSItNDAlIiB5PSItNDAlIiB3aWR0aD0iMTgwJSIgaGVpZ2h0PSIyMDAlIj48ZmVEcm9wU2hhZG93IGR4PSIxIiBkeT0iOSIgc3RkRGV2aWF0aW9uPSI3IiBmbG9vZC1jb2xvcj0iIzM3Mzg5NyIgZmxvb2Qtb3BhY2l0eT0iLjE5Ii8+PC9maWx0ZXI+CiAgICA8cGF0dGVybiBpZD0iZG90cyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIzIiBjeT0iMyIgcj0iMS42IiBmaWxsPSIjYTlhYmYyIi8+PC9wYXR0ZXJuPgogIDwvZGVmcz4KICA8Y2lyY2xlIGN4PSIxNzIiIGN5PSIxNDkiIHI9IjEzNiIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLW9wYWNpdHk9Ii42NCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz4KICA8Y2lyY2xlIGN4PSIxNzIiIGN5PSIxNDkiIHI9IjExMCIgZmlsbD0id2hpdGUiIG9wYWNpdHk9Ii40MyIvPgogIDxwYXRoIGQ9Ik01IDEwMkg5MFYyMjJINVpNMjQzIDY4aDkzdjEyMWgtOTNaIiBmaWxsPSJ1cmwoI2RvdHMpIiBvcGFjaXR5PSIuNTUiLz4KICA8ZWxsaXBzZSBjeD0iMTc1IiBjeT0iMjY3IiByeD0iOTMiIHJ5PSIxMCIgZmlsbD0iIzRjNDg5MiIgb3BhY2l0eT0iLjIyIiBmaWx0ZXI9InVybCgjYmx1cikiLz4KICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtOSAxNjYgMTcyKSIgZmlsdGVyPSJ1cmwoI2RlcHRoKSI+CiAgICA8cGF0aCBkPSJNNjcgMTEyYTE0IDE0IDAgMCAxIDE0LTE0aDU5YzExIDAgMTYgMTcgMjYgMTdoODNhMTEgMTEgMCAwIDEgMTEgMTF2MTEzYTE1IDE1IDAgMCAxLTE1IDE1SDgyYTE1IDE1IDAgMCAxLTE1LTE1WiIgZmlsbD0idXJsKCN0YWIpIi8+CiAgICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtNyAxNDUgMTM0KSI+CiAgICAgIDxyZWN0IHg9Ijk4IiB5PSI3MSIgd2lkdGg9Ijk5IiBoZWlnaHQ9IjEzNiIgcng9IjEwIiBmaWxsPSJ1cmwoI3BhcGVyKSIvPgogICAgICA8cmVjdCB4PSIxMTIiIHk9Ijg3IiB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHJ4PSI1IiBmaWxsPSJ1cmwoI2JsdWUpIi8+CiAgICAgIDxwYXRoIGQ9Ik0xMTkgOTVsNCAxNmgybDMtMTAgMyAxMGgybDQtMTYiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIvPgogICAgICA8cGF0aCBkPSJNMTU1IDk1aDI2bS0yNiAxM2gyMG0tNjAgMjFoNjVtLTY1IDEyaDY1IiBzdHJva2U9IiNhY2JmZWEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI1Ii8+CiAgICA8L2c+CiAgICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgyMiAyMDAgMTMzKSI+CiAgICAgIDxyZWN0IHg9IjE2MyIgeT0iNjciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTMwIiByeD0iMTAiIGZpbGw9InVybCgjcGFwZXIpIiBzdHJva2U9IiNkN2UxZmYiLz4KICAgICAgPHJlY3QgeD0iMTc1IiB5PSI4MCIgd2lkdGg9Ijc1IiBoZWlnaHQ9IjU0IiByeD0iNSIgZmlsbD0iI2IzZTdmZiIvPgogICAgICA8Y2lyY2xlIGN4PSIyMzMiIGN5PSI5NiIgcj0iOCIgZmlsbD0iI2ZmZjdiZCIvPgogICAgICA8cGF0aCBkPSJtMTc1IDEyMyAyMi0yNSAyMSAyMiAxMC05IDIyIDE5djRoLTc1WiIgZmlsbD0iIzQzOGRjYSIvPgogICAgICA8cGF0aCBkPSJNMTc1IDEzMmwyNC0yMCAxMSAxMiAxMi03IDI4IDE1djJoLTc1WiIgZmlsbD0iIzI4NWFiYyIvPgogICAgPC9nPgogICAgPHBhdGggZD0iTTczIDIzNmwxOC04M2ExMyAxMyAwIDAgMSAxMy0xMGgxNzBhMTAgMTAgMCAwIDEgMTAgMTJsLTIwIDg1cS00IDE0LTE3IDE0SDgzcS0xMSAwLTE0LTdxMy0zIDQtMTEiIGZpbGw9InVybCgjY292ZXIpIiBzdHJva2U9IiNmZmVkYWEiIHN0cm9rZS13aWR0aD0iMiIvPgogICAgPHBhdGggZD0ibTE4NiAxNjYtMzIgMzVoMThsLTggMjYgMzQtMzdoLTE5WiIgZmlsbD0iI2ZmZjVjZiIvPgogIDwvZz4KICA8cGF0aCBkPSJNNTAgMzlxMiAxNSAxNSAxNS0xMyAxLTE1IDE2LTEtMTUtMTUtMTYgMTQgMCAxNS0xNU0yOTggMjAxcTEgMTEgMTIgMTItMTEgMC0xMiAxMi0xLTEyLTEyLTEyIDExLTEgMTItMTIiIGZpbGw9IiM2MzY2ZWYiLz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMzkgMjE4KSIgZmlsdGVyPSJ1cmwoI2RlcHRoKSI+CiAgICA8Y2lyY2xlIHI9IjI4IiBmaWxsPSIjMGVhNjg4IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjUiLz4KICAgIDxwYXRoIGQ9Im0tMTEgMCA3IDdMMTEtOCIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8L2c+Cjwvc3ZnPgo=" alt=""></section>
     <section class="acCard acTracks"><div class="acRow"><h2>Your pathway</h2>${pill(courseCount() + " / " + catalogue.length)}</div>
-    ${tracks.map((name, t) => `<button class="acTrack" onclick="academy.home('skills',${t})">${glyphBox(badge(t), t)}<span><b>${name}</b><small>${count(t)} of ${courseIds(t).length} skills · ${t === 2 ? "Optional" : certified(t) ? "Earned" : t === 0 ? "35–50 min" : "80–105 min total"}</small><span class="acMeter"><i style="width:${(100 * count(t)) / courseIds(t).length}%"></i></span></span>${icon(certified(t) ? "CheckCircle2" : "ChevronRight", 17)}</button>`).join("")}
+    ${tracks.map((name, t) => `<button class="acTrack" onclick="academy.home('skills',${t})">${glyphBox(badge(t), t)}<span><b>${name}</b><small>${count(t)} of ${courseIds(t).length} skills · ${t === 2 ? "Optional" : certified(t) ? "Earned" : t === 0 ? "40–55 min" : "85–115 min total"}</small><span class="acMeter"><i style="width:${(100 * count(t)) / courseIds(t).length}%"></i></span></span>${icon(certified(t) ? "CheckCircle2" : "ChevronRight", 17)}</button>`).join("")}
     <button class="acLink" onclick="academy.home('skills')">Explore all skills ${icon("ArrowRight", 16)}</button></section>
     </div>
     <div class="acExtras">
@@ -17222,7 +20145,7 @@ const academy = (() => {
         ) => `<button class="acCard acModule" data-skill="${i}" onclick="academy.choose(${i})">
     <span class="acRow">${glyphBox(catalogue[i][1], i % 4)}<span class="acStatus ${passedSkill(i) ? "acPassed" : ""}">${!unlocked(i) ? icon("Lock", 15) + " Locked" : lessonTag(i)}</span></span>
     <strong>${catalogue[i][0]}</strong><small>${catalogue[i][3]}</small>
-    <span class="acMore">${passedSkill(i) ? "Practise again" : unlocked(i) ? "Open skill" : "How to unlock"}${icon("ArrowRight", 16)}</span></button>`,
+    <span class="acMore">${addedPractice(i) ? "Try new tasks" : passedSkill(i) ? "Practise again" : unlocked(i) ? "Open skill" : "How to unlock"}${icon("ArrowRight", 16)}</span></button>`,
       )
       .join("")}</div>
       ${track === 2 ? masteryGame() : ""}`;
@@ -17258,6 +20181,10 @@ const academy = (() => {
     // Preserve unfinished sessions from the old two-choice screen.
     const { runs } = progressBook();
     const old = runs[i + "learn"];
+    if (addedPractice(i) && !old && !runs[i + "test"]) {
+      const step = courseSteps(i, "test").findIndex((s) => s.multi);
+      runs[i + "test"] = { ...freshPC(i), i, mode: "test", step };
+    }
     if (old?.focused && !runs[i + "test"]) {
       // Earlier hints made a copy of a test under a practice key.
       runs[i + "test"] = { ...old, mode: "test", helpStep: old.step };
@@ -17316,7 +20243,7 @@ const academy = (() => {
     home();
     modal(
       "Skill demonstrated",
-      `<p>${catalogue[i][0]} counts towards Digital Essentials. You can skip its tutorial.</p>
+      `<p>${i === 1 && !passedSkill(i) ? "You’ve covered the File Explorer tasks. Continue with tabs and split screen in Windows & multitasking." : catalogue[i][0] + " counts towards Digital Essentials. You can skip its tutorial."}</p>
     <button class="primary" id="nextCheck" onclick="academy.launch(${d.index},'diagnostic')">Next · ${catalogue[d.index][0]} ${icon("ArrowRight")}</button>`,
     );
   }
@@ -17326,7 +20253,7 @@ const academy = (() => {
     modal(
       "Your starting point",
       `<p>You demonstrated <b>${d.passed.length} of 6 skills</b> independently.</p>
-   ${d.passed.length ? '<p class="note">Already covered · ' + d.passed.map((i) => catalogue[i][0]).join(", ") + "</p>" : ""}
+   ${d.passed.length ? '<p class="note">Already covered · ' + d.passed.map((i) => (i === 1 && !passedSkill(i) ? "File Explorer basics" : catalogue[i][0])).join(", ") + "</p>" : ""}
    <p>${d.skips.length ? "Practise next · " + d.skips.map((i) => catalogue[i][0]).join(", ") : "You can move straight to the remaining challenges."}</p>
    <button class="primary" onclick="academy.home('skills',0)">See my pathway</button>`,
     );
@@ -17338,6 +20265,20 @@ const academy = (() => {
       t = trackOf(i),
       before = experience(state);
     const was = certified(t);
+    // The short diagnostic covers only the original Explorer section.
+    if (mode === "diagnostic" && i === 1) {
+      if (!passedSkill(i) && !b.runs["1test"] && !b.runs["1learn"])
+        b.runs["1test"] = {
+          ...freshPC(i),
+          i,
+          mode: "test",
+          step: activity.steps.length,
+          boot: 3,
+        };
+      return diagnosticNext(true);
+    }
+    if ([1, 9].includes(i))
+      b.workspacePassed = { ...b.workspacePassed, [i]: true };
     b.passed[i] = true;
     delete b.runs[i + "learn"];
     delete b.runs[i + "test"];
@@ -17623,6 +20564,7 @@ const practice = (() => {
   function save() {
     if (resetting || demo || status === "changed" || status === "invalid")
       return;
+    if (pc && current()?.multi) rememberMulti();
     write(state);
   }
   function applyPreferences() {
