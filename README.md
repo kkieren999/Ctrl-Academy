@@ -10,10 +10,24 @@ GitHub Pages hosts the application. Each browser autosaves locally. Connected cl
 
 ### Connect the school repository once
 
-1. As the **kkieren999** account owner, confirm the repository name is **Ctrl-Academy-Progress** and visibility is **Private**. Keep it separate from this public app.
+1. As the **kkieren999** account owner, confirm the repository name is **Ctrl-Academy-Progress** and visibility is **Private**. Keep it separate from this public app. If you see a 404 while signed in as **kkieren999**, check the exact repository name. If the repository is missing, [create it](https://github.com/new?name=Ctrl-Academy-Progress&visibility=private), choose **Private**, turn on **Add README** and select **Create repository**.
 2. Open [Connect class autosave](https://ctrl-academy-sync.racingelm2048.chatgpt.site/). Follow the link there to create a fine-grained GitHub personal access token. Choose **Only select repositories** and grant access to **Ctrl-Academy-Progress** only. Set **Contents** to **Read and write** and retain the required read-only Metadata permission. Set an expiry and note the date.
 3. Enter the token only on that setup page. It checks ownership, checks privacy and writes a file to the private progress folder. Copy the resulting **teacher pairing key** somewhere private. The key can be used for additional classes. Keep both secrets out of chat, source control and student materials.
 4. Before expiry, reconnect on the same setup page with a new restricted token, then revoke the old token on GitHub. This rotates the pairing key for adding classes. Existing class links keep working.
+
+### If connection fails
+
+Check the code shown on the setup page. You can share the code itself when asking for help. Keep the token and teacher pairing key private.
+
+| Code | What to check |
+| --- | --- |
+| REPO_ACCESS | Open [the progress repo](https://github.com/kkieren999/Ctrl-Academy-Progress) while signed in. If it opens, [edit the token](https://github.com/settings/personal-access-tokens) and select that exact repository under Repository access. If it returns a 404, check the owner and repo name in step 1. |
+| FORMAT, SIGN_IN or OWNER | Check the token belongs to kkieren999, starts with `github_pat_` and has not expired. Replace a revoked, expired or lost token. |
+| PRIVATE or ARCHIVED | Confirm the progress repository is private and active. Keep the public application repository separate. |
+| READ or WRITE | Edit the token's **Contents** permission to **Read and write** for the progress repository only. Check branch rules if a write still fails. |
+| BRANCH | Add a README in GitHub if the repo is empty. Otherwise check the default branch rules. |
+| BUSY, UPSTREAM or NETWORK | Retry later. If the browser cannot reach the service, open the setup page directly. |
+| STORAGE or SERVICE | The connection service needs attention. Report the code. Changing token permissions will not fix this. |
 
 ### In the classroom
 
@@ -75,7 +89,7 @@ The technique on the lesson card is a suggestion. Use the toolbar, a context men
 
 ## Tests
 
-With the server running, install Playwright using `npm install --no-save playwright`, then `npx playwright install chromium` and `node tests/missions.cjs`. Run `node tests/sync.cjs` with Node 22 or newer for class pairing, cross-device sync, agent separation, conflict handling, offline recovery and revocation. The test runs the worker source in `_sync/` against a simulated GitHub API with no production writes. Run `node tests/accounts.cjs` for cross-browser class file transfers, registration, settings, recovery and private saves. Run `CLASSROOM=1 node tests/missions.cjs` for the teacher approval and certificate route. Run `node tests/journey.cjs` to check the map, lab, rewards and progress migration. Run `node tests/alternatives.cjs` for keyboard and mixed-method coverage. Set DEMOS=1 to run all 46 demonstrations at accelerated speed and verify state restoration. Alternatively set CHROMIUM to a local Chromium executable. Use the URL environment variable to specify a different server address.
+With the server running, install Playwright using `npm install --no-save playwright`, then `npx playwright install chromium` and `node tests/missions.cjs`. Run `node --test tests/connection.cjs` to verify setup error handling. Run `node tests/sync.cjs` with Node 22 or newer for class pairing, cross-device sync, agent separation, conflict handling, offline recovery and revocation. The test runs the worker source in `_sync/` against a simulated GitHub API with no production writes. Run `node tests/accounts.cjs` for cross-browser class file transfers, registration, settings, recovery and private saves. Run `CLASSROOM=1 node tests/missions.cjs` for the teacher approval and certificate route. Run `node tests/journey.cjs` to check the map, lab, rewards and progress migration. Run `node tests/alternatives.cjs` for keyboard and mixed-method coverage. Set DEMOS=1 to run all 46 demonstrations at accelerated speed and verify state restoration. Alternatively set CHROMIUM to a local Chromium executable. Use the URL environment variable to specify a different server address.
 
 ## Assets
 

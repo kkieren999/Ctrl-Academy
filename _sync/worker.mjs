@@ -25,19 +25,51 @@ async function vault(env,value,encrypt){
  const blob=Uint8Array.from(atob(value),c=>c.charCodeAt(0));
  return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:blob.slice(0,12)},key,blob.slice(12)))
 }
+// Only return fixed, safe setup messages. Never log the credential, GitHub
+// response body or exception details, including if a proxy returns HTML.
+const setupHelp = {
+  FORMAT: "Paste the whole fine-grained token beginning with github_pat_. The teacher pairing key is used later in the dashboard.",
+  SIGN_IN: "GitHub rejected this token. Check that the complete token was copied and that it has not expired or been revoked.",
+  OWNER: "This token belongs to a different GitHub account. Sign in as kkieren999 and use a token from that account.",
+  REPO_ACCESS: "GitHub can’t find kkieren999/Ctrl-Academy-Progress with this token. Open the repository link in step 1. If you see a 404, check the name and account or create the private repository. If it opens, edit the token’s Repository access and select Ctrl-Academy-Progress.",
+  PRIVATE: "The repository is visible to other people. Make Ctrl-Academy-Progress private before connecting. No progress was written.",
+  ARCHIVED: "Ctrl-Academy-Progress is archived. Unarchive the private progress repository before connecting.",
+  READ: "GitHub refused to read the progress folder. Edit the fine-grained token, select only Ctrl-Academy-Progress and give Contents read and write access.",
+  WRITE: "GitHub can see the repository but refused a write. Set Contents to Read and write for Ctrl-Academy-Progress. If it already has that permission, check the default branch rules.",
+  BRANCH: "GitHub couldn’t create the progress file. If the repository is empty, add a README on GitHub to initialise the main branch. Otherwise check branch rules and try again.",
+  BUSY: "GitHub asked the service to slow down. Wait a few minutes before trying again with the same token.",
+  UPSTREAM: "The setup service could not reach GitHub. Try again later with the same token.",
+  STORAGE: "The setup service could not save the connection. Keep your existing token and report the error code.",
+  SERVICE: "The setup service is unavailable. Keep your existing token and report the error code.",
+};
+function problem(code,status=502){
+  const error=new Error(String(status));
+  error.setupCode=code;
+  throw error;
+}
 async function github(token,url,body){
- const res=await fetch(url,{method:body?"PUT":"GET",redirect:"error",headers:{
-  "Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"User-Agent":"Ctrl-Academy-Progress",
-  "Content-Type":"application/json","X-GitHub-Api-Version":"2022-11-28","Cache-Control":"no-cache"
- },body:body?JSON.stringify(body):undefined});
- if(res.status===404)return null;
- if(res.status===409||res.status===422)check(false,409);
- if(res.status===429||res.headers.get("x-ratelimit-remaining")==="0"&&!res.ok)check(false,429);
- check(res.ok,502);return res.json()
+ const stage=body?"WRITE":url===base?"REPO_ACCESS":url.endsWith("/user")?"SIGN_IN":"READ";
+ let res;
+ try {
+   res=await fetch(url,{method:body?"PUT":"GET",redirect:"error",headers:{
+     "Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"User-Agent":"Ctrl-Academy-Progress",
+     "Content-Type":"application/json","X-GitHub-Api-Version":"2022-11-28","Cache-Control":"no-cache"
+   },body:body?JSON.stringify(body):undefined});
+ }catch{problem("UPSTREAM")}
+ if(res.status===404&&stage==="READ")return null;
+ if(res.status===401)problem("SIGN_IN");
+ if(res.status===409||res.status===422)problem("BRANCH",409);
+ if(res.status===429||res.status===403&&(res.headers.get("x-ratelimit-remaining")==="0"||res.headers.has("retry-after")))problem("BUSY",429);
+ if(res.status>=500)problem("UPSTREAM");
+ if(!res.ok)problem(stage);
+ try{return await res.json()}catch{problem("UPSTREAM")}
 }
 async function privateRepo(token){
  const info=await github(token,base);
- check(info&&info.full_name.toLowerCase()===repo.toLowerCase()&&info.private===true&&!info.archived,502)
+ if(info?.full_name?.toLowerCase()!==repo.toLowerCase())problem("REPO_ACCESS");
+ if(info.private!==true)problem("PRIVATE");
+ if(info.archived)problem("ARCHIVED");
+ return info;
 }
 const path=name=>base+"/contents/progress/"+name;
 async function get(token,name){
@@ -50,11 +82,17 @@ async function put(token,name,data,sha){
  check(result?.content?.sha,502);return {sha:result.content.sha}
 }
 async function connect(env,token){
- check(typeof token==="string"&&/^github_pat_[a-zA-Z0-9_]{35,255}$/.test(token));
+ if(typeof token!=="string"||!/^github_pat_[a-zA-Z0-9_]{35,255}$/.test(token))problem("FORMAT",400);
  const user=await github(token,"https://api.github.com/user");
- check(user?.login?.toLowerCase()===owner,403);
- await privateRepo(token);
- const file=await github(token,path("README.md"));
+ if(user?.login?.toLowerCase()!==owner)problem("OWNER",403);
+ const info=await privateRepo(token);
+ let file;
+ try{file=await github(token,path("README.md"))}
+ catch(e){
+   // An empty repository can report a conflict until its first commit.
+   // The create request does not include a SHA and cannot overwrite a file.
+   if(info.size!==0||e.setupCode!=="BRANCH")throw e;
+ }
  const note=btoa("# Ctrl Academy progress\n\nPrivate classroom storage. Leave this repository private. Class and agent identifiers are random. Entries contain encrypted login tickets, practice saves and teacher reports. Deleting a file does not remove Git history.\n");
  if(!file)check((await github(token,path("README.md"),{message:"Set up the private progress folder",content:note}))?.content?.sha,502);
  else {
@@ -62,7 +100,7 @@ async function connect(env,token){
   await put(token,"connection.json",{verified:new Date().toISOString()},(await get(token,"connection.json"))?.sha);
  }
  const pairing=random();
- await env.DB.prepare("INSERT INTO connection(id,sealed,pairing_hash) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET sealed=excluded.sealed,pairing_hash=excluded.pairing_hash").bind(await vault(env,token,true),await digest(pairing)).run();
+ try{await env.DB.prepare("INSERT INTO connection(id,sealed,pairing_hash) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET sealed=excluded.sealed,pairing_hash=excluded.pairing_hash").bind(await vault(env,token,true),await digest(pairing)).run()}catch{problem("STORAGE")}
  return {pairing}
 }
 async function run(action,data,env){
@@ -151,7 +189,13 @@ export default {
   return respond(await run(action,data,env));
  }catch(e){
    const status=Number(e.message);
-   return respond({ok:false},[400,403,404,405,409,413,429,502,503].includes(status)?status:502)
+   const json={ok:false};
+   if(action==="connect"){
+     json.code=Object.hasOwn(setupHelp,e.setupCode)?e.setupCode:"SERVICE";
+     json.message=setupHelp[json.code];
+     console.warn("Class connection check failed",json.code);
+   }
+   return respond(json,[400,403,404,405,409,413,429,502,503].includes(status)?status:502)
  }
  }
 };
@@ -170,8 +214,8 @@ input,button{font:inherit;border-radius:12px;width:100%;padding:13px;margin:6px 
 </style></head>
 <body><main><header><div><span>↵</span> Ctrl Academy</div><h1>Connect class autosave</h1><p>Teacher setup for the owner of kkieren999/Ctrl-Academy-Progress</p></header>
 <section id="instructions"><ol>
-<li>Confirm <a href="https://github.com/kkieren999/Ctrl-Academy-Progress" target="_blank" rel="noreferrer">Ctrl-Academy-Progress</a> is private. Student progress goes in its <strong>progress</strong> folder.</li>
-<li>As <strong>kkieren999</strong>, <a href="https://github.com/settings/personal-access-tokens/new?name=Ctrl+Academy+class+sync&amp;expires_in=90&amp;contents=write" target="_blank" rel="noreferrer">create a fine-grained token</a>. Choose <strong>Only select repositories</strong> and select <strong>Ctrl-Academy-Progress</strong> only. Set <strong>Contents</strong> to <strong>Read and write</strong>. Leave the required Metadata permission at read-only. Generate the token.</li>
+<li>Confirm <a href="https://github.com/kkieren999/Ctrl-Academy-Progress" target="_blank" rel="noreferrer">Ctrl-Academy-Progress</a> opens and has the <strong>Private</strong> badge. If the link gives a 404, sign in as kkieren999 and <a href="https://github.com/new?name=Ctrl-Academy-Progress&amp;visibility=private" target="_blank" rel="noreferrer">create the repository</a>. Select <strong>Private</strong> and turn on <strong>Add README</strong>.</li>
+<li><a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noreferrer">Edit your existing token</a> or <a href="https://github.com/settings/personal-access-tokens/new?name=Ctrl+Academy+class+sync&amp;expires_in=90&amp;contents=write" target="_blank" rel="noreferrer">create a fine-grained token</a>. Choose <strong>Only select repositories</strong> and select <strong>Ctrl-Academy-Progress</strong> only. Set <strong>Contents</strong> to <strong>Read and write</strong>. Leave the required Metadata permission at read-only. Generate the token.</li>
 <li>Paste the token below. This service checks ownership and privacy, tests writing to the progress folder and encrypts the connection credential. Keep it out of chat, classroom files and GitHub Pages.</li>
 </ol>
 <form><label for="token"><b>Fine-grained GitHub token</b></label><input id="token" required type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"><button id="start">Connect private repository</button></form><p id="msg" role="alert"></p>
@@ -185,10 +229,14 @@ document.querySelector("form").onsubmit=async e=>{
  try{
   const body=JSON.stringify({token:by("token").value.trim()});by("token").value="";
   const r=await fetch("/connect",{method:"POST",headers:{"Content-Type":"application/json"},body,credentials:"omit",redirect:"error"});
-  if(!r.ok)throw new Error();
-  const {pairing}=await r.json();if(!pairing)throw new Error();
+  const result=await r.json();
+  if(!r.ok){
+   by("msg").textContent=result.code&&result.message?result.message+" ("+result.code+")":"Setup request blocked. Open this page in a new tab and try again. (REQUEST)";
+   return;
+  }
+  const {pairing}=result;if(!pairing)throw new Error();
   by("key").value=pairing;by("instructions").hidden=true;by("done").hidden=false;
- }catch{by("msg").textContent="Connection failed. Check the owner, private repository name, token expiry and Contents read and write permission. If GitHub is busy, try again in a minute."}
+ }catch{by("msg").textContent="Your browser couldn’t reach the connection service. Open the setup link directly and check your network. (NETWORK)"}
  finally{by("start").disabled=false}
 };
 by("copy").onclick=async()=>{try{await navigator.clipboard.writeText(by("key").value);by("copy").textContent="Copied"}catch{by("key").type="text";by("key").select()}};
