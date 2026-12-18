@@ -79,14 +79,18 @@ const web = (() => {
   const make = (page) => ({ history: [page], pos: 0, zoom: 100 });
   const page = (t) => t?.history[t.pos];
   const title = (k) =>
-    k === "brief"
-      ? "Word assignment"
-      : pages[k]?.[0] ||
-        (typeof k === "number"
-          ? name(k) || "PDF"
-          : k === "new"
-            ? "New tab"
-            : "School portal");
+    k === "study"
+      ? current()?.app === "research"
+        ? "School search"
+        : "School portal"
+      : k === "brief"
+        ? "Word assignment"
+        : pages[k]?.[0] ||
+          (typeof k === "number"
+            ? name(k) || "PDF"
+            : k === "new"
+              ? "New tab"
+              : "School portal");
   const address = (k) =>
     typeof k === "number"
       ? pcPath(parent(k)) + "\\" + name(k)
@@ -523,11 +527,14 @@ const web = (() => {
     </article></div>`;
   }
   function body(key, t, i, id) {
+    if (key === "study" && isSchoolWeb(current()))
+      return `<div class="schoolWeb" data-course="${current().app}">${current().screen()}</div>`;
+
     if (key === "brief" && current()?.brief) {
       const { title, filename } = current().brief;
       return `<div class="webArticle" style="--subject:#335991"><div class="webBanner">${icon("BookOpen", 19)} Year 7 · Word assignment</div><article><small>CLASS INSTRUCTIONS</small><h2>Edit a document</h2>
      <p>Use the Word window beside this page.</p><ol>
-     <li>Replace the existing text with <b>${esc(title)}</b>.</li><li>Make the full title bold.</li><li>Save the changes to <b>${esc(filename)}</b>.</li></ol>
+     <li>Replace the existing text with <b>${esc(title)}</b>. Press Enter and add “${esc(current().brief.sentence)}”</li><li>Make only the title bold.</li><li>Save the changes to <b>${esc(filename)}</b>.</li></ol>
      </article></div>`;
     }
     if (pages[key]) return article(key);
@@ -644,7 +651,16 @@ const web = (() => {
       anchor(e.currentTarget, tabMenu(id, m.index));
     one("[title=Back]").onclick = () => travel(id, -1);
     one("[title=Forward]").onclick = () => travel(id, 1);
-    one("[title=Refresh]").onclick = () => render(id);
+    if (one(".schoolWeb")) bindWorkshop(one(".schoolWeb"), current());
+    one("[title=Refresh]").onclick = () => {
+      if (
+        key === "study" &&
+        current()?.answer === "retry" &&
+        one('[data-do="retry"]')
+      )
+        one('[data-do="retry"]').click();
+      else render(id);
+    };
     for (const b of w.querySelectorAll("[data-group]"))
       b.onclick = () => {
         const g = m.tabs[+b.dataset.group].group,
@@ -717,7 +733,23 @@ const web = (() => {
         (k) =>
           url === k || address(k) === url || title(k).toLowerCase() === url,
       );
-      if (k) open(id, k);
+      if (
+        isSchoolWeb(current()) &&
+        current().app === "research" &&
+        current().answer === "search" &&
+        !url.includes(".") &&
+        url
+      ) {
+        openSchoolTab();
+        $("#ws-query").value = url;
+        $("#ws-query").oninput();
+        $('[data-do="search"]').click();
+      } else if (
+        isSchoolWeb(current()) &&
+        /school\.example\/(study|search|portal)/i.test(url)
+      )
+        openSchoolTab();
+      else if (k) open(id, k);
       else if (/^(https?:\/\/)?school\.example(\/.*)?$/i.test(url))
         open(id, "school");
       else {

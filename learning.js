@@ -570,7 +570,15 @@ function selectionPlan(s) {
   return { ids, range, text };
 }
 function showCount(s) {
-  if (activity && r.helpStep !== r.step) return;
+  if (activity && r.helpStep !== r.step) {
+    if (sel.length && !sel.some((id) => !s.ids.includes(id)))
+      $("#feedback").textContent =
+        sel.length +
+        " of " +
+        s.ids.length +
+        " selected. A plain click replaces the selection.";
+    return;
+  }
   $("#feedback").textContent =
     sel.length +
     " selected · " +
@@ -669,6 +677,10 @@ const explorerTask = '#tasks [title="File Explorer"]',
   edgeTask = '#tasks [title="Microsoft Edge"]';
 function nextAction(s) {
   if (s.multi) return workspaceHint(s);
+  if (activity) {
+    const advice = courseAdvice(s);
+    if (advice) return advice;
+  }
   if (s.kind === "skill")
     return {
       target: typeof s.focus === "function" ? s.focus() : s.focus,
@@ -768,6 +780,11 @@ function nextAction(s) {
     if (i < 2 && file(id)) {
       if (pc.active === "browser") {
         const show = '[data-show="' + id + '"]';
+        if (id === 90 && $("#downloadPanel .dlLink"))
+          return step(
+            "#downloadPanel .dlLink",
+            "Choose Open file to open the worksheet in Word, or Show in folder to find it in Downloads.",
+          );
         if ($(show))
           return step(
             show,
@@ -857,7 +874,7 @@ function nextAction(s) {
       if (pc.word.read)
         return step(".wordEdit", "Click Viewing to switch back to Editing.");
       return validObservation(pc.word.text)
-        ? step("#saveDoc", "Click the disk icon or press Ctrl + S to save.")
+        ? step("#saveDoc", "Click the Save icon or press Ctrl + S.")
         : step(
             "#observation",
             `Type ${observationTarget()} in the observation box.`,
@@ -1024,6 +1041,15 @@ function nextAction(s) {
           ". Hold Ctrl as you add each file.",
       );
     const to = resolve(s.dest);
+    if (s.kind === "copy")
+      return step(
+        at(ids[0]),
+        "Select " +
+          name(ids[0]) +
+          " and choose Copy. Open " +
+          name(to) +
+          " and paste. You can also hold Ctrl while dragging to make a copy.",
+      );
     return step(
       at(ids[0]),
       $(side(to))

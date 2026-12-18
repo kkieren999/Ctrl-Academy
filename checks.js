@@ -30,7 +30,9 @@ function checkExample(run, steps) {
   if (original.app) {
     const { app } = original;
     const index = steps.slice(0, n).filter((s) => s.app === app).length;
-    return workshopSteps(app, i !== 19, [17, 19].includes(i), variant)[index];
+    return workshopSteps(app, i !== 19, [17, 19, 20].includes(i), variant)[
+      index
+    ];
   }
   if (original.network)
     return networkTasks(true, i === 16, variant)[i === 16 ? 0 : n];
@@ -75,8 +77,12 @@ function checkExample(run, steps) {
         );
         if (n)
           pc.wordDraft = {
-            text: title,
-            rich: n === 2 ? `<b>${title}</b>` : title,
+            text: title + "\n" + reportLine(title),
+            rich:
+              (n === 2 ? `<b>${title}</b>` : title) +
+              "<div>" +
+              reportLine(title) +
+              "</div>",
             dirty: true,
           };
       },
@@ -154,7 +160,7 @@ function checkExample(run, steps) {
       };
     }
     case 4: {
-      const id = pick(0, 7);
+      const id = pick(0, 3);
       if (!n) return copy([id], "cloud", "OneDrive");
       const saved = () =>
         r.files.find((f) => f.source === id && f.p === "cloud").id;
@@ -238,11 +244,15 @@ function checkExample(run, steps) {
         return second
           ? move([id], "desktop", "Desktop")
           : move([id], "docs", "Documents");
-      return moveTo(
-        pick([1, 7], [2, 8]),
-        pick("desktop", "cloud"),
-        pick("Desktop", "OneDrive"),
-      );
+      return {
+        ...moveTo(
+          pick([1, 7], [2, 8]),
+          pick("desktop", "cloud"),
+          pick("Desktop", "OneDrive"),
+        ),
+        groupMove: true,
+        title: "Move the files together",
+      };
     }
     case 18: {
       const names = pick(
@@ -261,6 +271,9 @@ function checkExample(run, steps) {
         ),
         prepare(pc) {
           savedFolder(pc, subjects[j]).name = folderName;
+          for (const id of [j, j + 3, j + 6])
+            pc.files.find((f) => f.id === id).p = "down";
+          pc.loc = "down";
         },
       };
     }

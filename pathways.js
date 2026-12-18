@@ -193,7 +193,7 @@ function networkTasks(test, fix = false, variant = 0) {
       network: true,
       wifi,
       body: `Connect to <b>${wifi}</b>. Public hotspots can expose your work.`,
-      objective: `Connect this PC to ${wifi}.`,
+      objective: `Use the practice taskbar at the bottom of this desktop to connect to ${wifi}. Leave your real Wi-Fi alone.`,
       tip: `Click the Wi-Fi and speaker area on the taskbar. Open Wi-Fi, choose ${wifi} and connect.`,
       where: () => r.loc,
       focus: () =>
@@ -220,7 +220,7 @@ function networkTasks(test, fix = false, variant = 0) {
             kind: "skill",
             network: true,
             body: `Adjust the practice speaker volume to about <b>${target}%</b> (within 5%).`,
-            objective: `Set the practice volume to about ${target}% (within 5%).`,
+            objective: `Set the practice volume to ${target}% (anywhere from ${target - 5}% to ${target + 5}%).`,
             tip: "Open Quick Settings on the taskbar. Drag the volume slider or use its arrow keys.",
             where: () => r.loc,
             focus: () => ($("#volume") ? "#volume" : "#tray"),
@@ -243,7 +243,7 @@ function networkTasks(test, fix = false, variant = 0) {
   ];
 }
 function networkPanel(f) {
-  const wifi = current().wifi || "Campus Wi-Fi";
+  const wifi = current().wifi || r.wifiName || "Campus Wi-Fi";
   f.innerHTML = `<b>Quick Settings</b><button id="wifiList">${icon("Wifi")} ${r.connected ? wifi + " · Connected" : "Wi-Fi · Not connected"} ${icon("ChevronRight")}</button><label for="volume">Practice volume · <span id="loudness">${r.loudness}%</span></label><div class="rowflex">${icon("Volume2")}<input id="volume" type="range" value="${r.loudness}"></div>`;
   $("#wifiList").onclick = () => {
     f.innerHTML = `<button onclick="quickSettings(true)">${icon("ArrowLeft")} Wi-Fi</button><button id="chooseCampus">${icon("Wifi")} ${wifi} · Secured</button><div id="campusChoice"></div><button id="choosePublic">${icon("Wifi")} Free public Wi-Fi · Open</button>`;
@@ -252,13 +252,19 @@ function networkPanel(f) {
     $("#choosePublic").onclick = () =>
       correction(
         "Check the network",
-        "Use the network approved by your school.",
+        "Open hotspots can expose your work. Choose the secured school network.",
       );
     $("#chooseCampus").onclick = () => {
       $("#campusChoice").innerHTML =
         '<button id="connectWifi">Connect</button>';
       $("#connectWifi").onclick = () => {
         r.connected = true;
+        r.wifiName = wifi;
+        if (current()?.app === "offline")
+          r.work.checks = {
+            ...r.work.checks,
+            ["offline-" + current().title]: true,
+          };
         closePanels();
         report();
       };
@@ -271,11 +277,24 @@ function networkPanel(f) {
   };
   $("#volume").onchange = report;
 }
+function reportLine(title) {
+  return (
+    {
+      "Weather journal": "Clouds covered the sky.",
+      "Ocean wildlife": "We saw a dolphin.",
+      "Science report": "The seeds grew quickly.",
+    }[title] || "We spotted a turtle."
+  );
+}
 function wordTasks(
   test,
   title = test ? "Reef survey" : "Science report",
   filename = "Fieldwork.docx",
 ) {
+  const sentence = reportLine(title);
+  const full = title + "\n" + sentence;
+  const matchText = (text) =>
+    studyText(text).replace(/\n+/g, "\n") === studyText(full);
   const returnToWord = () => {
     if (pc.word?.id !== 0) openWord(0, true);
     else {
@@ -286,43 +305,55 @@ function wordTasks(
   const base = {
     kind: "skill",
     word: true,
-    brief: { title, filename },
+    brief: { title, filename, sentence },
     where: () => r.loc,
     focus: "#observation",
   };
-  const matches = () =>
-    pc.word?.id === 0 &&
-    pc.word.text.trim().toLowerCase() === title.toLowerCase();
+  const matches = () => pc.word?.id === 0 && matchText(pc.word.text);
   return [
     {
       ...base,
-      title: "Write a title",
-      body: `Replace the text in the document with <b>${title}</b>.`,
-      tip: "Click the page, press Ctrl + A, then type the new title.",
+      title: "Write a short report",
+      body: `Replace the text with <b>${title}</b>. Press Enter and type <b>${sentence}</b> on the next line.`,
+      tip: "Click the page, press Ctrl + A, type the title, press Enter and type the sentence.",
       ok: matches,
       async show({ click, show }) {
         returnToWord();
         await click("#observation", "Click inside the page.", () => {});
         await show("Select the text.", ["Ctrl", "A"]);
         $("#observation").textContent = title;
-        wordChanged();
         await show("Type " + title + ".", ["Shift", title[0]]);
+        await show("Start a new paragraph.", ["Enter"]);
+        $("#observation").innerHTML =
+          esc(title) + "<div>" + esc(sentence) + "</div>";
+        wordChanged();
+        await show("Type " + sentence, ["Shift", sentence[0]]);
       },
     },
     {
       ...base,
       title: "Format the title",
-      body: "Make the entire title <b>bold</b>.",
-      tip: "Select the title and press Ctrl + B, or choose Bold on Home.",
+      body: "Make only the title <b>bold</b>. Keep the second line in regular text.",
+      tip: "Select just the first line. Press Ctrl + B or choose Bold on Home.",
       focus: '.wordRibbon [data-command="bold"]',
       ok: () => matches() && hasBoldTitle(pc.word.rich, title),
       async show({ click, show }) {
         returnToWord();
         wordTab("Home");
         await click("#observation", "Select the title.", () => {});
-        await show("Select all of the title.", ["Ctrl", "A"]);
+        $("#observation").innerHTML =
+          "<span class='selectedHeading'>" +
+          esc(title) +
+          "</span><div>" +
+          esc(sentence) +
+          "</div>";
+        await show("Select only the title. Leave the report sentence alone.", [
+          "Shift",
+          "End",
+        ]);
         await click('.wordRibbon [data-command="bold"]', "Choose Bold.", () => {
-          $("#observation").innerHTML = "<b>" + title + "</b>";
+          $("#observation").innerHTML =
+            "<b>" + title + "</b><div>" + sentence + "</div>";
           wordChanged();
         });
       },
@@ -331,13 +362,14 @@ function wordTasks(
       ...base,
       title: "Save your document",
       body: `Save the formatted title in <b>${filename}</b>.`,
-      tip: "Click the floppy disk at the top of Word or press Ctrl + S.",
+      tip: "Click the Save icon at the top of Word or press Ctrl + S.",
       focus: "#saveDoc",
-      ok: () =>
-        hasBoldTitle(file(0).rich, title) &&
-        file(0).content?.trim().toLowerCase() === title.toLowerCase(),
+      ok: () => hasBoldTitle(file(0).rich, title) && matchText(file(0).content),
       async show({ click }) {
         returnToWord();
+        $("#observation").innerHTML =
+          "<b>" + title + "</b><div>" + sentence + "</div>";
+        wordChanged();
         await click("#saveDoc", "Save your changes.", () => saveReport());
       },
     },
@@ -354,10 +386,10 @@ function hasBoldTitle(rich, title) {
       .toLowerCase() === title.toLowerCase()
   );
 }
-function courseSteps(i, mode) {
+function courseSteps(i, mode, run) {
   const test = mode !== "learn",
     subject = test ? "English" : "Science",
-    id = test ? 2 : 0;
+    id = test ? (i === 4 ? (run?.cloudId ?? 2) : 2) : 0;
   const target = test ? "English Review.docx" : "Volcano Report.docx";
   const pair = test ? [2, 8] : [1, 7];
   const selection = selectTask(pair, false);
@@ -412,14 +444,16 @@ function courseSteps(i, mode) {
             s,
             [
               "An app is a program. Open the File Explorer app to see its window.",
-              "Minimise File Explorer without closing it.",
-              "Bring File Explorer back.",
+              "Minimise File Explorer. Keep it running on the taskbar.",
+              "Bring File Explorer back. The line beneath its icon means it is still running.",
             ][j],
           ),
         ),
         goal(
           visit(test ? "pics" : "docs", test ? "Pictures" : "Documents"),
-          "Open " + (test ? "Pictures" : "Documents") + " in File Explorer.",
+          "Open " +
+            (test ? "Pictures" : "Documents") +
+            " in File Explorer. Click once in the sidebar or double-click a folder in the main list.",
         ),
         ...(mode === "diagnostic" ? [] : multiCourse("essentials")),
       ];
@@ -429,9 +463,13 @@ function courseSteps(i, mode) {
           selection,
           "Select only " +
             pair.map((n) => sample[n]).join(" and ") +
-            " together.",
+            " together. Select means highlight without opening.",
         ),
-        copy(pair, "desktop", "Desktop"),
+        {
+          ...copy(pair, "desktop", "Desktop"),
+          objective:
+            "Copy both selected files to Desktop. Desktop is a folder too. Leave both originals in Downloads.",
+        },
       ];
     case 3:
       return [
@@ -439,7 +477,11 @@ function courseSteps(i, mode) {
         newSubject(),
         goal(
           renameTask(id, target, "A clear name helps you find work later."),
-          "Rename " + sample[id] + " to " + target + " in Downloads.",
+          "Rename " +
+            sample[id] +
+            " to " +
+            target +
+            " in Downloads. Keep .docx so Windows recognises the Word file.",
         ),
         {
           ...move(
@@ -461,7 +503,7 @@ function courseSteps(i, mode) {
       return [
         copy([id], "cloud", "OneDrive"),
         checkFile(),
-        ...workshopSteps("cloud", test),
+        ...workshopSteps("cloud", test, false, 0, id),
       ];
     case 5:
       return [
@@ -476,14 +518,14 @@ function courseSteps(i, mode) {
         goal(
           s,
           [
-            "Get Field Notes.docx from the school portal.",
-            "Open the downloaded worksheet.",
-            "Save a Word copy called Reef Report in OneDrive.",
-            "Record Turtle as the observation and save the change.",
-            "Publish Reef Report.pdf to OneDrive.",
-            "Attach the PDF to your assignment in Edge.",
+            "Open Microsoft Edge and get Field Notes.docx from the school portal.",
+            "Open Field Notes.docx from Edge or Downloads.",
+            "Use Save As to save Reef Report in OneDrive. Leave the blank template in Downloads.",
+            "Type just the word Turtle under Observation. Save your change.",
+            "Publish Reef Report.pdf to OneDrive. A PDF keeps the layout for your teacher. Keep your editable Word file too.",
+            "Return to the assignment in Edge. Attach your PDF. Attaching it makes a draft.",
             "Submit your work to the school portal.",
-            "Confirm which file and status appear on the receipt.",
+            "Match the filename and status. The receipt is proof you handed in this copy.",
           ][j],
         ),
       );
@@ -502,8 +544,19 @@ function courseSteps(i, mode) {
           "Move the image into the new Geography folder.",
         ),
         copy([6], "cloud", "OneDrive"),
-        retrieve,
-        ...workshopSteps("safety", true),
+        {
+          ...move(
+            [5],
+            "docs",
+            "Documents",
+            "Recycle Bin",
+            "Restore Map Notes.txt to Documents.",
+          ),
+          title: "Restore your map notes",
+          body: "Rescue Map Notes.txt from the Recycle Bin. Check that its original location is Documents.",
+          where: "bin",
+        },
+        ...workshopSteps("safety", false),
       ];
     case 9:
       return [
@@ -512,13 +565,22 @@ function courseSteps(i, mode) {
           "Use Search Downloads to find and select Rainforest.jpg.",
         ),
         move([6], "pics", "Pictures"),
-        move(
-          test ? [0, 3] : [2, 5, 8],
-          "docs",
-          "Documents",
-          "Cut and paste",
-          "Select a group with Ctrl, cut and paste into Documents.",
-        ),
+        {
+          ...move(
+            test ? [0, 3] : [2, 5, 8],
+            "docs",
+            "Documents",
+            "Cut and paste",
+            "Select a group with Ctrl, cut and paste into Documents.",
+          ),
+          groupMove: true,
+          objective:
+            "Move " +
+            (test
+              ? "Volcanoes.docx and Solar System.pptx"
+              : "Book Review.docx, Story Ideas.txt and Poetry.pdf") +
+            " together in one move to Documents.",
+        },
         ...multiCourse("proficiency"),
       ];
     case 10:
@@ -550,16 +612,8 @@ function courseSteps(i, mode) {
       ];
     case 18:
       return [
-        ...subjects.map((n) => make("docs", "Documents", n)),
-        ...subjects.map((n, j) =>
-          move(
-            [j, j + 3, j + 6],
-            () => folder("docs", n),
-            "Documents → " + n,
-            "Cut and paste",
-            "Group the files in Downloads and paste them in the subject folder.",
-          ),
-        ),
+        ...subjects.map((_, i) => archiveFolder(i)),
+        ...subjects.map((_, i) => archiveGroup(i)),
         copy([0], "cloud", "OneDrive"),
       ];
     case 19:
@@ -571,9 +625,9 @@ function courseSteps(i, mode) {
       return multiCourse("mastery");
     case 20:
       return [
-        ...workshopSteps("phishing", true),
-        ...workshopSteps("research", true),
-        ...workshopSteps("privacy", false),
+        ...workshopSteps("phishing", false, true),
+        ...workshopSteps("research", true, true),
+        ...workshopSteps("privacy", false, true),
       ];
   }
 }
@@ -586,6 +640,7 @@ function freshPC(i) {
       content: "Add your report title here",
     });
   if ([7, 8].includes(i)) Object.assign(files[5], { p: "bin", prev: "down" });
+  if (i === 8) Object.assign(files[5], { name: "Map Notes.txt", prev: "docs" });
   return {
     loc: i === 1 ? "home" : [0, 3, 8, 18].includes(i) ? "docs" : "down",
     files,
@@ -699,6 +754,7 @@ function pathwayLesson() {
   if (!s) return;
   const diag = mode === "diagnostic";
   coaching = null;
+  activity.misses = 0;
   clearCue();
   closePanels();
   drawAssignment();
@@ -708,6 +764,8 @@ function pathwayLesson() {
     raiseApp(null);
   }
   s.setup?.();
+  if (s.network && !$("#browser").hidden && activity.i === 16)
+    minimiseApp("browser");
   if (s.app) workshopOpen(s);
   else if ($("#studio").firstChild) minimiseApp("studio", true);
   if (s.word) {
@@ -721,6 +779,14 @@ function pathwayLesson() {
     if (pc.word?.id !== 0) {
       openWord(0, true);
       if (r.wordDraft) {
+        if (
+          r.step > 0 &&
+          studyText(r.wordDraft.text) === studyText(s.brief.title)
+        ) {
+          r.wordDraft.text += "\n" + s.brief.sentence;
+          r.wordDraft.rich =
+            safeDocument(r.wordDraft) + "<div>" + s.brief.sentence + "</div>";
+        }
         Object.assign(pc.word, {
           text: String(r.wordDraft.text),
           rich: safeDocument(r.wordDraft),
@@ -739,14 +805,17 @@ function pathwayLesson() {
   }
   if (s.multi) rememberMulti();
   rememberTaskStart();
-  const body = mode === "learn" && !r.variant ? s.body : s.objective || s.body;
+  let body = mode === "learn" && !r.variant ? s.body : s.objective || s.body;
+  if (!r.step && !r.variant && r.freshSet)
+    body +=
+      "<br><small>New practice files for this challenge. Your previous work is safe.</small>";
   const checking = !!r.review?.total;
   const total = checking ? r.review.total : steps.length;
   const position = checking ? total - r.review.pending.length : r.step;
   const label = diag ? "Skills check " + (i + 1) + " / 6" : tracks[trackOf(i)];
   $("#lesson").innerHTML =
     `<div id="hero">${byteArt}<div><label>${label}</label><h1>${catalogue[i][0]}</h1></div></div>
- <div class="between">${checking ? "Quick check" : "Task"} ${position + 1} of ${total}<span class="points">${icon("Zap", 15)} 100 XP</span></div>
+ <div class="between">${checking ? "Quick check" : "Task"} ${position + 1} of ${total}<span class="points">${icon("Zap", 15)} 100 XP per skill</span></div>
  <div id="progress">${Array.from({ length: total }, (_, j) => '<i class="' + (j <= position ? "on" : "") + '"></i>').join("")}</div>
  ${checking ? `<div class="checkIntro">${icon("RotateCcw", 16)} Your turn${r.variant ? " · New example" : ""}</div>` : ""}
  <h2>${s.title}</h2><p>${body}</p>`;
@@ -765,16 +834,29 @@ function pathwayLesson() {
   score();
   save();
 }
-function checkFeedback() {
+function checkFeedback(title, msg, wrong = true) {
   if (demo || !activity || !current()) return;
-  tone(false);
+  if (wrong) tone(false);
   menu.hidden = true;
   $("#feedback").setAttribute("role", "alert");
-  $("#feedback").textContent =
-    "Check the goal and try again. " +
-    (activity.mode === "diagnostic"
-      ? "You can save this skill for later."
-      : "Try Hint or Show me if you need help.");
+  const s = current();
+  const detail = independentFeedback(s, title, msg);
+  const attempts = (activity.misses = (activity.misses || 0) + 1);
+  $("#feedback").textContent = detail + (wrong ? " Please try again." : "");
+  if (
+    attempts >= 2 &&
+    activity.mode !== "diagnostic" &&
+    state.hints !== false
+  ) {
+    const action = courseAdvice(s) || nextAction(s);
+    const target = s.app && !s.inputs?.length ? null : action?.target;
+    if (target)
+      document
+        .querySelectorAll(target)
+        .forEach((el) => el.classList.add("glow"));
+    $("#feedback").textContent += " Hint gives you the next step.";
+  }
+  $("aside").scrollTop = 0;
   animateIn($("#feedback"), "shake");
 }
 function advancePathway() {
@@ -787,6 +869,7 @@ function advancePathway() {
     const { taught } = progressBook();
     const earned = !taught[activity.i];
     taught[activity.i] = true;
+    r.review.courseFiles = structuredClone(r.files);
     r.review.total = r.review.pending.length;
     delete r.review.start;
     openTaskCheck();
@@ -794,9 +877,13 @@ function advancePathway() {
     return;
   }
   r.step++;
-  sel = s.kind === "select" ? sel : [];
+  if (s.app === "offline" && r.connected && activity.steps[r.step]?.network)
+    r.step++;
+  sel = ["select", "download", "search", "rename"].includes(s.kind)
+    ? sel.filter((id) => file(id)?.p === r.loc)
+    : [];
   clip = null;
-  query = "";
+  if (s.kind !== "search") query = "";
   undo = [];
   redo = [];
   if (r.step >= activity.steps.length) {

@@ -51,7 +51,10 @@ const { chromium } = require("playwright"),
     await p.fill("#saveName", "Reef Report");
     await click("#pick-cloud");
     await click("#confirmSave");
-    await p.fill("#observation", "Turtle near the reef");
+    await p.fill("#observation", "Turtle was not seen.");
+    await click("#saveDoc");
+    assert.equal(await p.evaluate(() => r.step), 3);
+    await p.fill("#observation", "Turtle");
     await click("#saveDoc");
     await hint();
     await exportPDF();
@@ -67,7 +70,7 @@ const { chromium } = require("playwright"),
     await click("#handIn");
     await click("#confirmReceipt");
     await pending(4, 6);
-    assert.equal(await p.innerText("#observation"), "Turtle near the reef");
+    assert.equal(await p.innerText("#observation"), "Turtle");
     assert.equal(await p.evaluate(() => !!file(92)), false);
 
     // Help on the first check moves it behind the other task.
@@ -83,7 +86,7 @@ const { chromium } = require("playwright"),
     await p.reload();
     await click(".acFeature .acPrimary");
     await pending(4);
-    assert.equal(await p.innerText("#observation"), "Turtle near the reef");
+    assert.equal(await p.innerText("#observation"), "Turtle");
     await exportPDF("Lagoon Survey");
     await p.waitForSelector("dialog[open]");
     assert.ok(await p.evaluate(() => passedSkill(6)));

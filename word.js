@@ -34,6 +34,8 @@ function observationTarget() {
   );
 }
 function validObservation(text) {
+  if (activity?.i === 6)
+    return studyText(text) === studyText(observationTarget());
   return new RegExp(`^${observationTarget()}\\b`, "i").test(text.trim());
 }
 function safeDocument(f) {
@@ -684,6 +686,11 @@ function saveReport(after) {
   }
   if (current()?.word && d.id === 0) {
     delete r.wordDraft;
+    if (r.step === 2 && !current().ok())
+      checkFeedback(
+        "Check your title",
+        "The document was saved. Check both lines and make only the first one bold.",
+      );
     report();
   }
   wordStatus();

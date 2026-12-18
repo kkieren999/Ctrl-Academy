@@ -116,7 +116,7 @@ function practiceCopy() {
   }
   if (saved.backstage) wordBack(saved.backstage);
   const picker = saved.picker;
-  if (picker) {
+  if (picker && !["mail", "insert"].includes(picker.kind)) {
     filePicker(picker.kind, picker.place);
     const assign = (sel, value, event) => {
       const node = $(sel);
@@ -162,7 +162,7 @@ async function guide() {
   const session = { cancel: new AbortController(), paused: false };
   demo = session;
   const restoreSession = practiceCopy();
-  if (step.app) workshopOpen(step);
+  if (step.app) workshopOpen(step, true);
   document.body.classList.add("watching");
   desk.inert = $("header").inert = dialog.inert = true;
   $("#playback").hidden = false;

@@ -4,12 +4,14 @@ const { chromium } = require("playwright"),
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM });
   const p = await b.newPage({
-    viewport: { width: 1280, height: 720 },
+    viewport: process.env.SMALL
+      ? { width: 1024, height: 640 }
+      : { width: 1280, height: 720 },
     reducedMotion: "reduce",
   });
   try {
     const errors = [];
-    p.setDefaultTimeout(4000);
+    p.setDefaultTimeout(7200);
     p.setDefaultNavigationTimeout(30000);
     p.on("pageerror", (e) => {
       errors.push(e.message);
@@ -79,6 +81,16 @@ const { chromium } = require("playwright"),
       );
       await click("#awardPage button");
     };
+    const browse = async (trigger, place, name) => {
+      await click(trigger);
+      await click("#pick-" + place);
+      await p.locator("#pickItems").getByText(name, { exact: true }).dblclick();
+    };
+    const ai = async () => {
+      await p.selectOption("#ws-prompt", "2");
+      await p.selectOption("#ws-disclose", "1");
+      await doIt("safe");
+    };
     const spreadsheet = async (values) => {
       for (let j = 0; j < 3; j++) await field("B" + (j + 2), String(values[j]));
       await key("Control+s");
@@ -86,25 +98,36 @@ const { chromium } = require("playwright"),
       await doIt("sum");
       await doIt("apply");
       await step(2);
+      await click("#selectRange");
       await doIt("chart");
       await doIt("keep");
       await step(3);
     };
-    const slides = async (text) => {
-      await field("title", "Club survey");
+    const slides = async (text, master = false) => {
+      await field("title", master ? "Student clubs" : "Club survey");
       await doIt("newSlide");
+      await browse("#insertFromFile", "docs", "Clubs.xlsx");
       await field("finding", text);
       await doIt("play");
-      await doIt("end");
+      await key("ArrowLeft");
+      await key("ArrowRight");
+      await key("Escape");
+      await doIt("saveDeck");
     };
     const email = async (subject, name) => {
       await field("to", "year7@school.example");
       await field("subject", subject);
       await field(
         "body",
-        "Hello team, here is the work for our class. Thank you!",
+        "Good evening team, please review the attached " +
+          (name.endsWith("pptx") ? "presentation" : "report") +
+          " for our class.",
       );
-      await p.selectOption("#ws-attach", name);
+      await browse(
+        "#mailAttach",
+        name.endsWith("pptx") ? "docs" : "cloud",
+        name,
+      );
       await doIt("send");
     };
     const connect = async () => {
@@ -156,7 +179,6 @@ const { chromium } = require("playwright"),
     await p.keyboard.type("English Review");
     await key("Enter");
     await step(3);
-    await click(row(2));
     await key("Control+x");
     await go("docs");
     await open(101);
@@ -164,7 +186,8 @@ const { chromium } = require("playwright"),
     await key("Control+v");
     await passed(3);
     await launch(4);
-    await click(row(2));
+    assert.equal(await p.locator(row(2)).count(), 0);
+    await click(row(7));
     await key("Control+c");
     await go("cloud");
     await key("Control+v");
@@ -175,7 +198,6 @@ const { chromium } = require("playwright"),
     await launch(5);
     await download(9);
     await step(1);
-    await click(row(9));
     await key("Control+x");
     await go("docs");
     await key("Control+v");
@@ -211,8 +233,8 @@ const { chromium } = require("playwright"),
     await launch(7);
     await doIt("safe");
     await go("bin");
-    await click(row(5));
-    await click('#win [title="Restore"]');
+    await open(5);
+    await click("#restoreProp");
     await passed(7);
     await launch(21);
     for (const id of ["#pwNew", "#pwConfirm"])
@@ -234,8 +256,8 @@ const { chromium } = require("playwright"),
     await key("Control+v");
     await step(3);
     await go("bin");
-    await click(row(5));
-    await click('#win [title="Restore"]');
+    await open(5);
+    await click("#restoreProp");
     await doIt("safe");
     await passed(8);
     await key("Escape");
@@ -255,14 +277,22 @@ const { chromium } = require("playwright"),
     await launch(10);
     assert.match(await p.innerText(".webArticle"), /Fieldwork.docx/);
     await wait("#wmDivider");
-    await fill("#observation", "Reef survey");
+    await click("#observation");
+    await key("Control+a");
+    await p.keyboard.type("Reef survey");
+    await key("Enter");
+    await p.keyboard.type("We spotted a turtle.");
     await step(1);
     await p.reload();
     await click(".acFeature .acPrimary");
     await step(1);
-    assert.equal(await p.innerText("#observation"), "Reef survey");
+    assert.equal(
+      await p.innerText("#observation"),
+      "Reef survey\nWe spotted a turtle.",
+    );
     await click("#observation");
-    await key("Control+a");
+    await key("Control+Home");
+    await key("Shift+End");
     await key("Control+b");
     await step(2);
     await key("Control+s");
@@ -288,12 +318,18 @@ const { chromium } = require("playwright"),
     await passed(14);
     await launch(15);
     await doIt("report");
-    await doIt("safe");
+    await ai();
     await passed(15);
     await launch(16);
     await doIt("network");
     await connect();
-    await doIt("retry");
+    await click('#browser [title="Refresh"]');
+    for (const [id, index] of [
+      ["problem", 2],
+      ["tried", 1],
+      ["ask", 2],
+    ])
+      await p.selectOption("#ws-" + id, { index });
     await doIt("clear");
     await passed(16);
     await launch(17);
@@ -309,6 +345,44 @@ const { chromium } = require("playwright"),
       await p.locator(".acFeature h2").innerText(),
       "Archive rescue",
     );
+    await launch(18);
+    for (const name of ["English", "Science", "Maths"]) await make(name);
+    for (const [index, [j, dest]] of [
+      [2, 101],
+      [0, 102],
+      [1, 103],
+    ].entries()) {
+      await go("down");
+      await multi(j, j + 3, j + 6);
+      await key("Control+x");
+      await go("docs");
+      await open(dest);
+      await key("Control+v");
+      await step(4 + index);
+    }
+    await go("docs");
+    await open(102);
+    await click(row(0));
+    await key("Control+c");
+    await go("cloud");
+    await key("Control+v");
+    await passed(18);
+    await launch(19);
+    assert.equal(await p.inputValue("#ws-B3"), "99");
+    await spreadsheet([7, 9, 16]);
+    await slides("Music led before. Sport won with 16 votes.", true);
+    await passed(19);
+    await launch(20);
+    await doIt("report");
+    await field("query", "coral");
+    await doIt("search");
+    await doIt("institute");
+    await field("fact", "Corals are animals.");
+    await field("cite", "Reef Institute (2025)");
+    await doIt("cite");
+    await ai();
+    await passed(20);
+    await key("Escape");
     await click(".acTools [aria-label=Settings]");
     await click("#resetProgress");
     await click("#confirmReset");

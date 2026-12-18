@@ -120,7 +120,7 @@ const academy = (() => {
     const body = finished
       ? "Both certificates are ready. Revisit your skills or open a practice PC to experiment."
       : check
-        ? "Try six short checks on a Windows 11 practice PC. Skip the tasks you already know."
+        ? "Try six skill checks on a Windows 11 practice PC. Get credit for skills you already know."
         : saved?.review?.total
           ? checksLeft(saved) +
             ". Show what you can do on the tasks where you used help."
@@ -224,14 +224,14 @@ const academy = (() => {
     const b = progressBook();
     b.diagnostic.declined = true;
     save();
-    choose(nextSkill());
+    launchScreen(() => choose(nextSkill()));
   }
   function diagnostic() {
     const d = progressBook().diagnostic;
     if (d.index >= 6) return summary();
     modal(
       d.started ? "Continue your skills check" : "Find your starting point",
-      `<p>Try six short tasks in Windows 11. Each skill you demonstrate counts towards Digital Essentials.</p><p class="note">About five minutes · No timer. Choose <b>Practise later</b> if you get stuck. Your progress saves here.</p>
+      `<p>Try six skill checks with 17 short steps in total. Each skill you demonstrate counts towards Digital Essentials.</p><p class="note">About five minutes · No timer. Choose <b>Practise later</b> to pause this skill and keep completed steps. Your progress saves here.</p>
    <button class="primary" id="beginCheck" onclick="academy.launch(${d.index},'diagnostic')">${d.started ? "Continue" : "Start skills check"} ${icon("ArrowRight")}</button>`,
     );
   }
@@ -243,11 +243,21 @@ const academy = (() => {
       b.diagnostic.started = true;
       b.diagnostic.declined = false;
     } else if (b.diagnostic.index < 6) b.diagnostic.declined = true;
-    const steps = courseSteps(i, mode);
     if (reset && mode === "test") delete b.runs[i + "learn"];
-    if (reset || !b.runs[k] || b.runs[k].step >= steps.length)
-      b.runs[k] = { ...freshPC(i), i, mode };
-    installCheck(b.runs[k], steps, freshCheck);
+    const createRun = () => ({ ...coursePC(i), i, mode });
+    let run = reset ? createRun() : b.runs[k] || createRun();
+    let steps = courseSteps(i, mode, run);
+    if (run.step >= steps.length) {
+      run = createRun();
+      steps = courseSteps(i, mode, run);
+    }
+    b.runs[k] = run;
+    if (i === 8 && !run.review?.total) {
+      const draft = run.files.find((f) => f.id === 5);
+      if (draft?.p === "bin")
+        Object.assign(draft, { name: "Map Notes.txt", prev: "docs" });
+    }
+    installCheck(run, steps, freshCheck);
     b.last = k;
     save();
 
@@ -262,6 +272,10 @@ const academy = (() => {
       i = activity.i;
     if (!d.passed.includes(i) && !d.skips.includes(i))
       d[ok ? "passed" : "skips"].push(i);
+    if (!ok && r.step && !b.runs[i + "test"] && !passedSkill(i)) {
+      rememberExplorer();
+      b.runs[i + "test"] = { ...structuredClone(r), mode: "test" };
+    }
     delete b.runs[activity.k];
     delete b.last;
     d.index = i + 1;
@@ -271,7 +285,7 @@ const academy = (() => {
     home();
     modal(
       "Skill demonstrated",
-      `<p>${i === 1 && !passedSkill(i) ? "You’ve covered the File Explorer tasks. Continue with tabs and split screen in Windows & multitasking." : catalogue[i][0] + " counts towards Digital Essentials. You can skip its tutorial."}</p>
+      `<p>${i === 1 && !passedSkill(i) ? "You’ve covered the File Explorer tasks. Continue with tabs and split screen in Windows & multitasking." : catalogue[i][0] + " counts towards Digital Essentials. You can move on."}</p>
     <button class="primary" id="nextCheck" onclick="academy.launch(${d.index},'diagnostic')">Next · ${catalogue[d.index][0]} ${icon("ArrowRight")}</button>`,
     );
   }
@@ -280,7 +294,8 @@ const academy = (() => {
     home();
     modal(
       "Your starting point",
-      `<p>You demonstrated <b>${d.passed.length} of 6 skills</b> independently.</p>
+      `<p>You passed <b>${d.passed.length} of 6 checks</b>.</p>
+   ${d.passed.includes(1) && !passedSkill(1) ? `<p>${d.passed.length - 1} full skills complete. File Explorer basics are done too. Continue with tabs and split screen.</p>` : ""}
    ${d.passed.length ? '<p class="note">Already covered · ' + d.passed.map((i) => (i === 1 && !passedSkill(i) ? "File Explorer basics" : catalogue[i][0])).join(", ") + "</p>" : ""}
    <p>${d.skips.length ? "Practise next · " + d.skips.map((i) => catalogue[i][0]).join(", ") : "You can move straight to the remaining challenges."}</p>
    <button class="primary" onclick="academy.home('skills',0)">See my pathway</button>`,
@@ -307,6 +322,9 @@ const academy = (() => {
     }
     if ([1, 9].includes(i))
       b.workspacePassed = { ...b.workspacePassed, [i]: true };
+    const completedFiles = r.review?.courseFiles || r.files;
+    const backup = backupSummary(i, completedFiles);
+    keepCourseFiles(i, completedFiles);
     b.passed[i] = true;
     delete b.runs[i + "learn"];
     delete b.runs[i + "test"];
@@ -324,7 +342,7 @@ const academy = (() => {
     const label = earned ? tracks[t] + " earned!" : "Skill demonstrated!";
     modal(
       label,
-      `<div class="acWon">${earned ? icon("Trophy", 58, "#c88814") : byteArt}<p><b>${catalogue[i][0]}</b> ${xp ? " · +" + xp + " XP" : ""}</p>
+      `<div class="acWon">${earned ? icon("Trophy", 58, "#c88814") : byteArt}<p><b>${catalogue[i][0]}</b> ${xp ? " · +" + xp + " XP" : ""}</p>${backup}
    <p>${earned ? (t === 2 ? "All optional challenges completed." : "Your personal certificate is ready.") : "You showed you can do every task on your own."}</p></div>
    ${earned && t < 2 ? '<button class="primary" onclick="academy.certificate(' + t + ')">Get my certificate</button>' : next >= 0 ? '<button class="primary" onclick="academy.choose(' + next + ')">Next · ' + catalogue[next][0] + "</button>" : ""}
    <button class="choice" onclick="academy.home()">Back to Home</button>`,

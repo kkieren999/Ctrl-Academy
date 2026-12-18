@@ -57,7 +57,9 @@ const { chromium } = require("playwright"),
     assert.match(await p.innerText("#lesson"), /School Projects/);
     await folder("Year 7");
     await check(3, 0);
-    await folder("School Projects");
+    assert.equal(await p.inputValue(".files input"), "Year 7");
+    await p.fill(".files input", "School Projects");
+    await key("Enter");
     await check(3, 3);
     assert.match(await p.innerText("#lesson"), /Castle Report.*History/s);
     await click(row(2));
@@ -83,6 +85,7 @@ const { chromium } = require("playwright"),
     await hint();
     await action("sum");
     await action("apply");
+    await click("#selectRange");
     await action("chart");
     await action("keep");
     await check(11, 1);

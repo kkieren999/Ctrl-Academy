@@ -142,6 +142,11 @@ function passwordChecks(value, confirm, student) {
       "No Password, 1234567890 or QWERTYUIOP",
       "Avoid “Password”, “1234567890” and “QWERTYUIOP”, even inside a longer phrase.",
     ],
+    [
+      !/(.)\1{3,}/i.test(value) && !/^(.{1,4})\1+$/i.test(value),
+      "Avoid repeated patterns",
+      "A repeated pattern is easy to guess. Try longer, unrelated words.",
+    ],
     ...(word
       ? [
           [
@@ -268,7 +273,9 @@ function openPasswordPractice(step) {
     message.textContent = !typed
       ? "Try 14 or more characters for a stronger passphrase."
       : missing < 0
-        ? "Both entries match. Ready to check."
+        ? length < 14
+          ? "Meets the practice minimum. Longer, unrelated words make it harder to guess."
+          : "Both entries match. Ready to check."
         : checks[missing][2];
   }
   function clear() {

@@ -89,7 +89,10 @@ function syncDesktop() {
 }
 function closeExplorer() {
   if (current()?.kind === "boot")
-    return correction("Keep Explorer running", current().tip);
+    return correction(
+      "Keep Explorer running",
+      "The × closes the app. Minimise hides it and keeps it running.",
+    );
   win.hidden = true;
   win.dataset.closed = "yes";
   raiseApp(
@@ -157,7 +160,9 @@ function startMenu() {
         : "portal()",
     ],
     ["Word", "winWord", "wordApp()"],
-    ...(current()?.app && appNames[current().app][1] !== "edge"
+    ...(current()?.app &&
+    current().app !== "cloud" &&
+    appNames[current().app][1] !== "edge"
       ? [
           [
             appNames[current().app][0],
@@ -232,8 +237,13 @@ function quickSettings(refresh = false) {
     return closePanels();
   f.hidden = false;
   f.className = "quick";
-  if (current()?.network) return networkPanel(f);
-  f.innerHTML = `<b>Quick settings</b><div class="rowflex">${icon("Wifi")} School Wi-Fi · Connected</div><label for="volume">Simulation volume</label><div class="rowflex">${icon("Volume2")}<input id="volume" type="range" value="${state.volume ?? 70}"></div><button onclick="toggleSound();quickSettings(true)">${state.muted ? "Enable" : "Mute"} sound</button>`;
+  if (
+    current()?.network ||
+    current()?.app === "offline" ||
+    current()?.app === "verify"
+  )
+    return networkPanel(f);
+  f.innerHTML = `<b>Quick settings</b><div class="rowflex">${icon("Wifi")} Campus Wi-Fi · Connected</div><label for="volume">Simulation volume</label><div class="rowflex">${icon("Volume2")}<input id="volume" type="range" value="${state.volume ?? 70}"></div><button onclick="toggleSound();quickSettings(true)">${state.muted ? "Enable" : "Mute"} sound</button>`;
   $("#volume").oninput = (e) => {
     state.volume = Number(e.target.value);
     save();

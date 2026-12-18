@@ -36,7 +36,13 @@ const clubs = [
 function chartHTML(vals, variant = 0) {
   return `<div class="surveyChart"><b>Club votes</b>${clubs[variant].map((label, j) => `<div>${label}<span><i style="width:${(vals[j] / Math.max(...vals)) * 100}%"></i></span>${vals[j]}</div>`).join("")}</div>`;
 }
-function workshopSteps(app, test, integrated = false, variant = 0) {
+function workshopSteps(
+  app,
+  test,
+  integrated = false,
+  variant = 0,
+  cloudId = 2,
+) {
   const results = [];
   const example = (normal, a, b) => [normal, a, b][variant];
   const labels = clubs[variant];
@@ -49,7 +55,7 @@ function workshopSteps(app, test, integrated = false, variant = 0) {
         ? [5, 12, 7]
         : [8, 6, 10],
     [11, 6, 14],
-    [9, 17, 12],
+    integrated && !test ? [17, 10, 12] : [9, 17, 12],
   );
   const winner = labels[values.indexOf(Math.max(...values))];
 
@@ -65,6 +71,8 @@ function workshopSteps(app, test, integrated = false, variant = 0) {
   );
   const report = example("Report.docx", "Drama Notes.docx", "Maths Notes.docx");
   const deck = example("Clubs.pptx", "Choices.pptx", "Activities.pptx");
+  const book = deck.replace(".pptx", ".xlsx");
+  const detective = integrated && !test;
   const permission = example(
     test ? "Can view" : "Can edit",
     "Can edit",
@@ -92,16 +100,44 @@ function workshopSteps(app, test, integrated = false, variant = 0) {
       where: () => r.loc,
       answer,
       inputs: Object.keys(actions),
+      stage: results.length,
+      integrated,
+      detective,
+      book,
+      deck,
+      values,
+      labels,
       valid,
       onPass,
       focus: () =>
-        pc.active === "studio"
+        pc.active === "studio" || isSchoolWeb(task)
           ? focus
             ? "#ws-" + focus
             : '[data-do="' + answer + '"]'
           : studioTask,
       ok: () => !!r.work.checks?.[app + "-" + title],
       async show({ click, show }) {
+        const tap = (selector, caption) =>
+          click(selector, caption, (el) => el.click());
+        const browse = async (selector, filename, place) => {
+          await tap(selector, "Browse the practice PC.");
+          await tap("#pick-" + place, "Open " + name(place) + ".");
+          const file = r.files.find(
+            (f) => f.name === filename && f.lessonDoc && f.p === place,
+          );
+          await tap(
+            '[data-upload="' + file.id + '"]',
+            "Choose " + filename + ".",
+          );
+          await tap("#confirmOpen", "Open the saved file.");
+        };
+        if (app === "slides" && task.stage === 2) {
+          await tap('[data-slide="0"]', "Check the title slide.");
+          await tap('[data-slide="1"]', "Check your chart and finding.");
+          await tap('[data-do="end"]', "End show to return to editing.");
+        }
+        if (app === "slides" && task.stage === 1)
+          await browse("#insertFromFile", book, "docs");
         for (const [field, value] of Object.entries(actions)) {
           const selector = "#ws-" + field;
           await click(
@@ -110,16 +146,19 @@ function workshopSteps(app, test, integrated = false, variant = 0) {
             () => {},
           );
           const el = $(selector);
+          el.focus();
           el.value = value;
           el.dispatchEvent(new Event("input", { bubbles: true }));
           await show(
             el.tagName === "SELECT"
               ? "Choose " + el.selectedOptions[0].textContent
               : "Enter " + value + ".",
-            el.tagName === "SELECT" ? [] : ["Enter"],
+            el.tagName === "SELECT" ? [] : [String(value)[0].toUpperCase()],
             600,
           );
         }
+        if (app === "email")
+          await browse("#mailAttach", task.filename, task.place);
         await click('[data-do="' + answer + '"]', tip, (el) => el.click());
       },
     };
@@ -145,27 +184,17 @@ function workshopSteps(app, test, integrated = false, variant = 0) {
     const cells = [2, 3, 4].map((n) => "B" + (n + variant)),
       total = "B" + (5 + variant);
     const formula = `=SUM(${cells[0]}:${cells[2]})`;
-    const sums = [
-      formula,
-      "=" + cells.join("+"),
-      "=SUM(" + cells.join(",") + ")",
-    ].map((s) => s.toLowerCase());
-    const sumOk = (w) => sums.includes(studyText(w[total]).replaceAll(" ", ""));
+    const sumOk = (w) => isVoteFormula(w[total], cells);
     const dataOk = (w) => values.every((v, j) => Number(w[cells[j]]) === v);
     const data = Object.fromEntries(cells.map((c, j) => [c, values[j]]));
-    const table = (
-      stage,
-    ) => `<div class="wsRibbon"><b>Home</b>${wsButton("save", icon("Save", 16) + " Save")}${wsButton("sum", "∑ AutoSum")}${wsButton("chart", icon("Table2", 16) + " Bar chart")}</div>
-     <div class="formula"><span id="cellRef">${cells[0]}</span> <i>fx</i> <span id="cellContent"></span></div>
-     <div class="wsData"><table><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody>
-     ${["Club", ...labels, "Total"].map((n, j) => `<tr><th>${j + 1 + variant}</th><td>${n}</td><td>${j ? wsField("B" + (j + 1 + variant), "Cell B" + (j + 1 + variant), j < 4 && integrated && !test ? [values[0], 99, values[2]][j - 1] : "", 'maxlength="40"') : "Votes"}</td><td></td><td></td></tr>`).join("")}
-     ${Array.from({ length: stage === 2 ? 1 : 4 }, (_, k) => `<tr><th>${6 + k + variant}</th><td></td><td></td><td></td><td></td></tr>`).join("")}</tbody></table>
-     <div class="surveyNotes"><b>Survey notes</b><p>${labels.map((l, j) => l + " · " + values[j]).join("<br>")}</p>${stage > 0 ? `<p id="sumValue"></p>` : ""}</div></div>
-     ${stage === 2 ? '<div class="wsChartHere"></div>' : ""}<div class="wsTab">Sheet1</div>${wsCommands(wsButton(stage === 1 ? "apply" : stage === 2 ? "keep" : "save", ["Save values", "Apply formula", "Save chart"][stage], true))}`;
+    const table = (stage) =>
+      sheetUI({ stage, cells, total, variant, values, labels, detective });
     make(
-      "Enter the votes",
-      `Use the survey notes to put the correct numbers in <b>${cells[0]}, ${cells[1]} and ${cells[2]}</b>. Save the workbook.`,
-      "Type one number per cell. Press Enter to move down. Choose Save values.",
+      detective ? "Spot the error" : "Enter the votes",
+      detective
+        ? "One vote count is wrong. Compare the workbook with the survey notes. Correct the error and save."
+        : `Type the survey votes in <b>${cells.join(", ")}</b>. ${cells[0]} means column B, row ${2 + variant}. Save the workbook.`,
+      "Press Enter to move down. Save when the entries match.",
       () => table(0),
       data,
       "save",
@@ -173,8 +202,8 @@ function workshopSteps(app, test, integrated = false, variant = 0) {
     );
     make(
       "Calculate a total",
-      `Use a formula in <b>${total}</b> to total the votes above. Apply the formula.`,
-      `Enter ${formula} in ${total}, or use AutoSum, then choose Apply formula.`,
+      `Total the three votes in <b>${total}</b> using a formula. Press Enter or choose Apply formula.`,
+      `Enter ${formula} in ${total}, or use AutoSum, then apply.`,
       () => table(1),
       { [total]: formula },
       "apply",
@@ -182,95 +211,131 @@ function workshopSteps(app, test, integrated = false, variant = 0) {
     );
     make(
       "Compare the results",
-      "Insert a bar chart of the three clubs. Save the chart with your data.",
-      "Click Bar chart. Check the labels and choose Save chart.",
+      `Select the three club names and votes. Insert a bar chart. Save <b>${book}</b> in Documents.`,
+      "Select data, choose Bar chart, then save.",
       () => table(2),
       {},
       "keep",
       (w) => dataOk(w) && sumOk(w) && w.chart,
       (w) => {
         w.values = values;
+        practiceDocument(book, {
+          chart: true,
+          labels,
+          values,
+          formula: w[total],
+        });
       },
     );
-    results.forEach((task, index) =>
-      Object.assign(task, {
+    results.forEach((s, j) =>
+      Object.assign(s, {
         cells,
         total,
         formula,
         prepare(pc) {
           for (let j = 2; j <= 7; j++) delete pc.work["B" + j];
           delete pc.work.chart;
-          if (index > 0) Object.assign(pc.work, data);
-          if (index === 2) pc.work[total] = formula;
+          delete pc.work.range;
+          if (s.stage > 0) Object.assign(pc.work, data);
+          if (s.stage === 2) pc.work[total] = formula;
         },
       }),
     );
-    results[2].beforeDemo = async ({ click }) =>
-      click('[data-do="chart"]', "Insert a chart for the three clubs.", (el) =>
-        el.click(),
-      );
+    results[2].beforeDemo = async ({ click }) => {
+      for (const [selector, tip] of [
+        ["#selectRange", "Select names and votes, leaving out the total."],
+        ['[data-do="chart"]', "Insert the bar chart."],
+      ])
+        await click(selector, tip, (el) => el.click());
+    };
   }
   if (app === "slides") {
-    const name = example(
+    const slideTitle = example(
       test ? "Club survey" : "Student clubs",
       "Club choices",
       "Weekly activities",
     );
-    const screen = (
-      n,
-    ) => `<div class="wsRibbon"><b>Home</b>${wsButton("newSlide", icon("Plus", 16) + " New slide")}${wsButton("play", icon("Play", 16) + " Slide Show")}</div>
-    <div class="wsDeck"><div><b>1</b><div class="thumb">${esc(r.work.title || "Title")}</div>${n ? '<b>2</b><div class="thumb">Results</div>' : ""}</div>
-    <div class="slide">${n === 0 ? wsField("title", "Slide title", "", "placeholder='Click to add title' maxlength='45'") : `<h3>Club votes</h3>${chartHTML(values, variant)}${wsField("finding", "Main finding", "", "placeholder='Click to add a finding' maxlength='90'")}`}</div></div>
-    ${wsCommands(wsButton(n ? "play" : "newSlide", n ? "Present slides" : "Add a slide", true))}`;
+    const titleOk = (w) => studyText(w.title) === studyText(slideTitle);
+    const previous = detective ? labels[1] : "";
+    const finding =
+      (previous ? previous + " led before. " : "") +
+      winner +
+      " won with " +
+      Math.max(...values) +
+      " votes.";
+    const findingOk = (w) =>
+      titleOk(w) &&
+      w.insertedChart &&
+      correctFinding(w.finding, winner, Math.max(...values), previous);
+    const slide = (n) => deckUI(results[n]);
     make(
       "Build a presentation",
-      `Title the first slide <b>${name}</b> and add a second slide.`,
-      "Click the title box, type the presentation title and choose New slide.",
-      () => screen(0),
-      { title: name },
+      `Title slide 1 <b>${slideTitle}</b>. Add a new slide.`,
+      "Type the title, then choose New slide.",
+      () => slide(0),
+      { title: slideTitle },
       "newSlide",
-      (w) => studyText(w.title) === name.toLowerCase(),
+      titleOk,
+      (w) => {
+        w.slide = 1;
+        w.editing = false;
+        w.insertedChart = false;
+      },
     );
-    const finding = (w) => {
-      const text = studyText(w.finding);
-      return (
-        text.includes(winner.toLowerCase()) &&
-        new RegExp("\\b" + Math.max(...values) + "\\b").test(text)
-      );
-    };
     make(
       "Explain your chart",
-      "Write a finding naming the most popular club and its number of votes. Start the slide show.",
-      "Compare the bars. Write “" +
-        winner +
-        " won with " +
-        Math.max(...values) +
-        " votes” and click Slide Show.",
-      () => screen(1),
-      { finding: winner + " won with " + Math.max(...values) + " votes" },
+      `Insert the chart from <b>${book}</b> in Documents. ` +
+        (detective
+          ? "Name the leader before the correction, then the new winner and votes. "
+          : "Write who won and how many votes they received. ") +
+        "Start the slide show.",
+      `Compare the bars. Try “${finding}” then start Slide Show.`,
+      () => slide(1),
+      { finding },
       "play",
-      finding,
+      findingOk,
+      (w) => {
+        w.slide = 1;
+        w.editing = false;
+        w.reviewedTitle = false;
+      },
     );
     make(
-      "Check your work",
-      "Review your results slide, then finish the presentation.",
-      `Choose End show to save both slides as ${deck}.`,
-      () =>
-        `<div class="slide present"><h3>${esc(r.work.title)}</h3>${chartHTML(values, variant)}<p>${esc(r.work.finding)}</p></div>${wsCommands(wsButton("end", "End show", true))}`,
+      "Review and save",
+      "Review both slides with the arrows. End the show, then save <b>" +
+        deck +
+        "</b> to Documents.",
+      "Return to editing and choose Save.",
+      () => slide(2),
       {},
-      "end",
-      finding,
-      (w) => (w.deck = deck),
+      "saveDeck",
+      (w) => !!w.editing && w.reviewedTitle && findingOk(w),
+      (w) => {
+        w.deck = deck;
+        practiceDocument(deck, {
+          title: w.title,
+          values,
+          labels,
+          finding: w.finding,
+        });
+      },
     );
-    results.forEach(
-      (task, index) =>
-        (task.prepare = (pc) => {
-          pc.work.values = values;
-          if (index) pc.work.title = name;
-          if (index === 2)
-            pc.work.finding =
-              winner + " won with " + Math.max(...values) + " votes";
-        }),
+    results.forEach((s) =>
+      Object.assign(s, {
+        slideTitle,
+        previous,
+        prepare(pc) {
+          Object.assign(pc.work, {
+            values,
+            title: s.stage ? slideTitle : "",
+            finding: s.stage === 2 ? finding : "",
+            slide: s.stage ? 1 : 0,
+            editing: false,
+            reviewedTitle: false,
+            insertedChart: s.stage === 2,
+          });
+        },
+      }),
     );
   }
   if (app === "research") {
@@ -290,45 +355,87 @@ function workshopSteps(app, test, integrated = false, variant = 0) {
       "Glaciers flow slowly downhill.",
       "Rainforests have several layers.",
     );
-    const search = `<h3>School search</h3><p>Find a reliable source about ${topic}.</p>`;
+    const claim = example(
+      "Corals are plants.",
+      "Glaciers never move.",
+      "Rainforests have only one layer.",
+    );
+    const intro = integrated
+      ? `<p class="claim"><b>Glitch’s AI draft</b> · “${claim}”</p>`
+      : "";
+    const search = `<h3>School search</h3>${intro}<p>Find evidence about ${topic}.</p>`;
     make(
       "Search the web",
-      "Search for <b>" + topic + "</b> using the school search page.",
+      integrated
+        ? "Glitch’s AI draft might be wrong. Search for <b>" +
+            topic +
+            "</b> to check the claim."
+        : "Search for <b>" + topic + "</b> using the school search page.",
       "Type " + topic + " into the search field and choose Search.",
       () =>
         `<section class="wsSheet">${search}${wsField("query", "Search terms", "", "type=search maxlength=90")}${wsCommands(wsButton("search", "Search", true))}</section>`,
       { query: topic },
       "search",
       (w) =>
-        studyText(w.query).includes(
-          example(test ? "coral" : "volcano", "glacier", "rainforest"),
-        ),
+        new RegExp(
+          "\\b" +
+            example(
+              test ? "corals?" : "volcano(?:es)?",
+              "glaciers?",
+              "rainforests?",
+            ) +
+            "\\b",
+        ).test(studyText(w.query)),
     );
     const candidates = [
-      ["blog", "My homework answers · anonymous forum · 2015"],
-      ["institute", source + " · Research team · Updated " + year],
-      ["ad", "Sponsored · Buy a model today"],
+      [
+        "blog",
+        "Nature Journal · A. Lin · 2025 · Interview with one local guide",
+      ],
+      [
+        "institute",
+        source +
+          " · Research team · " +
+          year +
+          " · Field observations and evidence",
+      ],
+      ["ad", "Science Centre · 2024 · Sponsored overview of " + topic],
     ];
     pick(
       "Check the source",
-      "Open the most reliable source for a school report.",
-      "Look for a named research organisation and a recent publication date.",
-      "<h3>Search results</h3><p>Practice sources · " + topic + "</p>",
-      test ? candidates : [candidates[1], candidates[0], candidates[2]],
+      "Which source gives the strongest evidence for a school report?",
+      "Look for a named research organisation, its evidence and a date.",
+      `<h3>Search results</h3><p>Practice sources · ${topic}</p>${intro}`,
+      candidates,
       "institute",
     );
+    const cite = source + " (" + year + ")";
     make(
-      "Credit the author",
-      "Add the organisation’s name and the publication year to your reference.",
-      "Type " + source + " (" + year + ") in the reference box, then save.",
-      () =>
-        `<section class="wsSheet"><h3>${source}</h3><p>Research team · ${year}</p><p>${fact}</p><b>My reference</b>${wsField("cite", "Author and year", "", "maxlength=100")}${wsCommands(wsButton("cite", "Save reference", true))}</section>`,
-      { cite: source + " (" + year + ")" },
+      integrated ? "Correct the claim" : "Credit the author",
+      (integrated
+        ? "Compare Glitch’s claim with the evidence. Replace it with the exact finding. "
+        : "") + "Credit the organisation and publication year.",
+      (integrated ? "Copy the finding into your correction. " : "") +
+        "Use " +
+        cite +
+        " in the reference box.",
+      () => `<section class="wsSheet">${intro}<h3>${source}</h3><p class="sourceLine">Research team · ${year} · Field observations</p><p class="factText">${fact}</p>
+      ${integrated ? "<label>Corrected fact" + wsField("fact", "Corrected fact", "", "maxlength=120") + "</label>" : ""}
+      <label>My reference · organisation and year${wsField("cite", "Author and year", "", "maxlength=100")}</label>${wsCommands(wsButton("cite", "Save reference", true))}</section>`,
+      { ...(integrated ? { fact } : {}), cite },
       "cite",
-      (w) =>
-        studyText(w.cite).includes(source.toLowerCase()) &&
-        w.cite.includes(year),
+      (w) => {
+        const ref = studyText(w.cite);
+        return (
+          (!integrated ||
+            studyText(w.fact).replace(/\.$/, "") ===
+              studyText(fact).replace(/\.$/, "")) &&
+          new RegExp("\\b" + source + "\\b", "i").test(ref) &&
+          (ref.match(/\d+/g) || []).join(",") === year
+        );
+      },
     );
+    results.forEach((s) => Object.assign(s, { source, topic, year, fact }));
   }
   if (app === "email") {
     const subject = example(
@@ -337,48 +444,45 @@ function workshopSteps(app, test, integrated = false, variant = 0) {
       integrated ? "Activity results" : "Maths project",
     );
     const file = integrated ? deck : report;
-    const files = ["Choose a file", "Draft.txt", file, "Photo.jpg"];
-    if (variant) files.splice(1, 0, integrated ? "Clubs.pptx" : "Report.docx");
+    const place = integrated ? "docs" : "cloud";
+    const mail = () => `${officeTabs("Message", "Insert")}
+    <div class="wsRibbon">${wsButton("send", icon("Mail", 16) + " Send", true)}<button id="mailAttach">${icon("Paperclip", 16)} Attach file</button><small>Ctrl + Enter to send</small></div>
+    <div class="wsMail"><label>To ${wsField("to", "To", "", "maxlength=64")}</label><label>Subject ${wsField("subject", "Subject", "", "maxlength=60")}</label>
+    ${r.work.attach ? `<button id="removeAttach" title="Remove attachment">${icon("Paperclip", 16)} ${esc(r.work.attach)} ×</button>` : ""}
+    <textarea id="ws-body" aria-label="Message" data-field="body" maxlength="460" placeholder="Write a greeting and tell the reader what you’re sending">${esc(r.work.body || "")}</textarea>
+    <small>Practice message · Use made-up details. Nothing is sent outside this PC.</small></div>`;
     make(
       "Send a school email",
-      `Email <b>${address}</b> with subject <b>${subject}</b>. Include a greeting and a clear sentence (at least six words). Attach <b>${file}</b>.`,
-      "Enter the address and subject. Start with Hello or Dear. Choose the right file before sending.",
-      () => `<div class="wsRibbon">${wsButton("send", icon("Mail", 16) + " Send", true)}${icon("Paperclip", 16)} Attach <select id="ws-attach" data-field="attach" aria-label="Attachment">${files.map((v) => `<option ${v === r.work.attach ? "selected" : ""}>${v}</option>`).join("")}</select></div>
-    <div class="wsMail"><label>To ${wsField("to", "To", "", "maxlength=64")}</label><label>Subject ${wsField("subject", "Subject", "", "maxlength=60")}</label>
-    <textarea id="ws-body" aria-label="Message" data-field="body" maxlength="460" placeholder="Write a message using practice details only">${esc(r.work.body || "")}</textarea><small>Practice email · No message will be sent outside the simulator.</small></div>`,
+      `Email <b>${address}</b> with subject <b>${subject}</b>. In six or more words, greet the reader, name the ${integrated ? "presentation" : "report"} and say why you’re sending it. Attach <b>${file}</b> from ${integrated ? "Documents" : "OneDrive"}.`,
+      "Check the address, subject, message and attachment. Choose Send.",
+      mail,
       {
         to: address,
         subject,
         body:
-          "Hello team, please find my " +
-          subject.toLowerCase() +
-          " attached. Thank you.",
-        attach: file,
+          "Hello team, please review my attached " +
+          (integrated ? "presentation" : "report") +
+          ". Thank you.",
       },
       "send",
-      (w) =>
-        studyText(w.to) === address &&
-        studyText(w.subject) === subject.toLowerCase() &&
-        w.attach === file &&
-        /^(hello|dear|hi|good morning|good afternoon)\b/i.test(
-          studyText(w.body),
-        ) &&
-        studyText(w.body).split(/\s+/).length >= 6,
+      (w) => !emailProblem(w, results[0]),
     );
+    Object.assign(results[0], { address, filename: file, place, subject });
   }
   if (app === "share") {
     make(
-      "Choose who can edit",
+      "Choose who has access",
       `Share <b>${report}</b> with the <b>${school}</b> only. Give them permission to <b>${permission.slice(4)}</b>.`,
       "Select the named recipient, then set Can " +
         permission.slice(4) +
         " and click Share.",
       () =>
-        `<section class="wsSheet"><h3>Share “${report}”</h3><p>Only people you choose can use this link.</p>${[
+        `<section class="wsSheet"><h3>Share “${report}”</h3><p><span id="accessSummary">Choose who will receive the link.</span></p>${[
           [
             "recipient",
             "People",
             [
+              "Choose a person or group",
               "Anyone with the link",
               "Year 7 team",
               "Science teacher",
@@ -400,6 +504,7 @@ function workshopSteps(app, test, integrated = false, variant = 0) {
       "share",
       (w) => w.recipient === school && w.permission === permission,
     );
+    Object.assign(results[0], { school, permission, filename: report });
   }
   if (app === "cloud") {
     const options = [
@@ -408,6 +513,11 @@ function workshopSteps(app, test, integrated = false, variant = 0) {
       ["error", "Sync failed · Check the connection"],
     ];
     const status = example(test ? "ready" : "wait", "wait", "error");
+    const filename = example(
+      test ? sample[cloudId] : sample[0],
+      sample[0],
+      sample[3],
+    );
     const symbol = {
       ready: icon("CheckCircle2", 20, "#06804c"),
       wait: icon("RefreshCw", 20, "#2672bf"),
@@ -415,14 +525,21 @@ function workshopSteps(app, test, integrated = false, variant = 0) {
     }[status];
     pick(
       "Check OneDrive",
-      "Read the status of your cloud copy. Choose the correct next action.",
+      "Read the sync symbol beside " +
+        filename +
+        ". Decide whether you can safely switch PCs.",
       status === "error"
         ? "A warning symbol means sync failed. Check your connection before switching devices."
         : "Circular arrows mean syncing. A green tick means your work is up to date.",
-      `<h3>My files</h3><p>${img("winWord")} ${example(test ? sample[2] : sample[0], sample[0], sample[7])} &nbsp; ${symbol}</p>`,
+      `<b>OneDrive · ${filename}</b>`,
       options,
       status,
     );
+    Object.assign(results[0], {
+      filename,
+      symbol,
+      focus: () => '#syncPanel [data-do="' + status + '"]',
+    });
   }
   if (app === "safety")
     pick(
@@ -458,7 +575,25 @@ function workshopSteps(app, test, integrated = false, variant = 0) {
       ),
       "safe",
     );
-  if (app === "phishing")
+  if (app === "phishing" && integrated) {
+    const sender = example(
+      "help@sch00l-cloud.example",
+      "library@school-gifts.example",
+      "office@new-login.example",
+    );
+    pick(
+      "Stop Glitch’s message",
+      "Your school uses school.example. Inspect the sender before opening the shared project.",
+      "Compare the domain after @ with the school’s domain. Report unexpected sign-in links.",
+      `<h3>Glitch shared a project</h3><p>From &lt;${sender}&gt;</p><p>${example("Your reef report expires in 5 minutes.", "Your library card needs verification.", "There’s a problem with your timetable.")} Sign in now to keep access.</p>`,
+      [
+        ["reply", "Reply with my sign-in code"],
+        ["report", "Report phishing"],
+        ["open", "Open shared file"],
+      ],
+      "report",
+    );
+  } else if (app === "phishing")
     pick(
       "Inspect the sender",
       "Check this message and take the safest action.",
@@ -475,44 +610,44 @@ function workshopSteps(app, test, integrated = false, variant = 0) {
       ],
       "report",
     );
-  if (app === "privacy")
-    pick(
-      "Responsible AI",
-      "Choose a safe way to use an AI assistant on a class project.",
-      "Follow school rules, protect personal details and verify claims with a source.",
-      example(
-        "<h3>Project instructions</h3><p>Ideas are allowed. Write your own work, check evidence and declare AI help.</p>",
-        "<h3>Class survey</h3><p>You may use AI for ideas. Your survey includes pupils’ names and contact details.</p>",
-        "<h3>History report</h3><p>An AI assistant suggests a date with no source. Your teacher requires evidence and a note about AI use.</p>",
-      ),
-      [
-        [
-          "paste",
-          example(
-            "Upload my class list for ideas",
-            "Paste the survey with names",
-            "Use the date without checking",
-          ),
-        ],
-        [
-          "safe",
-          example(
-            "Ask for ideas without names, check sources and declare help",
-            "Use made-up data and declare the help",
-            "Verify the date in a reliable source and declare AI help",
-          ),
-        ],
-        [
-          "copy",
-          example(
-            "Submit a generated report as my own",
-            "Upload contact details only",
-            "List the AI response as proof",
-          ),
-        ],
-      ],
-      "safe",
+  if (app === "privacy") {
+    const topic = example(
+      integrated ? "coral project" : "class survey",
+      integrated ? "glacier project" : "library survey",
+      integrated ? "rainforest project" : "habitat project",
     );
+    const prompts = [
+      `Suggest three questions for a ${topic}.`,
+      `Suggest questions for Sam Lee using the class list.`,
+      `Write a ${topic} for me to hand in.`,
+    ];
+    const choices = [
+      "Check a reliable source and declare the help",
+      "Cite the chatbot as my only source",
+      "Copy the answer and just change a few words",
+    ];
+    const options = (name, label, list) =>
+      `<label>${label}<select id="ws-${name}" data-field="${name}"><option value="">Choose an option</option>${list.map((v, j) => `<option value="${j}" ${r.work[name] === String(j) ? "selected" : ""}>${v}</option>`).join("")}</select></label>`;
+    const order = (list, n) => [...list.slice(n), ...list.slice(0, n)];
+    const a = order(prompts, 1 + (variant % 2)),
+      b = order(choices, (2 + variant) % 3);
+    const answers = {
+      prompt: String(a.indexOf(prompts[0])),
+      disclose: String(b.indexOf(choices[0])),
+    };
+    make(
+      integrated ? "Publish the correction" : "Responsible AI",
+      integrated
+        ? "Choose a safe follow-up prompt and decide how to acknowledge the evidence and AI help."
+        : "Choose a version that removes private details. Then decide how to check and acknowledge AI help.",
+      "Choose a prompt without personal details. Verify evidence and declare any AI help.",
+      () =>
+        `<section class="wsSheet"><h3>${integrated ? "Glitch’s corrected draft" : "AI project planner"}</h3><p>${integrated ? esc(r.work.fact || example("Corals are animals.", "Glaciers flow slowly downhill.", "Rainforests have several layers.")) + " · " + esc(r.work.cite || "Practice source") : "Draft prompt · “Write my questions for Sam Lee using the class list.” Your teacher allows ideas only."}</p>${options("prompt", "My revised prompt", a)}${options("disclose", "Before handing it in", b)}${wsCommands(wsButton("safe", "Save choices", true))}</section>`,
+      answers,
+      "safe",
+      (w) => w.prompt === answers.prompt && w.disclose === answers.disclose,
+    );
+  }
   if (app === "offline")
     pick(
       "Investigate an error",
@@ -551,113 +686,229 @@ function workshopSteps(app, test, integrated = false, variant = 0) {
       "retry",
       () => r.connected,
     );
-    pick(
-      "Ask for help",
-      `The page loads, but ${issue}. Choose the most useful message to IT.`,
-      "Say what happened, what you checked and what you need. Keep private details out.",
-      `<h3>${site} · Connected</h3><p>${example("No classes found.", "No library loans found.", "No homework found.")}</p>`,
+    const question = example(
+      "Can you check my enrolment?",
+      "Can you check my library account?",
+      "Can you check my class access?",
+    );
+    const parts = [
       [
-        ["vague", "It doesn’t work. Fix it."],
-        [
-          "clear",
-          example(
-            "My classes are missing. I reconnected to Wi-Fi and refreshed. Can you check enrolment?",
-            "My loans are missing. I reconnected and refreshed the catalogue. Can you check my account?",
-            "My homework is missing. I reconnected and refreshed the class page. Can you check access?",
-          ),
-        ],
-        ["pass", "Here is my password so you can try it."],
+        "problem",
+        "Problem",
+        ["It’s broken.", issue.replace("your", "My") + "."],
       ],
+      [
+        "tried",
+        "What I tried",
+        ["I reconnected to Wi-Fi and refreshed.", "Here is my password."],
+      ],
+      ["ask", "Request", ["Fix it.", question]],
+    ];
+    const solution = {
+      problem: parts[0][2][1],
+      tried: parts[1][2][0],
+      ask: question,
+    };
+    make(
+      "Ask for help",
+      "The page loads, but " +
+        issue +
+        ". Build a useful message to IT without sharing private details.",
+      "Include the exact problem, what you tried and a clear request.",
+      () =>
+        `<section class="wsSheet"><h3>${site} · Connected</h3><p>${issue}. Write to IT support.</p>${parts.map(([id, label, options]) => `<label>${label}<select data-field="${id}" id="ws-${id}"><option value="">Choose a sentence</option>${options.map((v) => `<option ${v === r.work[id] ? "selected" : ""}>${v}</option>`).join("")}</select></label>`).join("")}${wsCommands(wsButton("clear", "Review request", true))}</section>`,
+      solution,
       "clear",
+      (w) => Object.entries(solution).every(([k, v]) => w[k] === v),
     );
   }
   return results;
 }
-function workshopOpen(step) {
+
+function isSchoolWeb(s) {
+  return ["research", "offline", "verify", "privacy"].includes(s?.app);
+}
+function workshopOpen(step, replay = false) {
   if (step.app === "password") return openPasswordPractice(step);
-  const app = step.app,
-    [name, art, colour] = appNames[app],
-    box = $("#studio");
-  const filename = ["Clubs", "Choices", "Activities"][step.variant || 0];
+  const { app, stage, variant, labels, values, integrated, book, deck } = step;
+  const [name, , colour] = appNames[app],
+    box = $("#studio"),
+    w = r.work;
+  if (app === "cloud") {
+    if (box.firstChild) minimiseApp("studio", true);
+    let f = r.files.find((f) => f.p === "cloud" && f.name === step.filename);
+    if (!f) {
+      f = { id: r.next++, p: "cloud", name: step.filename };
+      r.files.push(f);
+    }
+    r.loc = "cloud";
+    sel = [f.id];
+    query = "";
+    render();
+    showApp("win");
+    return;
+  }
+  if (isSchoolWeb(step)) {
+    if (box.firstChild) minimiseApp("studio", true);
+    if (demo && app === "verify") r.connected = true;
+    return openSchoolTab();
+  }
+  if (app === "email" || app === "share") {
+    // A retry has its own sample attachment. Normal challenges use the
+    // actual file saved earlier in this run.
+    if (
+      !integrated ||
+      variant ||
+      (w.deck === step.filename &&
+        !r.files.some((f) => f.name === step.filename && f.lessonDoc))
+    ) {
+      practiceDocument(
+        step.filename,
+        integrated
+          ? {
+              title: "Survey results",
+              values,
+              labels,
+              finding: w.finding || "Club results",
+            }
+          : "Year 7 project report",
+        step.place || "cloud",
+      );
+    }
+    if (app === "email" && replay) {
+      delete w.attach;
+      delete w.attachId;
+    }
+  }
+  if (app === "slides") {
+    if (
+      (!integrated || variant || w.values) &&
+      !r.files.some((f) => f.p === "docs" && f.name === book && f.lessonDoc)
+    )
+      practiceDocument(book, { chart: true, values, labels });
+    // Older saves entered presentation mode with the chart already on slide two.
+    if (stage === 2) w.insertedChart ??= true;
+    if (replay) {
+      w.title = stage ? step.slideTitle : "";
+      w.slide = stage ? 1 : 0;
+      w.editing = false;
+      w.insertedChart = stage === 2;
+      if (stage === 2)
+        w.finding =
+          (step.previous ? step.previous + " led before. " : "") +
+          labels[values.indexOf(Math.max(...values))] +
+          " won with " +
+          Math.max(...values) +
+          " votes.";
+    }
+  }
+  if (app === "excel" && replay && stage) {
+    step.cells.forEach((k, j) => (w[k] = String(step.values[j])));
+    if (stage === 2) w[step.total] = step.formula;
+    w.chart = w.range = false;
+  }
   const doc =
-    app === "excel"
-      ? filename + ".xlsx · "
-      : app === "slides"
-        ? filename + ".pptx · "
-        : "";
+    app === "excel" ? book + " · " : app === "slides" ? deck + " · " : "";
   $(studioTask).innerHTML = appBadge(app);
   $(studioTask).setAttribute("aria-label", name);
   box.style.setProperty("--tint", colour);
+  box.dataset.app = app;
   box.innerHTML = `<div class="sysTop wsTop">${appBadge(app)} ${doc}${name}<span class="space"></span>${pcControls("studio")}</div>
- ${art === "edge" ? '<div class="wsAddress">' + icon("Lock", 14) + " https://school.example/" + (app === "research" ? "search" : "portal") + "</div>" : ""}
- <div class="wsContent">${step.screen()}</div>`;
+    <div class="wsContent">${step.screen()}</div>`;
   bindWindow(box, $(".wsTop"));
   showApp("studio");
-  const w = r.work;
-  const updateCells = (el) => {
-    if (!$("#cellRef")) return;
-    if (el) {
-      $("#cellRef").textContent = el.dataset.field;
-      $("#cellContent").textContent = el.value;
+  bindWorkshop(box, step);
+}
+function openSchoolTab() {
+  const id = "browser",
+    m = web.model(id);
+  const idx = m.tabs.findIndex((t) => web.page(t) === "study");
+  if (idx < 0) return web.open(id, "study", true);
+  m.index = idx;
+  delete m.split;
+  m.tabs[idx].folded = false;
+  web.render(id);
+  showApp(id);
+}
+function bindWorkshop(box, step) {
+  const { app, answer } = step,
+    w = r.work,
+    one = (q) => box.querySelector(q);
+  function submit(action) {
+    if (current() !== step) return;
+    if (
+      !(action === answer || (app === "excel" && action === "save")) ||
+      !step.valid(w)
+    ) {
+      if (demo) throw Error("Invalid demonstration for " + step.title);
+      return correction("Check your work", workshopProblem(step));
     }
-    const vals = step.cells.map((c) => Number(w[c]));
-    if ($("#sumValue"))
-      $("#sumValue").textContent =
-        /^=/.test(w[step.total] || "") && step.valid({ ...w, chart: true })
-          ? "Total votes · " + vals.reduce((a, b) => a + b, 0)
-          : `Enter a valid total formula in ${step.total}.`;
-    if ($(".wsChartHere") && w.chart)
-      $(".wsChartHere").innerHTML = chartHTML(vals, step.variant);
+    step.onPass(w);
+    (w.checks ??= {})[app + "-" + step.title] = true;
+    report();
+  }
+  const summary = () => {
+    if (one("#accessSummary"))
+      one("#accessSummary").textContent = w.recipient?.startsWith("Choose")
+        ? "Choose a recipient. Only share with the intended audience."
+        : w.recipient + " · " + (w.permission || "Choose access");
   };
-  const inputs = Array.from(box.querySelectorAll("[data-field]"));
-  for (const el of inputs) {
-    w[el.dataset.field] = el.value;
-    el.onfocus = () => updateCells(el);
+  for (const el of box.querySelectorAll("[data-field]")) {
+    const key = el.dataset.field;
+    w[key] = el.value;
     el.oninput = () => {
-      w[el.dataset.field] = el.value;
-      updateCells(el);
+      w[key] = el.value;
       clearCue();
+      $("#feedback").textContent = "";
+      summary();
       save();
+      if (key === "title" && el.value && one(".thumb"))
+        one(".thumb").lastChild.textContent = el.value || "Title";
     };
     el.onkeydown = (e) => {
-      if (app === "excel" && ["ArrowUp", "ArrowDown"].includes(e.key)) {
-        e.preventDefault();
-        inputs[inputs.indexOf(el) + (e.key === "ArrowUp" ? -1 : 1)]?.select();
+      if (e.key !== "Enter" || el.tagName !== "INPUT" || e.isComposing) return;
+      e.preventDefault();
+      if (app === "email") {
+        one(key === "to" ? "#ws-subject" : "#ws-body").focus();
         return;
       }
-      if (e.key !== "Enter" || el.tagName !== "INPUT") return;
-      e.preventDefault();
-      if (app === "excel" && inputs.indexOf(el) < inputs.length - 1)
-        inputs[inputs.indexOf(el) + 1].select();
-      else box.querySelector('[data-do="' + step.answer + '"]')?.click();
+      if (app === "slides" && key === "title" && step.stage) {
+        one('[data-slide="1"]')?.click();
+        return;
+      }
+      if (key === "fact") return one("#ws-cite").focus();
+      one('[data-do="' + answer + '"]')?.click();
     };
   }
-  updateCells();
-  for (const b of box.querySelectorAll("[data-do]"))
-    b.onclick = () => {
-      const action = b.dataset.do;
-      if (action === "sum") {
-        const f = $("#ws-" + step.total);
-        f.value = step.formula;
-        f.oninput();
-        f.focus();
-        return;
-      }
-      if (action === "chart" && $(".wsChartHere")) {
-        w.chart = true;
-        updateCells();
-        save();
-        return;
-      }
-      if (!(
-        (action === step.answer || (action === "save" && app === "excel")) &&
-        step.valid(w)
-      )) {
-        if (demo) throw new Error("Invalid demonstration for " + step.title);
-        return correction("Check your work", step.tip);
-      }
-      step.onPass(w);
-      (w.checks ??= {})[app + "-" + step.title] = true;
-      report();
+  summary();
+  for (const el of box.querySelectorAll("[data-do]"))
+    el.onclick = () => submit(el.dataset.do);
+  if (one(".officeTabs")) bindRibbon(box, step);
+  if (app === "excel") bindSheet(box, step);
+  if (app === "slides") bindDeck(box, step, submit);
+  if (app === "email") {
+    one("#mailAttach").onclick = () =>
+      filePicker("mail", "down", saveMailAttachment);
+    if (one("#removeAttach"))
+      one("#removeAttach").onclick = () => saveMailAttachment(null);
+  }
+  if (one("#buildFinding"))
+    one("#buildFinding").onclick = () => {
+      const prev = one("#oldLeader")?.value || "",
+        winner = one("#winner").value,
+        n = one("#voteCount").value;
+      if (!winner || !n || (step.detective && !prev))
+        return correction(
+          "Complete the sentence",
+          "Select the club and enter the vote count first.",
+        );
+      const field = one("#ws-finding");
+      field.value =
+        (prev ? prev + " led before. " : "") +
+        winner +
+        " won with " +
+        n +
+        " votes.";
+      field.oninput();
     };
 }

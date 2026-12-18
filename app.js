@@ -693,7 +693,8 @@ function point(s) {
   keepCueClear(el);
 }
 function correction(title, msg, wrong = true) {
-  if (activity && r.helpStep !== r.step) return checkFeedback();
+  if (activity && r.helpStep !== r.step)
+    return checkFeedback(title, msg, wrong);
   const s = current();
   if (!s || demo) return;
   clearCue();
@@ -737,7 +738,9 @@ function allowName(fresh, n, id) {
   if (
     (fresh ? s.kind === "new" : s.kind === "rename" && s.focus === at(id)) &&
     r.loc === resolve(s.where) &&
-    n.toLowerCase() === s.wanted.toLowerCase()
+    (s.acceptName
+      ? s.acceptName(n)
+      : n.toLowerCase() === s.wanted.toLowerCase())
   )
     return true;
   correction(
@@ -754,6 +757,7 @@ function allowName(fresh, n, id) {
   return false;
 }
 function eligibleFiles(s) {
+  if (s.archive) return s.remaining();
   if (s.kind === "sort") return s.missing();
   if (!activity && state.m === 2 && s.kind === "move")
     return levels[2][1].slice(r.step).flatMap((task) => task.ids);
@@ -762,6 +766,13 @@ function eligibleFiles(s) {
 function allowed(ids, cut, p) {
   const s = current();
   if (!s) return true;
+  if (s.groupMove && ids.length !== s.ids.length) {
+    correction(
+      "Move the group together",
+      "Keep the files selected for one move. Moving them separately practises a different skill.",
+    );
+    return false;
+  }
   if (!["sort", "move", "copy"].includes(s.kind)) {
     correction("Pause here", s.tip);
     return false;
@@ -771,7 +782,7 @@ function allowed(ids, cut, p) {
       cut ? "Keep the original" : "That makes a duplicate",
       cut
         ? "Use Copy so the original stays put."
-        : "Use Cut to move the original, or drag it onto its folder.",
+        : "Copy leaves a second file. Use Cut or drag to move the original.",
     );
     return false;
   }
@@ -786,12 +797,19 @@ function allowed(ids, cut, p) {
     );
     return false;
   }
-  if (s.kind === "sort" && ids.some((i) => i % 3 !== ids[0] % 3)) {
-    correction("Mixed subjects", "Select one subject at a time. " + sortHint());
+  if (
+    (s.archive || s.kind === "sort") &&
+    ids.some((i) => i % 3 !== ids[0] % 3)
+  ) {
+    correction(
+      "Mixed subjects",
+      "Select one subject at a time. " +
+        (s.archive ? "These files belong in different folders." : sortHint()),
+    );
     return false;
   }
   if (p !== undefined) {
-    const dest = s.kind === "sort" ? s.destFor(ids[0]) : resolve(s.dest);
+    const dest = s.destFor ? s.destFor(ids[0]) : resolve(s.dest);
     if (p !== dest) {
       correction(
         "Wrong destination",
@@ -820,6 +838,10 @@ function report() {
     );
     $("#integrity").textContent = percent + "%";
     $(".health progress").value = percent;
+  } else if (s.archive) {
+    $("#sortedCount").textContent = s.counts();
+    $("#feedback").textContent =
+      "Still to sort · " + s.missing().map(name).join(", ");
   } else if (s.missing)
     $("#feedback").textContent = s.missing().length + " more to go.";
 }
@@ -1262,6 +1284,14 @@ function render() {
       ) +
       button("more(this)", icon("Ellipsis"), "More");
   }
+  const step = current();
+  if (step?.app === "cloud" && r.loc === "cloud") {
+    const panel = document.createElement("div");
+    panel.id = "syncPanel";
+    panel.innerHTML = step.screen();
+    $(".status").before(panel);
+    bindWorkshop(panel, step);
+  }
   rows();
   bindWindow(win, $(".caption"));
   if (!demo && cursor !== null && !$(at(cursor))) cursor = null;
@@ -1368,7 +1398,7 @@ function rows() {
         "</div>");
   $(".status").innerHTML =
     list.length +
-    " items " +
+    (list.length === 1 ? " item " : " items ") +
     (sel.length ? " &nbsp; | &nbsp; " + sel.length + " selected" : "") +
     '<div class="space"></div>' +
     button("grid=false;rows()", icon("List", 16), "Details") +
@@ -1377,12 +1407,19 @@ function rows() {
   if (r.loc === "cloud")
     document
       .querySelectorAll(".files [data-id] > div:first-child")
-      .forEach((el) =>
+      .forEach((el) => {
+        const s = current();
+        const checking =
+          s?.app === "cloud" &&
+          file(Number(el.parentElement.dataset.id))?.name === s.filename;
         el.insertAdjacentHTML(
           "beforeend",
-          '<b title="Synced to school OneDrive" class="synced">✓</b>',
-        ),
-      );
+          checking
+            ? '<span class="checkSync">' + s.symbol + "</span>"
+            : '<b title="Synced to school OneDrive" class="synced">✓</b>',
+        );
+        if (checking) el.scrollIntoView({ block: "nearest" });
+      });
   if (!demo && current()?.kind === "select") showCount(current());
 }
 function maximize() {
@@ -1696,6 +1733,32 @@ function editFileName(f, span, fresh) {
     if (done) return;
     done = true;
     let n = input.value.trim();
+    const target = current();
+    if (
+      !cancel &&
+      activity &&
+      !demo &&
+      target?.wanted &&
+      (fresh || target.id === f.id) &&
+      !(target.acceptName
+        ? target.acceptName(n)
+        : studyText(n) === studyText(target.wanted) ||
+          (!fresh &&
+            studyText(n.replace(/(\.docx)+$/i, "")) ===
+              studyText(target.wanted.replace(/\.docx$/i, ""))))
+    ) {
+      done = false;
+      const reason = target.acceptName
+        ? "Choose a remaining subject. Each needs a separate folder."
+        : n.replace(/\s/g, "").toLowerCase() ===
+            target.wanted.replace(/\s/g, "").toLowerCase()
+          ? "Check the spaces in the name."
+          : "Check the spelling and spaces in the name.";
+      correction("Check the name", reason);
+      input.setAttribute("aria-invalid", "true");
+      input.select();
+      return;
+    }
     if (!f.dir && !lab) n = cleanEnding(n, extension(f.name));
     if (
       !f.dir &&
@@ -1751,11 +1814,12 @@ function editFileName(f, span, fresh) {
         } else apply();
       }
     }
-    sel = [];
+    sel = activity && !cancel && !fresh && file(f.id) ? [f.id] : [];
     render();
     if (!$("#cue").hidden) point(current());
   }
-  input.onblur = () => finish(false);
+  input.onblur = () => finish(input.getAttribute("aria-invalid") === "true");
+  input.oninput = () => input.removeAttribute("aria-invalid");
   refreshCoach();
   input.onkeydown = (e) => {
     e.stopPropagation();

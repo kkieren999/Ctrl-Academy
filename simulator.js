@@ -64,7 +64,7 @@ function updateTasks() {
     if (w.id === "edgeOther") t.disabled = false;
     t.hidden =
       w.id === "studio"
-        ? !current()?.app
+        ? !current()?.app || current().app === "cloud" || isSchoolWeb(current())
         : !running &&
           (["notepad", "viewer", "edgeOther"].includes(w.id) ||
             (w.id === "browser" && current()?.app === "password"));
@@ -121,6 +121,12 @@ function minimiseApp(id, close = false) {
   else if (current()?.windowTask) report();
 }
 function taskApp(id) {
+  if (
+    id === "browser" &&
+    isSchoolWeb(current()) &&
+    (pc.active !== "browser" || web.currentPage("browser") !== "study")
+  )
+    return openSchoolTab();
   if (wm.follow(id)) return;
   if (id === "studio" && !$("#studio").firstChild && current()?.app)
     return workshopOpen(current());
@@ -353,7 +359,7 @@ function properties(id, done = dismissPC) {
         pptx: "Microsoft PowerPoint",
       }[ext] || "File Explorer";
   const line = (k, v) => `<span>${k}</span><span>${esc(v)}</span>`;
-  const general = `<div>${glyph(id)}</div><b>${esc(label)}</b><hr>${line("Type of file", kind + (ext ? " (." + ext + ")" : ""))}${line("Opens with", app)}<hr>${line("Location", pcPath(f.p))}${line("Size", size || "Folder")}${line("Modified", date)}<hr><span>Attributes</span><span><label><input type="checkbox" id="hideItem" ${f.hidden ? "checked" : ""} ${!lab ? "disabled" : ""}> Hidden</label></span>`;
+  const general = `<div>${glyph(id)}</div><b>${esc(label)}</b><hr>${line("Type of file", kind + (ext ? " (." + ext + ")" : ""))}${line("Opens with", app)}<hr>${line("Location", pcPath(f.p))}${f.p === "bin" ? line("Original folder", pcPath(restoreLocation(f))) : ""}${line("Size", size || "Folder")}${line("Modified", date)}<hr><span>Attributes</span><span><label><input type="checkbox" id="hideItem" ${f.hidden ? "checked" : ""} ${!lab ? "disabled" : ""}> Hidden</label></span>`;
   const details =
     line("Name", label) +
     line("Item type", kind) +
@@ -366,9 +372,15 @@ function properties(id, done = dismissPC) {
     );
   systemDialog(
     title,
-    `<div class="propTabs"><button aria-pressed="true">General</button><button aria-pressed="false">Details</button></div><div class="propGrid">${general}</div><div class="propGrid" hidden>${details}</div><div class="sysFoot"><button class="sysPrimary">OK</button><button id="cancelProp">Cancel</button><button id="applyProp" disabled>Apply</button></div>`,
+    `<div class="propTabs"><button aria-pressed="true">General</button><button aria-pressed="false">Details</button></div><div class="propGrid">${general}</div><div class="propGrid" hidden>${details}</div><div class="sysFoot">${f.p === "bin" ? '<button id="restoreProp">Restore</button>' : ""}<button class="sysPrimary">OK</button><button id="cancelProp">Cancel</button><button id="applyProp" disabled>Apply</button></div>`,
     { art: glyph(id), kind: "sysProperties", cancel: done },
   );
+  if ($("#restoreProp"))
+    $("#restoreProp").onclick = () => {
+      done();
+      sel = [id];
+      restore();
+    };
   $("#cancelProp").onclick = () => done();
   $(".propTabs")
     .querySelectorAll("button")
@@ -449,6 +461,13 @@ function preview(id) {
             ).join("") +
             "</div>"
           : "Preview unavailable";
+  if (f.lessonDoc && f.content?.values) {
+    const item = f.content,
+      values = item.values;
+    page = `<section class="savedPreview"><h2>${esc(item.title || "Club votes")}</h2>
+      ${item.labels.map((label, j) => `<div><span>${esc(label)}</span><i style="width:${(70 * Number(values[j])) / Math.max(...values)}%"></i>${Number(values[j])}</div>`).join("")}
+      <p>${esc(item.finding || "Total votes · " + values.reduce((a, b) => a + b, 0))}</p></section>`;
+  }
   view.innerHTML = `<div class="sysTop">${glyph(id)} ${esc(f.name)} · Preview <span class="space"></span>${pcControls("viewer")}</div><div class="docPreview">${page}</div>`;
   bindWindow(view, view.firstChild);
   showApp("viewer");
@@ -570,6 +589,7 @@ function saveText() {
 }
 // Edge has local history for each tab. Addresses never leave the simulation.
 function portal() {
+  if (isSchoolWeb(current())) return openSchoolTab();
   edgeOpen(current()?.multi ? current().source : "school");
 }
 function edgeOpen(page, newTab = false) {
@@ -644,7 +664,7 @@ function schoolPage(i) {
   return `<div class="siteBar">${icon("BookOpen")} School portal <span>Year 7 &nbsp; / &nbsp; Science</span></div><div class="siteBody"><section class="sheet">
  <label>${submit ? (i === 7 ? "✓ Submitted" : i === 6 ? "Draft · Not submitted" : "Awaiting upload") : "Class materials"}</label>
  <h2>${assignment ? "Life on the reef" : "Cells and living things"}</h2>
- <p>${submit ? "Hand in one PDF of your field report." : assignment ? "Download the worksheet and save your own copy in OneDrive." : "Download the worksheet for your Biology folder."}</p>
+ <p>${submit ? "Hand in one PDF of your field report." : assignment ? "Download the worksheet and save your own copy in OneDrive." : "Download the worksheet, then move it to Documents."}</p>
  ${!submit ? choices(other, resource) : i === 5 ? '<button id="attach" onclick="pickUpload()">' + icon("Paperclip") + " Attach file</button>" : choices(otherDraft, draft)}
  </section></div>`;
 }
@@ -783,7 +803,8 @@ function exportReport() {
 function filePicker(kind, place, after) {
   const saving = ["save", "pdf"].includes(kind),
     pdf = kind === "pdf",
-    attach = kind === "attach";
+    browse = ["insert", "mail"].includes(kind),
+    attach = kind === "attach" || browse;
   const p = {
     kind,
     place,
@@ -804,11 +825,18 @@ function filePicker(kind, place, after) {
     : "";
   const choices = pdf
     ? [["pdf", "PDF (*.pdf)"]]
-    : [
-        ...(attach ? [["", "All files (*.*)"]] : []),
-        ["docx", "Word Document (*.docx)"],
-        ...(kind === "open" ? [] : [["pdf", "PDF (*.pdf)"]]),
-      ];
+    : browse
+      ? [
+          ["", "All files (*.*)"],
+          ["xlsx", "Excel workbook"],
+          ["pptx", "PowerPoint presentation"],
+          ["docx", "Word document"],
+        ]
+      : [
+          ...(attach ? [["", "All files (*.*)"]] : []),
+          ["docx", "Word Document (*.docx)"],
+          ...(kind === "open" ? [] : [["pdf", "PDF (*.pdf)"]]),
+        ];
   const show = () => {
     systemDialog(
       title,
@@ -949,6 +977,11 @@ function filePicker(kind, place, after) {
       );
       if (match?.dir) return navigate(match.id);
       if (!saving) {
+        if (browse) {
+          if (!match) return bad("Choose a file in this folder.");
+          dismissPC(false);
+          return after?.(match);
+        }
         if (attach && p.place !== "cloud")
           return bad("Choose OneDrive to find your report.", "#pick-cloud");
         if (attach && match?.id !== 92)
