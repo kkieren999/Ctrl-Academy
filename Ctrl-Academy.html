@@ -1691,52 +1691,6 @@ body[data-gear~="laser"] #desktop :not(input) {
     transform: translateY(110vh) rotate(720deg);
   }
 }
-#office {
-  position: absolute;
-  inset: 6% 6% 12%;
-  z-index: 2;
-  overflow: auto;
-  background: #eff2f7;
-  border-radius: 10px;
-  box-shadow: 0 12px 42px #0b225460;
-  user-select: text;
-}
-#office:not([hidden]) ~ #taskbar {
-  z-index: 3;
-}
-.windowTop,
-.ribbon,
-.portalBar,
-.attachment {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 20px;
-}
-.windowTop {
-  background: #dce9fd;
-}
-.windowTop small {
-  margin-left: auto;
-}
-.windowTop img {
-  width: 22px;
-}
-.ribbon {
-  background: white;
-}
-.portalBar {
-  color: white;
-  background: #2d3e8e;
-}
-.sheet,
-.picker {
-  margin: 4% auto;
-  background: white;
-  width: min(86%, 585px);
-  box-shadow: 0 2px 8px #1a355b20;
-  padding: clamp(18px, 3vw, 48px);
-}
 .sheet h2 {
   font-size: 26px;
   color: #243a76;
@@ -1746,85 +1700,13 @@ body[data-gear~="laser"] #desktop :not(input) {
   font-size: 15px;
   margin: 12px 0 16px;
 }
-.sheet label,
-.picker label {
+.sheet label {
   font:
     600 13px "Segoe UI",
     Arial;
   letter-spacing: 0;
   text-transform: none;
   color: #314b8c;
-}
-#office input,
-#office select {
-  padding: 10px;
-  width: 100%;
-  display: block;
-  border-radius: 5px;
-  border: 1px solid #9faaba;
-  background: white;
-  margin: 7px 0 14px;
-  color: #171e33;
-}
-.docStatus {
-  font-size: 13px;
-  color: #42607e;
-}
-#desktop #office button {
-  padding: 8px 13px;
-  border-radius: 5px;
-}
-#desktop #office .sheet button,
-#desktop #office .here,
-#desktop #confirmSave {
-  background: #125cca;
-  color: white;
-  font-weight: 500;
-}
-#desktop #office .sheet button:hover,
-#desktop #confirmSave:hover {
-  background: #10499e;
-}
-.picker {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: min(94%, 466px);
-  height: fit-content;
-  max-height: 98%;
-  overflow: auto;
-  border: 1px solid #dfe1ea;
-  border-radius: 9px;
-  box-shadow:
-    0 0 0 1200px #0e1c3e40,
-    0 12px 40px #1a306a45;
-  padding: 20px;
-}
-.picker h3 {
-  margin-bottom: 16px;
-}
-.picker .rowflex {
-  justify-content: end;
-  gap: 6px;
-}
-.uploadList {
-  display: grid;
-  gap: 5px;
-  margin: 15px 0;
-  max-height: 158px;
-  overflow: auto;
-}
-.uploadList button {
-  justify-content: start;
-  border: 1px solid #e6eaf2;
-}
-.uploadList img {
-  width: 19px;
-}
-.attachment {
-  color: #216055;
-  background: #e5f8f4;
-  margin-bottom: 14px;
 }
 @media (max-width: 1050px) {
   #locker span {
@@ -1839,9 +1721,6 @@ body[data-gear~="laser"] #desktop :not(input) {
   #locker,
   #wallet {
     font-size: 12px;
-  }
-  #office {
-    inset: 3% 2% 11%;
   }
 }
 @media (max-width: 620px) {
@@ -2376,7 +2255,6 @@ header button:hover,
     animation: drift 1.7s ease-in-out infinite;
   }
   #cue:not([hidden]),
-  .picker,
   #menu:not([hidden]),
   #flyout:not([hidden]) {
     animation: fly 0.18s ease-out;
@@ -2613,15 +2491,13 @@ aside {
 #tray:hover {
   background: #fff9;
 }
-#win,
-#office {
+#win {
   resize: both;
   max-width: 100%;
   max-height: calc(100% - 50px);
   min-width: min(100%, 445px);
 }
-#win.max,
-#office.max {
+#win.max {
   resize: none;
   width: 100% !important;
   height: calc(100% - 50px) !important;
@@ -2630,13 +2506,6 @@ aside {
 }
 #win {
   container-type: inline-size;
-}
-#office {
-  min-height: min(360px, 90%);
-  width: 88%;
-  height: 82%;
-  right: auto;
-  bottom: auto;
 }
 #menu {
   z-index: 5;
@@ -2765,124 +2634,15 @@ dialog dd {
   color: white;
   padding: 9px 13px;
 }
-.windowTop,
 .caption {
   touch-action: none;
 }
-.windowTop,
-.edgeHead {
-  height: 39px;
-  gap: 7px;
-  padding: 0 0 0 15px;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  background: #e0e8f6;
-}
-.windowTop .control {
-  padding: 0 !important;
-  flex: none;
-  border-radius: 0 !important;
-}
-.wordApp .windowTop {
-  color: white;
-  background: #2054a2;
-}
-#desktop .wordApp .ribbon button {
-  color: #2054a2;
-  font-weight: 500;
-  padding: 6px 12px;
-}
-.wordApp .ribbon {
-  padding: 6px 8px;
-  gap: 6px;
-  border-bottom: 1px solid #dde0ea;
-}
-.wordApp .sheet {
-  margin: 16px auto;
-  padding: clamp(18px, 2vw, 40px);
-}
-#office .picker {
-  z-index: 2;
-}
-#office:has(.picker) :is(.windowTop, .ribbon, .sheet, .portalBar, .edgePath) {
-  pointer-events: none;
-}
-#office .sheet h2 {
-  letter-spacing: -0.5px;
-}
-dialog.edgeDialog {
-  width: min(690px, 90vw);
-  border-radius: 10px;
-  padding: 0;
-  background: #f3f6fa;
-  font:
-    15px "Segoe UI",
-    Arial;
-  color: #202633;
-}
-.edgeDialog > h2 {
-  display: none;
-}
-.edgeDialog .close {
-  margin: 0;
-  width: 45px;
-  height: 38px;
-  border-radius: 0;
-}
-.edgeDialog .close:hover {
-  background: #d92a39;
-  color: white;
-}
-.edgeHead img,
 dialog .choice img {
   width: 22px;
   margin: 0;
 }
-.edgePath {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  background: white;
-  border: 6px solid #f4f6fb;
-  padding: 8px 14px;
-  font-size: 13px;
-}
-.edgePath small {
-  margin-left: auto;
-}
-.resource {
-  width: 89%;
-  margin: 28px auto;
-  background: white;
-  padding: 24px;
-  border-radius: 11px;
-  border: 1px solid #dde4ef;
-}
-.resource h3 {
-  margin: 12px 0;
-}
-.resource p {
-  font-size: 14px;
-  margin: 14px 0 0;
-  color: #53617b;
-}
-.resource button {
-  background: #f4f8ff;
-  color: #134da1;
-}
 #desktop .sheet label {
   font-size: 15px;
-}
-#desktop .schoolApp .sheet {
-  padding: 22px 28px;
-  margin: 26px auto;
-}
-#desktop .schoolApp .sheet button {
-  min-width: 105px;
-}
-#desktop .schoolApp .attachment {
-  margin-bottom: 10px;
 }
 #desktop .sheet:has(#confirmReceipt) label {
   color: #007557;
@@ -2949,9 +2709,6 @@ dialog .choice img {
   }
   .recent {
     grid-template-columns: 1fr;
-  }
-  .windowTop {
-    font-size: 11px;
   }
   .sheet {
     width: 96%;
@@ -3099,9 +2856,6 @@ body:not(.playing) #expandCoach,
   }
   .playing:not(.watching) #lesson .speech {
     margin: 0;
-  }
-  #desktop #office .ribbon button {
-    padding: 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4235,6 +3989,1354 @@ body.contrast :is(#lesson, .region, .tip, #win, button.primary) {
   display: none;
 }
 </style>
+  <style>/* Windows desktop. The coaching controls and reward dialogs stay in the Academy theme. */
+#desktop {
+  --officeBlue: #174e94;
+  --mist: #eaf0f9;
+  --line: #d7dce2;
+  --selected: #dcecff;
+}
+#desktop #taskbar {
+  z-index: 7;
+}
+#desktop #menu,
+#desktop #flyout,
+#desktop #success {
+  z-index: 8;
+}
+#desktop #cue {
+  z-index: 11;
+}
+#desktop .pcWindow {
+  position: absolute;
+  left: 6%;
+  top: 3%;
+  width: 88%;
+  height: calc(94% - 50px);
+  min-width: min(445px, 100%);
+  min-height: min(325px, 84%);
+  max-width: 100%;
+  max-height: calc(100% - 50px);
+  overflow: hidden;
+  resize: both;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  background: #edf1f6;
+  border-radius: 10px;
+  box-shadow:
+    0 15px 48px #06193550,
+    0 0 1px 1px #08132924;
+  user-select: none;
+  font:
+    13px/1.4 "Segoe UI",
+    Arial,
+    sans-serif;
+  color: #1e2126;
+}
+#desktop .pcWindow.max {
+  resize: none;
+  inset: 0 !important;
+  width: 100% !important;
+  height: calc(100% - 50px) !important;
+  border-radius: 0;
+}
+#desktop #notepad {
+  width: 65%;
+  top: 7%;
+  left: 18%;
+  height: 72%;
+}
+#desktop .pcWindow button,
+#desktop #office button,
+#desktop #pcLayer button {
+  padding: 5px 8px;
+  font-size: 13px;
+  line-height: 1.35;
+  border-radius: 4px;
+  gap: 6px;
+  min-width: 0;
+}
+#desktop .pcWindow button:hover,
+#desktop #office button:hover,
+#desktop #pcLayer button:hover {
+  background: #0000000c;
+}
+#desktop .pcWindow button[aria-pressed="true"],
+#desktop #office button[aria-pressed="true"],
+#desktop #pcLayer button[aria-pressed="true"] {
+  background: var(--selected);
+  color: #11457f;
+}
+#desktop .pcWindow button:focus-visible,
+#desktop #pcLayer button:focus-visible {
+  outline: 2px solid #0067b5;
+  outline-offset: -2px;
+}
+.sysTop,
+.sysControls,
+.docFoot,
+.wordTabs,
+.rRow,
+.edgeNav,
+.edgeTab,
+.noteBar,
+.edgeStrip,
+.sysFoot,
+.sysCaption,
+.pickPath,
+.pickTools,
+#pickCrumb,
+.pdfTools,
+.siteBar,
+.attached,
+#downloadPanel > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.sysTop {
+  background: #e3ebf7;
+  padding-left: 12px;
+  height: 40px;
+  flex: none;
+}
+.sysTop img,
+.backBody img,
+.sysDlg img,
+.pcWindow .sheet img,
+#downloadPanel img {
+  height: 20px;
+  width: 20px;
+  object-fit: contain;
+  flex: none;
+}
+.sysControls {
+  align-self: stretch;
+  gap: 0;
+  flex: none;
+}
+#desktop .sysControls button,
+#desktop #office .sysControls button,
+#desktop .sysCaption button {
+  height: 100%;
+  border-radius: 0;
+  width: 43px;
+}
+#desktop .pcWindow .exit:hover,
+#desktop #office .exit:hover,
+#desktop #pcLayer .exit:hover {
+  background: #c42b1c;
+  color: white;
+}
+.docFoot {
+  border-top: 1px solid var(--line);
+  background: #f5f7fa;
+  gap: 12px;
+  padding: 3px 11px;
+  font-size: 11px;
+  white-space: pre;
+  min-height: 27px;
+  overflow: hidden;
+  flex: none;
+}
+#desktop #office .docFoot button {
+  padding: 3px;
+}
+#desktop #office input[type="range"] {
+  padding: 0;
+  margin: 0;
+  width: 72px;
+  accent-color: #295992;
+  height: 12px;
+}
+#wordBody {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--mist);
+}
+.wordTop {
+  background: var(--mist);
+  gap: 4px;
+}
+.wordTop img {
+  margin-right: 5px;
+}
+#desktop #office .wordTop button:not(.control) {
+  padding: 5px;
+}
+#desktop #office #autoSave {
+  font-size: 12px;
+  white-space: nowrap;
+}
+#autoSave span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #555b68;
+  padding: 2px 5px;
+  border-radius: 14px;
+  font-size: 11px;
+  line-height: 1.1;
+}
+#autoSave span:before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: #505662;
+  border-radius: 50%;
+}
+#autoSave[aria-pressed="true"] span {
+  background: #195aaa;
+  color: white;
+  flex-direction: row-reverse;
+}
+#autoSave[aria-pressed="true"] span:before {
+  background: white;
+}
+#wordTitle {
+  max-width: 36%;
+}
+#wordTitle span,
+.edgeTab span,
+#pcTitle,
+.recentDoc span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#desktop #office .wordSearch {
+  min-width: 150px;
+  width: 24%;
+  max-width: 320px;
+  border: 1px solid #cdd4dc;
+  border-radius: 6px;
+  background: #ffffffc9;
+  justify-content: flex-start;
+  color: #505965;
+  padding-left: 12px !important;
+}
+.wordAvatar {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  flex: none;
+  background: #d4c3fa;
+  color: #442477;
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: 11px;
+}
+.wordTabs,
+.wordRibbon,
+.edgeStrip {
+  flex: none;
+  overflow: auto;
+  scrollbar-width: thin;
+  white-space: nowrap;
+}
+.wordTabs {
+  gap: 3px;
+  padding: 0 7px 5px;
+}
+.wordTabs button {
+  flex: none;
+}
+#desktop #office .wordTabs button[aria-selected="true"] {
+  font-weight: 600;
+  box-shadow: inset 0 -3px 0 #2054a4;
+  border-radius: 0;
+}
+#desktop #office .wordEdit {
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 3px 8px;
+}
+.wordRibbon {
+  display: flex;
+  margin: 0 7px 6px;
+  background: white;
+  box-shadow: 0 1px 4px #142b4d1f;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 4px 4px;
+  min-height: 86px;
+}
+.rGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 12px;
+  border-right: 1px solid var(--line);
+  flex: none;
+}
+.rGroup > div {
+  display: flex;
+  align-items: center;
+  height: 53px;
+  flex-wrap: wrap;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+.rGroup > div:has(.rLarge) {
+  flex-direction: row;
+}
+.rGroup:last-child {
+  border: none;
+}
+.rGroup small {
+  margin-top: auto;
+  font-size: 11px;
+  color: #4e545d;
+}
+.rRow {
+  gap: 3px;
+  align-self: stretch;
+  justify-content: space-between;
+}
+.rStack {
+  display: grid;
+}
+#desktop #office .wordRibbon button {
+  padding: 3px;
+}
+#desktop #office .wordRibbon .rLarge {
+  flex-direction: column;
+  color: #1f262e;
+  min-width: 45px;
+  font-size: 12px;
+  gap: 4px;
+}
+.rLarge svg {
+  color: #174e94;
+}
+#desktop #office .wordRibbon select {
+  font:
+    12px "Segoe UI",
+    Arial;
+  border: 1px solid var(--line);
+  margin: 0;
+  padding: 2px;
+  width: 46px;
+  height: 24px;
+}
+#desktop #office .wordRibbon select:first-child {
+  width: 102px;
+}
+.rRow [data-command="foreColor"] {
+  border-bottom: 3px solid #cc4141;
+}
+.rStyles {
+  display: flex;
+  gap: 4px;
+}
+#desktop #office .rStyles button {
+  height: 46px;
+  padding-inline: 10px;
+  border: 1px solid var(--line);
+  font-family: Calibri, "Segoe UI", Arial;
+}
+#desktop #office .rStyles button:first-child {
+  border-color: #205299;
+}
+#desktop #office .rStyles button:last-child {
+  font-size: 17px;
+  color: #164b97;
+}
+.wordWork,
+.pdfPage,
+.docPreview {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #e6e9ee;
+  padding: 5px 3% 18px;
+  scrollbar-width: thin;
+}
+.wordRule {
+  margin: 0 auto 6px;
+  background: white;
+  border-inline: 35px solid #d1d6de;
+  height: 17px;
+  display: flex;
+  width: min(100%, 735px);
+  font-size: 11px;
+  color: #515963;
+}
+.wordRule span {
+  flex: 1;
+  position: relative;
+  text-align: center;
+}
+.wordRule span:after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 6px;
+  height: 6px;
+  border-right: 1px solid #c2c6ce;
+  box-shadow:
+    5px 0 #c2c6ce,
+    -5px 0 #c2c6ce;
+}
+.wordPaper,
+.printPreview {
+  width: min(100%, 735px);
+  margin: auto;
+  min-height: 760px;
+  aspect-ratio: 210/297;
+  background: #fff;
+  border: 1px solid #d2d6dd;
+  box-shadow: 0 2px 6px #13284b12;
+  padding: clamp(21px, 4cqw, 48px) 9%;
+  font:
+    15px/1.5 Calibri,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.reportLine {
+  display: flex;
+  justify-content: space-between;
+  color: var(--docBlue, #164c93);
+  font:
+    600 11px/1.4 "Segoe UI",
+    Arial;
+  letter-spacing: 1.3px;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 6px;
+  margin-bottom: 15px;
+}
+.wordPaper h2,
+.printPreview h2 {
+  color: var(--docBlue, #164c93);
+  font:
+    400 30px/1.15 Calibri,
+    Arial,
+    sans-serif;
+  margin: 0 0 9px;
+  letter-spacing: -0.4px;
+}
+.wordPaper p {
+  margin: 2px 0 12px;
+}
+#observation {
+  min-height: 390px;
+  outline: none;
+  white-space: pre-wrap;
+  cursor: text;
+  caret-color: #102b51;
+  padding-top: 3px;
+}
+#observation:empty:before {
+  content: attr(data-placeholder);
+  color: #555e6d;
+}
+#observation:focus:empty:before {
+  content: "";
+}
+#observation[contenteditable="false"] {
+  cursor: default;
+}
+.backstage {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(128px, 19%) minmax(0, 1fr);
+  background: #fff;
+}
+.backstage .sysTop {
+  grid-column: 1/-1;
+}
+.backNav,
+.backBody {
+  overflow: auto;
+  padding: 10px;
+  background: var(--mist);
+}
+#desktop #office .backNav button,
+#desktop #office .backBody button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 10px;
+  margin: 2px 0;
+  text-align: left;
+}
+#desktop #office .backBody button {
+  max-width: 460px;
+  padding: 12px;
+  display: flex;
+  border: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+#desktop #office .backBody svg {
+  color: #135aa2;
+}
+.backNav button:nth-child(5) {
+  border-top: 1px solid #c5d1e3;
+}
+.backBody {
+  padding: 22px 4%;
+  background: #fff;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.backBody h2 {
+  font:
+    400 30px/1.1 "Segoe UI",
+    Arial;
+  margin: 5px 0 20px;
+}
+.backBody h3 {
+  font-size: 17px;
+  font-weight: 500;
+  margin: 12px 0;
+}
+.recentDoc small {
+  display: block;
+  color: #4b5866;
+  margin-top: 3px;
+}
+.savePlaces {
+  display: grid;
+  grid-template-columns: minmax(190px, 40%) minmax(0, 1fr);
+  gap: 5%;
+}
+.savePlaces > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 6%;
+}
+.printPreview {
+  min-height: 310px;
+  width: min(95%, 455px);
+  font-size: 12px;
+  background: #fff;
+}
+#desktop #browser {
+  left: 8%;
+  top: 4%;
+  width: 86%;
+  height: calc(93% - 50px);
+}
+#browser .sysTop,
+#notepad .sysTop {
+  background: #e0e9f3;
+  align-items: flex-end;
+}
+#browser .sysTop > img,
+#notepad .sysTop > svg {
+  margin-bottom: 9px;
+}
+.edgeStrip {
+  flex: 0 1 auto;
+  gap: 3px;
+  scrollbar-width: none;
+}
+.edgeTab {
+  border-radius: 8px 8px 0 0;
+  gap: 0;
+  padding: 2px 5px;
+  flex: 1 0 140px;
+  max-width: 230px;
+  min-width: 0;
+  min-height: 34px;
+}
+.edgeSelected,
+#notepad .edgeTab {
+  background: #fff;
+  min-width: min(190px, 32cqw);
+}
+.edgeTab button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+}
+.edgeTab button:last-child {
+  flex: none;
+}
+.edgeNav,
+.pdfTools,
+.noteBar {
+  background: white;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.edgeNav label {
+  flex: 1;
+  min-width: 0;
+  background: #f1f3f5;
+  border: 1px solid var(--line);
+  padding: 6px 14px;
+  border-radius: 22px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.edgeNav label:focus-within {
+  outline: 2px solid #176ac6;
+}
+.edgeNav input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: none;
+}
+.siteBar {
+  background: #223e82;
+  padding: 12px 6%;
+  color: white;
+  font-weight: 600;
+  gap: 10px;
+}
+.siteBar span {
+  margin-left: 10px;
+  font-weight: 400;
+}
+.siteBody,
+.edgeBlank {
+  flex: 1;
+  overflow: auto;
+  background: #f3f6fb;
+  padding: 24px 5%;
+}
+#browser .sheet {
+  margin: 0 auto;
+  padding: 24px;
+  width: min(575px, 100%);
+  border-radius: 10px;
+  border: 1px solid #d7dfe9;
+  box-shadow: 0 3px 9px #2439690a;
+  background: #fff;
+}
+#browser .sheet h2 {
+  font:
+    600 23px/1.24 "Segoe UI",
+    Arial;
+  margin: 8px 0;
+}
+#browser .sheet p {
+  font-size: 14px;
+  margin: 8px 0 16px;
+}
+#desktop #browser .sheet button,
+.edgeBlank button {
+  padding: 9px 16px;
+  background: #144da3;
+  color: white;
+}
+#desktop #browser .sheet .edgeResource {
+  display: flex;
+  width: 100%;
+  background: #f5f8fe;
+  border: 1px solid #cdd8ef;
+  color: #194d99;
+  gap: 10px;
+}
+#desktop #browser .sheet button:hover {
+  filter: brightness(0.93);
+}
+.attached {
+  margin-bottom: 12px;
+  border: 1px solid #d6dee7;
+  background: #f2f6fe;
+  padding: 10px;
+  border-radius: 5px;
+}
+#downloadPanel,
+#noteMenu {
+  position: absolute;
+  right: 10px;
+  top: 83px;
+  background: white;
+  border-radius: 9px;
+  padding: 10px 14px;
+  box-shadow:
+    0 9px 35px #10254635,
+    0 0 1px 1px #07193814;
+  width: min(400px, 95%);
+  max-height: calc(100% - 92px);
+  overflow: auto;
+}
+#downloadPanel > div {
+  padding: 5px 0;
+}
+#downloadPanel > div + div {
+  border-top: 1px solid #e4e8ef;
+  overflow-wrap: anywhere;
+}
+#downloadPanel button {
+  color: #1458a5;
+  flex: none;
+}
+#desktop #downloadPanel .dlLink {
+  padding: 0;
+  font-size: 12px;
+}
+#desktop #downloadPanel .dlLink:hover {
+  text-decoration: underline;
+}
+#downloadPanel.justDownloaded > div:nth-child(2):before {
+  content: "";
+  position: absolute;
+  top: 49px;
+  left: 2%;
+  width: 96%;
+  background: #166bc2;
+  transform-origin: left;
+  height: 3px;
+  animation: downloaded 0.8s both;
+}
+@keyframes downloaded {
+  from {
+    scale: 0 1;
+  }
+  80% {
+    scale: 1 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.pdfTools {
+  justify-content: center;
+  background: #f5f6fa;
+}
+.pdfPage {
+  padding-top: 20px;
+  background: #d7d9dc;
+}
+#notepad textarea {
+  width: 100%;
+  flex: 1;
+  resize: none;
+  border: 0;
+  padding: 12px;
+  font:
+    15px/1.55 Consolas,
+    monospace;
+  outline: none;
+}
+#noteMenu {
+  width: 190px;
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+}
+#noteMenu button {
+  justify-content: flex-start;
+}
+.docPreview {
+  padding: 24px;
+}
+.xls {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  background: white;
+}
+.xls th,
+.xls td {
+  padding: 7px;
+  border: 1px solid #c6d1cd;
+}
+.xls th {
+  color: #176747;
+  background: #e5f1ec;
+}
+.slideView,
+.forestView {
+  max-width: 700px;
+  margin: auto;
+  aspect-ratio: 16/9;
+  position: relative;
+  overflow: hidden;
+  padding: 9%;
+  background:
+    radial-gradient(circle at 80% 36%, #c08245 10%, transparent 10.3%),
+    radial-gradient(circle at 79% 34%, #9359ba, #172359 32%, #0c1744);
+  color: white;
+}
+.forestView {
+  background: linear-gradient(#d8eeee, #87b28e 45%, #173b22);
+}
+.forestView i {
+  position: absolute;
+  bottom: 0;
+  width: 3%;
+  background: #483424;
+}
+.forestView i:before {
+  content: "";
+  position: absolute;
+  left: -280%;
+  top: 0;
+  width: 650%;
+  height: 50%;
+  background: hsl(var(--h) 50% 28%);
+  border-radius: 50%;
+  box-shadow: inset 0 20px 20px #cfe28756;
+}
+#pcLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: 10px 8px min(48px, 7%);
+  background: #1929441c;
+}
+.sysDlg {
+  width: min(735px, 100%);
+  max-height: 100%;
+  border-radius: 9px;
+  overflow: auto;
+  background: white;
+  color: #1d2126;
+  box-shadow:
+    0 19px 50px #0a192c45,
+    0 0 0 1px #19294c21;
+  font:
+    13px/1.4 "Segoe UI",
+    Arial,
+    sans-serif;
+}
+.sysCaption {
+  height: 36px;
+  background: #f4f5f8;
+  padding: 0 0 0 13px;
+  flex: none;
+}
+.sysCaption img {
+  height: 17px;
+  width: 17px;
+}
+#desktop .sysCaption button {
+  flex: none;
+  margin-left: auto;
+}
+.sysFoot {
+  justify-content: flex-end;
+  gap: 9px;
+  background: #f5f5f6;
+  padding: 10px 15px 14px;
+  flex-wrap: wrap;
+}
+#desktop #pcLayer .sysFoot button {
+  padding: 5px 12px;
+  min-width: 86px;
+  color: #181a1d;
+  background: white;
+  border: 1px solid #ced2d8;
+  border-bottom-color: #92959a;
+  font-weight: 400;
+}
+#desktop #pcLayer .sysFoot button:hover {
+  background: #e4f0fc;
+  border-color: #2877c2;
+}
+#desktop #pcLayer .sysFoot .sysPrimary {
+  border-color: #0067b5;
+  box-shadow: inset 0 0 0 1px #0067b5;
+}
+.sysPrompt {
+  width: min(433px, 100%);
+}
+.sysMessage {
+  padding: 27px 22px;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.sysMessage input {
+  padding: 5px;
+  border: 1px solid #9aabbc;
+}
+.sysProperties {
+  width: min(431px, 100%);
+  background: #f4f5f8;
+}
+.propTabs {
+  padding: 12px 13px 0;
+}
+#desktop #pcLayer .propTabs button {
+  border: 1px solid #d8dade;
+  border-radius: 3px 3px 0 0;
+  border-bottom: 0;
+  background: #e8ebef;
+  padding: 4px 10px;
+}
+#desktop #pcLayer .propTabs [aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px white;
+  color: #141518;
+}
+.propGrid {
+  display: grid;
+  grid-template-columns: 94px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  margin: 0 13px 5px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+  background: white;
+  user-select: text;
+}
+.propGrid img {
+  width: 33px;
+  height: 33px;
+}
+.propGrid hr {
+  grid-column: 1/-1;
+  margin: 3px 0;
+  border: 0;
+  border-top: 1px solid #dadde1;
+  width: 100%;
+}
+.fileDialog {
+  display: flex;
+  flex-direction: column;
+  height: min(468px, 100%);
+  container-type: inline-size;
+}
+.sysPicker {
+  display: flex;
+  flex-direction: column;
+  min-height: 310px;
+  flex: 1;
+}
+.pickPath {
+  padding: 8px 10px;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.pickPath input,
+#pickCrumb,
+.pickOptions :is(input, select) {
+  font:
+    13px "Segoe UI",
+    Arial;
+  min-width: 0;
+  border: 1px solid #c8cfd7;
+  border-bottom-color: #777e87;
+  border-radius: 4px;
+  padding: 5px 7px;
+  background: #fff;
+  min-height: 29px;
+  color: #171b1f;
+}
+#pickCrumb {
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  white-space: nowrap;
+  padding-block: 2px;
+  gap: 3px;
+}
+#desktop #pickCrumb button {
+  flex: none;
+  padding: 3px 4px;
+}
+.pickPath input {
+  width: 26%;
+}
+.pickTools {
+  background: #f8fafd;
+  border-bottom: 1px solid #dde0e5;
+  padding: 2px 17px 2px 9px;
+}
+.pickMain {
+  display: grid;
+  flex: 1;
+  min-height: 90px;
+  grid-template-columns: 174px minmax(0, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+.pickTree,
+.pickList {
+  padding: 5px 6px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.pickTree {
+  border-right: 1px solid var(--line);
+}
+#desktop #pcLayer .pickTree button {
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+  gap: 9px;
+}
+.pickHead,
+#desktop #pcLayer #pickItems button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 126px 112px;
+  gap: 5px;
+  align-items: center;
+  font-size: 12px;
+  text-align: left;
+  padding: 6px 7px;
+  overflow-wrap: anywhere;
+}
+.pickHead {
+  color: #4d5660;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: -5px;
+  background: white;
+  z-index: 1;
+}
+.pickHead span + span {
+  border-left: 1px solid var(--line);
+  padding-left: 6px;
+}
+#pickItems span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#pickItems p {
+  color: #606974;
+  text-align: center;
+}
+.pickOptions {
+  background: #f5f5f6;
+  padding: 10px 15px 2px;
+  display: grid;
+  gap: 6px;
+}
+.pickOptions label {
+  display: grid;
+  grid-template-columns: 99px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  text-align: right;
+}
+.pickOptions .publishOption {
+  display: flex;
+  gap: 6px;
+}
+.publishOption input {
+  margin: 0;
+  min-height: 0;
+}
+.pickError:not(:empty) {
+  color: #a52f10;
+  margin-left: 108px;
+}
+#desktop:has(#pcLayer:not([hidden])) #cue {
+  right: 10px;
+  bottom: 7px;
+  padding: 7px 12px;
+  font-size: 12px;
+  width: min(350px, 90%);
+}
+#desktop:has(#pcLayer:not([hidden])) #cue.wrong {
+  bottom: auto;
+  top: 5px;
+}
+#desktop:has(#pcLayer:not([hidden])) #cue div {
+  margin: 0;
+}
+#desktop:has(#pcLayer:not([hidden])) #cue button {
+  padding: 3px 5px;
+}
+@container (max-width:990px) {
+  .wordLanguage,
+  .wordAvatar,
+  .wordEdit,
+  .rStyles button:nth-child(2) {
+    display: none;
+  }
+  .rGroup {
+    padding-inline: 7px;
+  }
+}
+@container (max-width:800px) {
+  #desktop #office .wordSearch,
+  .wordTabs button:nth-child(8),
+  .wordTabs button:nth-child(4) {
+    display: none;
+  }
+  .wordTabs {
+    gap: 0;
+  }
+  .wordTop {
+    gap: 1px;
+  }
+  .rGroup {
+    padding-inline: 5px;
+  }
+  .rGroup:nth-child(5) {
+    display: none;
+  }
+  .wordPaper {
+    padding-top: 24px;
+  }
+}
+@container (max-width:665px) {
+  #desktop #office #autoSave,
+  .wordTop [data-command],
+  .wordTabs button:nth-child(7),
+  .wordTabs button:nth-child(5),
+  .wordRule,
+  .docFoot button:first-of-type {
+    display: none;
+  }
+  .savePlaces {
+    display: block;
+  }
+  .savePlaces > div + div {
+    border-left: 0;
+    padding: 0;
+  }
+  .rGroup:nth-child(4) {
+    display: none;
+  }
+  .docFoot {
+    gap: 5px;
+  }
+  #desktop #office input[type="range"] {
+    display: none;
+  }
+  .pickMain {
+    grid-template-columns: 147px minmax(0, 1fr);
+  }
+  .pickHead span:nth-child(2),
+  #pickItems span:nth-child(2) {
+    display: none;
+  }
+  .pickHead,
+  #desktop #pcLayer #pickItems button {
+    grid-template-columns: minmax(0, 1fr) 84px;
+  }
+  .pickTools {
+    display: none;
+  }
+  .pickPath input {
+    display: none;
+  }
+  .pickTree {
+    font-size: 12px;
+  }
+  .pickOptions label {
+    grid-template-columns: 82px minmax(0, 1fr);
+  }
+}
+@container (max-width:510px) {
+  .pickHead span:nth-child(3),
+  #pickItems span:nth-child(3),
+  #pickForward,
+  .edgeNav button:nth-child(2),
+  .wordTabs button:nth-child(6),
+  .wordTabs button:nth-child(9),
+  .wordTabs button:nth-child(11) {
+    display: none;
+  }
+  .pickHead,
+  #desktop #pcLayer #pickItems button {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pickMain {
+    grid-template-columns: 117px minmax(0, 1fr);
+  }
+  .pickTree {
+    padding-inline: 1px;
+  }
+  .pickOptions {
+    padding: 6px;
+  }
+  .pickError:not(:empty) {
+    margin: 0;
+  }
+  .wordTabs {
+    min-height: 35px;
+  }
+  .sysControls {
+    gap: 0;
+  }
+  #desktop .sysControls button,
+  #desktop #office .sysControls button {
+    width: 31px;
+  }
+  .docFoot span:nth-child(2) {
+    display: none;
+  }
+  .siteBar span {
+    display: none;
+  }
+  .wordPaper h2 {
+    font-size: 23px;
+  }
+  .wordRibbon {
+    min-height: 96px;
+  }
+  .backstage {
+    grid-template-columns: 105px minmax(0, 1fr);
+  }
+  .backNav {
+    padding: 3px;
+  }
+  .backBody {
+    padding: 15px 8px;
+  }
+  .reportLine {
+    letter-spacing: 0.4px;
+  }
+  .wordTop img {
+    width: 17px;
+    height: 17px;
+  }
+  #desktop #pcLayer .sysFoot button {
+    min-width: 64px;
+    padding: 5px 8px;
+  }
+  #desktop #notepad {
+    left: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sysDlg,
+  .backstage,
+  #downloadPanel {
+    animation: popWindow 0.15s ease-out;
+  }
+  @keyframes popWindow {
+    from {
+      opacity: 0.2;
+      transform: translateY(4px);
+    }
+  }
+}
+#pcLayer label,
+.edgeNav label {
+  color: #1e2126;
+  font:
+    13px/1.4 "Segoe UI",
+    Arial;
+  text-transform: none;
+  letter-spacing: 0;
+}
+#desktop #office {
+  container-type: size;
+}
+@container (max-height:490px) {
+  #office .wordPaper {
+    padding-top: 18px;
+  }
+  #office .wordPaper h2 {
+    font-size: 26px;
+    margin-bottom: 5px;
+  }
+  #office .wordPaper p {
+    margin: 0 0 6px;
+  }
+  #office .reportLine {
+    margin-bottom: 7px;
+  }
+  .wordRule {
+    display: none;
+  }
+  .wordTop {
+    height: 35px;
+  }
+  .wordTabs {
+    padding-bottom: 3px;
+  }
+  .wordRibbon {
+    margin-bottom: 4px;
+  }
+}
+@container (max-height:397px) {
+  #office .reportLine,
+  .rGroup small {
+    display: none;
+  }
+  .wordRibbon {
+    min-height: 69px;
+  }
+  #office .wordPaper {
+    padding-top: 10px;
+    font-size: 14px;
+  }
+}
+#desktop #pcLayer .conflict .sysFoot {
+  flex-direction: column;
+  align-items: stretch;
+}
+#desktop #pcLayer .conflict .sysFoot button {
+  justify-content: flex-start;
+  font-size: 14px;
+  color: #074884;
+  padding: 10px;
+}
+#notepad .edgeTab:not(.edgeSelected) {
+  background: transparent;
+}
+#notepad .edgeSelected {
+  background: white;
+}
+#desktop #notepad .edgeTab button {
+  white-space: nowrap;
+  min-width: 0;
+}
+.sysTop {
+  touch-action: none;
+}
+.sysDlg .pickList button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px #99c4e7;
+}
+@media (min-width: 821px) and (max-height: 700px) {
+  .playing:not(.watching, .inLab, .details) main {
+    min-height: 514px;
+    grid-template-rows: minmax(390px, 1fr) auto;
+  }
+  .playing:not(.watching, .inLab, .details) aside {
+    min-height: 112px;
+    padding: 8px 2%;
+    gap: 3px 10px;
+    max-height: 145px;
+  }
+  .playing:not(.watching, .inLab, .details) #hero img {
+    width: 46px;
+  }
+  .playing:not(.watching, .inLab, .details) #lesson > p {
+    font-size: 14px;
+  }
+  .playing:not(.watching, .inLab, .details) #lesson > h2 {
+    font-size: 17px;
+  }
+  .playing:not(.watching, .inLab, .details) #win {
+    min-height: min(345px, 85%);
+  }
+  #desktop #pcLayer {
+    padding: 5px 8px 25px;
+  }
+  .pickTools {
+    display: none;
+  }
+}
+@media (max-width: 820px) {
+  #desktop .pcWindow,
+  #desktop #browser,
+  #desktop #notepad {
+    min-width: 0;
+    width: 100%;
+    left: 0;
+    top: 0;
+    height: calc(100% - 50px);
+  }
+}
+</style>
   <body class="signedOut">
     <div id="ctrl-door" aria-label="Ctrl Academy account"></div>
     <div id="loading">
@@ -4303,7 +5405,11 @@ body.contrast :is(#lesson, .region, .tip, #win, button.primary) {
       <section id="desktop">
         <div id="icons"></div>
         <div id="win"></div>
-        <div id="office" hidden></div>
+        <div id="office" class="pcWindow" hidden></div>
+        <div id="browser" class="pcWindow" hidden></div>
+        <div id="notepad" class="pcWindow" hidden></div>
+        <div id="viewer" class="pcWindow" hidden></div>
+        <div id="pcLayer" hidden></div>
         <div id="taskbar">
           <div id="tasks"></div>
           <div id="tray"></div>
@@ -4501,6 +5607,125 @@ body.contrast :is(#lesson, .region, .tip, #win, button.primary) {
     '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
   UserRoundCheck:
     '<path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="m16 19 2 2 4-4"/>',
+  NotebookPen:
+    '<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/>',
+  Clipboard:
+    '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+  Paintbrush:
+    '<path d="m14.622 17.897-10.68-2.913"/><path d="M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z"/><path d="M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15"/>',
+  Bold: '<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>',
+  Italic:
+    '<line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/>',
+  Underline:
+    '<path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/>',
+  Strikethrough:
+    '<path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" x2="20" y1="12" y2="12"/>',
+  Highlighter:
+    '<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>',
+  ListOrdered:
+    '<path d="M11 5h10"/><path d="M11 12h10"/><path d="M11 19h10"/><path d="M4 4h1v5"/><path d="M4 9h2"/><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"/>',
+  IndentDecrease:
+    '<path d="M21 5H11"/><path d="M21 12H11"/><path d="M21 19H11"/><path d="m7 8-4 4 4 4"/>',
+  IndentIncrease:
+    '<path d="M21 5H11"/><path d="M21 12H11"/><path d="M21 19H11"/><path d="m3 8 4 4-4 4"/>',
+  Pilcrow:
+    '<path d="M13 4v16"/><path d="M17 4v16"/><path d="M19 4H9.5a4.5 4.5 0 0 0 0 9H13"/>',
+  AlignLeft: '<path d="M21 5H3"/><path d="M15 12H3"/><path d="M17 19H3"/>',
+  AlignCenter: '<path d="M21 5H3"/><path d="M17 12H7"/><path d="M19 19H5"/>',
+  AlignRight: '<path d="M21 5H3"/><path d="M21 12H9"/><path d="M21 19H7"/>',
+  AlignJustify: '<path d="M3 5h18"/><path d="M3 12h18"/><path d="M3 19h18"/>',
+  ListCollapse:
+    '<path d="M10 5h11"/><path d="M10 12h11"/><path d="M10 19h11"/><path d="m3 10 3-3-3-3"/><path d="m3 20 3-3-3-3"/>',
+  Grid2X2:
+    '<path d="M12 3v18"/><path d="M3 12h18"/><rect x="3" y="3" width="18" height="18" rx="2"/>',
+  MessageSquare:
+    '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>',
+  Share:
+    '<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>',
+  Redo2:
+    '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/>',
+  FileOutput:
+    '<path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M4 9.344V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2H6a2 2 0 0 1-1.821-1.172"/><path d="m7 12-3 3"/><path d="m7 18-3-3h8"/>',
+  SaveAll:
+    '<path d="M10 2v3a1 1 0 0 0 1 1h5"/><path d="M18 18v-6a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6"/><path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="M8 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9.172a2 2 0 0 1 1.414.586l2.828 2.828A2 2 0 0 1 22 6.828V16a2 2 0 0 1-2.01 2z"/>',
+  TriangleAlert:
+    '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  HelpCircle:
+    '<circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/>',
+  Table2:
+    '<path d="M3 9h18"/><path d="M9 3v18"/><rect x="3" y="3" width="18" height="18" rx="2"/>',
+  Type: '<path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/>',
+  Heading1:
+    '<path d="M4 12h8"/><path d="M4 18V6"/><path d="M12 18V6"/><path d="m17 12 3-2v8"/>',
+  Heading2:
+    '<path d="M4 12h8"/><path d="M4 18V6"/><path d="M12 18V6"/><path d="M21 18h-4c0-4 4-3 4-6 0-1.5-2-2.5-4-1"/>',
+  ZoomIn:
+    '<circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/>',
+  ZoomOut:
+    '<circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="8" x2="14" y1="11" y2="11"/>',
+  CheckSquare:
+    '<path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344"/><path d="m9 11 3 3L22 4"/>',
+  Maximize2:
+    '<path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/>',
+  Rows3:
+    '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M21 9H3"/><path d="M21 15H3"/>',
+  Globe:
+    '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  LockKeyhole:
+    '<circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/>',
+  TextCursor:
+    '<path d="M17 22h-1a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4h1"/><path d="M7 22h1a4 4 0 0 0 4-4"/><path d="M7 2h1a4 4 0 0 1 4 4"/>',
+  PenLine:
+    '<path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  SpellCheck:
+    '<path d="m20 15-5.5 5.5L12 18"/><path d="m4 16 6-12 5.115 10.23"/><path d="M6 12h8"/>',
+  Files:
+    '<path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"/><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"/>',
+  FilePlus2:
+    '<path d="M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M14 19h6"/><path d="M17 16v6"/>',
+  FileDown:
+    '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/>',
+  MousePointer2:
+    '<path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z"/>',
+  CalendarDays:
+    '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',
+  Palette:
+    '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>',
+  BookMarked:
+    '<path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
+  Mail: '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',
+  FileSearch:
+    '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="M13.3 16.3 15 18"/>',
+  ChevronLeft: '<path d="m15 18-6-6 6-6"/>',
+  ChevronsRight: '<path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/>',
+  CircleUserRound:
+    '<path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/>',
+  CircleArrowRight:
+    '<circle cx="12" cy="12" r="10"/><path d="m12 16 4-4-4-4"/><path d="M8 12h8"/>',
+  Eraser:
+    '<path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/><path d="m5.082 11.09 8.828 8.828"/>',
+  ArrowUpDown:
+    '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
+  FolderClosed:
+    '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M2 10h20"/>',
+  Link: '<path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/><path d="m9 15 6-6"/>',
+  ListChecks:
+    '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
+  PanelRight:
+    '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/>',
+  Sigma:
+    '<path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/>',
+  FilePenLine:
+    '<path d="M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z"/><path d="M14.487 7.858A1 1 0 0 1 14 7V2"/><path d="M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516"/><path d="M8 18h1"/>',
+  ClipboardCheck:
+    '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+  Clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  Paperclip:
+    '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
+  Subscript:
+    '<path d="m4 5 8 8"/><path d="m12 5-8 8"/><path d="M20 19h-4c0-1.5.44-2 1.5-2.5S20 15.33 20 14c0-.47-.17-.93-.48-1.29a2.11 2.11 0 0 0-2.62-.44c-.42.24-.74.62-.9 1.07"/>',
+  Superscript:
+    '<path d="m4 19 8-8"/><path d="m12 19-8-8"/><path d="M20 12h-4c0-1.5.442-2 1.5-2.5S20 8.334 20 7.002c0-.472-.17-.93-.484-1.29a2.105 2.105 0 0 0-2.617-.436c-.42.239-.738.614-.899 1.06"/>',
 };
 </script>
     <script>// The assignment is a virtual document. No device file picker or network submission is used.
@@ -4650,20 +5875,20 @@ const assignmentInfo = [
   [
     "Get the template",
     "Open <b>Edge</b> and download <b>Field Notes.docx</b>.",
-    "A DOCX is editable. Download the template from the portal.",
+    "Download the editable DOCX from the portal. Click Show in folder to find it.",
     "#tasks [title='Microsoft Edge']",
   ],
   [
     "Open the worksheet",
     "Open <b>Field Notes.docx</b> from Downloads.",
-    "Double-click the file or select it and press Enter.",
+    "In Edge, click Show in folder. In Downloads, double-click Field Notes or select it and press Enter.",
     ".files [data-id='90']",
   ],
   [
     "Protect the original",
     "Use <b>Save As</b> to create <b>Reef Report.docx</b> in <b>OneDrive</b>.",
-    "Downloads is local here. OneDrive normally syncs across devices. Save As creates a separate copy.",
-    "#saveAs",
+    "Select File → Save As → Browse. Choose OneDrive and name your copy Reef Report. This keeps the template blank.",
+    "#wordFile",
   ],
   [
     "Finish your report",
@@ -4674,13 +5899,13 @@ const assignmentInfo = [
   [
     "Export a PDF",
     "Export <b>Reef Report.pdf</b> to OneDrive for your teacher.",
-    "PDF keeps the page layout. Keep your editable DOCX as well.",
-    "#exportPDF",
+    "Choose File → Export → Create PDF/XPS. Publish to OneDrive. A PDF keeps the page layout.",
+    "#wordFile",
   ],
   [
     "Upload the right copy",
     "Return to <b>Edge</b>. Attach <b>Reef Report.pdf</b> from OneDrive.",
-    "An upload goes from your device to the portal. Check the extension before attaching.",
+    "Click Attach file, choose OneDrive, select the PDF and click Open. Then check its name.",
     "#tasks [title='Microsoft Edge']",
   ],
   [
@@ -4729,188 +5954,6 @@ function progressAssignment() {
   if (demo) drawAssignment(r.phase === 8 ? -1 : r.phase);
   else advance();
 }
-function getTemplate() {
-  if (phase() !== 0) return;
-  dialog.close();
-  r.files.unshift({ id: 90, name: "Field Notes.docx", p: "down" });
-  r.loc = "down";
-  sel = [];
-  query = "";
-  win.hidden = false;
-  render();
-  progressAssignment();
-}
-function openTemplate() {
-  if (phase() === 1) {
-    win.hidden = false;
-    progressAssignment();
-  }
-}
-function officeButton(id, title, fn) {
-  return `<button id="${id}" onclick="${fn}">${title}</button>`;
-}
-function drawAssignment(i = phase()) {
-  const panel = $("#office");
-  const opening = panel.hidden;
-  panel.hidden = i < 2;
-  win.inert = i >= 2 && !(i === 5 && !r.portalOpen);
-  panel.innerHTML = "";
-  syncDesktop();
-  if (panel.hidden) return;
-  const word = i < 5;
-  panel.className =
-    (word ? "wordApp" : "schoolApp") +
-    (panel.classList.contains("max") ? " max" : "");
-  panel.innerHTML = `<div class="windowTop">${img(word ? "winWord" : "edge")}${word ? (i === 2 ? "Field Notes.docx" : "Reef Report.docx") + " · Word" : "School portal · Microsoft Edge"}${officeControls()}</div>
- ${
-   word
-     ? `<div class="ribbon">${officeButton("saveDoc", icon("CheckCircle2") + "Save", "saveReport()")}${officeButton("saveAs", icon("FileText") + "Save As", "saveDialog()")}${officeButton("exportPDF", icon("Download") + "Export PDF", "exportReport()")}</div>
- <section class="sheet"><label>Year 7 Science &nbsp; / &nbsp; Field notes</label><h2>Life on the reef</h2>
- <p>You spotted a colony of tiny animals that build the reef. Record the observation below.</p>
- <label for="observation">What did you observe?</label>
- <input id="observation" placeholder="Type your observation" maxlength="36" ${i !== 3 ? "readonly" : ""} value="${i === 4 ? "Coral" : esc(r.draft || "")}">
- <div class="docStatus">${i === 2 ? "Downloads · Original template" : i === 3 ? "OneDrive · Working copy" : "OneDrive · Saved"}</div>
- </section>`
-     : `${edgeBar()}<div class="portalBar">School portal &nbsp; / &nbsp; Science &nbsp; / &nbsp; Assignments</div><section class="sheet">
- <label>${i === 7 ? "✓ Submitted" : i === 6 ? "Draft · Not submitted" : "Awaiting upload"}</label>
- <h2>Life on the reef</h2><p>Hand in one PDF of your field report.</p>
- ${i >= 6 ? '<div class="attachment">' + icon("FileText") + " Reef Report.pdf</div>" : ""}
- ${i === 5 ? officeButton("attach", "Attach file", "pickUpload()") : i === 6 ? officeButton("handIn", "Submit", "progressAssignment()") : "<p>Receipt " + esc(r.receipt || "FR-709") + " · Science</p>" + officeButton("confirmReceipt", "Confirm receipt", "progressAssignment()")}
- </section>`
- }`;
-  if (i === 5 && !r.portalOpen) panel.hidden = true;
-  bindWindow(panel, $(".windowTop"));
-  if (opening && !panel.hidden) {
-    fitWindows();
-    animateIn(panel, "open");
-  }
-  syncDesktop();
-  if (i === 3)
-    $("#observation").oninput = (e) => {
-      r.draft = e.target.value;
-      save();
-    };
-  if (i === 7 && !demo && !r.receipt) {
-    r.receipt = "FR-" + String(Date.now()).slice(-6);
-    save();
-    drawAssignment(7);
-  }
-}
-function saveDialog() {
-  if ($("#savePrompt")) return;
-  if (phase() !== 2)
-    return correction(
-      "Keep editing this copy",
-      "Use Save to update this file.",
-    );
-  $("#office").insertAdjacentHTML(
-    "beforeend",
-    `<form id="savePrompt" class="picker"><h3>Save As</h3><label>Location<select id="savePlace"><option value="down">Downloads</option><option value="docs">Documents</option><option value="cloud">OneDrive</option></select></label><label>File name<input id="saveName" maxlength="60" value="Field Notes.docx"></label><div class="rowflex"><button type="button" onclick="drawAssignment()">Cancel</button><button id="confirmSave">Save</button></div></form>`,
-  );
-  $("#savePrompt").onsubmit = (e) => {
-    e.preventDefault();
-    saveCopy();
-  };
-  $("#saveName").focus();
-  $("#saveName").setSelectionRange(0, 11);
-}
-function saveCopy() {
-  const input = $("#saveName").value.trim();
-  if ($("#savePlace").value !== "cloud")
-    return correction(
-      "Choose OneDrive",
-      "Glitch can reach the local copy. Select OneDrive in Location.",
-    );
-  if (!/^reef report(\.docx)?$/i.test(input))
-    return correction(
-      "Check the filename",
-      "Type Reef Report. Keep the .docx extension.",
-    );
-  r.files.push({ id: 91, p: "cloud", name: "Reef Report.docx" });
-  progressAssignment();
-}
-function saveReport() {
-  if (phase() === 2)
-    return correction(
-      "Save a new copy",
-      "Use Save As so the original stays blank.",
-    );
-  if (phase() !== 3)
-    return correction(
-      "Already saved",
-      "Choose Export PDF to make a copy for submission.",
-    );
-  if ($("#observation").value.trim().toLowerCase() !== "coral")
-    return correction(
-      "Check your observation",
-      "Type Coral, then save your work.",
-    );
-  file(91).content = "Coral";
-  r.draft = "Coral";
-  progressAssignment();
-}
-function exportReport() {
-  if (phase() !== 4) return correction("Save your report first", current().tip);
-  r.files.push({
-    id: 92,
-    p: "cloud",
-    name: "Reef Report.pdf",
-    content: file(91).content,
-  });
-  r.portalOpen = false;
-  win.hidden = false;
-  r.loc = "cloud";
-  query = "";
-  sel = [];
-  render();
-  progressAssignment();
-}
-function attachmentList(place) {
-  return (
-    r.files
-      .filter((f) => !f.dir && f.p === place)
-      .map(
-        (f) =>
-          `<button onclick="attachFile(${f.id})" data-upload="${f.id}">${glyph(f.id)} ${esc(f.name)}</button>`,
-      )
-      .join("") || "This folder has no documents."
-  );
-}
-function pickUpload(place = "down") {
-  $(".picker")?.remove();
-  $("#office").insertAdjacentHTML(
-    "beforeend",
-    `<section class="picker"><h3>Open · Attach file</h3><div class="rowflex">${["down", "cloud", "docs"].map((id) => `<button class="${place === id ? "here" : ""}" id="pick-${id}" onclick="pickUpload('${id}')">${name(id)}</button>`).join("")}</div><div class="uploadList">${attachmentList(place)}</div><button onclick="drawAssignment()">Cancel</button></section>`,
-  );
-}
-function attachFile(id) {
-  if (id !== 92 || !file(id)?.content)
-    return correction(
-      "Glitch left a decoy",
-      "Choose the PDF in OneDrive. The DOCX is your working copy.",
-    );
-  r.attachment = id;
-  progressAssignment();
-}
-function assignmentPortal() {
-  if (phase() === 0)
-    return edgePage(
-      "Year 7 Science · Life on the reef",
-      '<button id="getTemplate" class="choice" onclick="getTemplate()">' +
-        icon("Download") +
-        ' Field Notes.docx <span class="space"></span> Download</button>',
-    );
-  if (phase() >= 5) {
-    r.portalOpen = true;
-    drawAssignment();
-    save();
-    clearCue();
-    return;
-  }
-  if (phase() >= 2) drawAssignment();
-  correction("Back to the worksheet", current().tip);
-}
-
 const traps = [
   [
     "I changed report.docx to report.pdf. Easy!",
@@ -4998,19 +6041,6 @@ function trap(i = 0) {
         );
       }),
   );
-}
-
-function edgeBar() {
-  return `<div class="edgePath">${icon("Lock", 14)} school.example / Year 7 / Science <small>Simulation</small></div>`;
-}
-function edgePage(title, html) {
-  modal(
-    "School portal",
-    `<div class="edgeHead">${img("edge")} School portal · Microsoft Edge</div>${edgeBar()}<div class="portalBar">School portal &nbsp; / &nbsp; Year 7</div>
-    <div class="resource"><label>Class materials</label><h3>${title}</h3>${html}
-    <p>Download a practice copy to the Downloads folder on this PC.</p></div>`,
-  );
-  dialog.classList.add("edgeDialog");
 }
 </script>
     <script>// Map and feedback share progress with the desktop. Returning to the map never
@@ -5330,79 +6360,32 @@ function newText() {
   render();
   rename(true);
 }
-function properties(id) {
-  const f = file(id);
-  if (!f) return warn("Select a file first.");
-  const data = info(f);
-  modal(
-    name(id) + " Properties",
-    `<div class="prop">${glyph(id)}<b>${esc(name(id))}</b></div><dl>${[
-      ["Type", data[2]],
-      ["Location", paths(f.p).map(name).join(" › ")],
-      ["Size", data[3] || "—"],
-      ["Modified", data[1]],
-      [
-        "Status",
-        f.p === "cloud" ? "Synced to school OneDrive" : "On this practice PC",
-      ],
-    ]
-      .map(([k, v]) => "<dt>" + k + "</dt><dd>" + esc(v) + "</dd>")
-      .join(
-        "",
-      )}</dl><button class="primary" onclick="dialog.close()">OK</button>`,
-  );
-}
-function preview(id) {
-  const f = file(id);
-  if (!f.name.endsWith(".txt")) return properties(id);
-  modal(
-    "Notepad · " + f.name,
-    `<textarea aria-label="Practice text" maxlength="1800" placeholder="Try typing a sentence here.">${esc(f.content || "")}</textarea><button class="primary" onclick="saveText(${id})">Save</button>`,
-  );
-  const text = $("dialog textarea");
-  text.focus();
-  text.onkeydown = (e) => {
-    if (e.ctrlKey && e.key.toLowerCase() === "s") {
-      e.preventDefault();
-      saveText(id);
-    }
-  };
-}
-function saveText(id) {
-  record();
-  file(id).content = $("dialog textarea").value;
-  save();
-  dialog.close();
-  success("Saved in " + name(r.loc));
-}
 function closePanels() {
   $("#flyout").hidden = true;
   menu.hidden = true;
   $("#success").hidden = true;
 }
 function syncDesktop() {
-  const visible = !$("#office").hidden;
-  const task = (title) => $('#tasks [title="' + title + '"]');
-  task("File Explorer").classList.toggle("running", !win.hidden);
-  task("File Explorer").classList.toggle(
-    "minimised",
-    (win.hidden && win.dataset.closed !== "yes") || visible,
-  );
-  task("Word documents").classList.toggle("running", visible && phase() < 5);
-  task("Microsoft Edge").classList.toggle("running", visible && phase() >= 5);
-  if (!win.hidden) win.dataset.closed = "no";
+  updateTasks();
   $("#icons")
     .querySelectorAll(".virtual")
     .forEach((el) => el.remove());
-  for (const f of r.files.filter((f) => f.p === "desktop")) {
+  for (const f of r.files.filter(
+    (f) => f.p === "desktop" && (r.showHidden || !f.hidden),
+  )) {
     const b = document.createElement("button");
     b.className = "virtual";
     b.innerHTML = glyph(f.id) + esc(f.name);
     b.title = f.name;
-    b.ondblclick = () =>
-      f.dir ? go(f.id) : lab ? preview(f.id) : properties(f.id);
+    b.ondblclick = () => go(f.id);
     b.onkeydown = (e) => {
       if (e.key === "Enter") b.ondblclick();
+    };
+    b.dataset.virtual = f.id;
+    b.draggable = true;
+    b.ondragstart = (e) => {
+      sel = [f.id];
+      e.dataTransfer.setData("text/plain", "virtual");
     };
     if (f.dir) b.dataset.id = f.id;
     $("#icons").append(b);
@@ -5413,6 +6396,12 @@ function closeExplorer() {
     return correction("Keep Explorer running", current().tip);
   win.hidden = true;
   win.dataset.closed = "yes";
+  raiseApp(
+    pc.stack
+      .slice()
+      .reverse()
+      .find((k) => !$("#" + k).hidden) || null,
+  );
   menu.hidden = true;
   tabs = [{}];
   activeTab = 0;
@@ -5425,7 +6414,7 @@ function closeExplorer() {
   chime("down");
 }
 function resetWindows() {
-  for (const el of [win, $("#office")]) {
+  for (const el of appWindows()) {
     el.classList.remove("max");
     el.removeAttribute("style");
     delete el.dataset.snap;
@@ -5439,6 +6428,17 @@ function resizeWindow(el) {
     delete el.dataset.snap;
   }
   el.classList.toggle("max");
+  const control = el.querySelector(
+    ".control[title='Maximise'],.control[title='Restore down']",
+  );
+  if (control) {
+    control.title = el.classList.contains("max") ? "Restore down" : "Maximise";
+    control.innerHTML = icon(
+      el.classList.contains("max") ? "Copy" : "Square",
+      14,
+    );
+  }
+  updateTasks();
   chime("tap");
 }
 function bindWindow(el, handle) {
@@ -5447,7 +6447,7 @@ function bindWindow(el, handle) {
   };
   handle.onpointerdown = (e) => {
     if (
-      e.target.closest("button") ||
+      e.target.closest("button,input,select") ||
       el.classList.contains("max") ||
       e.button !== 0
     )
@@ -5455,7 +6455,16 @@ function bindWindow(el, handle) {
     let x = e.clientX - el.offsetLeft,
       y = e.clientY - el.offsetTop;
     handle.setPointerCapture(e.pointerId);
+    let dragged = false;
     handle.onpointermove = (a) => {
+      dragged = true;
+      if (el.dataset.snap) {
+        el.removeAttribute("style");
+        delete el.dataset.snap;
+        x = el.offsetWidth / 2;
+        y = 15;
+        updateTasks();
+      }
       el.style.left =
         Math.max(
           0,
@@ -5469,6 +6478,7 @@ function bindWindow(el, handle) {
     };
     handle.onlostpointercapture = () => (handle.onpointermove = null);
     handle.onpointerup = (a) => {
+      if (!dragged) return;
       const rect = desk.getBoundingClientRect();
       if (a.clientY - rect.top < 6) resizeWindow(el);
       else if (
@@ -5486,50 +6496,6 @@ function bindWindow(el, handle) {
       }
     };
   };
-}
-function wordApp() {
-  closePanels();
-  if (phase() === 1) return openTemplate();
-  if ([2, 3, 4].includes(phase())) return drawAssignment();
-  const words = r.files.filter(
-    (f) => f.name.endsWith(".docx") && f.p !== "bin",
-  );
-  modal(
-    "Word · Recent",
-    words
-      .map((f) =>
-        button(
-          "dialog.close();go(" + f.id + ")",
-          img("winWord") + esc(f.name) + " · " + esc(name(f.p)),
-          "Open",
-          false,
-          "choice",
-        ),
-      )
-      .join("") || "No recent documents.",
-  );
-}
-function hideOffice() {
-  windowMotion($("#office"), true);
-  $("#office").hidden = true;
-  win.inert = false;
-  syncDesktop();
-}
-function officeControls() {
-  return (
-    '<div class="space"></div>' +
-    ["Minus", "Square", "X"]
-      .map((ic, i) =>
-        button(
-          i === 1 ? "resizeWindow($('#office'))" : "hideOffice()",
-          icon(ic, 14),
-          ["Minimise", "Maximise", "Close"][i],
-          false,
-          "control " + (i === 2 ? "exit" : ""),
-        ),
-      )
-      .join("")
-  );
 }
 function startMenu() {
   menu.hidden = true;
@@ -5556,7 +6522,12 @@ function startMenu() {
       .filter(([n]) => n.toLowerCase().includes(term))
       .map(([n, p, fn]) => button("closePanels();" + fn, img(p) + n, n));
     const files = r.files
-      .filter((v) => v.p !== "bin" && v.name.toLowerCase().includes(term))
+      .filter(
+        (v) =>
+          !paths(v.id).includes("bin") &&
+          (r.showHidden || !v.hidden) &&
+          v.name.toLowerCase().includes(term),
+      )
       .slice(0, 6)
       .map((v) =>
         button(
@@ -5607,6 +6578,7 @@ function quickSettings(refresh = false) {
 }
 function initDesktop() {
   const f = $("#flyout");
+  initPC();
   new ResizeObserver(fitWindows).observe(desk);
   document.addEventListener("pointerdown", (e) => {
     if (
@@ -5627,9 +6599,27 @@ function initDesktop() {
     }
   };
   desk.addEventListener("contextmenu", (e) => {
-    if (e.target.closest("#win,#office,#taskbar,#menu,#flyout,input")) return;
+    if (
+      e.target.closest("#win,.pcWindow,#pcLayer,#taskbar,#menu,#flyout,input")
+    )
+      return;
     e.preventDefault();
     const btn = e.target.closest("#icons button");
+    if (btn?.dataset.virtual) {
+      const id = Number(btn.dataset.virtual);
+      const item = file(id);
+      return popup(e.clientX, e.clientY, [
+        ["go(" + id + ")", "FolderOpen", "Open"],
+        ["locate(" + id + ");copy(true)", "Scissors", "Cut"],
+        ["locate(" + id + ");copy(false)", "Copy", "Copy"],
+        ...(item.dir
+          ? [["pasteInto(" + id + ")", "ClipboardPaste", "Paste", "", !clip]]
+          : []),
+        ["locate(" + id + ");rename()", "TextCursorInput", "Rename"],
+        ["transfer([" + id + "],'bin',true)", "Trash2", "Delete"],
+        ["properties(" + id + ")", "Info", "Properties"],
+      ]);
+    }
     if (btn)
       return popup(e.clientX, e.clientY, [
         [
@@ -5658,6 +6648,7 @@ function toggleCoach() {
     expanded ? "PanelRightClose" : "PanelRightOpen",
   );
   resetWindows();
+  updateTasks();
   animateIn($("aside"));
 }
 // Animate a non-interactive frame instead of scaling live click targets.
@@ -5688,12 +6679,1765 @@ function windowMotion(el, closing = false) {
 }
 function fitWindows() {
   if ($("main").hidden) return;
-  for (const el of [win, $("#office")]) {
+  for (const el of appWindows()) {
     if (el.hidden || el.classList.contains("max")) continue;
     const x = Math.max(0, desk.clientWidth - el.offsetWidth),
       y = Math.max(0, desk.clientHeight - 50 - el.offsetHeight);
     if (el.offsetLeft > x) el.style.left = x + "px";
     if (el.offsetTop > y) el.style.top = y + "px";
+  }
+}
+</script>
+    <script>// Each simulated window keeps its document and navigation when another app gains focus.
+const pcApps = {
+  win: "File Explorer",
+  office: "Word documents",
+  browser: "Microsoft Edge",
+  notepad: "Notepad",
+  viewer: "Preview",
+};
+let pc;
+const appWindows = () => Object.keys(pcApps).map((id) => $("#" + id));
+function initPC() {
+  desk.addEventListener(
+    "pointerdown",
+    (e) => {
+      const w = e.target.closest("#win,.pcWindow");
+      if (w && pc.active !== w.id) raiseApp(w.id);
+      if (!e.target.closest("#downloadPanel,#edgeDownloads"))
+        $("#downloadPanel")?.remove();
+    },
+    true,
+  );
+  desk.addEventListener("focusin", (e) => {
+    const w = e.target.closest("#win,.pcWindow");
+    if (w && pc.active !== w.id) raiseApp(w.id);
+  });
+}
+function resetPC() {
+  pc = {
+    active: win.hidden ? null : "win",
+    stack: ["win"],
+    tabs: [],
+    index: 0,
+    lastPhase: null,
+    word: null,
+    note: null,
+    notes: new Map(),
+  };
+  for (const el of appWindows().slice(1)) {
+    el.hidden = true;
+    el.replaceChildren();
+    el.removeAttribute("style");
+    el.className = "pcWindow";
+    delete el.dataset.snap;
+  }
+  dismissPC(false);
+  updateTasks();
+}
+function updateTasks() {
+  if (!pc) return;
+  for (const w of appWindows()) {
+    const t = $('#tasks [title="' + pcApps[w.id] + '"]');
+    const running =
+      w.id === "win" ? !w.hidden || w.dataset.closed !== "yes" : !!w.firstChild;
+    if (!w.hidden && w === win) w.dataset.closed = "no";
+    t.hidden = ["notepad", "viewer"].includes(w.id) && !running;
+    t.classList.toggle("running", running && w.id === pc.active);
+    t.classList.toggle("minimised", running && w.id !== pc.active);
+    w.style.zIndex = String(Math.max(0, pc.stack.indexOf(w.id)) + 1);
+  }
+}
+function raiseApp(id) {
+  pc.active = id;
+  pc.stack = pc.stack.filter((k) => k !== id);
+  if (id) pc.stack.push(id);
+  updateTasks();
+}
+function showApp(id) {
+  closePanels();
+  const w = $("#" + id),
+    wasHidden = w.hidden;
+  w.hidden = false;
+  raiseApp(id);
+  fitWindows();
+  if (wasHidden) windowMotion(w);
+}
+function minimiseApp(id, close = false) {
+  const w = $("#" + id);
+  windowMotion(w, true);
+  w.hidden = true;
+  if (close) {
+    w.replaceChildren();
+    w.removeAttribute("style");
+    w.className = "pcWindow";
+    delete w.dataset.snap;
+  }
+  raiseApp(
+    pc.stack
+      .slice()
+      .reverse()
+      .find((k) => !$("#" + k).hidden) || null,
+  );
+  if (pc.active === "win") report();
+}
+function taskApp(id) {
+  if (id === pc.active && !$("#" + id).hidden) return minimiseApp(id);
+  if (id === "browser" && !$("#browser").firstChild) return portal();
+  if (id === "office" && !$("#office").firstChild) return wordApp();
+  showApp(id);
+}
+function pcControls(id) {
+  const node = $("#" + id);
+  return `<div class="sysControls">${[
+    "Minus",
+    node.classList.contains("max") ? "Copy" : "Square",
+    "X",
+  ]
+    .map((ic, i) =>
+      button(
+        [
+          "minimiseApp('" + id + "')",
+          "resizeWindow($('#" + id + "'))",
+          "closeApp('" + id + "')",
+        ][i],
+        icon(ic, 14),
+        [
+          "Minimise",
+          node.classList.contains("max") ? "Restore down" : "Maximise",
+          "Close",
+        ][i],
+        false,
+        "control " + (i === 2 ? "exit" : ""),
+      ),
+    )
+    .join("")}</div>`;
+}
+function closeApp(id) {
+  if (id === "office" && pc.word?.dirty) return unsaved(id, () => closeApp(id));
+  if (id === "notepad") {
+    const dirty = [...pc.notes.values()].find((n) => n.dirty);
+    if (dirty) {
+      openNote(dirty.id);
+      return unsaved(id, () => closeApp(id));
+    }
+    pc.notes.clear();
+  }
+  if (id === "office") pc.word = null;
+  if (id === "notepad") pc.note = null;
+  if (id === "browser") {
+    pc.tabs = [];
+    pc.index = 0;
+  }
+  minimiseApp(id, true);
+}
+function unsaved(id, next) {
+  const isWord = id === "office",
+    doc = isWord ? pc.word : pc.note;
+  pcPrompt(
+    isWord ? "Microsoft Word" : "Notepad",
+    `Save changes to <b>${esc(name(doc.id) || "Document1")}</b>?`,
+    [
+      [
+        "Save",
+        () => {
+          if (isWord) saveReport(next);
+          else {
+            saveText();
+            next();
+          }
+        },
+      ],
+      [
+        "Don’t Save",
+        () => {
+          doc.dirty = false;
+          if (isWord && doc.id === 91) {
+            r.draft = file(91)?.content || "";
+            save();
+          }
+          next();
+        },
+      ],
+      ["Cancel"],
+    ],
+    0,
+    isWord ? img("winWord") : icon("NotebookPen"),
+  );
+}
+// Modal focus stays inside the simulated PC. The coach stays outside the desktop.
+function dismissPC(restore = true) {
+  const host = $("#pcLayer"),
+    focus = pc.returnTo;
+  host.hidden = true;
+  host.replaceChildren();
+  host.onkeydown = null;
+  for (const w of desk.children) w.inert = false;
+  pc.cancel = null;
+  pc.returnTo = null;
+  pc.picker = null;
+  if (restore) {
+    clearCue();
+    if (focus?.isConnected) focus.focus({ preventScroll: true });
+  }
+}
+function systemDialog(title, html, options = {}) {
+  const host = $("#pcLayer");
+  if (host.hidden) pc.returnTo = document.activeElement;
+  pc.cancel = options.cancel || dismissPC;
+  host.hidden = false;
+  closePanels();
+  for (const w of desk.children) w.inert = w !== host && w.id !== "cue";
+  host.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="pcTitle" class="sysDlg ${options.kind || ""}"><div class="sysCaption">${options.art || ""}<span id="pcTitle">${esc(title)}</span><span class="space"></span><button class="exit" title="Close">${icon("X", 15)}</button></div>${html}</div>`;
+  $(".sysCaption button").onclick = () => pc.cancel();
+  host.onkeydown = (e) => {
+    if (e.key === "Tab") {
+      const focusable = [
+        ...host.querySelectorAll(
+          "button:enabled, input:enabled, select:enabled, textarea:enabled",
+        ),
+      ].filter((el) => el.getClientRects().length);
+      const idx = focusable.indexOf(document.activeElement);
+      if (
+        idx === -1 ||
+        (idx === 0 && e.shiftKey) ||
+        (idx === focusable.length - 1 && !e.shiftKey)
+      ) {
+        e.preventDefault();
+        focusable[e.shiftKey ? focusable.length - 1 : 0].focus();
+      }
+    }
+  };
+  if (!demo)
+    ($(options.focus || ".sysPrimary") || $(".sysCaption button")).focus({
+      preventScroll: true,
+    });
+}
+function pcPrompt(
+  title,
+  text,
+  actions,
+  primary = 0,
+  art = icon("TriangleAlert", 19, "#ac6900"),
+) {
+  const cancel = actions.at(-1)[1];
+  systemDialog(
+    title,
+    `<div class="sysMessage">${text}</div><div class="sysFoot">${actions.map(([t], i) => `<button class="${i === primary ? "sysPrimary" : ""}">${t}</button>`).join("")}</div>`,
+    {
+      art,
+      kind: "sysPrompt",
+      cancel: () => {
+        dismissPC();
+        cancel?.();
+      },
+    },
+  );
+  $("#pcLayer")
+    .querySelectorAll(".sysFoot button")
+    .forEach(
+      (el, i) =>
+        (el.onclick = () => {
+          dismissPC();
+          actions[i][1]?.();
+        }),
+    );
+}
+function pcKeys(e) {
+  const k = e.key.toLowerCase(),
+    ctrl = e.ctrlKey || e.metaKey;
+  if (!$("#pcLayer").hidden) {
+    if (k === "escape") {
+      e.preventDefault();
+      pc.cancel();
+    }
+    if (ctrl && ["s", "o", "p"].includes(k)) {
+      e.preventDefault();
+      if (k === "s" && pc.picker?.saving) $("#confirmSave").click();
+    }
+    return true;
+  }
+  if (!pc.active || pc.active === "win") return false;
+  if (pc.active === "office") wordKeys(e);
+  if (pc.active === "notepad" && k === "escape") $("#noteMenu")?.remove();
+  if (pc.active === "notepad" && ctrl && k === "s") {
+    e.preventDefault();
+    saveText();
+  }
+  if (pc.active === "browser") {
+    if (k === "escape") $("#downloadPanel")?.remove();
+    if (e.altKey && ["arrowleft", "arrowright"].includes(k)) {
+      e.preventDefault();
+      edgeTravel(k === "arrowleft" ? -1 : 1);
+    }
+    if (ctrl && k === "j") {
+      e.preventDefault();
+      downloadPanel();
+    }
+  }
+  return true;
+}
+function properties(id) {
+  const f = file(id);
+  if (!f) return warn("Select a file first.");
+  const [label, date, kind, size] = info(f),
+    ext = extension(label);
+  const title = label + " Properties",
+    app =
+      {
+        docx: "Microsoft Word",
+        pdf: "Microsoft Edge",
+        txt: "Notepad",
+        jpg: "Photos",
+        xlsx: "Microsoft Excel",
+        pptx: "Microsoft PowerPoint",
+      }[ext] || "File Explorer";
+  const line = (k, v) => `<span>${k}</span><span>${esc(v)}</span>`;
+  const general = `<div>${glyph(id)}</div><b>${esc(label)}</b><hr>${line("Type of file", kind + (ext ? " (." + ext + ")" : ""))}${line("Opens with", app)}<hr>${line("Location", pcPath(f.p))}${line("Size", size || "Folder")}${line("Modified", date)}<hr><span>Attributes</span><span><label><input type="checkbox" id="hideItem" ${f.hidden ? "checked" : ""} ${!lab ? "disabled" : ""}> Hidden</label></span>`;
+  const details =
+    line("Name", label) +
+    line("Item type", kind) +
+    line("Folder path", pcPath(f.p)) +
+    line("Date modified", date) +
+    line("Size", size || "—") +
+    line(
+      "Availability",
+      f.p === "cloud" ? "Synced to school OneDrive" : "On this PC",
+    );
+  systemDialog(
+    title,
+    `<div class="propTabs"><button aria-pressed="true">General</button><button aria-pressed="false">Details</button></div><div class="propGrid">${general}</div><div class="propGrid" hidden>${details}</div><div class="sysFoot"><button class="sysPrimary">OK</button><button onclick="dismissPC()">Cancel</button><button id="applyProp" disabled>Apply</button></div>`,
+    { art: glyph(id), kind: "sysProperties" },
+  );
+  $(".propTabs")
+    .querySelectorAll("button")
+    .forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          [...document.querySelectorAll(".propTabs button")].forEach((tab, j) =>
+            tab.setAttribute("aria-pressed", i === j),
+          );
+          document
+            .querySelectorAll(".propGrid")
+            .forEach((p, j) => (p.hidden = i !== j));
+        }),
+    );
+  $("#hideItem").onchange = () => ($("#applyProp").disabled = false);
+  const apply = () => {
+    if (!$("#applyProp").disabled) {
+      record();
+      f.hidden = $("#hideItem").checked;
+      sel = [];
+      render();
+      $("#applyProp").disabled = true;
+    }
+  };
+  $("#applyProp").onclick = apply;
+  $(".sysPrimary").onclick = () => {
+    apply();
+    dismissPC();
+  };
+}
+const extension = (n) =>
+  n.includes(".") ? n.split(".").at(-1).toLowerCase() : "";
+const pcPath = (id) => "C:\\Users\\Student\\" + paths(id).map(name).join("\\");
+function preview(id) {
+  const f = file(id);
+  if (!f) return;
+  if (f.p === "bin") return properties(id);
+  const ext = extension(f.name);
+  if (f.originalType && f.originalType !== ext)
+    return pcPrompt(
+      "Open file",
+      "The extension does not match the file format. Rename it back to ." +
+        esc(f.originalType) +
+        " to open it.",
+      [["OK"]],
+    );
+  if (ext === "docx") {
+    if (id === 90 && phase() === 1) return openTemplate();
+    return openWord(id);
+  }
+  if (ext === "txt") return openNote(id);
+  if (ext === "pdf") return edgeOpen(id, true);
+  const view = $("#viewer");
+  let page =
+    ext === "xlsx"
+      ? '<table class="xls"><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>' +
+        Array.from(
+          { length: 11 },
+          (_, j) =>
+            "<tr><th>" +
+            (j + 1) +
+            "</th>" +
+            [1, 2, 3, 4]
+              .map((n) => "<td>" + (j ? j * n : n + "×") + "</td>")
+              .join("") +
+            "</tr>",
+        ).join("") +
+        "</table>"
+      : ext === "pptx"
+        ? '<div class="slideView"><small>SCIENCE · YEAR 7</small><h1>Our Solar System</h1>Earth and its neighbours</div>'
+        : ext === "jpg"
+          ? '<div class="forestView" role="img" aria-label="Illustration of rainforest trees">' +
+            Array.from(
+              { length: 32 },
+              (_, i) =>
+                `<i style="left:${(i * 23) % 94}%;height:${25 + ((i * 71) % 54)}%;--h:${110 + (i % 9) * 5}"></i>`,
+            ).join("") +
+            "</div>"
+          : "Preview unavailable";
+  view.innerHTML = `<div class="sysTop">${glyph(id)} ${esc(f.name)} · Preview <span class="space"></span>${pcControls("viewer")}</div><div class="docPreview">${page}</div>`;
+  bindWindow(view, view.firstChild);
+  showApp("viewer");
+}
+function openNote(id) {
+  if (pc.note?.id === id) return showApp("notepad");
+  const w = $("#notepad");
+  if (!pc.notes.has(id))
+    pc.notes.set(id, { id, dirty: false, text: file(id).content || "" });
+  pc.note = pc.notes.get(id);
+  const tabs = [...pc.notes.values()]
+    .map(
+      (n) =>
+        `<div class="edgeTab ${n.id === id ? "edgeSelected" : ""}"><button onclick="openNote(${n.id})"><span ${n.id === id ? 'id="noteName"' : ""}>${n.dirty ? "● " : ""}${esc(name(n.id))}</span></button><button title="Close tab" onclick="closeNoteTab(${n.id})">${icon("X", 14)}</button></div>`,
+    )
+    .join("");
+  w.innerHTML = `<div class="sysTop">${icon("NotebookPen", 20, "#006abb")}<div class="edgeStrip">${tabs}</div>${lab ? button("newNoteTab()", icon("Plus"), "New tab") : ""}<span class="space"></span>${pcControls("notepad")}</div><div class="noteBar"><button onclick="noteMenu('File')">File</button><button onclick="noteMenu('Edit')">Edit</button><button onclick="noteMenu('View')">View</button></div><textarea aria-label="Practice text" maxlength="1800"></textarea><div class="docFoot"></div>`;
+  const area = w.querySelector("textarea");
+  area.value = pc.note.text;
+  area.onkeyup = area.oninput = area.onclick = noteStatus;
+  bindWindow(w, w.firstChild);
+  showApp("notepad");
+  noteStatus();
+  area.focus();
+}
+function closeNoteTab(id) {
+  if (pc.notes.get(id)?.dirty) {
+    openNote(id);
+    return unsaved("notepad", () => closeNoteTab(id));
+  }
+  pc.notes.delete(id);
+  if (!pc.notes.size) {
+    pc.note = null;
+    return closeApp("notepad");
+  }
+  const remaining = pc.notes.has(pc.note.id)
+    ? pc.note.id
+    : [...pc.notes.keys()].at(-1);
+  pc.note = null;
+  openNote(remaining);
+}
+function newNoteTab() {
+  if (!lab) return hint();
+  const f = {
+    id: r.next++,
+    p: writable(r.loc) ? r.loc : "docs",
+    name: uniqueName("Untitled.txt", writable(r.loc) ? r.loc : "docs"),
+    content: "",
+  };
+  const create = () => {
+    record();
+    r.files.unshift(f);
+    render();
+    openNote(f.id);
+  };
+
+  create();
+}
+function noteStatus() {
+  const area = $("#notepad textarea"),
+    f = file(pc.note.id);
+  pc.note.text = area.value;
+  pc.note.dirty = area.value !== (f?.content || "");
+  $("#noteName").textContent =
+    (pc.note.dirty ? "● " : "") + (f?.name || "Untitled");
+  const parts = area.value.slice(0, area.selectionStart).split("\n");
+  $("#notepad .docFoot").textContent =
+    `Ln ${parts.length}, Col ${parts.at(-1).length + 1}      ${area.value.length} characters          Windows (CRLF)      UTF-8`;
+}
+function noteMenu(tab) {
+  const area = $("#notepad textarea");
+  const actions = {
+    File: {
+      "New tab": newNoteTab,
+      Save: saveText,
+      Close: () => closeApp("notepad"),
+    },
+    Edit: {
+      "Select all": () => area.select(),
+      Undo: () => document.execCommand("undo"),
+      Redo: () => document.execCommand("redo"),
+    },
+    View: {
+      "Word wrap": () => (area.wrap = area.wrap === "off" ? "soft" : "off"),
+      "Zoom in": () =>
+        (area.style.fontSize =
+          Math.min(40, parseFloat(getComputedStyle(area).fontSize) + 2) + "px"),
+      "Zoom out": () =>
+        (area.style.fontSize =
+          Math.max(10, parseFloat(getComputedStyle(area).fontSize) - 2) + "px"),
+    },
+  }[tab];
+  $("#noteMenu")?.remove();
+  const list = document.createElement("div");
+  list.id = "noteMenu";
+  list.style.left = ["File", "Edit", "View"].indexOf(tab) * 48 + "px";
+  for (const [title, fn] of Object.entries(actions)) {
+    const b = document.createElement("button");
+    b.textContent = title;
+    b.onclick = () => {
+      list.remove();
+      area.focus();
+      fn();
+    };
+    list.append(b);
+  }
+  $("#notepad").append(list);
+  area.onfocus = () => list.remove();
+}
+function saveText() {
+  const f = file(pc.note.id);
+  if (!f) return warn("This file has moved. Open it again.");
+  record();
+  f.content = $("#notepad textarea").value;
+  f.modified = Date.now();
+  noteStatus();
+  save();
+  success("Saved in " + name(f.p));
+}
+// Edge has local history for each tab. Addresses never leave the simulation.
+function portal() {
+  edgeOpen("school");
+}
+function edgeOpen(page, newTab = false) {
+  let tab = pc.tabs[pc.index];
+  if (!tab || newTab) {
+    pc.index = pc.tabs.length;
+    pc.tabs.push({ history: [page], pos: 0, zoom: 100 });
+  } else if (tab.history[tab.pos] !== page) {
+    tab.history.splice(++tab.pos, Infinity, page);
+  }
+  renderEdge();
+  showApp("browser");
+}
+function edgeTravel(n) {
+  const tab = pc.tabs[pc.index];
+  if (tab.history[tab.pos + n] !== undefined) {
+    tab.pos += n;
+    renderEdge();
+  }
+}
+function edgeTab(i, close) {
+  if (close) {
+    pc.tabs.splice(i, 1);
+    if (!pc.tabs.length) return closeApp("browser");
+    pc.index = Math.max(
+      0,
+      Math.min(pc.index - (i < pc.index ? 1 : 0), pc.tabs.length - 1),
+    );
+  } else pc.index = i;
+  renderEdge();
+}
+function pdfBody(f) {
+  if (!f) return "File unavailable";
+  if (f.content)
+    return `<div class="reportLine">YEAR 7 SCIENCE <span>FIELD NOTES</span></div><h2>Life on the reef</h2><p>${reefIntro}</p><b>Observation</b><p>${safeDocument(f)}</p>`;
+  return `<div class="reportLine">YEAR 7 <span>WORKSHEET</span></div><h2>${esc(f.name.replace(/\.pdf$/i, ""))}</h2><p>${{ 1: "Write three equivalent fractions for ½.", 8: "Write a four-line poem about the seasons." }[f.source ?? f.id] || "Draw a plant cell. Label the nucleus, cell wall and cytoplasm."}</p>`;
+}
+function schoolPage(i) {
+  const assignment = i >= 0,
+    submit = i >= 5;
+  const id = assignment ? 90 : 9,
+    label = assignment ? "Field Notes.docx" : "Cells.pdf";
+  const resource = `<button class="edgeResource" id="${assignment ? "getTemplate" : "getCells"}" onclick="downloadFile(${id})">${assignment ? img("winWord") : icon("FileText", 22, "#ce332b")} ${label}<span class="space"></span>${icon(file(id) ? "FolderOpen" : "Download")} ${file(id) ? "Show in folder" : "Download"}</button>`;
+  return `<div class="siteBar">${icon("BookOpen")} School portal <span>Year 7 &nbsp; / &nbsp; Science</span></div><div class="siteBody"><section class="sheet">
+ <label>${submit ? (i === 7 ? "✓ Submitted" : i === 6 ? "Draft · Not submitted" : "Awaiting upload") : "Class materials"}</label>
+ <h2>${assignment ? "Life on the reef" : "Cells and living things"}</h2>
+ <p>${submit ? "Hand in one PDF of your field report." : assignment ? "Download the worksheet and save your own copy in OneDrive." : "Download the worksheet for your Biology folder."}</p>
+ ${!submit ? resource : i === 5 ? '<button id="attach" onclick="pickUpload()">' + icon("Paperclip") + " Attach file</button>" : `<div class="attached">${glyph(92)} Reef Report.pdf</div>${i === 6 ? '<button id="handIn" onclick="progressAssignment()">Submit</button>' : `<p>Receipt ${esc(r.receipt || "FR-709")} · Science</p><button id="confirmReceipt" onclick="progressAssignment()">Confirm receipt</button>`}`}
+ </section></div>`;
+}
+function renderEdge(i = phase()) {
+  const w = $("#browser"),
+    t = pc.tabs[pc.index];
+  if (!t) return;
+  const page = t.history[t.pos],
+    pdf = typeof page === "number",
+    blank = page === "new";
+  const tabs = pc.tabs
+    .map((tab, n) => {
+      const v = tab.history[tab.pos];
+      return `<div class="edgeTab ${n === pc.index ? "edgeSelected" : ""}"><button onclick="edgeTab(${n})">${icon(typeof v === "number" ? "FileText" : "Globe", 15)}<span>${typeof v === "number" ? esc(name(v) || "PDF") : v === "new" ? "New tab" : "School portal"}</span></button><button title="Close tab" onclick="edgeTab(${n},true)">${icon("X", 13)}</button></div>`;
+    })
+    .join("");
+  const addr = pdf
+    ? pcPath(parent(page)) + "\\" + name(page)
+    : blank
+      ? ""
+      : "https://school.example/year-7/science";
+  w.innerHTML = `<div class="sysTop">${img("edge")}<div class="edgeStrip">${tabs}</div>${button("edgeOpen('new',true)", icon("Plus"), "New Edge tab")}<span class="space"></span>${pcControls("browser")}</div>
+ <div class="edgeNav">${button("edgeTravel(-1)", icon("ArrowLeft"), "Back", !t.pos)}${button("edgeTravel(1)", icon("ArrowRight"), "Forward", t.pos === t.history.length - 1)}${button("renderEdge()", icon("RotateCw"), "Refresh")}<label>${icon(pdf ? "FileText" : blank ? "Search" : "LockKeyhole", 14)}<input aria-label="Simulated address bar" value="${esc(addr)}" placeholder="school.example"></label><button id="edgeDownloads" onclick="downloadPanel()" title="Downloads">${icon("Download")}</button></div>
+ ${pdf ? `<div class="pdfTools"><button onclick="portal()">${icon("Globe")} School portal</button><span class="space"></span><button onclick="pdfZoom(-10)">${icon("Minus")}</button>${t.zoom}% <button onclick="pdfZoom(10)">${icon("Plus")}</button> &nbsp; 1 / 1 <span class="space"></span></div><div class="pdfPage"><div class="wordPaper" style="zoom:${t.zoom}%">${pdfBody(file(page))}</div></div>` : blank ? '<div class="edgeBlank"><button onclick="portal()">' + icon("Globe") + " School portal</button></div>" : schoolPage(i)}`;
+  bindWindow(w, w.firstChild);
+  const input = $(".edgeNav input");
+  input.onfocus = () => input.select();
+  input.onkeydown = (e) => {
+    if (e.key === "Enter") {
+      if (/^(https?:\/\/)?school\.example(\/.*)?$/i.test(input.value.trim()))
+        portal();
+      else {
+        input.value = addr;
+        warn(
+          "This practice browser only opens school.example and your simulated PDFs.",
+        );
+      }
+    }
+  };
+  $(".edgeSelected")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+function pdfZoom(delta) {
+  const t = pc.tabs[pc.index];
+  t.zoom = Math.min(200, Math.max(50, t.zoom + delta));
+  renderEdge();
+}
+function downloadPanel(animate = false) {
+  if ($("#downloadPanel")) {
+    $("#downloadPanel").remove();
+    if (!animate) return;
+  }
+  const items = [90, 9].filter((id) => file(id) && parent(id) !== "bin");
+  $("#browser").insertAdjacentHTML(
+    "beforeend",
+    `<div id="downloadPanel" class="${animate ? "justDownloaded" : ""}"><div><b>Downloads</b><span class="space"></span><button onclick="go('down')" title="Open downloads folder">${icon("FolderOpen")}</button><button onclick="downloadPanel()" title="Close downloads">${icon("X")}</button></div>${items.map((id) => `<div>${glyph(id)}<div><strong>${esc(name(id))}</strong><br><button class="dlLink" onclick="preview(${id})">Open file</button></div><span class="space"></span><button data-show="${id}" title="Show in folder" onclick="showDownloaded(${id})">${icon("FolderOpen")} Show in folder</button></div>`).join("") || "<p>No downloads yet</p>"}</div>`,
+  );
+}
+function showDownloaded(id) {
+  $("#downloadPanel")?.remove();
+  locate(id);
+  report();
+}
+function downloadFile(id = 9) {
+  if (file(id)) return showDownloaded(id);
+  if (!lab && (id === 9 ? current()?.kind !== "download" : phase() !== 0))
+    return hint();
+  record();
+  r.files.unshift({
+    id,
+    p: "down",
+    modified: Date.now(),
+    name: id === 90 ? "Field Notes.docx" : "Cells.pdf",
+  });
+  query = "";
+  sel = [];
+  render();
+  renderEdge();
+  downloadPanel(true);
+  chime("down");
+  if (id === 90) progressAssignment();
+  else if (lab) success("Cells.pdf · Downloaded");
+}
+function getTemplate() {
+  downloadFile(90);
+}
+function openTemplate() {
+  if (phase() === 1) progressAssignment();
+  else openWord(90);
+}
+function drawAssignment(i = phase()) {
+  if (pc.lastPhase === i) return;
+  pc.lastPhase = i;
+  if (i === 2 || i === 3 || i === 4) openWord(i === 2 ? 90 : 91, true);
+  if (i === 0 && pc.tabs.length) renderEdge(i);
+  if (i === 5) {
+    if (pc.tabs.length) renderEdge(i);
+    if (r.portalOpen) portal();
+  }
+  if (i === 6 || i === 7) {
+    if (i === 7 && !demo && !r.receipt) {
+      r.receipt = "FR-" + String(Date.now()).slice(-6);
+      save();
+    }
+    if (!pc.tabs.length) portal();
+    renderEdge(i);
+    showApp("browser");
+  }
+}
+function pcTarget(s) {
+  const edge = "#tasks [title='Microsoft Edge']",
+    word = "#tasks [title='Word documents']",
+    xp = "#tasks [title='File Explorer']";
+  const i = phase();
+  if (pc.picker) {
+    const p = pc.picker;
+    if (p.kind === "open") return "#saveName";
+    if (p.place !== "cloud") return "#pick-cloud";
+    if (p.kind === "attach")
+      return p.selected === 92 ? "#confirmOpen" : '[data-upload="92"]';
+    if (!/^reef report(\.docx|\.pdf)?$/i.test($("#saveName").value.trim()))
+      return "#saveName";
+    return "#confirmSave";
+  }
+  if (s.kind === "download" || i === 0 || i === 1) {
+    if (pc.active === "browser" && $("[data-show]")) return "[data-show]";
+    if (i === 1)
+      return pc.active !== "win"
+        ? xp
+        : r.loc !== "down"
+          ? side("down")
+          : at(90);
+    return pc.active === "browser" && $("#getTemplate,#getCells")
+      ? "#getTemplate,#getCells"
+      : edge;
+  }
+  if (i >= 5)
+    return pc.active === "browser" && $(i === 5 ? "#attach" : s.focus)
+      ? i === 5
+        ? "#attach"
+        : s.focus
+      : edge;
+  if (pc.active !== "office") return word;
+  if (pc.word?.id !== (i === 2 ? 90 : 91))
+    return $(".backstage") ? "#recent" + (i === 2 ? 90 : 91) : "#wordFile";
+  if ($(".backstage"))
+    return i === 2
+      ? $("#browseSave")
+        ? "#browseSave"
+        : "#saveAs"
+      : i === 3
+        ? "#fileSave"
+        : $("#createPDF")
+          ? "#createPDF"
+          : "#exportPDF";
+  return i === 3 && pc.word?.text.trim().toLowerCase() === "coral"
+    ? "#saveDoc"
+    : s.focus;
+}
+// Open, Save As and Publish share the same virtual folders, history and selection rules.
+function pickUpload() {
+  filePicker("attach", "down");
+}
+function saveDialog(place = pc.word?.place || "down", after) {
+  filePicker("save", place, after);
+}
+function exportReport() {
+  filePicker("pdf", pc.word?.place || "cloud");
+}
+function filePicker(kind, place, after) {
+  const saving = ["save", "pdf"].includes(kind),
+    pdf = kind === "pdf",
+    attach = kind === "attach";
+  const p = {
+    kind,
+    place,
+    selected: null,
+    trail: [],
+    future: [],
+    saving,
+    after,
+  };
+  pc.picker = p;
+  const title = pdf ? "Publish as PDF or XPS" : saving ? "Save As" : "Open",
+    verb = pdf ? "Publish" : saving ? "Save" : "Open";
+  const value = saving
+    ? (name(pc.word?.id) || "Document1.docx").replace(
+        /\.docx$/i,
+        pdf ? ".pdf" : ".docx",
+      )
+    : "";
+  const choices = pdf
+    ? [["pdf", "PDF (*.pdf)"]]
+    : [
+        ...(attach ? [["", "All files (*.*)"]] : []),
+        ["docx", "Word Document (*.docx)"],
+        ...(kind === "open" ? [] : [["pdf", "PDF (*.pdf)"]]),
+      ];
+  const show = () => {
+    systemDialog(
+      title,
+      `<div id="${saving ? "savePrompt" : "openPrompt"}" class="sysPicker">
+ <div class="pickPath"><button id="pickBack" title="Back">${icon("ArrowLeft", 16)}</button><button id="pickForward" title="Forward">${icon("ArrowRight", 16)}</button><button id="pickUp" title="Up">${icon("ArrowUp", 16)}</button><div id="pickCrumb"></div><input aria-label="Search folder" type="search" id="pickSearch"></div>
+ <div class="pickTools"><button id="pickOrder">Organise ${icon("ChevronDown", 13)}</button>${lab && saving ? '<button id="pickNew">New folder</button>' : ""}<span class="space"></span>${icon("List", 15)}</div>
+ <div class="pickMain"><div class="pickTree">${["cloud", "desktop", "down", "docs", "pics", "music", "videos"].map((k) => `<button id="pick-${k}" data-place="${k}">${glyph(k)}${k === "cloud" ? "OneDrive – School" : name(k)}</button>`).join("")}</div>
+ <div class="pickList"><div class="pickHead"><span>Name</span><span>Date modified</span><span>Type</span></div><div id="pickItems"></div></div></div>
+ <div class="pickOptions"><label>File name<input autocomplete="off" maxlength="120" id="saveName" value="${esc(p.filename ?? value)}"></label><label>${saving ? "Save as type" : "Files of type"}<select id="saveType">${choices.map(([val, n]) => `<option value="${val}">${n}</option>`).join("")}</select></label>
+ ${pdf ? '<label class="publishOption"><input type="checkbox" id="afterPublish">Open file after publishing</label>' : ""}
+ <div class="pickError" role="alert"></div></div>
+ <div class="sysFoot"><button id="${saving ? "confirmSave" : "confirmOpen"}" class="sysPrimary">${verb}</button><button onclick="dismissPC()">Cancel</button></div></div>`,
+      {
+        art: attach ? icon("FolderOpen", 18, "#986300") : img("winWord"),
+        kind: "fileDialog",
+        focus: "#saveName",
+      },
+    );
+    const input = $("#saveName"),
+      type = $("#saveType"),
+      search = $("#pickSearch"),
+      ok = $(".sysPrimary");
+    if (p.type) type.value = p.type;
+    if (pdf) $("#afterPublish").checked = !!p.auto;
+    function reset() {
+      p.selected = null;
+      ok.textContent = verb;
+      $(".pickError").textContent = "";
+    }
+    function files() {
+      return r.files
+        .filter(
+          (f) =>
+            f.p === p.place &&
+            (!f.hidden || r.showHidden) &&
+            (f.dir || !type.value || extension(f.name) === type.value) &&
+            f.name.toLowerCase().includes(search.value.trim().toLowerCase()),
+        )
+        .sort(
+          (a, b) =>
+            Number(!!b.dir) - Number(!!a.dir) ||
+            (p.reverse ? -1 : 1) *
+              a.name.localeCompare(b.name, undefined, { numeric: true }),
+        );
+    }
+    function select(f) {
+      p.selected = f.id;
+      ok.textContent = f.dir ? "Open" : verb;
+      if (!f.dir) input.value = f.name;
+      $(".pickError").textContent = "";
+      document
+        .querySelectorAll("[data-upload]")
+        .forEach((b) =>
+          b.setAttribute("aria-pressed", +b.dataset.upload === f.id),
+        );
+    }
+    function list() {
+      const rows = files();
+      $("#pickItems").innerHTML =
+        rows
+          .map(
+            (f) =>
+              `<button data-upload="${f.id}" aria-pressed="${p.selected === f.id}"><span>${glyph(f.id)}${esc(f.name)}</span><span>${esc(info(f)[1])}</span><span>${esc(typeName(f))}</span></button>`,
+          )
+          .join("") ||
+        "<p>" +
+          (search.value
+            ? "No items match your search."
+            : "This folder is empty.") +
+          "</p>";
+      document.querySelectorAll("[data-upload]").forEach((b, i) => {
+        b.onclick = () => select(rows[i]);
+        b.ondblclick = () => {
+          select(rows[i]);
+          submit();
+        };
+      });
+    }
+    function navigate(dest, history = true) {
+      if (history && dest !== p.place) {
+        p.trail.push(p.place);
+        p.future = [];
+      }
+      p.place = dest;
+      reset();
+      search.value = "";
+      if (!saving) input.value = "";
+      const route = paths(dest);
+      search.placeholder = "Search " + name(dest);
+      $("#pickBack").disabled = !p.trail.length;
+      $("#pickForward").disabled = !p.future.length;
+      $("#pickUp").disabled = route.length === 1;
+      $("#pickCrumb").innerHTML =
+        glyph(route[0]) +
+        route
+          .map(
+            (k) =>
+              icon("ChevronRight", 13) +
+              "<button>" +
+              esc(k === "cloud" ? "OneDrive – School" : name(k)) +
+              "</button>",
+          )
+          .join("");
+      $("#pickCrumb")
+        .querySelectorAll("button")
+        .forEach((b, i) => (b.onclick = () => navigate(route[i])));
+      document.querySelectorAll("[data-place]").forEach((b) => {
+        b.setAttribute("aria-pressed", b.dataset.place === route[0]);
+        b.onclick = () => navigate(b.dataset.place);
+      });
+      list();
+    }
+    function bad(msg, target = "#saveName") {
+      if (target.includes("data-upload") && !$(target)) {
+        type.value = "";
+        search.value = "";
+        list();
+      }
+      const t = $(target) || input;
+      if (current()) correction("Check your file", msg);
+      else tone(false);
+      $(".pickError").textContent = msg;
+      if (!current() || state.hints !== false) {
+        document
+          .querySelectorAll(".glow")
+          .forEach((b) => b.classList.remove("glow"));
+        t.classList.add("glow");
+        t.scrollIntoView({ block: "nearest" });
+      }
+      if (!demo) t.focus({ preventScroll: true });
+    }
+    function submit() {
+      const selected = file(p.selected);
+      if (selected?.dir) return navigate(selected.id);
+      const v = input.value.trim();
+      const match = r.files.find(
+        (f) => f.p === p.place && f.name.toLowerCase() === v.toLowerCase(),
+      );
+      if (match?.dir) return navigate(match.id);
+      if (!saving) {
+        if (attach && p.place !== "cloud")
+          return bad("Choose OneDrive to find your report.", "#pick-cloud");
+        if (attach && match?.id !== 92)
+          return bad(
+            "Select Reef Report.pdf. The Word file is your editable copy.",
+            '[data-upload="92"]',
+          );
+        if (!match || (!attach && extension(match.name) !== "docx"))
+          return bad(
+            "Choose an existing " +
+              (attach ? "PDF" : "Word document") +
+              " in this folder.",
+          );
+        dismissPC(false);
+        if (attach) {
+          r.attachment = match.id;
+          progressAssignment();
+        } else preview(match.id);
+        return;
+      }
+      if (!validName(v)) return bad("Enter a valid Windows file name.");
+      const suffix = type.value,
+        asPDF = suffix === "pdf";
+      let filename = v.replace(/\.(docx|pdf)$/i, "") + "." + suffix;
+      if (!lab) {
+        if (asPDF && phase() !== 4)
+          return bad(
+            "Save your editable Reef Report.docx before publishing a PDF.",
+            "#saveType",
+          );
+        if (!asPDF && phase() !== 2 && phase() !== 4)
+          return bad(
+            "Use Save to update your working copy. Cancel to return to Word.",
+          );
+        if (p.place !== "cloud")
+          return bad(
+            "Choose OneDrive – School to protect your work.",
+            "#pick-cloud",
+          );
+        if (phase() === 4 && !asPDF)
+          return bad(
+            "Choose PDF under Save as type for your teacher.",
+            "#saveType",
+          );
+        if (filename.toLowerCase() !== "reef report." + suffix)
+          return bad(
+            "Name this copy Reef Report. Keep the ." + suffix + " extension.",
+          );
+        if (
+          asPDF &&
+          (pc.word.id !== 91 || pc.word.text.trim().toLowerCase() !== "coral")
+        )
+          return bad("Return to the completed Reef Report.docx to publish it.");
+        if (!asPDF && pc.word.id !== 90)
+          return bad("Open Field Notes.docx from Downloads first.");
+        filename = "Reef Report." + suffix;
+      }
+      const exists = r.files.find(
+        (f) =>
+          f.p === p.place && f.name.toLowerCase() === filename.toLowerCase(),
+      );
+      const commit = () => {
+        dismissPC(false);
+        record();
+        const f = exists || {
+          id: lab ? r.next++ : asPDF ? 92 : 91,
+          p: p.place,
+          name: filename,
+        };
+        if (!exists) r.files.push(f);
+        Object.assign(f, wordData(), {
+          originalType: suffix,
+          modified: Date.now(),
+        });
+        if (!asPDF) {
+          pc.word.dirty = false;
+          openWord(f.id, true);
+          if (!lab) {
+            r.draft = f.content;
+            progressAssignment();
+          }
+        } else if (!lab) {
+          r.portalOpen = false;
+          progressAssignment();
+        }
+        render();
+        if (lab) success((asPDF ? "Published " : "Saved ") + f.name);
+        if (asPDF && p.auto) edgeOpen(f.id, true);
+        else if (asPDF) showApp("office");
+        if (!asPDF) after?.();
+      };
+      p.auto = !!$("#afterPublish")?.checked;
+      if (exists) {
+        p.filename = filename;
+        p.type = suffix;
+        pcPrompt(
+          "Confirm Save As",
+          esc(filename) + " already exists.<br>Do you want to replace it?",
+          [
+            ["Yes", commit],
+            [
+              "No",
+              () => {
+                pc.picker = p;
+                show();
+              },
+            ],
+          ],
+          1,
+        );
+      } else commit();
+    }
+    $("#pickBack").onclick = () => {
+      p.future.push(p.place);
+      navigate(p.trail.pop(), false);
+    };
+    $("#pickForward").onclick = () => {
+      p.trail.push(p.place);
+      navigate(p.future.pop(), false);
+    };
+    $("#pickUp").onclick = () => navigate(parent(p.place));
+    $("#pickOrder").onclick = () => {
+      p.reverse = !p.reverse;
+      list();
+      $("#pickOrder").textContent = "Name " + (p.reverse ? "↓" : "↑");
+    };
+    if ($("#pickNew"))
+      $("#pickNew").onclick = () => {
+        const id = r.next++;
+        record();
+        r.files.unshift({
+          id,
+          p: p.place,
+          dir: true,
+          name: uniqueName("New folder", p.place),
+        });
+        render();
+        navigate(id);
+      };
+    ok.onclick = submit;
+    input.oninput = () => {
+      reset();
+      list();
+    };
+    type.onchange = () => {
+      reset();
+      if (saving)
+        input.value =
+          input.value.replace(/\.(docx|pdf)$/i, "") + "." + type.value;
+      list();
+    };
+    search.oninput = () => {
+      reset();
+      list();
+    };
+    $(".sysPicker").onkeydown = (e) => {
+      if (
+        e.key === "Enter" &&
+        (e.target === input || e.target.closest("[data-upload]"))
+      ) {
+        e.preventDefault();
+        if (e.target !== input)
+          select(file(+e.target.closest("[data-upload]").dataset.upload));
+        submit();
+      }
+      if (["ArrowUp", "ArrowDown"].includes(e.key) && e.target !== type) {
+        const rows = [...document.querySelectorAll("[data-upload]")];
+        if (!rows.length) return;
+        e.preventDefault();
+        const idx = rows.findIndex((b) => +b.dataset.upload === p.selected);
+        const b =
+          rows[
+            Math.min(
+              rows.length - 1,
+              Math.max(0, idx + (e.key === "ArrowDown" ? 1 : -1)),
+            )
+          ];
+        b.click();
+        b.focus();
+      }
+    };
+    navigate(p.place, false);
+    if (saving)
+      input.setSelectionRange(0, Math.max(0, input.value.lastIndexOf(".")));
+  };
+  show();
+}
+const typeName = (f) => type(f)[0];
+function validName(n) {
+  return (
+    !!n &&
+    !/[\\/:*?"<>|\x00-\x1f]/.test(n) &&
+    !n.endsWith(".") &&
+    !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(n)
+  );
+}
+function uniqueName(n, place) {
+  const dot = n.lastIndexOf("."),
+    stem = dot < 0 ? n : n.slice(0, dot),
+    suffix = dot < 0 ? "" : n.slice(dot);
+  let result = n,
+    i = 2;
+  while (
+    r.files.some(
+      (f) => f.p === place && f.name.toLowerCase() === result.toLowerCase(),
+    )
+  )
+    result = stem + " (" + i++ + ")" + suffix;
+  return result;
+}
+</script>
+    <script>// Desktop Word practice. Text and formatting live on each virtual file, never on the mission.
+const reefIntro =
+  "On the reef you spotted a colony of tiny animals that build a hard skeleton. Record what you observed.";
+const wordFonts = [
+  "Aptos (Body)",
+  "Arial",
+  "Calibri",
+  "Georgia",
+  "Times New Roman",
+  "Verdana",
+];
+const wordScale = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36];
+const wordTabs = [
+  "File",
+  "Home",
+  "Insert",
+  "Draw",
+  "Design",
+  "Layout",
+  "References",
+  "Mailings",
+  "Review",
+  "View",
+  "Help",
+];
+// Rebuild a restricted set of formatting tags, including when loading imported progress.
+function safeDocument(f) {
+  if (!f.rich) return esc(f.content || "").replaceAll("\n", "<br>");
+  const tmp = document.createElement("template");
+  tmp.innerHTML = String(f.rich).slice(0, 24000);
+  function clean(node, depth = 0) {
+    if (node.nodeType === 3) return esc(node.nodeValue);
+    if (depth > 40) return "";
+    const tag = node.nodeName.toLowerCase();
+    if (tag === "br") return "<br>";
+    const inner = Array.from(node.childNodes, (c) => clean(c, depth + 1)).join(
+      "",
+    );
+    if (tag === "font") {
+      const colour = node.getAttribute("color");
+      if (/^#[0-9a-f]{6}$/i.test(colour))
+        return '<font color="' + colour + '">' + inner + "</font>";
+    }
+    if (
+      [
+        "div",
+        "p",
+        "b",
+        "i",
+        "u",
+        "strong",
+        "em",
+        "s",
+        "strike",
+        "ul",
+        "ol",
+        "li",
+        "sub",
+        "sup",
+        "h2",
+        "h3",
+      ].includes(tag)
+    )
+      return "<" + tag + ">" + inner + "</" + tag + ">";
+    return inner;
+  }
+  return clean(tmp.content);
+}
+function wordData() {
+  const d = pc.word;
+  return {
+    content: d.text,
+    rich: d.rich,
+    format: { ...d.format },
+    worksheet: d.worksheet,
+  };
+}
+function wordApp() {
+  closePanels();
+  if ($("#office").firstChild) return showApp("office");
+  if (phase() === 1) return openTemplate();
+  if (phase() >= 2) return openWord(phase() === 2 ? 90 : 91);
+  pc.word = null;
+  showApp("office");
+  wordBack("Home");
+}
+function openWord(id, force = false) {
+  const f = file(id);
+  if (id != null && !f) return warn("Choose an existing Word document.");
+  if (!force && pc.word?.id === id) {
+    showApp("office");
+    return wordReturn();
+  }
+  if (!force && pc.word?.dirty)
+    return unsaved("office", () => openWord(id, true));
+  const worksheet = !!f?.worksheet || [90, 91].includes(id);
+  const recovered =
+    id === 91 &&
+    phase() === 3 &&
+    typeof r.draft === "string" &&
+    r.draft !== (f.content || "");
+  const examples = {
+    0: "Volcanoes\n\nHow do volcanoes form?",
+    2: "Book review\n\nTitle and author\n\nMy favourite chapter",
+    7: "Algebra\n\nSolve for x.\n\n2x + 5 = 17",
+  };
+  const text = recovered
+    ? r.draft
+    : (f?.content ?? examples[f?.source ?? id] ?? "");
+  const defaults = {
+    font: 0,
+    size: 11,
+    align: "left",
+    spacing: 1.45,
+    margin: 9,
+    colour: "#164c93",
+  };
+  pc.word = {
+    id,
+    worksheet,
+    place: f?.p || "docs",
+    text,
+    rich: recovered ? esc(text) : safeDocument({ ...f, content: text }),
+    dirty: recovered || !f,
+    zoom: 100,
+    tab: "Home",
+    format: { ...defaults, ...f?.format },
+    ruler: true,
+  };
+  const w = $("#office");
+  w.replaceChildren();
+  showApp("office");
+  wordReturn();
+  if (id === 91 && phase() === 3 && !demo)
+    $("#observation").focus({ preventScroll: true });
+}
+function wordReturn() {
+  $(".backstage")?.remove();
+  const d = pc.word,
+    w = $("#office");
+  if (!d) {
+    closeApp("office");
+    return;
+  }
+  if ($("#wordBody")) {
+    $("#wordBody").hidden = false;
+    wordStatus();
+    return;
+  }
+  const sheet = d.worksheet
+    ? `<div class="reportLine">YEAR 7 SCIENCE <span>FIELD NOTES</span></div><h2>Life on the reef</h2><p>${reefIntro}</p><b>Observation</b>`
+    : "";
+  const editable = d.id !== 90 || lab;
+  d.read = !editable;
+  w.innerHTML = `<div id="wordBody"><div class="sysTop wordTop">${img("winWord")}<button id="autoSave" onclick="toggleWordAuto()" title="AutoSave to OneDrive">AutoSave <span>Off</span></button>
+ <button id="saveDoc" onclick="saveReport()" title="Save (Ctrl+S)">${icon("Save", 17, "#4f327c")}</button>
+ ${wordAction("undo", "Undo2", "Undo")}${wordAction("redo", "Redo2", "Redo")}
+ <button id="wordTitle" onclick="wordBack('Info')"><span></span>${icon("ChevronDown", 13)}</button>
+ <div class="space"></div><button class="wordSearch" onclick="wordSearch()">${icon("Search", 16)} Search</button><div class="space"></div><div class="wordAvatar">Y7</div>${pcControls("office")}</div>
+ <div class="wordTabs">${wordTabs.map((t, i) => `<button ${i ? "" : 'id="wordFile"'} onclick="wordTab('${t}')">${t}</button>`).join("")}<div class="space"></div><button class="wordEdit" onclick="wordRead()">${icon("PenLine", 15)} Editing ${icon("ChevronDown", 11)}</button></div>
+ <div class="wordRibbon"></div>
+ <div class="wordWork"><div class="wordRule">${Array.from({ length: 15 }, (_, i) => "<span>" + (i + 1) + "</span>").join("")}</div>
+ <div class="wordPaper">${sheet}<div role="textbox" aria-label="${d.worksheet ? "Observation" : "Document text"}" aria-multiline="true" spellcheck="true" id="observation" contenteditable="${editable}" data-placeholder="${editable ? "Click or tap here to enter text." : "Save a copy to start writing."}">${d.rich}</div></div></div>
+ <div class="docFoot"><span>Page 1 of 1</span><span id="wordCount"></span><span class="wordLanguage">English (United Kingdom)</span><span class="space"></span><span id="wordState"></span><button title="Read mode" onclick="wordRead()">${icon("BookOpen", 14)}</button><button title="Zoom out" onclick="wordZoom(-10)">${icon("Minus", 14)}</button><input type="range" min="60" max="180" step="10" value="100" aria-label="Zoom" oninput="wordZoom(0,+this.value)"><button title="Zoom in" onclick="wordZoom(10)">${icon("Plus", 14)}</button><span id="wordPercent"></span></div></div>`;
+  bindWindow(w, $(".wordTop"));
+  wordTab(d.tab);
+  const ed = $("#observation");
+  if (!editable) ed.onclick = () => saveReport();
+  ed.oninput = wordChanged;
+  ed.onpaste = (e) => {
+    e.preventDefault();
+    document.execCommand(
+      "insertText",
+      false,
+      e.clipboardData.getData("text/plain").slice(0, 6000),
+    );
+  };
+  ed.ondrop = (e) => e.preventDefault();
+  ed.onbeforeinput = (e) => {
+    if (ed.innerText.length >= 6000 && e.inputType.startsWith("insert"))
+      e.preventDefault();
+  };
+  ed.onkeyup = ed.onmouseup = wordStatus;
+  $(".wordRibbon").onmousedown = (e) => {
+    if (e.target.closest("button")) e.preventDefault();
+  };
+  wordStatus();
+}
+function wordStatus() {
+  const d = pc.word;
+  if (!d || !$("#wordBody")) return;
+  const f = file(d.id),
+    fmt = d.format,
+    ed = $("#observation");
+  $("#wordTitle span").textContent =
+    (f?.name || "Document1") + (d.id === 90 && !lab ? " · Read-Only" : "");
+  $("#wordState").textContent = d.dirty
+    ? "Unsaved changes"
+    : name(f?.p) + (d.id === 91 ? " · Saved" : "");
+  $("#wordCount").textContent =
+    $("#office .wordPaper").innerText.trim().split(/\s+/).filter(Boolean)
+      .length + " words";
+  $("#wordPercent").textContent = d.zoom + "%";
+  $("#office input[type=range]").value = d.zoom;
+  $("#office .wordPaper").style.zoom = d.zoom + "%";
+  $("#office .wordPaper").style.paddingInline = Number(fmt.margin) + "%";
+  $("#office .wordPaper").style.setProperty(
+    "--docBlue",
+    /^#[0-9a-f]{6}$/i.test(fmt.colour) ? fmt.colour : "#164c93",
+  );
+  $(".wordRule").hidden = !d.ruler;
+  ed.style.fontFamily =
+    '"' + (wordFonts[fmt.font] || "Calibri") + '",Calibri,Arial,sans-serif';
+  ed.style.fontSize = Number(fmt.size) + "pt";
+  ed.style.textAlign = fmt.align;
+  ed.style.lineHeight = Number(fmt.spacing);
+  $("#autoSave span").textContent = d.auto ? "On" : "Off";
+  $("#autoSave").setAttribute("aria-pressed", !!d.auto);
+  $(".wordEdit").innerHTML =
+    icon(d.read ? "BookOpen" : "PenLine", 15) +
+    (d.read ? " Viewing" : " Editing") +
+    icon("ChevronDown", 11);
+  for (const b of document.querySelectorAll("[data-command]")) {
+    const cmd = b.dataset.command;
+    if (
+      [
+        "bold",
+        "underline",
+        "italic",
+        "strikeThrough",
+        "insertUnorderedList",
+        "insertOrderedList",
+        "subscript",
+        "superscript",
+      ].includes(cmd)
+    )
+      b.setAttribute("aria-pressed", document.queryCommandState(cmd));
+    if (cmd.startsWith("align"))
+      b.setAttribute("aria-pressed", cmd.slice(5) === fmt.align);
+  }
+}
+function wordChanged() {
+  const d = pc.word,
+    ed = $("#observation");
+  d.text = ed.innerText;
+  d.rich = safeDocument({ rich: ed.innerHTML });
+  d.dirty = true;
+  if (d.id === 91 && phase() === 3) {
+    r.draft = d.text;
+    save();
+  }
+  wordStatus();
+  if (
+    d.auto &&
+    (lab || (phase() === 3 && d.text.trim().toLowerCase() === "coral"))
+  )
+    saveReport();
+}
+function wordRead() {
+  const d = pc.word;
+  if (d.id === 90 && !lab) return hint();
+  d.read = !d.read;
+  $("#observation").contentEditable = String(!d.read);
+  wordStatus();
+}
+function wordZoom(delta, value) {
+  pc.word.zoom = Math.min(180, Math.max(60, value || pc.word.zoom + delta));
+  wordStatus();
+}
+function toggleWordAuto() {
+  const d = pc.word;
+  if (d.place !== "cloud") return wordBack("Save As");
+  d.auto = !d.auto;
+  wordStatus();
+  if (d.auto && d.dirty) saveReport();
+}
+function wordAction(cmd, ic, label, large = false) {
+  return `<button class="${large ? "rLarge" : ""}" title="${label}" aria-label="${label}" data-command="${cmd}" onclick="wordCommand('${cmd}')">${icon(ic, large ? 24 : 16)}${large ? label : ""}</button>`;
+}
+function wordTab(tab) {
+  if (tab === "File") return wordBack("Home");
+  const d = pc.word;
+  d.tab = tab;
+  document
+    .querySelectorAll(".wordTabs button:not(.wordEdit)")
+    .forEach((b) => b.setAttribute("aria-selected", b.textContent === tab));
+  const group = (label, html, cls = "") =>
+    `<div class="rGroup ${cls}"><div>${html}</div><small>${label}</small></div>`;
+  const a = wordAction,
+    large = (...args) => a(...args, true);
+  const pick = (key, arr) =>
+    `<select aria-label="${key === "font" ? "Font" : "Font size"}" onchange="wordFormat('${key}',+this.value)">${arr
+      .map((v, i) => {
+        const n = key === "font" ? i : v;
+        return `<option value="${n}" ${d.format[key] === n ? "selected" : ""}>${v}</option>`;
+      })
+      .join("")}</select>`;
+  const font = `<div class="rRow">${pick("font", wordFonts)}${pick("size", wordScale)}${a("grow", "ZoomIn", "Increase font size")}${a("shrink", "ZoomOut", "Decrease font size")}</div><div class="rRow">${a("bold", "Bold", "Bold")}${a("italic", "Italic", "Italic")}${a("underline", "Underline", "Underline")}${a("strikeThrough", "Strikethrough", "Strikethrough")}${a("subscript", "Subscript", "Subscript")}${a("superscript", "Superscript", "Superscript")}${a("foreColor", "Type", "Font colour")}${a("removeFormat", "Eraser", "Clear formatting")}</div>`;
+  const para = `<div class="rRow">${a("insertUnorderedList", "List", "Bullets")}${a("insertOrderedList", "ListOrdered", "Numbering")}${a("outdent", "IndentDecrease", "Decrease indent")}${a("indent", "IndentIncrease", "Increase indent")}${a("spacing", "ListCollapse", "Line spacing")}</div><div class="rRow">${["Left", "Center", "Right", "Justify"].map((v) => a("align" + v.toLowerCase(), "Align" + v, "Align " + v)).join("")}</div>`;
+  const style = `<div class="rStyles">${["Normal", "No Spacing", "Heading 1"].map((v, i) => `<button onclick="wordCommand('style${i}')">${v}</button>`).join("")}</div>`;
+  const clip = `<div class="rRow">${large("paste", "Clipboard", "Paste")}<div class="rStack">${a("cut", "Scissors", "Cut")}${a("copy", "Copy", "Copy")}</div></div>`;
+  const home =
+    group("Clipboard", clip) +
+    group("Font", font) +
+    group("Paragraph", para) +
+    group("Styles", style) +
+    group(
+      "Editing",
+      large("find", "Search", "Find") +
+        large("selectAll", "MousePointer2", "Select"),
+    );
+  const groups = {
+    Home: home,
+    Insert: group(
+      "Text",
+      large("date", "CalendarDays", "Date and time") +
+        large("symbol", "Sigma", "Symbol") +
+        large("rule", "Minus", "Horizontal line"),
+    ),
+    Draw: group(
+      "Pens",
+      large("foreColor", "PenLine", "Red pen") +
+        large("removeFormat", "Eraser", "Eraser"),
+    ),
+    Design: group(
+      "Document formatting",
+      large("theme", "Palette", "Colours") +
+        large("spacing", "ListCollapse", "Paragraph spacing"),
+    ),
+    Layout:
+      group(
+        "Page setup",
+        large("margin", "PanelLeft", "Margins") +
+          large("spacing", "Rows3", "Line spacing"),
+      ) + group("Paragraph", para),
+    References: group(
+      "References",
+      large("reference", "BookMarked", "Insert citation") +
+        large("footnote", "Type", "Insert footnote"),
+    ),
+    Mailings: group(
+      "Write & insert fields",
+      large("greeting", "Mail", "Greeting Line"),
+    ),
+    Review: group(
+      "Proofing",
+      large("count", "ListChecks", "Word Count") +
+        large("find", "Search", "Find"),
+    ),
+    View:
+      group(
+        "Views",
+        large("read", "BookOpen", "Read Mode") +
+          large("ruler", "PanelTop", "Ruler"),
+      ) +
+      group(
+        "Zoom",
+        large("zoomIn", "ZoomIn", "Zoom in") +
+          large("reset", "FileText", "100%") +
+          large("zoomOut", "ZoomOut", "Zoom out"),
+      ),
+    Help: group(
+      "Help",
+      large("guide", "CircleHelp", "Help") +
+        large("keys", "Keyboard", "Shortcuts"),
+    ),
+  };
+  $(".wordRibbon").innerHTML = groups[tab];
+  wordStatus();
+}
+function wordFormat(key, val) {
+  const d = pc.word;
+  if (d.read || !$("#observation").isContentEditable) return hint();
+  d.format[key] = val;
+  wordChanged();
+  wordTab(d.tab);
+}
+function wordCommand(cmd) {
+  const d = pc.word,
+    ed = $("#observation"),
+    f = d.format;
+  const view = {
+    guide: help,
+    keys: shortcuts,
+    find: wordSearch,
+    count: () =>
+      pcPrompt(
+        "Word Count",
+        esc($("#wordCount").textContent) +
+          "<br>" +
+          d.text.length +
+          " characters in the editable text.",
+        [["OK"]],
+        0,
+        img("winWord"),
+      ),
+    read: wordRead,
+    ruler: () => {
+      d.ruler = !d.ruler;
+      wordStatus();
+    },
+    zoomIn: () => wordZoom(10),
+    zoomOut: () => wordZoom(-10),
+    reset: () => wordZoom(0, 100),
+  };
+  if (Object.hasOwn(view, cmd)) return view[cmd]();
+  if (d.read || !ed.isContentEditable) return hint();
+  if (cmd.startsWith("align")) return wordFormat("align", cmd.slice(5));
+  if (cmd === "spacing")
+    return wordFormat(
+      "spacing",
+      f.spacing === 1.45 ? 2 : f.spacing === 2 ? 1 : 1.45,
+    );
+  if (cmd === "margin") return wordFormat("margin", f.margin === 9 ? 4 : 9);
+  if (cmd === "theme")
+    return wordFormat("colour", f.colour === "#164c93" ? "#256752" : "#164c93");
+  if (cmd === "grow" || cmd === "shrink")
+    return wordFormat(
+      "size",
+      wordScale[
+        Math.max(
+          0,
+          Math.min(
+            wordScale.length - 1,
+            wordScale.indexOf(f.size) + (cmd === "grow" ? 1 : -1),
+          ),
+        )
+      ],
+    );
+  if (cmd.startsWith("style")) {
+    f.spacing = cmd === "style1" ? 1 : 1.45;
+    return wordFormat("size", cmd === "style2" ? 20 : 11);
+  }
+  ed.focus();
+  const insert = {
+    symbol: "°",
+    date: new Date().toLocaleDateString("en-GB"),
+    rule: "──────────",
+    reference: "(Author, Year)",
+    footnote: "¹",
+    greeting: "Dear class,",
+  };
+  if (cmd === "copy" || cmd === "cut") {
+    pc.text = window.getSelection().toString();
+    if (cmd === "cut") document.execCommand("delete");
+    return;
+  }
+  if (cmd === "paste" && !pc.text)
+    return pcPrompt(
+      "Paste",
+      "Copy text in the practice document first, or press Ctrl + V inside the page.",
+      [["OK"]],
+      0,
+      img("winWord"),
+    );
+  if (cmd === "paste" || Object.hasOwn(insert, cmd))
+    document.execCommand(
+      "insertText",
+      false,
+      cmd === "paste" ? pc.text : insert[cmd],
+    );
+  else document.execCommand(cmd, false, cmd === "foreColor" ? "#b82a22" : null);
+  wordStatus();
+}
+function wordSearch() {
+  const ed = $("#observation");
+  systemDialog(
+    "Find",
+    '<div class="sysMessage"><label>Find in document <input id="wordFind" type="search"></label><p id="findStatus"></p></div><div class="sysFoot"><button class="sysPrimary">Find</button><button onclick="dismissPC()">Cancel</button></div>',
+    { kind: "sysPrompt", focus: "#wordFind", art: img("winWord") },
+  );
+  const find = () => {
+    const q = $("#wordFind").value.toLowerCase();
+    const it = document.createTreeWalker(
+      $("#office .wordPaper"),
+      NodeFilter.SHOW_TEXT,
+    );
+    for (let n = it.nextNode(); n; n = it.nextNode()) {
+      const idx = n.data.toLowerCase().indexOf(q);
+      if (q && idx >= 0) {
+        dismissPC(false);
+        const range = new Range();
+        range.setStart(n, idx);
+        range.setEnd(n, idx + q.length);
+        const s = getSelection();
+        s.removeAllRanges();
+        s.addRange(range);
+        n.parentElement.scrollIntoView({ block: "nearest" });
+        return;
+      }
+    }
+    $("#findStatus").textContent = "No matches";
+  };
+  $(".sysPrimary").onclick = find;
+  $("#wordFind").onkeydown = (e) => {
+    if (e.key === "Enter") find();
+  };
+}
+function wordBack(tab) {
+  const w = $("#office"),
+    d = pc.word;
+  $(".backstage")?.remove();
+  if ($("#wordBody")) $("#wordBody").hidden = true;
+  const actions = [
+    ["Home", "House"],
+    ["New", "FilePlus2"],
+    ["Open", "FolderOpen"],
+    ...(d
+      ? [
+          ["Info", "Info"],
+          ["Save", "Save", "fileSave"],
+          ["Save As", "SaveAll", "saveAs"],
+          ["Print", "Printer"],
+          ["Export", "FileOutput", "exportPDF"],
+          ["Close", "X"],
+        ]
+      : []),
+  ];
+  const items = actions
+    .map(
+      ([label, ic, id]) =>
+        `<button ${id ? 'id="' + id + '"' : ""} aria-pressed="${label === tab}" onclick="wordBack('${label}')">${icon(ic, 18)}${label}</button>`,
+    )
+    .join("");
+  const recent = r.files
+    .filter((f) => extension(f.name) === "docx" && !paths(f.id).includes("bin"))
+    .sort((a, b) => (b.modified || 0) - (a.modified || 0))
+    .map(
+      (f) =>
+        `<button class="recentDoc" id="recent${f.id}" onclick="preview(${f.id})">${img("winWord")}<span>${esc(f.name)}<small>${esc(pcPath(f.p))}</small></span></button>`,
+    )
+    .join("");
+  const browse = `<button id="browseSave" onclick="${tab === "Open" ? "filePicker('open','down')" : "saveDialog()"}">${icon("FolderOpen", 21)} Browse</button>`;
+  let content = "";
+  switch (tab) {
+    case "Save":
+      wordReturn();
+      return saveReport();
+    case "Close":
+      wordReturn();
+      return closeApp("office");
+    case "New":
+      if (lab) return openWord(null);
+      content =
+        "<p>Use the supplied worksheet for this mission. Try a blank document in Open lab.</p>";
+      break;
+    case "Info":
+      content = `<h3>${esc(name(d.id) || "Document1")}</h3><p>${esc(pcPath(d.place))}</p>${d.id != null ? '<button onclick="properties(pc.word.id)">Properties</button>' : ""}`;
+      break;
+    case "Save As":
+      content = `<div class="savePlaces"><div><button onclick="saveDialog('cloud')">${img("onedrive")} OneDrive – School</button><button onclick="saveDialog('docs')">${img("thispc")} This PC</button>${browse}</div><div><h3>Recent folders</h3>${["down", "docs", "desktop"].map((k) => `<button onclick="saveDialog('${k}')">${glyph(k)}${name(k)}</button>`).join("")}</div></div>`;
+      break;
+    case "Export":
+      content = `<div class="savePlaces"><div><button id="createPDF" onclick="exportReport()">${icon("FileOutput", 24)} Create PDF/XPS</button><button onclick="saveDialog()">Change File Type</button></div><div><h3>Create PDF/XPS Document</h3><p>Keep your layout and formatting when you share a copy. You can still edit your Word document.</p></div></div>`;
+      break;
+    case "Print":
+      content = `<h3>Print preview</h3><p>Practice printer · No paper will be printed</p><button onclick="pcPrompt('Print','Sent one page to the practice printer.',[['OK']],0,icon('Printer'))">${icon("Printer")} Print</button><div class="printPreview">${$("#office .wordPaper").innerHTML.replace('id="observation"', "").replace('contenteditable="true"', 'contenteditable="false"')}</div>`;
+      break;
+    default:
+      content =
+        (tab === "Open"
+          ? browse
+          : lab
+            ? "<button onclick=\"wordBack('New')\">Blank document</button>"
+            : "") +
+        "<h3>Recent</h3>" +
+        (recent || "No recent documents.");
+  }
+  w.insertAdjacentHTML(
+    "beforeend",
+    `<div class="backstage"><div class="sysTop">${img("winWord")} Microsoft Word <span class="space"></span>${pcControls("office")}</div><div class="backNav"><button title="Back to document" onclick="wordReturn()">${icon("ArrowLeft", 23)}</button>${items}</div><div class="backBody"><h2>${tab}</h2>${content}</div></div>`,
+  );
+  bindWindow(w, $(".backstage .sysTop"));
+  if (!demo) $(".backNav button").focus({ preventScroll: true });
+}
+function saveReport(after) {
+  const d = pc.word;
+  if (!d) return;
+  if (d.id == null) return saveDialog("docs", after);
+  if (!lab && d.id === 90) {
+    if (phase() === 2 && after) return saveDialog("down", after);
+    return phase() === 2
+      ? correction(
+          "Protect the original",
+          "Choose File → Save As → Browse and save your copy in OneDrive.",
+        )
+      : correction(
+          "Open your working copy",
+          "Choose File, then open Reef Report.docx in Recent.",
+        );
+  }
+  const f = file(d.id);
+  if (!f || f.p === "bin") return saveDialog("docs", after);
+  if (!lab && d.id === 91 && d.text.trim().toLowerCase() !== "coral")
+    return correction(
+      "Check your observation",
+      "Type Coral in the observation box, then choose Save.",
+    );
+  record();
+  Object.assign(f, wordData(), { modified: Date.now() });
+  d.dirty = false;
+  wordStatus();
+  render();
+  if (!lab && d.id === 91 && phase() === 3) {
+    r.draft = d.text;
+    progressAssignment();
+  } else success("Saved · " + f.name);
+  if (typeof after === "function") after();
+}
+function wordKeys(e) {
+  const k = e.key.toLowerCase(),
+    ctrl = e.ctrlKey || e.metaKey;
+  if (k === "escape" && $(".backstage")) {
+    e.preventDefault();
+    wordReturn();
+    return;
+  }
+  if (e.altKey && k === "f") {
+    e.preventDefault();
+    wordBack("Home");
+    return;
+  }
+  if (!pc.word) return;
+  if (k === "f12" || (ctrl && ["s", "p", "o", "f"].includes(k))) {
+    e.preventDefault();
+    if (k === "f12" || (k === "s" && e.shiftKey)) return saveDialog();
+    if (k === "s") {
+      wordReturn();
+      return saveReport();
+    }
+    if (k === "f") {
+      wordReturn();
+      return wordSearch();
+    }
+    wordBack(k === "o" ? "Open" : "Print");
   }
 }
 </script>
@@ -5903,11 +8647,12 @@ const download = {
   title: "Download a worksheet",
   body: "Open <b>Microsoft Edge</b> on the taskbar. Download <b>Cells.pdf</b> from the school portal and find it in Downloads.",
   method: "School portal",
-  tip: "Click the blue and green swirl at the bottom. Choose Cells.pdf. Check Downloads.",
+  tip: "Click the blue and green swirl. Download Cells.pdf and click Show in folder.",
   where: "down",
   focus: '#tasks [title="Microsoft Edge"]',
   kind: "download",
-  ok: () => moved(9, "down") && r.loc === "down",
+  ok: () =>
+    moved(9, "down") && r.loc === "down" && pc.active === "win" && !win.hidden,
 };
 const groups = [
   [0, 3, 6, 9],
@@ -6165,6 +8910,7 @@ function start(m, reset = false, free = false) {
   $("main").hidden = false;
   closePanels();
   win.hidden = current()?.kind === "boot" && current().index !== 1;
+  resetPC();
   resetWindows();
   $("aside").scrollTop = 0;
   chime("open");
@@ -6331,28 +9077,19 @@ function point(s) {
     $(s.focus)?.classList.add("glow");
     return;
   }
-  if (s?.kind === "assignment") {
-    if ($("#office").hidden && phase() > 1) {
-      $(
-        phase() < 5
-          ? "#tasks [title='Word documents']"
-          : "#tasks [title='Microsoft Edge']",
-      ).classList.add("glow");
-      return;
+  if (s?.kind === "assignment" || s?.kind === "download") {
+    const el = $(pcTarget(s));
+    if (el) {
+      el.scrollIntoView({ block: "nearest", inline: "nearest" });
+      el.classList.add("glow");
     }
-    const focus = $("#savePrompt")
-      ? "#saveName"
-      : $("#office .picker")
-        ? "#pick-cloud"
-        : phase() === 5 && r.portalOpen
-          ? "#attach"
-          : phase() === 1 && r.loc !== "down"
-            ? side("down")
-            : s.focus;
-    $(focus)?.classList.add("glow");
     return;
   }
   if (!s) return;
+  if (pc.active !== "win") {
+    $("#tasks [title='File Explorer']").classList.add("glow");
+    return;
+  }
   const to = destination(s);
   const where = to ?? resolve(s.where);
   const route = paths(where);
@@ -6646,10 +9383,10 @@ function help() {
 // Clicking a keycap calls the simulator action only, never a native key event.
 function virtualShortcut() {
   if ($("main").hidden || demo) return null;
-  if ((lab || current()?.kind === "new") && !win.hidden)
+  if ((lab || current()?.kind === "new") && !win.hidden && pc.active === "win")
     return ["New folder", ["Ctrl", "Shift", "N"], createFolder];
-  if ($("#office").hidden) return null;
-  if (phase() === 2 && !$("#savePrompt"))
+  if (pc.active !== "office" || !pc.word) return null;
+  if ((phase() === 2 || lab) && !$("#savePrompt"))
     return ["Save As", ["Ctrl", "Shift", "S"], saveDialog];
   if (phase() === 3) return ["Save", ["Ctrl", "S"], saveReport];
   return null;
@@ -6755,27 +9492,12 @@ function go(id, history = true) {
   win.hidden = false;
   menu.hidden = true;
   closePanels();
-  if (!$("#office").hidden) hideOffice();
+  raiseApp("win");
   if (current()?.kind === "boot") return hint();
-  if (id === 91 && [2, 3, 4].includes(phase())) return drawAssignment();
-  if (id === 92 && phase() === 5) return properties(id);
-  if (id === 90 && phase() >= 2 && phase() <= 4) return drawAssignment();
-  if (id === 90 && phase() === 1) return openTemplate();
-  if (typeof id === "number" && !file(id)?.dir && current()) {
-    const s = current();
-    return correction(
-      "That opens a file",
-      s.kind === "rename" ? "Right-click the file and choose Rename." : s.tip,
-    );
+  if (typeof id === "number" && file(id)) {
+    if (r.loc === "bin" && parent(id) === "bin") return properties(id);
+    if (!file(id).dir) return preview(id);
   }
-  if (lab && file(id) && !file(id).dir) return preview(id);
-  if (typeof id === "number" && !file(id)?.dir)
-    return modal(
-      name(id),
-      "<p>School resource • " +
-        type(file(id))[0] +
-        "</p><br><p>This is a practice file. Close this preview to organise it in File Explorer.</p>",
-    );
   if (
     current()?.kind === "visit" &&
     !["home", "pc"].includes(id) &&
@@ -6829,7 +9551,9 @@ function travel(a, b) {
 function type(f) {
   return f.dir
     ? ["File folder", "folder"]
-    : types[f.name.split(".").pop()] || ["File", "FileText", "#777"];
+    : Object.hasOwn(types, extension(f.name))
+      ? types[extension(f.name)]
+      : ["File", "FileText", "#777"];
 }
 function glyph(id) {
   const art = {
@@ -6855,7 +9579,7 @@ function render() {
   const loc = r.loc,
     l = esc(name(loc));
   const tool = (fn, i, t, d = false, c) => button(fn, icon(i, 17, c), t, d);
-  win.innerHTML = `<div class="caption">${tabStrip()}${tool("switchTab(tabs.length)", "Plus", "New tab")}<div class="space"></div>${["Minus", "Square", "X"].map((i, j) => button(j === 1 ? "maximize()" : j === 2 ? "closeExplorer()" : "toggleWin()", icon(i, 14), ["Minimise", "Maximise", "Close"][j], false, "control " + (j === 2 ? "exit" : ""))).join("")}</div>
+  win.innerHTML = `<div class="caption">${tabStrip()}${tool("switchTab(tabs.length)", "Plus", "New tab")}<div class="space"></div>${["Minus", "Square", "X"].map((i, j) => button(j === 1 ? "maximize()" : j === 2 ? "closeExplorer()" : "toggleWin()", icon(i, 14), ["Minimise", win.classList.contains("max") ? "Restore down" : "Maximise", "Close"][j], false, "control " + (j === 2 ? "exit" : ""))).join("")}</div>
  <div class="address">${tool("travel(back,forward)", "ArrowLeft", "Back", !back.length)}${tool("travel(forward,back)", "ArrowRight", "Forward", !forward.length)}${tool("go(" + JSON.stringify(parent(loc)).replaceAll('"', "'") + ")", "ArrowUp", "Up", loc === "pc")}${tool("render()", "RotateCw", "Refresh")}
  <div class="crumb" title="Edit folder path" onclick="if(!event.target.closest('button,input'))editPath()">${icon("Laptop", 18)}${paths(
    loc,
@@ -6875,6 +9599,28 @@ function render() {
  <div class="body"><nav>${Object.keys(places)
    .map((id) => (["desktop", "pc"].includes(id) ? "<hr>" : "") + treeItem(id))
    .join("")}</nav><div class="files"></div></div><div class="status"></div>`;
+  if (r.loc === "bin") {
+    $(".toolbar").innerHTML =
+      button(
+        "restore()",
+        icon("Undo2", 16) + " Restore selected items",
+        "Restore",
+        !sel.length,
+      ) +
+      button(
+        "removeFiles()",
+        icon("Trash2", 16) + " Delete",
+        "Delete",
+        !sel.length,
+      ) +
+      button(
+        "emptyBin()",
+        icon("Trash2", 16) + " Empty Recycle Bin",
+        "Empty Recycle Bin",
+        !visible().length,
+      ) +
+      button("more(this)", icon("Ellipsis"), "More");
+  }
   rows();
   bindWindow(win, $(".caption"));
   if (!demo && cursor !== null && !$(at(cursor))) cursor = null;
@@ -6886,25 +9632,58 @@ function info(f) {
   if (places[f.id]) return [name(f.id), "", "System folder", ""];
   return [
     f.name,
-    new Date(2026, 2, 18 - (f.id % 14)).toLocaleDateString("en-GB") + "  09:15",
+    f.modified
+      ? displayDate(f.modified)
+      : new Date(2026, 2, 18 - (f.id % 14)).toLocaleDateString("en-GB") +
+        "  09:15",
     type(f)[0],
     f.dir ? "" : 34 + f.id * 53 + " KB",
   ];
+}
+function displayDate(value) {
+  const d = new Date(Number(value));
+  return (
+    d.toLocaleDateString("en-GB") +
+    "  " +
+    d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+  );
+}
+function columns() {
+  return r.loc === "bin"
+    ? ["Name", "Original location", "Date deleted", "Size"]
+    : ["Name", "Date modified", "Type", "Size"];
+}
+function rowInfo(f) {
+  const details = info(f);
+  if (r.hideExtensions && !f.dir && extension(f.name))
+    details[0] = f.name.slice(0, f.name.lastIndexOf("."));
+  if (r.loc === "bin") {
+    details[1] = pcPath(restoreLocation(f));
+    details[2] = f.deleted ? displayDate(f.deleted) : "—";
+  }
+  return details;
 }
 function visible() {
   let items = ["home", "pc"].includes(r.loc)
     ? roots.map((id) => ({ id, name: name(id), dir: true }))
     : r.files.filter((f) => f.p === r.loc);
-  items = items.filter((f) =>
-    f.name.toLowerCase().includes(query.toLowerCase()),
+  items = items.filter(
+    (f) =>
+      (!f.hidden || r.showHidden || r.loc === "bin") &&
+      f.name.toLowerCase().includes(query.toLowerCase()),
   );
   if (sort >= 0)
     items.sort(
       (a, b) =>
         (reverse ? -1 : 1) *
-        info(a)[sort].localeCompare(info(b)[sort], undefined, {
-          numeric: true,
-        }),
+        (r.loc === "bin" && sort === 2
+          ? (a.deleted || 0) - (b.deleted || 0)
+          : r.loc !== "bin" && sort === 1
+            ? (a.modified || Date.UTC(2026, 2, 18 - (a.id % 14))) -
+              (b.modified || Date.UTC(2026, 2, 18 - (b.id % 14)))
+            : rowInfo(a)[sort].localeCompare(rowInfo(b)[sort], undefined, {
+                numeric: true,
+              })),
     );
   return items.sort((a, b) => Number(!!b.dir) - Number(!!a.dir));
 }
@@ -6919,7 +9698,7 @@ function rows() {
   box.classList.toggle("grid", grid);
   box.innerHTML =
     '<div class="line head">' +
-    ["Name", "Date modified", "Type", "Size"]
+    columns()
       .map(
         (n, i) =>
           '<div onclick="order(' +
@@ -6933,8 +9712,8 @@ function rows() {
     "</div>" +
     list
       .map((f) => {
-        const [n, ...details] = info(f);
-        return `<div class="line ${sel.includes(f.id) ? "sel" : ""} ${clip?.cut && clip.ids.includes(f.id) ? "cut" : ""}" data-id="${f.id}" draggable="${!!file(f.id)}"><div>${glyph(f.id)}<span title="${esc(n)}">${esc(n)}</span></div>${details.map((a) => "<div>" + a + "</div>").join("")}</div>`;
+        const [n, ...details] = rowInfo(f);
+        return `<div class="line ${sel.includes(f.id) ? "sel" : ""} ${clip?.cut && clip.ids.includes(f.id) ? "cut" : ""}" data-id="${f.id}" draggable="${!!file(f.id)}"><div>${glyph(f.id)}<span title="${esc(n)}">${esc(n)}</span></div>${details.map((a) => "<div>" + esc(a) + "</div>").join("")}</div>`;
       })
       .join("") +
     (list.length
@@ -6955,20 +9734,13 @@ function maximize() {
 }
 function toggleWin() {
   closePanels();
-  if (!$("#office").hidden) {
-    hideOffice();
-    win.hidden = false;
-  } else {
-    if (!win.hidden) windowMotion(win, true);
-    win.hidden = !win.hidden;
-    if (!win.hidden) {
-      fitWindows();
-      windowMotion(win);
-    }
-  }
+  if (pc.active !== "win" || win.hidden) {
+    showApp("win");
+  } else minimiseApp("win");
   menu.hidden = true;
   syncDesktop();
   const s = current();
+  if (s?.kind === "download" && s.ok()) return report();
   if (s?.kind === "boot" && win.hidden === (s.index === 1)) {
     r.boot = s.index + 1;
     if (!demo) advance();
@@ -7005,7 +9777,7 @@ function choose(id, e) {
 }
 function syncToolbar() {
   document.querySelectorAll(".toolbar button").forEach((b) => {
-    if (["Cut", "Copy", "Delete", "Rename"].includes(b.title))
+    if (["Cut", "Copy", "Delete", "Rename", "Restore"].includes(b.title))
       b.disabled = b.title === "Rename" ? sel.length !== 1 : !sel.length;
   });
 }
@@ -7083,16 +9855,24 @@ function viewMenu(el) {
   anchor(el, [
     ["grid=true;rows()", "LayoutGrid", "Large icons", grid ? "✓" : ""],
     ["grid=false;rows()", "List", "Details", !grid ? "✓" : ""],
+    [
+      "r.hideExtensions=!r.hideExtensions;render()",
+      "FileText",
+      "File name extensions",
+      !r.hideExtensions ? "✓" : "",
+    ],
+    [
+      "r.showHidden=!r.showHidden;render()",
+      "Eye",
+      "Hidden items",
+      r.showHidden ? "✓" : "",
+    ],
   ]);
 }
 function sortMenu(el) {
   anchor(
     el,
-    ["Name", "Date modified", "Type", "Size"].map((n, i) => [
-      "order(" + i + ")",
-      "ArrowDownWideNarrow",
-      n,
-    ]),
+    columns().map((n, i) => ["order(" + i + ")", "ArrowDownWideNarrow", n]),
   );
 }
 document.addEventListener("pointerdown", (e) => {
@@ -7113,8 +9893,20 @@ win.oncontextmenu = (e) => {
     ]);
   if (el && file(idOf(el))) {
     if (!sel.includes(idOf(el))) choose(idOf(el), {});
+    if (r.loc === "bin")
+      return popup(e.clientX, e.clientY, [
+        ["restore()", "Undo2", "Restore"],
+        ["removeFiles()", "Trash2", "Delete", "Del"],
+        [
+          "properties(sel[0])",
+          "Info",
+          "Properties",
+          "Alt+Enter",
+          sel.length !== 1,
+        ],
+      ]);
     popup(e.clientX, e.clientY, [
-      ["go(sel[0])", "FolderPlus", "Open", "Enter"],
+      ["go(sel[0])", "FolderOpen", "Open", "Enter"],
       ...(file(idOf(el)).dir
         ? [
             ["pasteInto(" + dest + ")", "ClipboardPaste", "Paste", "", !clip],
@@ -7126,9 +9918,13 @@ win.oncontextmenu = (e) => {
       ["rename()", "TextCursorInput", "Rename", "F2", sel.length !== 1],
       ["removeFiles()", "Trash2", "Delete", "Del"],
       ["properties(sel[0])", "Info", "Properties", "Alt+Enter"],
-      ...(r.loc === "bin" ? [["restore()", "Undo2", "Restore"]] : []),
     ]);
-  } else
+  } else if (r.loc === "bin")
+    popup(e.clientX, e.clientY, [
+      ["emptyBin()", "Trash2", "Empty Recycle Bin", "", !visible().length],
+      ["render()", "RefreshCw", "Refresh"],
+    ]);
+  else
     popup(e.clientX, e.clientY, [
       [newItem[0], newItem[1], "New folder"],
       ["paste()", "ClipboardPaste", "Paste", "Ctrl+V", !clip],
@@ -7187,13 +9983,14 @@ function createFolder() {
   rename(true);
 }
 function rename(fresh = false) {
+  if (r.loc === "bin") return warn("Restore an item before you rename it.");
   if (sel.length !== 1) return warn("Select one file to rename first.");
   const f = file(sel[0]),
     span = $('.files [data-id="' + f.id + '"] span');
   if (!span) return;
   const input = document.createElement("input");
   span.replaceWith(input);
-  input.value = f.name;
+  input.value = rowInfo(f)[0];
   input.focus();
   input.setSelectionRange(
     0,
@@ -7204,10 +10001,16 @@ function rename(fresh = false) {
     if (done) return;
     done = true;
     let n = input.value.trim();
+    if (
+      !f.dir &&
+      n &&
+      extension(f.name) &&
+      (r.hideExtensions || !n.includes("."))
+    )
+      n += f.name.slice(f.name.lastIndexOf("."));
     if (fresh) r.files = r.files.filter((a) => a.id !== f.id);
     if (!cancel) {
-      if (!n || /[\\/:*?"<>|]/.test(n) || n.endsWith("."))
-        warn("Choose a valid Windows filename.");
+      if (!validName(n)) warn("Choose a valid Windows filename.");
       else if (
         r.files.some(
           (a) =>
@@ -7218,14 +10021,34 @@ function rename(fresh = false) {
       )
         warn("That name is already taken in this folder.");
       else {
-        if (!f.dir && !n.includes(".") && f.name.includes("."))
-          n += f.name.slice(f.name.lastIndexOf("."));
-        if (allowName(fresh, n, f.id)) {
-          record();
-          if (fresh) r.files.unshift(f);
-          f.name = n;
-          report();
-        }
+        const apply = () => {
+          if (allowName(fresh, n, f.id)) {
+            record();
+            if (fresh) r.files.unshift(f);
+            if (!f.dir && extension(f.name) !== extension(n))
+              f.originalType ??= extension(f.name);
+            f.name = n;
+            if (pc.word?.id === f.id) wordStatus();
+            report();
+          }
+        };
+        if (!f.dir && !fresh && extension(n) !== extension(f.name)) {
+          pcPrompt(
+            "Rename",
+            "If you change a file name extension, the file might become unusable.<br><br>Renaming does not convert the file. Are you sure you want to change it?",
+            [
+              [
+                "Yes",
+                () => {
+                  apply();
+                  render();
+                },
+              ],
+              ["No"],
+            ],
+            1,
+          );
+        } else apply();
       }
     }
     sel = [];
@@ -7242,6 +10065,7 @@ function rename(fresh = false) {
   };
 }
 function copy(cut, key = false) {
+  if (r.loc === "bin") return warn("Restore an item before copying it.");
   if (!sel.length) return warn("Select a file first.");
   clip = null;
   if (!allowed(sel, cut)) {
@@ -7264,13 +10088,59 @@ function paste(key = false) {
   if (!clip) return warn("Select files and cut or copy before pasting.");
   pasteInto(r.loc);
 }
-function transfer(ids, p, cut, key = false) {
+function transfer(ids, p, cut, key = false, choices = {}) {
+  if (!ids.length || ids.some((i) => !file(i)))
+    return warn("Select an existing item first.");
   if (!allowed(ids, cut, p)) return;
   if (!writable(p) && p !== "bin") return warn("Choose a folder first.");
   if (ids.some((i) => paths(p).includes(i)))
     return warn("A folder cannot go inside itself.");
   if (cut && ids.every((i) => parent(i) === p))
     return warn("These items are already here.");
+  if (p === "bin" && !cut)
+    return warn("Drag without Ctrl to move a file to the Recycle Bin.");
+  for (const id of ids) {
+    const source = file(id);
+    if (p === "bin" || source.p === p || choices[id]) continue;
+    const conflict = r.files.find(
+      (f) => f.p === p && f.name.toLowerCase() === source.name.toLowerCase(),
+    );
+    if (!conflict) continue;
+    const decide = (choice) =>
+      transfer(ids, p, cut, key, { ...choices, [id]: choice });
+    const compare = () =>
+      pcPrompt(
+        "Compare file information",
+        `<b>${esc(source.name)}</b><br>From ${esc(name(source.p))} · ${esc(info(source)[1])} · ${esc(info(source)[3])}<br>In ${esc(name(p))} · ${esc(info(conflict)[1])} · ${esc(info(conflict)[3])}`,
+        [["Keep both", () => decide("both")], ["Cancel"]],
+      );
+    const options = [
+      ["Skip this file", () => decide("skip")],
+      ["Compare info", compare],
+      ["Cancel"],
+    ];
+    if (
+      !conflict.dir &&
+      !source.dir &&
+      !pc.notes.has(conflict.id) &&
+      pc.word?.id !== conflict.id
+    )
+      options.unshift([
+        "Replace the file in the destination",
+        () => decide("replace"),
+      ]);
+    pcPrompt(
+      "Replace or Skip Files",
+      `The destination already has an item named <b>${esc(source.name)}</b>.`,
+      options,
+      0,
+      icon("Files", 19, "#1064ad"),
+    );
+    $(".sysDlg").classList.add("conflict");
+    return;
+  }
+  ids = ids.filter((id) => choices[id] !== "skip");
+  if (!ids.length) return;
   const orig = snapshot();
   if (!cut && orig.length > 500)
     return warn("Practice storage full. Restart this level.");
@@ -7284,17 +10154,18 @@ function transfer(ids, p, cut, key = false) {
     let f = file(i),
       n = f.name;
     if (cut && f.p === p) continue;
-    if (p !== "bin")
-      while (
-        r.files.some(
-          (a) => a.p === p && a.name.toLowerCase() === n.toLowerCase(),
-        )
-      )
-        n = "Copy of " + n;
+    if (choices[i] === "replace")
+      r.files = r.files.filter(
+        (a) => a.p !== p || a.name.toLowerCase() !== n.toLowerCase(),
+      );
+    if (p !== "bin") n = uniqueName(n, p);
+    if (p === "bin") f.deleted = Date.now();
+    else if (cut) delete f.deleted;
     if (cut) {
       f.prev = f.p;
       f.p = p;
       f.name = n;
+      if (pc.word?.id === i) pc.word.place = p;
     } else duplicate(f, p, n);
   }
   report();
@@ -7311,12 +10182,63 @@ function transfer(ids, p, cut, key = false) {
   sel = [];
   render();
 }
-function removeFiles() {
+function removeFiles(permanent = false) {
   if (!sel.length) return warn("Select a file to delete first.");
-  if (sel.length && r.loc !== "bin") transfer(sel, "bin", true);
+  if (r.loc === "bin" || permanent === true) return permanentDelete([...sel]);
+  transfer(sel, "bin", true);
+}
+function emptyBin() {
+  permanentDelete(r.files.filter((f) => f.p === "bin").map((f) => f.id));
+}
+function permanentDelete(ids) {
+  if (!lab)
+    return correction(
+      "Keep the practice files",
+      "Choose Restore to recover your file. You can practise permanent deletion in Open lab.",
+    );
+  const blocked = r.files
+    .filter((f) => ids.some((id) => paths(f.id).includes(id)))
+    .map((f) => f.id);
+  if ([pc.word?.id, ...pc.notes.keys()].some((id) => blocked.includes(id)))
+    return warn("Close the open document before deleting it permanently.");
+  pcPrompt(
+    "Delete " + (ids.length === 1 ? "item" : "items"),
+    "Are you sure you want to permanently delete " +
+      (ids.length === 1
+        ? "<b>" + esc(name(ids[0])) + "</b>"
+        : ids.length + " items") +
+      "?",
+    [
+      [
+        "Yes",
+        () => {
+          r.files = r.files.filter((f) => !blocked.includes(f.id));
+          sel = [];
+          clip = null;
+          undo = [];
+          redo = [];
+          cursor = null;
+          render();
+        },
+      ],
+      ["No"],
+    ],
+    1,
+    icon("Trash2", 18),
+  );
+}
+function restoreLocation(f) {
+  const id = f.prev;
+  return (typeof id === "number" &&
+    file(id)?.dir &&
+    !paths(id).includes("bin")) ||
+    (typeof id === "string" && Object.hasOwn(places, id) && writable(id))
+    ? id
+    : "down";
 }
 function restore() {
-  for (let id of [...sel]) transfer([id], file(id).prev || "down", true);
+  for (const id of [...sel])
+    if (file(id)?.p === "bin") transfer([id], restoreLocation(file(id)), true);
 }
 function allFiles() {
   sel = visible()
@@ -7337,6 +10259,10 @@ function target(e) {
 }
 desk.ondragover = (e) => {
   let el = target(e);
+  if (!el && e.target.closest(".files") && writable(r.loc)) {
+    e.preventDefault();
+    return;
+  }
   if (el || e.target === desk || e.target === $("#icons")) {
     e.preventDefault();
     el?.classList.add("over");
@@ -7348,7 +10274,11 @@ desk.ondrop = (e) => {
   let el = target(e);
   el?.classList.remove("over");
   if (sel.length && e.dataTransfer.getData("text/plain") === "virtual") {
+    if (el && idOf(el) === "bin" && sel.every((i) => parent(i) === "bin"))
+      return;
     if (el) transfer(sel, idOf(el), !e.ctrlKey);
+    else if (e.target.closest(".files") && writable(r.loc))
+      transfer(sel, r.loc, !e.ctrlKey);
     else if (e.target === desk || e.target === $("#icons"))
       transfer(sel, "desktop", !e.ctrlKey);
   }
@@ -7404,7 +10334,9 @@ function closeTab(i) {
   render();
 }
 function treeItem(id, depth = 0) {
-  const kids = r.files.filter((f) => f.p === id && f.dir && id !== "bin");
+  const kids = r.files.filter(
+    (f) => f.p === id && f.dir && id !== "bin" && (!f.hidden || r.showHidden),
+  );
   const open = expanded.has(id);
   const label = esc(name(id));
   return (
@@ -7595,7 +10527,7 @@ function keyboardAction(e) {
   )
     return () => typeAhead(e);
   return {
-    delete: removeFiles,
+    delete: () => removeFiles(e.shiftKey),
     f2: () => rename(),
     f3: focusSearch,
     f4: editPath,
@@ -7635,16 +10567,7 @@ document.onkeydown = (e) => {
     ["Enter", " "].includes(e.key)
   )
     return;
-  if (!$("#office").hidden) {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-      e.preventDefault();
-      if ($("#savePrompt")) saveCopy();
-      else if (e.shiftKey && phase() < 5) saveDialog();
-      else if (phase() < 5) saveReport();
-    }
-    if (e.key === "Escape" && $(".picker")) drawAssignment();
-    return;
-  }
+  if (pcKeys(e)) return;
   if (win.hidden) return;
   if (menuKeys(e)) {
     e.preventDefault();
@@ -7677,32 +10600,6 @@ document.onkeydown = (e) => {
     if (!e.repeat || e.key.startsWith("Arrow")) fn();
   }
 };
-function portal() {
-  closePanels();
-  if (phase() >= 0) return assignmentPortal();
-  edgePage(
-    "Science · Lesson resources",
-    '<button class="choice" onclick="downloadFile()">' +
-      icon("Download") +
-      ' Cells.pdf <span class="space"></span>' +
-      (file(9) ? "Show in folder" : "Download") +
-      "</button>",
-  );
-}
-function downloadFile() {
-  if (current() && current().kind !== "download") {
-    dialog.close();
-    return correction("No download needed", current().tip);
-  }
-  if (!file(9)) {
-    record();
-    r.files.unshift({ id: 9, p: "down", name: "Cells.pdf" });
-  }
-  dialog.close();
-  go(parent(9));
-  if (lab) success("Cells.pdf · Downloaded");
-  report();
-}
 $("#icons").innerHTML = [
   ["thispc", "This PC", "go('pc')"],
   ["bin", "Recycle Bin", "go('bin')"],
@@ -7717,8 +10614,10 @@ $("#tasks").innerHTML =
   button("startMenu()", "<i></i>", "Start") +
   button("startMenu()", icon("Search", 24), "Search") +
   button("toggleWin()", img("explorer"), "File Explorer", false, "running") +
-  button("portal()", img("edge"), "Microsoft Edge") +
-  button("wordApp()", img("winWord"), "Word documents");
+  button("taskApp('browser')", img("edge"), "Microsoft Edge") +
+  button("taskApp('office')", img("winWord"), "Word documents") +
+  button("taskApp('notepad')", icon("NotebookPen", 24, "#1669ac"), "Notepad") +
+  button("taskApp('viewer')", icon("Image", 24, "#1269ac"), "Preview");
 function clock() {
   let d = new Date();
   $("#tray").innerHTML =
@@ -7788,10 +10687,28 @@ function practiceCopy() {
     grid,
     hidden: win.hidden,
     closed: win.dataset.closed,
-    officeHidden: $("#office").hidden,
+    pc,
+    cursor,
+    rangeStart,
+    tabs,
+    activeTab,
+    windows: [...appWindows().slice(1), $("#pcLayer")].map((node) => {
+      const original = node.cloneNode(false);
+      original.hidden = true;
+      node.replaceWith(original);
+      return [node, original];
+    }),
+    inert: [...desk.children].filter((el) => el.inert),
+    explorerStyle: win.style.cssText,
+    explorerClass: win.className,
+    snap: win.dataset.snap,
     scroll: $(".files").scrollTop,
   };
   r = structuredClone(r);
+  tabs = [{}];
+  activeTab = 0;
+  cursor = rangeStart = null;
+  resetPC();
   sel = [];
   clip = null;
   undo = [];
@@ -7806,12 +10723,18 @@ function practiceCopy() {
     dialog.close();
     ({ r, sel, clip, undo, redo, back, forward, query, sort, reverse, grid } =
       saved);
+    dismissPC(false);
+    saved.windows.forEach(([node, temporary]) => temporary.replaceWith(node));
+    for (const el of saved.inert) el.inert = true;
+    ({ pc, cursor, rangeStart, tabs, activeTab } = saved);
+    win.style.cssText = saved.explorerStyle;
+    win.className = saved.explorerClass;
+    if (saved.snap) win.dataset.snap = saved.snap;
+    else delete win.dataset.snap;
     win.hidden = saved.hidden;
     win.dataset.closed = saved.closed;
     render();
     $(".files").scrollTop = saved.scroll;
-    drawAssignment();
-    if (saved.officeHidden) hideOffice();
   };
 }
 async function guide() {
@@ -8025,15 +10948,25 @@ function demoPlayer(session) {
   }
   async function demoAssignment(i) {
     drawAssignment();
-    async function fill(field, value) {
-      await aim(field, "Type " + value + ".");
+    const tap = (selector, text) => click(selector, text, (el) => el.click());
+    async function fill(field, value, suffix = "") {
+      await click(field, "Click where you want to type.", () => {});
       const input = $(field);
-      input.value = "";
+      let typed = "";
       for (const ch of value) {
-        input.value += ch;
+        typed += ch;
+        if (input.matches("input")) {
+          input.value = typed + suffix;
+          input.setSelectionRange(typed.length, typed.length);
+        } else input.textContent = typed;
+        input.dispatchEvent(new Event("input"));
         await show(
-          "Type " + value + ".",
-          [ch === " " ? "Space" : ch.toUpperCase()],
+          "Type " + value + (suffix ? " and keep the extension." : "."),
+          ch === " "
+            ? ["Space"]
+            : /[A-Z]/.test(ch)
+              ? ["Shift", ch]
+              : [ch.toUpperCase()],
           150,
         );
       }
@@ -8045,73 +10978,68 @@ function demoPlayer(session) {
           "Open the school portal.",
           portal,
         );
-        await click("#getTemplate", "Download the Word template.", getTemplate);
-        await aim(at(90), "Your worksheet is in Downloads.");
+        await tap("#getTemplate", "Download the editable Word template.");
+        await aim(
+          '[data-show="90"]',
+          "Show in folder will take you to Downloads.",
+        );
         break;
       case 1:
-        await navigate("down");
+        portal();
+        downloadPanel();
+        await tap(
+          '[data-show="90"]',
+          "Click Show in folder to find the template.",
+        );
         await click(
           at(90),
           "Open Field Notes.docx.",
-          openTemplate,
+          () => go(90),
           "",
           "Double-click",
         );
         break;
       case 2:
-        await click(
-          "#saveAs",
-          "Keep the blank original. Choose Save As.",
-          saveDialog,
-        );
-        await click(
-          "#savePlace",
-          "Choose OneDrive.",
-          (el) => (el.value = "cloud"),
-        );
-        await fill("#saveName", "Reef Report");
-        await click("#confirmSave", "Save your own copy.", saveCopy);
+        await tap("#wordFile", "Open Word’s File menu.");
+        await tap("#saveAs", "Save As keeps the original blank.");
+        await tap("#browseSave", "Browse your school folders.");
+        await tap("#pick-cloud", "Choose OneDrive – School.");
+        await fill("#saveName", "Reef Report", ".docx");
+        await tap("#confirmSave", "Save your own copy.");
         break;
       case 3:
         await fill("#observation", "Coral");
-        await click("#saveDoc", "Click Save to update this copy.", saveReport);
+        await tap("#saveDoc", "Save your changes to Reef Report.");
         break;
       case 4:
-        await click(
-          "#exportPDF",
-          "Create a PDF for your teacher.",
-          exportReport,
+        await tap("#wordFile", "Open the File menu.");
+        await tap("#exportPDF", "Choose Export to make a PDF.");
+        await tap("#createPDF", "Choose Create PDF/XPS.");
+        await aim(
+          "#pick-cloud",
+          "Keep the PDF in OneDrive alongside the Word file.",
         );
-        await aim(at(92), "OneDrive now holds both versions.");
+        await tap("#confirmSave", "Check the filename and click Publish.");
         break;
       case 5:
-        if (!r.portalOpen)
-          await click(
-            "#tasks [title='Microsoft Edge']",
-            "Return to the school portal.",
-            portal,
-          );
-        await click("#attach", "Open the upload picker.", () => pickUpload());
-        await click("#pick-cloud", "Open OneDrive.", () => pickUpload("cloud"));
         await click(
-          '[data-upload="92"]',
-          "Choose the PDF, not the working copy.",
-          () => attachFile(92),
+          "#tasks [title='Microsoft Edge']",
+          "Return to the school portal.",
+          portal,
         );
+        await tap("#attach", "Click Attach file to browse.");
+        await tap("#pick-cloud", "Open OneDrive – School.");
+        await tap(
+          '[data-upload="92"]',
+          "Select Reef Report.pdf with one click.",
+        );
+        await tap("#confirmOpen", "Click Open to attach the selected PDF.");
         break;
       case 6:
-        await click(
-          "#handIn",
-          "Check the attachment, then submit.",
-          progressAssignment,
-        );
+        await tap("#handIn", "Check the attachment, then submit.");
         break;
       case 7:
-        await click(
-          "#confirmReceipt",
-          "Verify Submitted and the PDF name.",
-          progressAssignment,
-        );
+        await tap("#confirmReceipt", "Check the receipt and the PDF name.");
     }
   }
   async function run(s) {
@@ -8129,7 +11057,10 @@ function demoPlayer(session) {
     if (s.kind === "assignment") return demoAssignment(s.phase);
     if (s.kind === "download") {
       await click(s.focus, "Open Microsoft Edge.", portal);
-      await click("dialog .choice", "Download Cells.pdf.", downloadFile);
+      await click("#getCells", "Download Cells.pdf.", () => downloadFile(9));
+      await click('[data-show="9"]', "Choose Show in folder.", () =>
+        showDownloaded(9),
+      );
       await aim(at(9), "Find Cells.pdf in Downloads.");
       return;
     }

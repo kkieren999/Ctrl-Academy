@@ -1685,52 +1685,6 @@ body[data-gear~="laser"] #desktop :not(input) {
     transform: translateY(110vh) rotate(720deg);
   }
 }
-#office {
-  position: absolute;
-  inset: 6% 6% 12%;
-  z-index: 2;
-  overflow: auto;
-  background: #eff2f7;
-  border-radius: 10px;
-  box-shadow: 0 12px 42px #0b225460;
-  user-select: text;
-}
-#office:not([hidden]) ~ #taskbar {
-  z-index: 3;
-}
-.windowTop,
-.ribbon,
-.portalBar,
-.attachment {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 20px;
-}
-.windowTop {
-  background: #dce9fd;
-}
-.windowTop small {
-  margin-left: auto;
-}
-.windowTop img {
-  width: 22px;
-}
-.ribbon {
-  background: white;
-}
-.portalBar {
-  color: white;
-  background: #2d3e8e;
-}
-.sheet,
-.picker {
-  margin: 4% auto;
-  background: white;
-  width: min(86%, 585px);
-  box-shadow: 0 2px 8px #1a355b20;
-  padding: clamp(18px, 3vw, 48px);
-}
 .sheet h2 {
   font-size: 26px;
   color: #243a76;
@@ -1740,85 +1694,13 @@ body[data-gear~="laser"] #desktop :not(input) {
   font-size: 15px;
   margin: 12px 0 16px;
 }
-.sheet label,
-.picker label {
+.sheet label {
   font:
     600 13px "Segoe UI",
     Arial;
   letter-spacing: 0;
   text-transform: none;
   color: #314b8c;
-}
-#office input,
-#office select {
-  padding: 10px;
-  width: 100%;
-  display: block;
-  border-radius: 5px;
-  border: 1px solid #9faaba;
-  background: white;
-  margin: 7px 0 14px;
-  color: #171e33;
-}
-.docStatus {
-  font-size: 13px;
-  color: #42607e;
-}
-#desktop #office button {
-  padding: 8px 13px;
-  border-radius: 5px;
-}
-#desktop #office .sheet button,
-#desktop #office .here,
-#desktop #confirmSave {
-  background: #125cca;
-  color: white;
-  font-weight: 500;
-}
-#desktop #office .sheet button:hover,
-#desktop #confirmSave:hover {
-  background: #10499e;
-}
-.picker {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: min(94%, 466px);
-  height: fit-content;
-  max-height: 98%;
-  overflow: auto;
-  border: 1px solid #dfe1ea;
-  border-radius: 9px;
-  box-shadow:
-    0 0 0 1200px #0e1c3e40,
-    0 12px 40px #1a306a45;
-  padding: 20px;
-}
-.picker h3 {
-  margin-bottom: 16px;
-}
-.picker .rowflex {
-  justify-content: end;
-  gap: 6px;
-}
-.uploadList {
-  display: grid;
-  gap: 5px;
-  margin: 15px 0;
-  max-height: 158px;
-  overflow: auto;
-}
-.uploadList button {
-  justify-content: start;
-  border: 1px solid #e6eaf2;
-}
-.uploadList img {
-  width: 19px;
-}
-.attachment {
-  color: #216055;
-  background: #e5f8f4;
-  margin-bottom: 14px;
 }
 @media (max-width: 1050px) {
   #locker span {
@@ -1833,9 +1715,6 @@ body[data-gear~="laser"] #desktop :not(input) {
   #locker,
   #wallet {
     font-size: 12px;
-  }
-  #office {
-    inset: 3% 2% 11%;
   }
 }
 @media (max-width: 620px) {

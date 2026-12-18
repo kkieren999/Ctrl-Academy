@@ -33,7 +33,7 @@ const assert = require("node:assert/strict");
     await click("nav [data-id=down]");
     await click('.files [data-id="0"]');
     await key("Alt+Enter");
-    assert.match(await page.innerText("dialog"), /Properties/);
+    assert.match(await page.innerText("#pcLayer"), /Properties/);
     await key("Escape");
     await key("Control+c");
     await click("nav [data-id=docs]");

@@ -145,20 +145,20 @@ const assignmentInfo = [
   [
     "Get the template",
     "Open <b>Edge</b> and download <b>Field Notes.docx</b>.",
-    "A DOCX is editable. Download the template from the portal.",
+    "Download the editable DOCX from the portal. Click Show in folder to find it.",
     "#tasks [title='Microsoft Edge']",
   ],
   [
     "Open the worksheet",
     "Open <b>Field Notes.docx</b> from Downloads.",
-    "Double-click the file or select it and press Enter.",
+    "In Edge, click Show in folder. In Downloads, double-click Field Notes or select it and press Enter.",
     ".files [data-id='90']",
   ],
   [
     "Protect the original",
     "Use <b>Save As</b> to create <b>Reef Report.docx</b> in <b>OneDrive</b>.",
-    "Downloads is local here. OneDrive normally syncs across devices. Save As creates a separate copy.",
-    "#saveAs",
+    "Select File → Save As → Browse. Choose OneDrive and name your copy Reef Report. This keeps the template blank.",
+    "#wordFile",
   ],
   [
     "Finish your report",
@@ -169,13 +169,13 @@ const assignmentInfo = [
   [
     "Export a PDF",
     "Export <b>Reef Report.pdf</b> to OneDrive for your teacher.",
-    "PDF keeps the page layout. Keep your editable DOCX as well.",
-    "#exportPDF",
+    "Choose File → Export → Create PDF/XPS. Publish to OneDrive. A PDF keeps the page layout.",
+    "#wordFile",
   ],
   [
     "Upload the right copy",
     "Return to <b>Edge</b>. Attach <b>Reef Report.pdf</b> from OneDrive.",
-    "An upload goes from your device to the portal. Check the extension before attaching.",
+    "Click Attach file, choose OneDrive, select the PDF and click Open. Then check its name.",
     "#tasks [title='Microsoft Edge']",
   ],
   [
@@ -224,188 +224,6 @@ function progressAssignment() {
   if (demo) drawAssignment(r.phase === 8 ? -1 : r.phase);
   else advance();
 }
-function getTemplate() {
-  if (phase() !== 0) return;
-  dialog.close();
-  r.files.unshift({ id: 90, name: "Field Notes.docx", p: "down" });
-  r.loc = "down";
-  sel = [];
-  query = "";
-  win.hidden = false;
-  render();
-  progressAssignment();
-}
-function openTemplate() {
-  if (phase() === 1) {
-    win.hidden = false;
-    progressAssignment();
-  }
-}
-function officeButton(id, title, fn) {
-  return `<button id="${id}" onclick="${fn}">${title}</button>`;
-}
-function drawAssignment(i = phase()) {
-  const panel = $("#office");
-  const opening = panel.hidden;
-  panel.hidden = i < 2;
-  win.inert = i >= 2 && !(i === 5 && !r.portalOpen);
-  panel.innerHTML = "";
-  syncDesktop();
-  if (panel.hidden) return;
-  const word = i < 5;
-  panel.className =
-    (word ? "wordApp" : "schoolApp") +
-    (panel.classList.contains("max") ? " max" : "");
-  panel.innerHTML = `<div class="windowTop">${img(word ? "winWord" : "edge")}${word ? (i === 2 ? "Field Notes.docx" : "Reef Report.docx") + " · Word" : "School portal · Microsoft Edge"}${officeControls()}</div>
- ${
-   word
-     ? `<div class="ribbon">${officeButton("saveDoc", icon("CheckCircle2") + "Save", "saveReport()")}${officeButton("saveAs", icon("FileText") + "Save As", "saveDialog()")}${officeButton("exportPDF", icon("Download") + "Export PDF", "exportReport()")}</div>
- <section class="sheet"><label>Year 7 Science &nbsp; / &nbsp; Field notes</label><h2>Life on the reef</h2>
- <p>You spotted a colony of tiny animals that build the reef. Record the observation below.</p>
- <label for="observation">What did you observe?</label>
- <input id="observation" placeholder="Type your observation" maxlength="36" ${i !== 3 ? "readonly" : ""} value="${i === 4 ? "Coral" : esc(r.draft || "")}">
- <div class="docStatus">${i === 2 ? "Downloads · Original template" : i === 3 ? "OneDrive · Working copy" : "OneDrive · Saved"}</div>
- </section>`
-     : `${edgeBar()}<div class="portalBar">School portal &nbsp; / &nbsp; Science &nbsp; / &nbsp; Assignments</div><section class="sheet">
- <label>${i === 7 ? "✓ Submitted" : i === 6 ? "Draft · Not submitted" : "Awaiting upload"}</label>
- <h2>Life on the reef</h2><p>Hand in one PDF of your field report.</p>
- ${i >= 6 ? '<div class="attachment">' + icon("FileText") + " Reef Report.pdf</div>" : ""}
- ${i === 5 ? officeButton("attach", "Attach file", "pickUpload()") : i === 6 ? officeButton("handIn", "Submit", "progressAssignment()") : "<p>Receipt " + esc(r.receipt || "FR-709") + " · Science</p>" + officeButton("confirmReceipt", "Confirm receipt", "progressAssignment()")}
- </section>`
- }`;
-  if (i === 5 && !r.portalOpen) panel.hidden = true;
-  bindWindow(panel, $(".windowTop"));
-  if (opening && !panel.hidden) {
-    fitWindows();
-    animateIn(panel, "open");
-  }
-  syncDesktop();
-  if (i === 3)
-    $("#observation").oninput = (e) => {
-      r.draft = e.target.value;
-      save();
-    };
-  if (i === 7 && !demo && !r.receipt) {
-    r.receipt = "FR-" + String(Date.now()).slice(-6);
-    save();
-    drawAssignment(7);
-  }
-}
-function saveDialog() {
-  if ($("#savePrompt")) return;
-  if (phase() !== 2)
-    return correction(
-      "Keep editing this copy",
-      "Use Save to update this file.",
-    );
-  $("#office").insertAdjacentHTML(
-    "beforeend",
-    `<form id="savePrompt" class="picker"><h3>Save As</h3><label>Location<select id="savePlace"><option value="down">Downloads</option><option value="docs">Documents</option><option value="cloud">OneDrive</option></select></label><label>File name<input id="saveName" maxlength="60" value="Field Notes.docx"></label><div class="rowflex"><button type="button" onclick="drawAssignment()">Cancel</button><button id="confirmSave">Save</button></div></form>`,
-  );
-  $("#savePrompt").onsubmit = (e) => {
-    e.preventDefault();
-    saveCopy();
-  };
-  $("#saveName").focus();
-  $("#saveName").setSelectionRange(0, 11);
-}
-function saveCopy() {
-  const input = $("#saveName").value.trim();
-  if ($("#savePlace").value !== "cloud")
-    return correction(
-      "Choose OneDrive",
-      "Glitch can reach the local copy. Select OneDrive in Location.",
-    );
-  if (!/^reef report(\.docx)?$/i.test(input))
-    return correction(
-      "Check the filename",
-      "Type Reef Report. Keep the .docx extension.",
-    );
-  r.files.push({ id: 91, p: "cloud", name: "Reef Report.docx" });
-  progressAssignment();
-}
-function saveReport() {
-  if (phase() === 2)
-    return correction(
-      "Save a new copy",
-      "Use Save As so the original stays blank.",
-    );
-  if (phase() !== 3)
-    return correction(
-      "Already saved",
-      "Choose Export PDF to make a copy for submission.",
-    );
-  if ($("#observation").value.trim().toLowerCase() !== "coral")
-    return correction(
-      "Check your observation",
-      "Type Coral, then save your work.",
-    );
-  file(91).content = "Coral";
-  r.draft = "Coral";
-  progressAssignment();
-}
-function exportReport() {
-  if (phase() !== 4) return correction("Save your report first", current().tip);
-  r.files.push({
-    id: 92,
-    p: "cloud",
-    name: "Reef Report.pdf",
-    content: file(91).content,
-  });
-  r.portalOpen = false;
-  win.hidden = false;
-  r.loc = "cloud";
-  query = "";
-  sel = [];
-  render();
-  progressAssignment();
-}
-function attachmentList(place) {
-  return (
-    r.files
-      .filter((f) => !f.dir && f.p === place)
-      .map(
-        (f) =>
-          `<button onclick="attachFile(${f.id})" data-upload="${f.id}">${glyph(f.id)} ${esc(f.name)}</button>`,
-      )
-      .join("") || "This folder has no documents."
-  );
-}
-function pickUpload(place = "down") {
-  $(".picker")?.remove();
-  $("#office").insertAdjacentHTML(
-    "beforeend",
-    `<section class="picker"><h3>Open · Attach file</h3><div class="rowflex">${["down", "cloud", "docs"].map((id) => `<button class="${place === id ? "here" : ""}" id="pick-${id}" onclick="pickUpload('${id}')">${name(id)}</button>`).join("")}</div><div class="uploadList">${attachmentList(place)}</div><button onclick="drawAssignment()">Cancel</button></section>`,
-  );
-}
-function attachFile(id) {
-  if (id !== 92 || !file(id)?.content)
-    return correction(
-      "Glitch left a decoy",
-      "Choose the PDF in OneDrive. The DOCX is your working copy.",
-    );
-  r.attachment = id;
-  progressAssignment();
-}
-function assignmentPortal() {
-  if (phase() === 0)
-    return edgePage(
-      "Year 7 Science · Life on the reef",
-      '<button id="getTemplate" class="choice" onclick="getTemplate()">' +
-        icon("Download") +
-        ' Field Notes.docx <span class="space"></span> Download</button>',
-    );
-  if (phase() >= 5) {
-    r.portalOpen = true;
-    drawAssignment();
-    save();
-    clearCue();
-    return;
-  }
-  if (phase() >= 2) drawAssignment();
-  correction("Back to the worksheet", current().tip);
-}
-
 const traps = [
   [
     "I changed report.docx to report.pdf. Easy!",
@@ -493,17 +311,4 @@ function trap(i = 0) {
         );
       }),
   );
-}
-
-function edgeBar() {
-  return `<div class="edgePath">${icon("Lock", 14)} school.example / Year 7 / Science <small>Simulation</small></div>`;
-}
-function edgePage(title, html) {
-  modal(
-    "School portal",
-    `<div class="edgeHead">${img("edge")} School portal · Microsoft Edge</div>${edgeBar()}<div class="portalBar">School portal &nbsp; / &nbsp; Year 7</div>
-    <div class="resource"><label>Class materials</label><h3>${title}</h3>${html}
-    <p>Download a practice copy to the Downloads folder on this PC.</p></div>`,
-  );
-  dialog.classList.add("edgeDialog");
 }

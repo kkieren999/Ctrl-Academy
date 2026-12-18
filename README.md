@@ -69,7 +69,12 @@ Use **Mission map** to start the next session. Byte gives guidance and Glitch te
 
 In the boss level, download Cells.pdf, create Science, Maths and English folders under Documents, then organise ten files. Science gets the volcano, rainforest, solar system and cells resources. Maths gets fractions, times tables and algebra. English gets the remaining three.
 
-Open Edge again and download Field Notes.docx. Open it from Downloads. In Word, use Save As to create Reef Report.docx in OneDrive. Record Coral, click Save, then export the PDF. Return to Edge, attach the OneDrive PDF, submit, then confirm the receipt. The DOCX is a distractor. The final challenge uses the same saving routine students practised in lesson two.
+1. Open Edge and download **Field Notes.docx**. Choose **Show in folder** and open the worksheet from Downloads.
+2. In Word, choose **File → Save As → Browse**. Choose **OneDrive – School**, enter **Reef Report** and keep **Word Document (*.docx)**. Save, enter **Coral** in the observation area and click the Save icon. Lesson two ends here.
+3. In the final challenge, choose **File → Export → Create PDF/XPS** and publish **Reef Report.pdf** to the same folder. **Save As → PDF** also works.
+4. Return to the school portal in Edge. Choose **Attach file**, open OneDrive, select the PDF and click **Open**. Double-click or Enter works too. Check the filename before clicking **Submit**, then confirm the receipt.
+
+The desktop apps are classroom simulations. The Word ribbon supports common editing tasks and selected tools on each tab. The assignment template protects the original. In Open lab, launch Word from the taskbar to try a blank document or open a recent file. Simulated printing, OneDrive, PDF publishing and school submissions stay inside the practice desktop. Only the Academy certificate uses actual browser printing.
 
 ### Progress and rewards
 
@@ -89,7 +94,7 @@ The technique on the lesson card is a suggestion. Use the toolbar, a context men
 
 ## Tests
 
-With the server running, install Playwright using `npm install --no-save playwright`, then `npx playwright install chromium` and `node tests/missions.cjs`. Run `node --test tests/connection.cjs` to verify setup error handling. Run `node tests/sync.cjs` with Node 22 or newer for class pairing, cross-device sync, agent separation, conflict handling, offline recovery and revocation. The test runs the worker source in `_sync/` against a simulated GitHub API with no production writes. Run `node tests/accounts.cjs` for cross-browser class file transfers, registration, settings, recovery and private saves. Run `CLASSROOM=1 node tests/missions.cjs` for the teacher approval and certificate route. Run `node tests/journey.cjs` to check the map, lab, rewards and progress migration. Run `node tests/alternatives.cjs` for keyboard and mixed-method coverage. Set DEMOS=1 to run all 46 demonstrations at accelerated speed and verify state restoration. Alternatively set CHROMIUM to a local Chromium executable. Use the URL environment variable to specify a different server address.
+With the server running, install Playwright using `npm install --no-save playwright`, then `npx playwright install chromium` and `node tests/missions.cjs`. Run `node --test tests/connection.cjs` to verify setup error handling. Run `node tests/sync.cjs` with Node 22 or newer for class pairing, cross-device sync, agent separation, conflict handling, offline recovery and revocation. The test runs the worker source in `_sync/` against a simulated GitHub API with no production writes. Run `node tests/accounts.cjs` for cross-browser class file transfers, registration, settings, recovery and private saves. Run `CLASSROOM=1 node tests/missions.cjs` for the teacher approval and certificate route. Run `node tests/journey.cjs` to check the map, lab, rewards and progress migration. Run `node tests/alternatives.cjs` for keyboard and mixed-method coverage. Run `node tests/windows.cjs` for document identity, window switching, file dialogs, conflict resolution and upload checks. Set DEMOS=1 to run all 46 demonstrations at accelerated speed and verify state restoration. Alternatively set CHROMIUM to a local Chromium executable. Use the URL environment variable to specify a different server address.
 
 ## Assets
 

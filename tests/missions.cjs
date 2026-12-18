@@ -138,7 +138,12 @@ const { chromium } = require("playwright"),
       level = proceed,
       download = async () => {
         await click('#tasks [title="Microsoft Edge"]');
-        await click("dialog .choice");
+        await click("#getCells,#getTemplate");
+        await click(
+          (await p.isVisible("#getTemplate"))
+            ? '[data-show="90"]'
+            : '[data-show="9"]',
+        );
         await check();
       },
       multi = async (...a) => {
@@ -171,12 +176,16 @@ const { chromium } = require("playwright"),
       await open(90);
       await check();
       if (firstReport) await virtualKeys(["Ctrl", "Shift", "S"]);
-      else await click("#saveAs");
+      else {
+        await click("#wordFile");
+        await click("#saveAs");
+        await click("#browseSave");
+      }
       await p.fill("#saveName", "Reef Report");
       await click("#confirmSave");
       assert(await p.locator("#cue.wrong").isVisible());
       await click("#cue button:first-child");
-      await p.selectOption("#savePlace", "cloud");
+      await click("#pick-cloud");
       await click("#confirmSave");
       await check();
       await p.fill("#observation", "Coral");
@@ -308,15 +317,23 @@ const { chromium } = require("playwright"),
     }
     await check();
     await reportTask();
+    await click("#wordFile");
     await click("#exportPDF");
+    await click("#createPDF");
+    assert.equal(await p.inputValue("#saveName"), "Reef Report.pdf");
+    await click("#confirmSave");
     await check();
     await click('#tasks [title="Microsoft Edge"]');
     await click("#attach");
     await click("#pick-cloud");
     await click('[data-upload="91"]');
+    assert.equal(await p.evaluate(() => r.phase), 5);
+    await click("#confirmOpen");
     assert(await p.locator("#cue.wrong").isVisible());
     await click("#cue button:first-child");
     await click('[data-upload="92"]');
+    assert.equal(await p.evaluate(() => r.phase), 5);
+    await click("#confirmOpen");
     await check();
     assert.match(await p.textContent(".sheet"), /Not submitted/);
     await click("#handIn");

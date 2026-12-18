@@ -48,79 +48,32 @@ function newText() {
   render();
   rename(true);
 }
-function properties(id) {
-  const f = file(id);
-  if (!f) return warn("Select a file first.");
-  const data = info(f);
-  modal(
-    name(id) + " Properties",
-    `<div class="prop">${glyph(id)}<b>${esc(name(id))}</b></div><dl>${[
-      ["Type", data[2]],
-      ["Location", paths(f.p).map(name).join(" › ")],
-      ["Size", data[3] || "—"],
-      ["Modified", data[1]],
-      [
-        "Status",
-        f.p === "cloud" ? "Synced to school OneDrive" : "On this practice PC",
-      ],
-    ]
-      .map(([k, v]) => "<dt>" + k + "</dt><dd>" + esc(v) + "</dd>")
-      .join(
-        "",
-      )}</dl><button class="primary" onclick="dialog.close()">OK</button>`,
-  );
-}
-function preview(id) {
-  const f = file(id);
-  if (!f.name.endsWith(".txt")) return properties(id);
-  modal(
-    "Notepad · " + f.name,
-    `<textarea aria-label="Practice text" maxlength="1800" placeholder="Try typing a sentence here.">${esc(f.content || "")}</textarea><button class="primary" onclick="saveText(${id})">Save</button>`,
-  );
-  const text = $("dialog textarea");
-  text.focus();
-  text.onkeydown = (e) => {
-    if (e.ctrlKey && e.key.toLowerCase() === "s") {
-      e.preventDefault();
-      saveText(id);
-    }
-  };
-}
-function saveText(id) {
-  record();
-  file(id).content = $("dialog textarea").value;
-  save();
-  dialog.close();
-  success("Saved in " + name(r.loc));
-}
 function closePanels() {
   $("#flyout").hidden = true;
   menu.hidden = true;
   $("#success").hidden = true;
 }
 function syncDesktop() {
-  const visible = !$("#office").hidden;
-  const task = (title) => $('#tasks [title="' + title + '"]');
-  task("File Explorer").classList.toggle("running", !win.hidden);
-  task("File Explorer").classList.toggle(
-    "minimised",
-    (win.hidden && win.dataset.closed !== "yes") || visible,
-  );
-  task("Word documents").classList.toggle("running", visible && phase() < 5);
-  task("Microsoft Edge").classList.toggle("running", visible && phase() >= 5);
-  if (!win.hidden) win.dataset.closed = "no";
+  updateTasks();
   $("#icons")
     .querySelectorAll(".virtual")
     .forEach((el) => el.remove());
-  for (const f of r.files.filter((f) => f.p === "desktop")) {
+  for (const f of r.files.filter(
+    (f) => f.p === "desktop" && (r.showHidden || !f.hidden),
+  )) {
     const b = document.createElement("button");
     b.className = "virtual";
     b.innerHTML = glyph(f.id) + esc(f.name);
     b.title = f.name;
-    b.ondblclick = () =>
-      f.dir ? go(f.id) : lab ? preview(f.id) : properties(f.id);
+    b.ondblclick = () => go(f.id);
     b.onkeydown = (e) => {
       if (e.key === "Enter") b.ondblclick();
+    };
+    b.dataset.virtual = f.id;
+    b.draggable = true;
+    b.ondragstart = (e) => {
+      sel = [f.id];
+      e.dataTransfer.setData("text/plain", "virtual");
     };
     if (f.dir) b.dataset.id = f.id;
     $("#icons").append(b);
@@ -131,6 +84,12 @@ function closeExplorer() {
     return correction("Keep Explorer running", current().tip);
   win.hidden = true;
   win.dataset.closed = "yes";
+  raiseApp(
+    pc.stack
+      .slice()
+      .reverse()
+      .find((k) => !$("#" + k).hidden) || null,
+  );
   menu.hidden = true;
   tabs = [{}];
   activeTab = 0;
@@ -143,7 +102,7 @@ function closeExplorer() {
   chime("down");
 }
 function resetWindows() {
-  for (const el of [win, $("#office")]) {
+  for (const el of appWindows()) {
     el.classList.remove("max");
     el.removeAttribute("style");
     delete el.dataset.snap;
@@ -157,6 +116,17 @@ function resizeWindow(el) {
     delete el.dataset.snap;
   }
   el.classList.toggle("max");
+  const control = el.querySelector(
+    ".control[title='Maximise'],.control[title='Restore down']",
+  );
+  if (control) {
+    control.title = el.classList.contains("max") ? "Restore down" : "Maximise";
+    control.innerHTML = icon(
+      el.classList.contains("max") ? "Copy" : "Square",
+      14,
+    );
+  }
+  updateTasks();
   chime("tap");
 }
 function bindWindow(el, handle) {
@@ -165,7 +135,7 @@ function bindWindow(el, handle) {
   };
   handle.onpointerdown = (e) => {
     if (
-      e.target.closest("button") ||
+      e.target.closest("button,input,select") ||
       el.classList.contains("max") ||
       e.button !== 0
     )
@@ -173,7 +143,16 @@ function bindWindow(el, handle) {
     let x = e.clientX - el.offsetLeft,
       y = e.clientY - el.offsetTop;
     handle.setPointerCapture(e.pointerId);
+    let dragged = false;
     handle.onpointermove = (a) => {
+      dragged = true;
+      if (el.dataset.snap) {
+        el.removeAttribute("style");
+        delete el.dataset.snap;
+        x = el.offsetWidth / 2;
+        y = 15;
+        updateTasks();
+      }
       el.style.left =
         Math.max(
           0,
@@ -187,6 +166,7 @@ function bindWindow(el, handle) {
     };
     handle.onlostpointercapture = () => (handle.onpointermove = null);
     handle.onpointerup = (a) => {
+      if (!dragged) return;
       const rect = desk.getBoundingClientRect();
       if (a.clientY - rect.top < 6) resizeWindow(el);
       else if (
@@ -204,50 +184,6 @@ function bindWindow(el, handle) {
       }
     };
   };
-}
-function wordApp() {
-  closePanels();
-  if (phase() === 1) return openTemplate();
-  if ([2, 3, 4].includes(phase())) return drawAssignment();
-  const words = r.files.filter(
-    (f) => f.name.endsWith(".docx") && f.p !== "bin",
-  );
-  modal(
-    "Word · Recent",
-    words
-      .map((f) =>
-        button(
-          "dialog.close();go(" + f.id + ")",
-          img("winWord") + esc(f.name) + " · " + esc(name(f.p)),
-          "Open",
-          false,
-          "choice",
-        ),
-      )
-      .join("") || "No recent documents.",
-  );
-}
-function hideOffice() {
-  windowMotion($("#office"), true);
-  $("#office").hidden = true;
-  win.inert = false;
-  syncDesktop();
-}
-function officeControls() {
-  return (
-    '<div class="space"></div>' +
-    ["Minus", "Square", "X"]
-      .map((ic, i) =>
-        button(
-          i === 1 ? "resizeWindow($('#office'))" : "hideOffice()",
-          icon(ic, 14),
-          ["Minimise", "Maximise", "Close"][i],
-          false,
-          "control " + (i === 2 ? "exit" : ""),
-        ),
-      )
-      .join("")
-  );
 }
 function startMenu() {
   menu.hidden = true;
@@ -274,7 +210,12 @@ function startMenu() {
       .filter(([n]) => n.toLowerCase().includes(term))
       .map(([n, p, fn]) => button("closePanels();" + fn, img(p) + n, n));
     const files = r.files
-      .filter((v) => v.p !== "bin" && v.name.toLowerCase().includes(term))
+      .filter(
+        (v) =>
+          !paths(v.id).includes("bin") &&
+          (r.showHidden || !v.hidden) &&
+          v.name.toLowerCase().includes(term),
+      )
       .slice(0, 6)
       .map((v) =>
         button(
@@ -325,6 +266,7 @@ function quickSettings(refresh = false) {
 }
 function initDesktop() {
   const f = $("#flyout");
+  initPC();
   new ResizeObserver(fitWindows).observe(desk);
   document.addEventListener("pointerdown", (e) => {
     if (
@@ -345,9 +287,27 @@ function initDesktop() {
     }
   };
   desk.addEventListener("contextmenu", (e) => {
-    if (e.target.closest("#win,#office,#taskbar,#menu,#flyout,input")) return;
+    if (
+      e.target.closest("#win,.pcWindow,#pcLayer,#taskbar,#menu,#flyout,input")
+    )
+      return;
     e.preventDefault();
     const btn = e.target.closest("#icons button");
+    if (btn?.dataset.virtual) {
+      const id = Number(btn.dataset.virtual);
+      const item = file(id);
+      return popup(e.clientX, e.clientY, [
+        ["go(" + id + ")", "FolderOpen", "Open"],
+        ["locate(" + id + ");copy(true)", "Scissors", "Cut"],
+        ["locate(" + id + ");copy(false)", "Copy", "Copy"],
+        ...(item.dir
+          ? [["pasteInto(" + id + ")", "ClipboardPaste", "Paste", "", !clip]]
+          : []),
+        ["locate(" + id + ");rename()", "TextCursorInput", "Rename"],
+        ["transfer([" + id + "],'bin',true)", "Trash2", "Delete"],
+        ["properties(" + id + ")", "Info", "Properties"],
+      ]);
+    }
     if (btn)
       return popup(e.clientX, e.clientY, [
         [
@@ -376,6 +336,7 @@ function toggleCoach() {
     expanded ? "PanelRightClose" : "PanelRightOpen",
   );
   resetWindows();
+  updateTasks();
   animateIn($("aside"));
 }
 // Animate a non-interactive frame instead of scaling live click targets.
@@ -406,7 +367,7 @@ function windowMotion(el, closing = false) {
 }
 function fitWindows() {
   if ($("main").hidden) return;
-  for (const el of [win, $("#office")]) {
+  for (const el of appWindows()) {
     if (el.hidden || el.classList.contains("max")) continue;
     const x = Math.max(0, desk.clientWidth - el.offsetWidth),
       y = Math.max(0, desk.clientHeight - 50 - el.offsetHeight);

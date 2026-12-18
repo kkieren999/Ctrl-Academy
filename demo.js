@@ -43,10 +43,28 @@ function practiceCopy() {
     grid,
     hidden: win.hidden,
     closed: win.dataset.closed,
-    officeHidden: $("#office").hidden,
+    pc,
+    cursor,
+    rangeStart,
+    tabs,
+    activeTab,
+    windows: [...appWindows().slice(1), $("#pcLayer")].map((node) => {
+      const original = node.cloneNode(false);
+      original.hidden = true;
+      node.replaceWith(original);
+      return [node, original];
+    }),
+    inert: [...desk.children].filter((el) => el.inert),
+    explorerStyle: win.style.cssText,
+    explorerClass: win.className,
+    snap: win.dataset.snap,
     scroll: $(".files").scrollTop,
   };
   r = structuredClone(r);
+  tabs = [{}];
+  activeTab = 0;
+  cursor = rangeStart = null;
+  resetPC();
   sel = [];
   clip = null;
   undo = [];
@@ -61,12 +79,18 @@ function practiceCopy() {
     dialog.close();
     ({ r, sel, clip, undo, redo, back, forward, query, sort, reverse, grid } =
       saved);
+    dismissPC(false);
+    saved.windows.forEach(([node, temporary]) => temporary.replaceWith(node));
+    for (const el of saved.inert) el.inert = true;
+    ({ pc, cursor, rangeStart, tabs, activeTab } = saved);
+    win.style.cssText = saved.explorerStyle;
+    win.className = saved.explorerClass;
+    if (saved.snap) win.dataset.snap = saved.snap;
+    else delete win.dataset.snap;
     win.hidden = saved.hidden;
     win.dataset.closed = saved.closed;
     render();
     $(".files").scrollTop = saved.scroll;
-    drawAssignment();
-    if (saved.officeHidden) hideOffice();
   };
 }
 async function guide() {
@@ -280,15 +304,25 @@ function demoPlayer(session) {
   }
   async function demoAssignment(i) {
     drawAssignment();
-    async function fill(field, value) {
-      await aim(field, "Type " + value + ".");
+    const tap = (selector, text) => click(selector, text, (el) => el.click());
+    async function fill(field, value, suffix = "") {
+      await click(field, "Click where you want to type.", () => {});
       const input = $(field);
-      input.value = "";
+      let typed = "";
       for (const ch of value) {
-        input.value += ch;
+        typed += ch;
+        if (input.matches("input")) {
+          input.value = typed + suffix;
+          input.setSelectionRange(typed.length, typed.length);
+        } else input.textContent = typed;
+        input.dispatchEvent(new Event("input"));
         await show(
-          "Type " + value + ".",
-          [ch === " " ? "Space" : ch.toUpperCase()],
+          "Type " + value + (suffix ? " and keep the extension." : "."),
+          ch === " "
+            ? ["Space"]
+            : /[A-Z]/.test(ch)
+              ? ["Shift", ch]
+              : [ch.toUpperCase()],
           150,
         );
       }
@@ -300,73 +334,68 @@ function demoPlayer(session) {
           "Open the school portal.",
           portal,
         );
-        await click("#getTemplate", "Download the Word template.", getTemplate);
-        await aim(at(90), "Your worksheet is in Downloads.");
+        await tap("#getTemplate", "Download the editable Word template.");
+        await aim(
+          '[data-show="90"]',
+          "Show in folder will take you to Downloads.",
+        );
         break;
       case 1:
-        await navigate("down");
+        portal();
+        downloadPanel();
+        await tap(
+          '[data-show="90"]',
+          "Click Show in folder to find the template.",
+        );
         await click(
           at(90),
           "Open Field Notes.docx.",
-          openTemplate,
+          () => go(90),
           "",
           "Double-click",
         );
         break;
       case 2:
-        await click(
-          "#saveAs",
-          "Keep the blank original. Choose Save As.",
-          saveDialog,
-        );
-        await click(
-          "#savePlace",
-          "Choose OneDrive.",
-          (el) => (el.value = "cloud"),
-        );
-        await fill("#saveName", "Reef Report");
-        await click("#confirmSave", "Save your own copy.", saveCopy);
+        await tap("#wordFile", "Open Word’s File menu.");
+        await tap("#saveAs", "Save As keeps the original blank.");
+        await tap("#browseSave", "Browse your school folders.");
+        await tap("#pick-cloud", "Choose OneDrive – School.");
+        await fill("#saveName", "Reef Report", ".docx");
+        await tap("#confirmSave", "Save your own copy.");
         break;
       case 3:
         await fill("#observation", "Coral");
-        await click("#saveDoc", "Click Save to update this copy.", saveReport);
+        await tap("#saveDoc", "Save your changes to Reef Report.");
         break;
       case 4:
-        await click(
-          "#exportPDF",
-          "Create a PDF for your teacher.",
-          exportReport,
+        await tap("#wordFile", "Open the File menu.");
+        await tap("#exportPDF", "Choose Export to make a PDF.");
+        await tap("#createPDF", "Choose Create PDF/XPS.");
+        await aim(
+          "#pick-cloud",
+          "Keep the PDF in OneDrive alongside the Word file.",
         );
-        await aim(at(92), "OneDrive now holds both versions.");
+        await tap("#confirmSave", "Check the filename and click Publish.");
         break;
       case 5:
-        if (!r.portalOpen)
-          await click(
-            "#tasks [title='Microsoft Edge']",
-            "Return to the school portal.",
-            portal,
-          );
-        await click("#attach", "Open the upload picker.", () => pickUpload());
-        await click("#pick-cloud", "Open OneDrive.", () => pickUpload("cloud"));
         await click(
-          '[data-upload="92"]',
-          "Choose the PDF, not the working copy.",
-          () => attachFile(92),
+          "#tasks [title='Microsoft Edge']",
+          "Return to the school portal.",
+          portal,
         );
+        await tap("#attach", "Click Attach file to browse.");
+        await tap("#pick-cloud", "Open OneDrive – School.");
+        await tap(
+          '[data-upload="92"]',
+          "Select Reef Report.pdf with one click.",
+        );
+        await tap("#confirmOpen", "Click Open to attach the selected PDF.");
         break;
       case 6:
-        await click(
-          "#handIn",
-          "Check the attachment, then submit.",
-          progressAssignment,
-        );
+        await tap("#handIn", "Check the attachment, then submit.");
         break;
       case 7:
-        await click(
-          "#confirmReceipt",
-          "Verify Submitted and the PDF name.",
-          progressAssignment,
-        );
+        await tap("#confirmReceipt", "Check the receipt and the PDF name.");
     }
   }
   async function run(s) {
@@ -384,7 +413,10 @@ function demoPlayer(session) {
     if (s.kind === "assignment") return demoAssignment(s.phase);
     if (s.kind === "download") {
       await click(s.focus, "Open Microsoft Edge.", portal);
-      await click("dialog .choice", "Download Cells.pdf.", downloadFile);
+      await click("#getCells", "Download Cells.pdf.", () => downloadFile(9));
+      await click('[data-show="9"]', "Choose Show in folder.", () =>
+        showDownloaded(9),
+      );
       await aim(at(9), "Find Cells.pdf in Downloads.");
       return;
     }

@@ -204,11 +204,12 @@ const download = {
   title: "Download a worksheet",
   body: "Open <b>Microsoft Edge</b> on the taskbar. Download <b>Cells.pdf</b> from the school portal and find it in Downloads.",
   method: "School portal",
-  tip: "Click the blue and green swirl at the bottom. Choose Cells.pdf. Check Downloads.",
+  tip: "Click the blue and green swirl. Download Cells.pdf and click Show in folder.",
   where: "down",
   focus: '#tasks [title="Microsoft Edge"]',
   kind: "download",
-  ok: () => moved(9, "down") && r.loc === "down",
+  ok: () =>
+    moved(9, "down") && r.loc === "down" && pc.active === "win" && !win.hidden,
 };
 const groups = [
   [0, 3, 6, 9],
@@ -466,6 +467,7 @@ function start(m, reset = false, free = false) {
   $("main").hidden = false;
   closePanels();
   win.hidden = current()?.kind === "boot" && current().index !== 1;
+  resetPC();
   resetWindows();
   $("aside").scrollTop = 0;
   chime("open");
@@ -632,28 +634,19 @@ function point(s) {
     $(s.focus)?.classList.add("glow");
     return;
   }
-  if (s?.kind === "assignment") {
-    if ($("#office").hidden && phase() > 1) {
-      $(
-        phase() < 5
-          ? "#tasks [title='Word documents']"
-          : "#tasks [title='Microsoft Edge']",
-      ).classList.add("glow");
-      return;
+  if (s?.kind === "assignment" || s?.kind === "download") {
+    const el = $(pcTarget(s));
+    if (el) {
+      el.scrollIntoView({ block: "nearest", inline: "nearest" });
+      el.classList.add("glow");
     }
-    const focus = $("#savePrompt")
-      ? "#saveName"
-      : $("#office .picker")
-        ? "#pick-cloud"
-        : phase() === 5 && r.portalOpen
-          ? "#attach"
-          : phase() === 1 && r.loc !== "down"
-            ? side("down")
-            : s.focus;
-    $(focus)?.classList.add("glow");
     return;
   }
   if (!s) return;
+  if (pc.active !== "win") {
+    $("#tasks [title='File Explorer']").classList.add("glow");
+    return;
+  }
   const to = destination(s);
   const where = to ?? resolve(s.where);
   const route = paths(where);
@@ -947,10 +940,10 @@ function help() {
 // Clicking a keycap calls the simulator action only, never a native key event.
 function virtualShortcut() {
   if ($("main").hidden || demo) return null;
-  if ((lab || current()?.kind === "new") && !win.hidden)
+  if ((lab || current()?.kind === "new") && !win.hidden && pc.active === "win")
     return ["New folder", ["Ctrl", "Shift", "N"], createFolder];
-  if ($("#office").hidden) return null;
-  if (phase() === 2 && !$("#savePrompt"))
+  if (pc.active !== "office" || !pc.word) return null;
+  if ((phase() === 2 || lab) && !$("#savePrompt"))
     return ["Save As", ["Ctrl", "Shift", "S"], saveDialog];
   if (phase() === 3) return ["Save", ["Ctrl", "S"], saveReport];
   return null;
@@ -1056,27 +1049,12 @@ function go(id, history = true) {
   win.hidden = false;
   menu.hidden = true;
   closePanels();
-  if (!$("#office").hidden) hideOffice();
+  raiseApp("win");
   if (current()?.kind === "boot") return hint();
-  if (id === 91 && [2, 3, 4].includes(phase())) return drawAssignment();
-  if (id === 92 && phase() === 5) return properties(id);
-  if (id === 90 && phase() >= 2 && phase() <= 4) return drawAssignment();
-  if (id === 90 && phase() === 1) return openTemplate();
-  if (typeof id === "number" && !file(id)?.dir && current()) {
-    const s = current();
-    return correction(
-      "That opens a file",
-      s.kind === "rename" ? "Right-click the file and choose Rename." : s.tip,
-    );
+  if (typeof id === "number" && file(id)) {
+    if (r.loc === "bin" && parent(id) === "bin") return properties(id);
+    if (!file(id).dir) return preview(id);
   }
-  if (lab && file(id) && !file(id).dir) return preview(id);
-  if (typeof id === "number" && !file(id)?.dir)
-    return modal(
-      name(id),
-      "<p>School resource • " +
-        type(file(id))[0] +
-        "</p><br><p>This is a practice file. Close this preview to organise it in File Explorer.</p>",
-    );
   if (
     current()?.kind === "visit" &&
     !["home", "pc"].includes(id) &&
@@ -1130,7 +1108,9 @@ function travel(a, b) {
 function type(f) {
   return f.dir
     ? ["File folder", "folder"]
-    : types[f.name.split(".").pop()] || ["File", "FileText", "#777"];
+    : Object.hasOwn(types, extension(f.name))
+      ? types[extension(f.name)]
+      : ["File", "FileText", "#777"];
 }
 function glyph(id) {
   const art = {
@@ -1156,7 +1136,7 @@ function render() {
   const loc = r.loc,
     l = esc(name(loc));
   const tool = (fn, i, t, d = false, c) => button(fn, icon(i, 17, c), t, d);
-  win.innerHTML = `<div class="caption">${tabStrip()}${tool("switchTab(tabs.length)", "Plus", "New tab")}<div class="space"></div>${["Minus", "Square", "X"].map((i, j) => button(j === 1 ? "maximize()" : j === 2 ? "closeExplorer()" : "toggleWin()", icon(i, 14), ["Minimise", "Maximise", "Close"][j], false, "control " + (j === 2 ? "exit" : ""))).join("")}</div>
+  win.innerHTML = `<div class="caption">${tabStrip()}${tool("switchTab(tabs.length)", "Plus", "New tab")}<div class="space"></div>${["Minus", "Square", "X"].map((i, j) => button(j === 1 ? "maximize()" : j === 2 ? "closeExplorer()" : "toggleWin()", icon(i, 14), ["Minimise", win.classList.contains("max") ? "Restore down" : "Maximise", "Close"][j], false, "control " + (j === 2 ? "exit" : ""))).join("")}</div>
  <div class="address">${tool("travel(back,forward)", "ArrowLeft", "Back", !back.length)}${tool("travel(forward,back)", "ArrowRight", "Forward", !forward.length)}${tool("go(" + JSON.stringify(parent(loc)).replaceAll('"', "'") + ")", "ArrowUp", "Up", loc === "pc")}${tool("render()", "RotateCw", "Refresh")}
  <div class="crumb" title="Edit folder path" onclick="if(!event.target.closest('button,input'))editPath()">${icon("Laptop", 18)}${paths(
    loc,
@@ -1176,6 +1156,28 @@ function render() {
  <div class="body"><nav>${Object.keys(places)
    .map((id) => (["desktop", "pc"].includes(id) ? "<hr>" : "") + treeItem(id))
    .join("")}</nav><div class="files"></div></div><div class="status"></div>`;
+  if (r.loc === "bin") {
+    $(".toolbar").innerHTML =
+      button(
+        "restore()",
+        icon("Undo2", 16) + " Restore selected items",
+        "Restore",
+        !sel.length,
+      ) +
+      button(
+        "removeFiles()",
+        icon("Trash2", 16) + " Delete",
+        "Delete",
+        !sel.length,
+      ) +
+      button(
+        "emptyBin()",
+        icon("Trash2", 16) + " Empty Recycle Bin",
+        "Empty Recycle Bin",
+        !visible().length,
+      ) +
+      button("more(this)", icon("Ellipsis"), "More");
+  }
   rows();
   bindWindow(win, $(".caption"));
   if (!demo && cursor !== null && !$(at(cursor))) cursor = null;
@@ -1187,25 +1189,58 @@ function info(f) {
   if (places[f.id]) return [name(f.id), "", "System folder", ""];
   return [
     f.name,
-    new Date(2026, 2, 18 - (f.id % 14)).toLocaleDateString("en-GB") + "  09:15",
+    f.modified
+      ? displayDate(f.modified)
+      : new Date(2026, 2, 18 - (f.id % 14)).toLocaleDateString("en-GB") +
+        "  09:15",
     type(f)[0],
     f.dir ? "" : 34 + f.id * 53 + " KB",
   ];
+}
+function displayDate(value) {
+  const d = new Date(Number(value));
+  return (
+    d.toLocaleDateString("en-GB") +
+    "  " +
+    d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+  );
+}
+function columns() {
+  return r.loc === "bin"
+    ? ["Name", "Original location", "Date deleted", "Size"]
+    : ["Name", "Date modified", "Type", "Size"];
+}
+function rowInfo(f) {
+  const details = info(f);
+  if (r.hideExtensions && !f.dir && extension(f.name))
+    details[0] = f.name.slice(0, f.name.lastIndexOf("."));
+  if (r.loc === "bin") {
+    details[1] = pcPath(restoreLocation(f));
+    details[2] = f.deleted ? displayDate(f.deleted) : "—";
+  }
+  return details;
 }
 function visible() {
   let items = ["home", "pc"].includes(r.loc)
     ? roots.map((id) => ({ id, name: name(id), dir: true }))
     : r.files.filter((f) => f.p === r.loc);
-  items = items.filter((f) =>
-    f.name.toLowerCase().includes(query.toLowerCase()),
+  items = items.filter(
+    (f) =>
+      (!f.hidden || r.showHidden || r.loc === "bin") &&
+      f.name.toLowerCase().includes(query.toLowerCase()),
   );
   if (sort >= 0)
     items.sort(
       (a, b) =>
         (reverse ? -1 : 1) *
-        info(a)[sort].localeCompare(info(b)[sort], undefined, {
-          numeric: true,
-        }),
+        (r.loc === "bin" && sort === 2
+          ? (a.deleted || 0) - (b.deleted || 0)
+          : r.loc !== "bin" && sort === 1
+            ? (a.modified || Date.UTC(2026, 2, 18 - (a.id % 14))) -
+              (b.modified || Date.UTC(2026, 2, 18 - (b.id % 14)))
+            : rowInfo(a)[sort].localeCompare(rowInfo(b)[sort], undefined, {
+                numeric: true,
+              })),
     );
   return items.sort((a, b) => Number(!!b.dir) - Number(!!a.dir));
 }
@@ -1220,7 +1255,7 @@ function rows() {
   box.classList.toggle("grid", grid);
   box.innerHTML =
     '<div class="line head">' +
-    ["Name", "Date modified", "Type", "Size"]
+    columns()
       .map(
         (n, i) =>
           '<div onclick="order(' +
@@ -1234,8 +1269,8 @@ function rows() {
     "</div>" +
     list
       .map((f) => {
-        const [n, ...details] = info(f);
-        return `<div class="line ${sel.includes(f.id) ? "sel" : ""} ${clip?.cut && clip.ids.includes(f.id) ? "cut" : ""}" data-id="${f.id}" draggable="${!!file(f.id)}"><div>${glyph(f.id)}<span title="${esc(n)}">${esc(n)}</span></div>${details.map((a) => "<div>" + a + "</div>").join("")}</div>`;
+        const [n, ...details] = rowInfo(f);
+        return `<div class="line ${sel.includes(f.id) ? "sel" : ""} ${clip?.cut && clip.ids.includes(f.id) ? "cut" : ""}" data-id="${f.id}" draggable="${!!file(f.id)}"><div>${glyph(f.id)}<span title="${esc(n)}">${esc(n)}</span></div>${details.map((a) => "<div>" + esc(a) + "</div>").join("")}</div>`;
       })
       .join("") +
     (list.length
@@ -1256,20 +1291,13 @@ function maximize() {
 }
 function toggleWin() {
   closePanels();
-  if (!$("#office").hidden) {
-    hideOffice();
-    win.hidden = false;
-  } else {
-    if (!win.hidden) windowMotion(win, true);
-    win.hidden = !win.hidden;
-    if (!win.hidden) {
-      fitWindows();
-      windowMotion(win);
-    }
-  }
+  if (pc.active !== "win" || win.hidden) {
+    showApp("win");
+  } else minimiseApp("win");
   menu.hidden = true;
   syncDesktop();
   const s = current();
+  if (s?.kind === "download" && s.ok()) return report();
   if (s?.kind === "boot" && win.hidden === (s.index === 1)) {
     r.boot = s.index + 1;
     if (!demo) advance();
@@ -1306,7 +1334,7 @@ function choose(id, e) {
 }
 function syncToolbar() {
   document.querySelectorAll(".toolbar button").forEach((b) => {
-    if (["Cut", "Copy", "Delete", "Rename"].includes(b.title))
+    if (["Cut", "Copy", "Delete", "Rename", "Restore"].includes(b.title))
       b.disabled = b.title === "Rename" ? sel.length !== 1 : !sel.length;
   });
 }
@@ -1384,16 +1412,24 @@ function viewMenu(el) {
   anchor(el, [
     ["grid=true;rows()", "LayoutGrid", "Large icons", grid ? "✓" : ""],
     ["grid=false;rows()", "List", "Details", !grid ? "✓" : ""],
+    [
+      "r.hideExtensions=!r.hideExtensions;render()",
+      "FileText",
+      "File name extensions",
+      !r.hideExtensions ? "✓" : "",
+    ],
+    [
+      "r.showHidden=!r.showHidden;render()",
+      "Eye",
+      "Hidden items",
+      r.showHidden ? "✓" : "",
+    ],
   ]);
 }
 function sortMenu(el) {
   anchor(
     el,
-    ["Name", "Date modified", "Type", "Size"].map((n, i) => [
-      "order(" + i + ")",
-      "ArrowDownWideNarrow",
-      n,
-    ]),
+    columns().map((n, i) => ["order(" + i + ")", "ArrowDownWideNarrow", n]),
   );
 }
 document.addEventListener("pointerdown", (e) => {
@@ -1414,8 +1450,20 @@ win.oncontextmenu = (e) => {
     ]);
   if (el && file(idOf(el))) {
     if (!sel.includes(idOf(el))) choose(idOf(el), {});
+    if (r.loc === "bin")
+      return popup(e.clientX, e.clientY, [
+        ["restore()", "Undo2", "Restore"],
+        ["removeFiles()", "Trash2", "Delete", "Del"],
+        [
+          "properties(sel[0])",
+          "Info",
+          "Properties",
+          "Alt+Enter",
+          sel.length !== 1,
+        ],
+      ]);
     popup(e.clientX, e.clientY, [
-      ["go(sel[0])", "FolderPlus", "Open", "Enter"],
+      ["go(sel[0])", "FolderOpen", "Open", "Enter"],
       ...(file(idOf(el)).dir
         ? [
             ["pasteInto(" + dest + ")", "ClipboardPaste", "Paste", "", !clip],
@@ -1427,9 +1475,13 @@ win.oncontextmenu = (e) => {
       ["rename()", "TextCursorInput", "Rename", "F2", sel.length !== 1],
       ["removeFiles()", "Trash2", "Delete", "Del"],
       ["properties(sel[0])", "Info", "Properties", "Alt+Enter"],
-      ...(r.loc === "bin" ? [["restore()", "Undo2", "Restore"]] : []),
     ]);
-  } else
+  } else if (r.loc === "bin")
+    popup(e.clientX, e.clientY, [
+      ["emptyBin()", "Trash2", "Empty Recycle Bin", "", !visible().length],
+      ["render()", "RefreshCw", "Refresh"],
+    ]);
+  else
     popup(e.clientX, e.clientY, [
       [newItem[0], newItem[1], "New folder"],
       ["paste()", "ClipboardPaste", "Paste", "Ctrl+V", !clip],
@@ -1488,13 +1540,14 @@ function createFolder() {
   rename(true);
 }
 function rename(fresh = false) {
+  if (r.loc === "bin") return warn("Restore an item before you rename it.");
   if (sel.length !== 1) return warn("Select one file to rename first.");
   const f = file(sel[0]),
     span = $('.files [data-id="' + f.id + '"] span');
   if (!span) return;
   const input = document.createElement("input");
   span.replaceWith(input);
-  input.value = f.name;
+  input.value = rowInfo(f)[0];
   input.focus();
   input.setSelectionRange(
     0,
@@ -1505,10 +1558,16 @@ function rename(fresh = false) {
     if (done) return;
     done = true;
     let n = input.value.trim();
+    if (
+      !f.dir &&
+      n &&
+      extension(f.name) &&
+      (r.hideExtensions || !n.includes("."))
+    )
+      n += f.name.slice(f.name.lastIndexOf("."));
     if (fresh) r.files = r.files.filter((a) => a.id !== f.id);
     if (!cancel) {
-      if (!n || /[\\/:*?"<>|]/.test(n) || n.endsWith("."))
-        warn("Choose a valid Windows filename.");
+      if (!validName(n)) warn("Choose a valid Windows filename.");
       else if (
         r.files.some(
           (a) =>
@@ -1519,14 +1578,34 @@ function rename(fresh = false) {
       )
         warn("That name is already taken in this folder.");
       else {
-        if (!f.dir && !n.includes(".") && f.name.includes("."))
-          n += f.name.slice(f.name.lastIndexOf("."));
-        if (allowName(fresh, n, f.id)) {
-          record();
-          if (fresh) r.files.unshift(f);
-          f.name = n;
-          report();
-        }
+        const apply = () => {
+          if (allowName(fresh, n, f.id)) {
+            record();
+            if (fresh) r.files.unshift(f);
+            if (!f.dir && extension(f.name) !== extension(n))
+              f.originalType ??= extension(f.name);
+            f.name = n;
+            if (pc.word?.id === f.id) wordStatus();
+            report();
+          }
+        };
+        if (!f.dir && !fresh && extension(n) !== extension(f.name)) {
+          pcPrompt(
+            "Rename",
+            "If you change a file name extension, the file might become unusable.<br><br>Renaming does not convert the file. Are you sure you want to change it?",
+            [
+              [
+                "Yes",
+                () => {
+                  apply();
+                  render();
+                },
+              ],
+              ["No"],
+            ],
+            1,
+          );
+        } else apply();
       }
     }
     sel = [];
@@ -1543,6 +1622,7 @@ function rename(fresh = false) {
   };
 }
 function copy(cut, key = false) {
+  if (r.loc === "bin") return warn("Restore an item before copying it.");
   if (!sel.length) return warn("Select a file first.");
   clip = null;
   if (!allowed(sel, cut)) {
@@ -1565,13 +1645,59 @@ function paste(key = false) {
   if (!clip) return warn("Select files and cut or copy before pasting.");
   pasteInto(r.loc);
 }
-function transfer(ids, p, cut, key = false) {
+function transfer(ids, p, cut, key = false, choices = {}) {
+  if (!ids.length || ids.some((i) => !file(i)))
+    return warn("Select an existing item first.");
   if (!allowed(ids, cut, p)) return;
   if (!writable(p) && p !== "bin") return warn("Choose a folder first.");
   if (ids.some((i) => paths(p).includes(i)))
     return warn("A folder cannot go inside itself.");
   if (cut && ids.every((i) => parent(i) === p))
     return warn("These items are already here.");
+  if (p === "bin" && !cut)
+    return warn("Drag without Ctrl to move a file to the Recycle Bin.");
+  for (const id of ids) {
+    const source = file(id);
+    if (p === "bin" || source.p === p || choices[id]) continue;
+    const conflict = r.files.find(
+      (f) => f.p === p && f.name.toLowerCase() === source.name.toLowerCase(),
+    );
+    if (!conflict) continue;
+    const decide = (choice) =>
+      transfer(ids, p, cut, key, { ...choices, [id]: choice });
+    const compare = () =>
+      pcPrompt(
+        "Compare file information",
+        `<b>${esc(source.name)}</b><br>From ${esc(name(source.p))} · ${esc(info(source)[1])} · ${esc(info(source)[3])}<br>In ${esc(name(p))} · ${esc(info(conflict)[1])} · ${esc(info(conflict)[3])}`,
+        [["Keep both", () => decide("both")], ["Cancel"]],
+      );
+    const options = [
+      ["Skip this file", () => decide("skip")],
+      ["Compare info", compare],
+      ["Cancel"],
+    ];
+    if (
+      !conflict.dir &&
+      !source.dir &&
+      !pc.notes.has(conflict.id) &&
+      pc.word?.id !== conflict.id
+    )
+      options.unshift([
+        "Replace the file in the destination",
+        () => decide("replace"),
+      ]);
+    pcPrompt(
+      "Replace or Skip Files",
+      `The destination already has an item named <b>${esc(source.name)}</b>.`,
+      options,
+      0,
+      icon("Files", 19, "#1064ad"),
+    );
+    $(".sysDlg").classList.add("conflict");
+    return;
+  }
+  ids = ids.filter((id) => choices[id] !== "skip");
+  if (!ids.length) return;
   const orig = snapshot();
   if (!cut && orig.length > 500)
     return warn("Practice storage full. Restart this level.");
@@ -1585,17 +1711,18 @@ function transfer(ids, p, cut, key = false) {
     let f = file(i),
       n = f.name;
     if (cut && f.p === p) continue;
-    if (p !== "bin")
-      while (
-        r.files.some(
-          (a) => a.p === p && a.name.toLowerCase() === n.toLowerCase(),
-        )
-      )
-        n = "Copy of " + n;
+    if (choices[i] === "replace")
+      r.files = r.files.filter(
+        (a) => a.p !== p || a.name.toLowerCase() !== n.toLowerCase(),
+      );
+    if (p !== "bin") n = uniqueName(n, p);
+    if (p === "bin") f.deleted = Date.now();
+    else if (cut) delete f.deleted;
     if (cut) {
       f.prev = f.p;
       f.p = p;
       f.name = n;
+      if (pc.word?.id === i) pc.word.place = p;
     } else duplicate(f, p, n);
   }
   report();
@@ -1612,12 +1739,63 @@ function transfer(ids, p, cut, key = false) {
   sel = [];
   render();
 }
-function removeFiles() {
+function removeFiles(permanent = false) {
   if (!sel.length) return warn("Select a file to delete first.");
-  if (sel.length && r.loc !== "bin") transfer(sel, "bin", true);
+  if (r.loc === "bin" || permanent === true) return permanentDelete([...sel]);
+  transfer(sel, "bin", true);
+}
+function emptyBin() {
+  permanentDelete(r.files.filter((f) => f.p === "bin").map((f) => f.id));
+}
+function permanentDelete(ids) {
+  if (!lab)
+    return correction(
+      "Keep the practice files",
+      "Choose Restore to recover your file. You can practise permanent deletion in Open lab.",
+    );
+  const blocked = r.files
+    .filter((f) => ids.some((id) => paths(f.id).includes(id)))
+    .map((f) => f.id);
+  if ([pc.word?.id, ...pc.notes.keys()].some((id) => blocked.includes(id)))
+    return warn("Close the open document before deleting it permanently.");
+  pcPrompt(
+    "Delete " + (ids.length === 1 ? "item" : "items"),
+    "Are you sure you want to permanently delete " +
+      (ids.length === 1
+        ? "<b>" + esc(name(ids[0])) + "</b>"
+        : ids.length + " items") +
+      "?",
+    [
+      [
+        "Yes",
+        () => {
+          r.files = r.files.filter((f) => !blocked.includes(f.id));
+          sel = [];
+          clip = null;
+          undo = [];
+          redo = [];
+          cursor = null;
+          render();
+        },
+      ],
+      ["No"],
+    ],
+    1,
+    icon("Trash2", 18),
+  );
+}
+function restoreLocation(f) {
+  const id = f.prev;
+  return (typeof id === "number" &&
+    file(id)?.dir &&
+    !paths(id).includes("bin")) ||
+    (typeof id === "string" && Object.hasOwn(places, id) && writable(id))
+    ? id
+    : "down";
 }
 function restore() {
-  for (let id of [...sel]) transfer([id], file(id).prev || "down", true);
+  for (const id of [...sel])
+    if (file(id)?.p === "bin") transfer([id], restoreLocation(file(id)), true);
 }
 function allFiles() {
   sel = visible()
@@ -1638,6 +1816,10 @@ function target(e) {
 }
 desk.ondragover = (e) => {
   let el = target(e);
+  if (!el && e.target.closest(".files") && writable(r.loc)) {
+    e.preventDefault();
+    return;
+  }
   if (el || e.target === desk || e.target === $("#icons")) {
     e.preventDefault();
     el?.classList.add("over");
@@ -1649,7 +1831,11 @@ desk.ondrop = (e) => {
   let el = target(e);
   el?.classList.remove("over");
   if (sel.length && e.dataTransfer.getData("text/plain") === "virtual") {
+    if (el && idOf(el) === "bin" && sel.every((i) => parent(i) === "bin"))
+      return;
     if (el) transfer(sel, idOf(el), !e.ctrlKey);
+    else if (e.target.closest(".files") && writable(r.loc))
+      transfer(sel, r.loc, !e.ctrlKey);
     else if (e.target === desk || e.target === $("#icons"))
       transfer(sel, "desktop", !e.ctrlKey);
   }
@@ -1705,7 +1891,9 @@ function closeTab(i) {
   render();
 }
 function treeItem(id, depth = 0) {
-  const kids = r.files.filter((f) => f.p === id && f.dir && id !== "bin");
+  const kids = r.files.filter(
+    (f) => f.p === id && f.dir && id !== "bin" && (!f.hidden || r.showHidden),
+  );
   const open = expanded.has(id);
   const label = esc(name(id));
   return (
@@ -1896,7 +2084,7 @@ function keyboardAction(e) {
   )
     return () => typeAhead(e);
   return {
-    delete: removeFiles,
+    delete: () => removeFiles(e.shiftKey),
     f2: () => rename(),
     f3: focusSearch,
     f4: editPath,
@@ -1936,16 +2124,7 @@ document.onkeydown = (e) => {
     ["Enter", " "].includes(e.key)
   )
     return;
-  if (!$("#office").hidden) {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-      e.preventDefault();
-      if ($("#savePrompt")) saveCopy();
-      else if (e.shiftKey && phase() < 5) saveDialog();
-      else if (phase() < 5) saveReport();
-    }
-    if (e.key === "Escape" && $(".picker")) drawAssignment();
-    return;
-  }
+  if (pcKeys(e)) return;
   if (win.hidden) return;
   if (menuKeys(e)) {
     e.preventDefault();
@@ -1978,32 +2157,6 @@ document.onkeydown = (e) => {
     if (!e.repeat || e.key.startsWith("Arrow")) fn();
   }
 };
-function portal() {
-  closePanels();
-  if (phase() >= 0) return assignmentPortal();
-  edgePage(
-    "Science · Lesson resources",
-    '<button class="choice" onclick="downloadFile()">' +
-      icon("Download") +
-      ' Cells.pdf <span class="space"></span>' +
-      (file(9) ? "Show in folder" : "Download") +
-      "</button>",
-  );
-}
-function downloadFile() {
-  if (current() && current().kind !== "download") {
-    dialog.close();
-    return correction("No download needed", current().tip);
-  }
-  if (!file(9)) {
-    record();
-    r.files.unshift({ id: 9, p: "down", name: "Cells.pdf" });
-  }
-  dialog.close();
-  go(parent(9));
-  if (lab) success("Cells.pdf · Downloaded");
-  report();
-}
 $("#icons").innerHTML = [
   ["thispc", "This PC", "go('pc')"],
   ["bin", "Recycle Bin", "go('bin')"],
@@ -2018,8 +2171,10 @@ $("#tasks").innerHTML =
   button("startMenu()", "<i></i>", "Start") +
   button("startMenu()", icon("Search", 24), "Search") +
   button("toggleWin()", img("explorer"), "File Explorer", false, "running") +
-  button("portal()", img("edge"), "Microsoft Edge") +
-  button("wordApp()", img("winWord"), "Word documents");
+  button("taskApp('browser')", img("edge"), "Microsoft Edge") +
+  button("taskApp('office')", img("winWord"), "Word documents") +
+  button("taskApp('notepad')", icon("NotebookPen", 24, "#1669ac"), "Notepad") +
+  button("taskApp('viewer')", icon("Image", 24, "#1269ac"), "Preview");
 function clock() {
   let d = new Date();
   $("#tray").innerHTML =
