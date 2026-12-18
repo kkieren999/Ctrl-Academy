@@ -610,7 +610,9 @@ function demoPlayer(session) {
         return;
       case "new":
         await click('[title="New"]', "Open the New menu.", newMenu);
-        await click('#menu [title="Folder"]', "Choose Folder.", createFolder);
+        await click('#menu [title="Folder"]', "Choose Folder.", () =>
+          createFolder(),
+        );
         return typeText(s.wanted);
       case "rename":
         await context(s.id, "Rename");

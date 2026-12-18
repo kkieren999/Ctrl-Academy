@@ -472,8 +472,8 @@ function start(m, reset = false, free = false) {
       state.runs[m] = missionFiles(m);
     }
     r = state.runs[m];
-    r.files = r.files.filter((f) => !f.pendingName);
   }
+  r.files = r.files.filter((f) => !f.pendingName);
   tabs = [{}];
   activeTab = 0;
   cursor = rangeStart = null;
@@ -511,7 +511,7 @@ function start(m, reset = false, free = false) {
   lesson();
   render();
   window.scrollTo(0, 0);
-  animateIn($("main"));
+  animateIn($("main"), "fade");
   if (current()?.ok()) advance();
   else refreshCoach();
 }
@@ -982,18 +982,8 @@ function help() {
 
 // Browsers can intercept these combinations before a page sees any key event.
 // Clicking a keycap calls the simulator action only, never a native key event.
-function virtualShortcut() {
-  if ($("main").hidden || demo) return null;
-  if ((lab || current()?.kind === "new") && !win.hidden && pc.active === "win")
-    return ["New folder", ["Ctrl", "Shift", "N"], createFolder];
-  if (pc.active !== "office" || !pc.word) return null;
-  if ((phase() === 2 || lab) && !$("#savePrompt"))
-    return ["Save As", ["F12"], saveDialog];
-  if (phase() === 3) return ["Save", ["Ctrl", "S"], saveReport];
-  return null;
-}
-function practiceKeys() {
-  const task = virtualShortcut();
+function practiceKeys(option = 0) {
+  const task = practiceOptions()[option];
   if (!task) return;
   const [action, sequence, run] = task;
   modal(
@@ -1027,16 +1017,26 @@ function practiceKeys() {
   update();
 }
 function shortcuts() {
-  const task = virtualShortcut();
+  const tasks = practiceOptions();
   modal(
     "Keyboard shortcuts",
-    '<div class="keyNotice"><b>In your browser</b><p>Use New → Folder, the search box and the navigation arrows. In Word, click Save or Save As. Browser shortcuts can open another window or leave this page.</p>' +
-      (task
-        ? '<button class="primary" onclick="practiceKeys()">Practise ' +
-          task[0] +
-          " with on-screen keys</button>"
-        : "") +
-      "</div><p>Click inside the practice desktop before using these shortcuts.</p>" +
+    '<div class="keyNotice"><b>Keep your practice in this tab</b><p>Some keys can open a real tab or a private window. Use New → Folder, the + tab button or Word’s Save As. You can also click the keys below.</p>' +
+      tasks
+        .map(
+          ([action], i) =>
+            '<button class="' +
+            (i ? "otherPractice" : "primary") +
+            '" onclick="practiceKeys(' +
+            i +
+            ')">Practise ' +
+            action +
+            " with on-screen keys</button>",
+        )
+        .join("") +
+      '</div><label class="keyToggle"><input type="checkbox" ' +
+      (showKeys ? "checked" : "") +
+      ' onchange="toggleKeyDisplay(this.checked)"> Light up my shortcuts and mouse clicks</label>' +
+      "<p>Click inside File Explorer first. If you are typing, press Escape to leave the box.</p>" +
       Object.entries({
         "Move selection": "↑ / ↓",
         "Extend selection": "Shift+↓",
@@ -1051,6 +1051,15 @@ function shortcuts() {
         Redo: "Ctrl+Y",
         Delete: "Delete",
         Open: "Enter",
+        Properties: "Alt+Enter",
+        "Right-click menu": "Shift+F10",
+        "Go back": "Alt+←",
+        "Go up a folder": "Alt+↑",
+        "Search this folder": "F3",
+        "Cancel or close": "Esc",
+        "Bold in Word": "Ctrl+B",
+        "Italic in Word": "Ctrl+I",
+        "Underline in Word": "Ctrl+U",
       })
         .map(([a, k]) => '<div class="between">' + a + keys(k) + "</div>")
         .join(""),
@@ -1401,8 +1410,9 @@ function syncToolbar() {
 }
 win.addEventListener("click", (e) => {
   let row = e.target.closest(".files [data-id]");
-  if (row && !e.target.closest("input")) choose(idOf(row), e);
-  else if (e.target.matches(".files")) {
+  if (row && row.isConnected && !e.target.closest("input"))
+    choose(idOf(row), e);
+  else if (e.target.matches(".files, .files .empty")) {
     cursor = null;
     sel = [];
     render();
@@ -1413,6 +1423,15 @@ win.ondblclick = (e) => {
   if (el && !e.target.closest("input")) go(idOf(el));
 };
 function popup(x, y, items) {
+  // Local callbacks keep selections and dialog state out of HTML attributes.
+  const actions = items.map(([action]) => action);
+  items = items.map(([action, ...rest], index) => [
+    typeof action === "function" ? "menu.run(" + index + ")" : action,
+    ...rest,
+  ]);
+  menu.run = (index) => actions[index]();
+  menu.inert = false;
+  menu.origin = document.activeElement;
   const compact = items.some((a) => a[2] === "Rename");
   const strip = compact
     ? items.filter((item) =>
@@ -1441,6 +1460,7 @@ function popup(x, y, items) {
       )
       .join("");
   menu.hidden = false;
+  menu.scrollTop = 0;
   chime("tap");
   let rect = desk.getBoundingClientRect();
   menu.style.left =
@@ -1500,6 +1520,17 @@ menu.onclick = () => (menu.hidden = true);
 win.oncontextmenu = (e) => {
   if (e.target.closest("input")) return;
   e.preventDefault();
+  const recent = e.target.closest("[data-recent]");
+  if (recent) {
+    const id = Number(recent.dataset.recent);
+    return popup(e.clientX, e.clientY, [
+      [() => preview(id), "FileText", "Open"],
+      [() => locate(id), "FolderOpen", "Open file location"],
+      [() => properties(id), "Info", "Properties"],
+    ]);
+  }
+  const tab = e.target.closest(".tabs > *");
+  if (tab) return explorerTabMenu(e, tab);
   let el = e.target.closest(".files [data-id]");
   const targetFolder = e.target.closest("nav [data-id]") || el;
   const dest = targetFolder && idOf(targetFolder);
@@ -1524,7 +1555,7 @@ win.oncontextmenu = (e) => {
         ],
       ]);
     popup(e.clientX, e.clientY, [
-      ["go(sel[0])", "FolderOpen", "Open", "Enter"],
+      [() => go(dest), "FolderOpen", "Open", "Enter"],
       ...(file(idOf(el)).dir
         ? [
             ["pasteInto(" + dest + ")", "ClipboardPaste", "Paste", "", !clip],
@@ -1535,7 +1566,7 @@ win.oncontextmenu = (e) => {
       ["copy(false)", "Copy", "Copy", "Ctrl+C"],
       ["rename()", "TextCursorInput", "Rename", "F2", sel.length !== 1],
       ["removeFiles()", "Trash2", "Delete", "Del"],
-      ["properties(sel[0])", "Info", "Properties", "Alt+Enter"],
+      [() => properties(dest), "Info", "Properties", "Alt+Enter"],
     ]);
   } else if (r.loc === "bin")
     popup(e.clientX, e.clientY, [
@@ -1574,10 +1605,11 @@ function warn(msg) {
 function writable(p) {
   return !["home", "pc", "drive", "bin"].includes(p);
 }
-function createFolder() {
+function createFolder(onDesktop = false) {
   clearCue();
   const s = current();
-  if (s && (s.kind !== "new" || r.loc !== resolve(s.where)))
+  const place = onDesktop ? "desktop" : r.loc;
+  if (s && (s.kind !== "new" || place !== resolve(s.where)))
     return correction(
       "Check your location",
       s.kind === "new"
@@ -1588,21 +1620,25 @@ function createFolder() {
             "."
         : s.tip,
     );
-  if (!writable(r.loc))
+  if (!writable(place))
     return warn("Open a location such as Downloads or Documents first.");
-  query = "";
+  if (!onDesktop) query = "";
   while ([90, 91, 92].includes(r.next)) r.next++;
   let id = r.next++,
-    n = "New folder";
-  while (folder(r.loc, n)) n += " (2)";
+    n = uniqueName("New folder", place);
   r.files.unshift({
     id,
-    p: r.loc,
+    p: place,
     name: n,
     dir: true,
     modified: Date.now(),
     pendingName: true,
   });
+  if (onDesktop) {
+    syncDesktop();
+    editDesktopName(id, true);
+    return;
+  }
   sel = [id];
   render();
   rename(true);
@@ -1613,9 +1649,14 @@ function rename(fresh = false) {
   const f = file(sel[0]),
     span = $('.files [data-id="' + f.id + '"] span');
   if (!span) return;
+  editFileName(f, span, fresh);
+}
+function editFileName(f, span, fresh) {
   const input = document.createElement("input");
+  input.setAttribute("aria-label", fresh ? "New item name" : "Rename item");
   span.replaceWith(input);
   input.value = rowInfo(f)[0];
+  input.scrollIntoView({ block: "nearest" });
   input.focus();
   input.setSelectionRange(
     0,
@@ -1689,6 +1730,20 @@ function rename(fresh = false) {
   refreshCoach();
   input.onkeydown = (e) => {
     e.stopPropagation();
+    if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+      e.preventDefault();
+      return openKeyboardMenu(input);
+    }
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      ["n", "s", "t", "o", "p"].includes(e.key.toLowerCase())
+    ) {
+      e.preventDefault();
+      return shortcutHelp(
+        "Finish the name",
+        "Press Enter to keep this name or Escape to cancel before trying another shortcut.",
+      );
+    }
     if (["Enter", "Escape"].includes(e.key)) {
       e.preventDefault();
       finish(e.key === "Escape");
@@ -1696,9 +1751,9 @@ function rename(fresh = false) {
   };
 }
 function copy(cut, key = false) {
-  if (r.loc === "bin") return warn("Restore an item before copying it.");
+  if (sel.some((id) => file(id)?.p === "bin"))
+    return warn("Restore an item before copying it.");
   if (!sel.length) return warn("Select a file first.");
-  clip = null;
   if (!allowed(sel, cut)) {
     return;
   }
@@ -1997,7 +2052,10 @@ function editPath() {
     if (field.isConnected) render();
   };
   field.onkeydown = (e) => {
-    if (e.key === "Escape") return render();
+    if (e.key === "Escape") {
+      e.preventDefault();
+      return render();
+    }
     if (e.key !== "Enter") return;
     e.preventDefault();
     const parts = field.value
@@ -2034,6 +2092,7 @@ function highlight(id) {
   $(at(id))?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 function keyboardSelect(id, e) {
+  if (document.activeElement.closest("button")) document.activeElement.blur();
   clearCue();
   if (!e.shiftKey) rangeStart = id;
   if (
@@ -2076,8 +2135,10 @@ function navigateList(e) {
         ),
       )
     ];
-  if (e.ctrlKey) highlight(id);
-  else keyboardSelect(id, e);
+  if (e.ctrlKey) {
+    if (document.activeElement.closest("button")) document.activeElement.blur();
+    highlight(id);
+  } else keyboardSelect(id, e);
 }
 function typeAhead(e) {
   const time = Date.now(),
@@ -2103,17 +2164,25 @@ function menuKeys(e) {
   if (menu.hidden) return false;
   const items = Array.from(menu.querySelectorAll("button:not(:disabled)"));
   const i = items.indexOf(document.activeElement);
-  if (e.key === "Escape") {
+  if (e.key === "Escape" || e.key === "Tab") {
     menu.hidden = true;
+    if (menu.origin?.isConnected && !menu.origin.closest("#menu"))
+      menu.origin.focus({ preventScroll: true });
     return true;
   }
-  if (e.key === "Enter" && i >= 0) {
-    items[i].click();
+  if ((e.key === "Enter" || e.key === " ") && items.length) {
+    items[Math.max(0, i)].click();
     return true;
   }
   if (e.key.startsWith("Arrow") && items.length) {
     const inc = ["ArrowUp", "ArrowLeft"].includes(e.key) ? -1 : 1;
-    items[(i + inc + items.length) % items.length].focus();
+    items[
+      i < 0
+        ? inc === 1
+          ? 0
+          : items.length - 1
+        : (i + inc + items.length) % items.length
+    ].focus();
     return true;
   }
   return false;
@@ -2130,7 +2199,6 @@ function keyboardAction(e) {
     }[k];
   if (e.ctrlKey || e.metaKey) {
     if (e.shiftKey) {
-      if (k === "n") return createFolder;
       if (k === "z") return () => historyChange(redo, undo);
       return;
     }
@@ -2193,6 +2261,7 @@ document.onkeydown = (e) => {
     dialog.open
   )
     return;
+  if (e.defaultPrevented || e.isComposing) return;
   if (!$("#flyout").hidden) {
     if (e.key === "Escape") closePanels();
     return;
@@ -2202,13 +2271,12 @@ document.onkeydown = (e) => {
     ["Enter", " "].includes(e.key)
   )
     return;
-  if (pcKeys(e)) return;
-  if (win.hidden) return;
-  if (menuKeys(e)) {
-    e.preventDefault();
-    return;
-  }
-  if (e.target.matches("input")) {
+  if (routeShortcut(e) || pcKeys(e)) return;
+  if (win.hidden || !pc.active) return;
+  if (
+    e.target.matches("input, textarea, select") ||
+    e.target.isContentEditable
+  ) {
     if (
       e.target.closest(".search") &&
       ["Enter", "ArrowDown", "Escape"].includes(e.key)
@@ -2232,7 +2300,10 @@ document.onkeydown = (e) => {
   const fn = keyboardAction(e);
   if (typeof fn === "function") {
     e.preventDefault();
-    if (!e.repeat || e.key.startsWith("Arrow")) fn();
+    if (!e.repeat || e.key.startsWith("Arrow")) {
+      fn();
+      queueMicrotask(refreshCoach);
+    }
   }
 };
 $("#icons").innerHTML = [

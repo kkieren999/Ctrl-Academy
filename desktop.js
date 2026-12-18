@@ -69,9 +69,11 @@ function syncDesktop() {
   )) {
     const b = document.createElement("button");
     b.className = "virtual";
-    b.innerHTML = glyph(f.id) + esc(f.name);
+    b.innerHTML = glyph(f.id) + "<span>" + esc(f.name) + "</span>";
     b.title = f.name;
-    b.ondblclick = () => go(f.id);
+    b.ondblclick = (e) => {
+      if (!e?.target.closest("input")) go(f.id);
+    };
     b.onkeydown = (e) => {
       if (e.key === "Enter") b.ondblclick();
     };
@@ -292,9 +294,18 @@ function initDesktop() {
       quickSettings();
     }
   };
+  desk.addEventListener("pointerdown", (e) => {
+    if (e.target !== desk && !e.target.closest("#icons")) return;
+    if (e.target.closest("input")) return;
+    raiseApp(null);
+    pc.desktopId = Number(e.target.closest(".virtual")?.dataset.virtual);
+  });
   desk.addEventListener("contextmenu", (e) => {
     if (
-      e.target.closest("#win,.pcWindow,#pcLayer,#taskbar,#menu,#flyout,input")
+      e.defaultPrevented ||
+      e.target.closest(
+        "#win,.pcWindow,#pcLayer,#taskbar,#menu,#flyout,input,#cue",
+      )
     )
       return;
     e.preventDefault();
@@ -304,12 +315,12 @@ function initDesktop() {
       const item = file(id);
       return popup(e.clientX, e.clientY, [
         ["go(" + id + ")", "FolderOpen", "Open"],
-        ["locate(" + id + ");copy(true)", "Scissors", "Cut"],
-        ["locate(" + id + ");copy(false)", "Copy", "Copy"],
+        [() => copyDesktop(id, true), "Scissors", "Cut"],
+        [() => copyDesktop(id, false), "Copy", "Copy"],
         ...(item.dir
           ? [["pasteInto(" + id + ")", "ClipboardPaste", "Paste", "", !clip]]
           : []),
-        ["locate(" + id + ");rename()", "TextCursorInput", "Rename"],
+        [() => editDesktopName(id), "TextCursorInput", "Rename"],
         ["transfer([" + id + "],'bin',true)", "Trash2", "Delete"],
         ["properties(" + id + ")", "Info", "Properties"],
       ]);
@@ -323,6 +334,7 @@ function initDesktop() {
         ],
       ]);
     popup(e.clientX, e.clientY, [
+      [() => createFolder(true), "FolderPlus", "New folder"],
       ["go('desktop')", "Monitor", "Open Desktop"],
       ["syncDesktop()", "RotateCw", "Refresh"],
       ["pasteInto('desktop')", "ClipboardPaste", "Paste", "", !clip],

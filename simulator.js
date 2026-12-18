@@ -74,6 +74,8 @@ function showApp(id) {
   fitWindows();
   if (wasHidden) windowMotion(w);
   if (id === "office") scheduleWordSave();
+  // On a pointer launch, the taskbar must not keep Enter and Space.
+  if (document.activeElement.closest("#tasks")) document.activeElement.blur();
 }
 function minimiseApp(id, close = false) {
   const w = $("#" + id);
@@ -193,6 +195,7 @@ function unsaved(id, next) {
 function dismissPC(restore = true) {
   const host = $("#pcLayer"),
     focus = pc.returnTo;
+  menu.hidden = true;
   host.hidden = true;
   host.replaceChildren();
   host.onkeydown = null;
@@ -277,7 +280,15 @@ function pcKeys(e) {
     }
     if (ctrl && ["s", "o", "p"].includes(k)) {
       e.preventDefault();
-      if (k === "s" && pc.picker?.saving) $("#confirmSave").click();
+      if (!e.repeat && k === "s" && pc.picker?.saving)
+        $("#confirmSave").click();
+      else if (!e.repeat && k === "o" && pc.picker && !pc.picker.saving)
+        $("#confirmOpen").click();
+      else if (!e.repeat)
+        shortcutHelp(
+          "Finish this dialog",
+          "Choose a file or click Cancel to return to your document.",
+        );
     }
     return true;
   }
@@ -301,7 +312,7 @@ function pcKeys(e) {
   }
   return true;
 }
-function properties(id) {
+function properties(id, done = dismissPC) {
   const f = file(id);
   if (!f) return warn("Select a file first.");
   const [label, date, kind, size] = info(f),
@@ -330,9 +341,10 @@ function properties(id) {
     );
   systemDialog(
     title,
-    `<div class="propTabs"><button aria-pressed="true">General</button><button aria-pressed="false">Details</button></div><div class="propGrid">${general}</div><div class="propGrid" hidden>${details}</div><div class="sysFoot"><button class="sysPrimary">OK</button><button onclick="dismissPC()">Cancel</button><button id="applyProp" disabled>Apply</button></div>`,
-    { art: glyph(id), kind: "sysProperties" },
+    `<div class="propTabs"><button aria-pressed="true">General</button><button aria-pressed="false">Details</button></div><div class="propGrid">${general}</div><div class="propGrid" hidden>${details}</div><div class="sysFoot"><button class="sysPrimary">OK</button><button id="cancelProp">Cancel</button><button id="applyProp" disabled>Apply</button></div>`,
+    { art: glyph(id), kind: "sysProperties", cancel: done },
   );
+  $("#cancelProp").onclick = () => done();
   $(".propTabs")
     .querySelectorAll("button")
     .forEach(
@@ -359,7 +371,7 @@ function properties(id) {
   $("#applyProp").onclick = apply;
   $(".sysPrimary").onclick = () => {
     apply();
-    dismissPC();
+    done();
   };
 }
 const extension = (n) =>
@@ -847,10 +859,10 @@ function filePicker(kind, place, after) {
               a.name.localeCompare(b.name, undefined, { numeric: true }),
         );
     }
-    function select(f) {
+    function select(f, useName = true) {
       p.selected = f.id;
       ok.textContent = f.dir ? "Open" : verb;
-      if (!f.dir) input.value = f.name;
+      if (!f.dir && useName) input.value = f.name;
       $(".pickError").textContent = "";
       document
         .querySelectorAll("[data-upload]")
@@ -1103,6 +1115,14 @@ function filePicker(kind, place, after) {
       list();
     };
     $(".sysPicker").onkeydown = (e) => {
+      if (!menu.hidden) return;
+      if (e.altKey && e.key === "Enter" && p.selected !== null) {
+        e.preventDefault();
+        const row = $('[data-upload="' + p.selected + '"]');
+        if (row) inspect(file(p.selected));
+        return;
+      }
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (
         e.key === "Enter" &&
         (e.target === input || e.target.closest("[data-upload]"))
@@ -1127,6 +1147,66 @@ function filePicker(kind, place, after) {
         b.click();
         b.focus();
       }
+    };
+    function inspect(f) {
+      // Keep the incomplete filename, type, folder history and filter.
+      const filter = search.value;
+      p.filename = input.value;
+      p.type = type.value;
+      p.auto = !!$("#afterPublish")?.checked;
+      pc.picker = null;
+      properties(f.id, () => {
+        pc.picker = p;
+        show();
+        $("#pickSearch").value = filter;
+        $("#pickSearch").dispatchEvent(new Event("input"));
+        $('[data-upload="' + f.id + '"]')?.click();
+        if (saving) $("#saveName").value = p.filename;
+      });
+    }
+    p.refresh = list;
+    $(".sysPicker").oncontextmenu = (e) => {
+      if (e.target.closest("input, select")) return;
+      e.preventDefault();
+      const row = e.target.closest("[data-upload]");
+      const location = e.target.closest("[data-place]");
+      const actions = [];
+      if (row) {
+        const f = file(+row.dataset.upload);
+        select(f, !saving);
+        actions.push([
+          f.dir || !saving
+            ? submit
+            : () => {
+                select(f);
+                input.focus();
+                input.select();
+              },
+          f.dir ? "FolderOpen" : "FileText",
+          f.dir || !saving ? "Open" : "Use file name",
+        ]);
+        actions.push([() => inspect(f), "Info", "Properties", "Alt+Enter"]);
+      } else if (location) {
+        actions.push([
+          () => navigate(location.dataset.place),
+          "FolderOpen",
+          "Open",
+        ]);
+      } else {
+        actions.push([
+          () => $("#pickOrder").click(),
+          "ArrowUpDown",
+          "Sort by name",
+        ]);
+        actions.push([list, "RotateCw", "Refresh", "F5"]);
+        if ($("#pickNew"))
+          actions.push([
+            () => $("#pickNew").click(),
+            "FolderPlus",
+            "New folder",
+          ]);
+      }
+      popup(e.clientX, e.clientY, actions);
     };
     navigate(p.place, false);
     if (saving)

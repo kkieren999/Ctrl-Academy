@@ -5776,6 +5776,62 @@ dialog:has(#briefChoices) {
     padding-block: 6px;
   }
 }
+
+/* Feedback lives in the unused left end of the simulated taskbar. */
+#desktop #keyDisplay {
+  position: absolute;
+  left: 10px;
+  bottom: 7px;
+  z-index: 13;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+  color: #4c5480;
+  font: 600 12px "Segoe UI", sans-serif;
+}
+#keyDisplay kbd {
+  transition: background 100ms, transform 100ms;
+  border: 1px solid #aeb8d2;
+  border-bottom-width: 3px;
+  border-radius: 7px;
+  background: #fff;
+  color: #362781;
+  font: 600 13px/1.3 "Segoe UI", sans-serif;
+  padding: 5px 9px;
+  box-shadow: 0 1px 4px #171b4221;
+}
+#keyDisplay.pressed kbd {
+  transform: translateY(2px);
+  background: #5533d7;
+  border-color: #361b9b;
+  color: white;
+}
+@container (max-width: 840px) {
+  #desktop #keyDisplay { bottom: 54px; }
+}
+#desktop #menu { z-index: 12; max-width: 100%; }
+#desktop #icons .virtual input {
+  font: 13px "Segoe UI",sans-serif;
+  text-align: center;
+  width: 82px;
+  padding: 3px;
+  border: 1px solid #1474c1;
+  color: #18191b;
+  background: white;
+}
+#desktop #icons .virtual:has(input) { position: relative; z-index: 6; }
+.keyToggle { display:flex; align-items:center; gap:8px; margin:14px 0; font-size:14px; }
+.keyToggle input { width:17px; height:17px; accent-color:#5533d7; }
+dialog .keyNotice button { margin:3px 3px 3px 0; font-size:13px; padding:8px 12px; }
+@media (prefers-reduced-motion: reduce) {
+  #keyDisplay kbd { transition: none; }
+}
+#desktop #win .files button.focused {
+  outline: 2px solid #0067c0;
+  outline-offset: -2px;
+  background-color: var(--selected);
+}
 </style>
   <body class="signedOut">
     <div id="ctrl-door" aria-label="Ctrl Academy account"></div>
@@ -5858,6 +5914,7 @@ dialog:has(#briefChoices) {
         <div id="flyout" hidden></div>
         <div id="success" role="status" hidden></div>
         <div id="menu" hidden></div>
+        <div id="keyDisplay" aria-hidden="true" hidden></div>
       </section>
       <aside>
         <div id="lesson"></div>
@@ -6699,6 +6756,7 @@ const motion = () =>
 function animateIn(el, style = "enter") {
   if (!motion() || !el || demo) return;
   const frames = {
+    fade: [{ opacity: 0.25 }, { opacity: 1 }],
     enter: [
       { opacity: 0.25, transform: "translateY(7px)" },
       { opacity: 1, transform: "none" },
@@ -6831,9 +6889,11 @@ function syncDesktop() {
   )) {
     const b = document.createElement("button");
     b.className = "virtual";
-    b.innerHTML = glyph(f.id) + esc(f.name);
+    b.innerHTML = glyph(f.id) + "<span>" + esc(f.name) + "</span>";
     b.title = f.name;
-    b.ondblclick = () => go(f.id);
+    b.ondblclick = (e) => {
+      if (!e?.target.closest("input")) go(f.id);
+    };
     b.onkeydown = (e) => {
       if (e.key === "Enter") b.ondblclick();
     };
@@ -7054,9 +7114,18 @@ function initDesktop() {
       quickSettings();
     }
   };
+  desk.addEventListener("pointerdown", (e) => {
+    if (e.target !== desk && !e.target.closest("#icons")) return;
+    if (e.target.closest("input")) return;
+    raiseApp(null);
+    pc.desktopId = Number(e.target.closest(".virtual")?.dataset.virtual);
+  });
   desk.addEventListener("contextmenu", (e) => {
     if (
-      e.target.closest("#win,.pcWindow,#pcLayer,#taskbar,#menu,#flyout,input")
+      e.defaultPrevented ||
+      e.target.closest(
+        "#win,.pcWindow,#pcLayer,#taskbar,#menu,#flyout,input,#cue",
+      )
     )
       return;
     e.preventDefault();
@@ -7066,12 +7135,12 @@ function initDesktop() {
       const item = file(id);
       return popup(e.clientX, e.clientY, [
         ["go(" + id + ")", "FolderOpen", "Open"],
-        ["locate(" + id + ");copy(true)", "Scissors", "Cut"],
-        ["locate(" + id + ");copy(false)", "Copy", "Copy"],
+        [() => copyDesktop(id, true), "Scissors", "Cut"],
+        [() => copyDesktop(id, false), "Copy", "Copy"],
         ...(item.dir
           ? [["pasteInto(" + id + ")", "ClipboardPaste", "Paste", "", !clip]]
           : []),
-        ["locate(" + id + ");rename()", "TextCursorInput", "Rename"],
+        [() => editDesktopName(id), "TextCursorInput", "Rename"],
         ["transfer([" + id + "],'bin',true)", "Trash2", "Delete"],
         ["properties(" + id + ")", "Info", "Properties"],
       ]);
@@ -7085,6 +7154,7 @@ function initDesktop() {
         ],
       ]);
     popup(e.clientX, e.clientY, [
+      [() => createFolder(true), "FolderPlus", "New folder"],
       ["go('desktop')", "Monitor", "Open Desktop"],
       ["syncDesktop()", "RotateCw", "Refresh"],
       ["pasteInto('desktop')", "ClipboardPaste", "Paste", "", !clip],
@@ -7220,6 +7290,8 @@ function showApp(id) {
   fitWindows();
   if (wasHidden) windowMotion(w);
   if (id === "office") scheduleWordSave();
+  // On a pointer launch, the taskbar must not keep Enter and Space.
+  if (document.activeElement.closest("#tasks")) document.activeElement.blur();
 }
 function minimiseApp(id, close = false) {
   const w = $("#" + id);
@@ -7339,6 +7411,7 @@ function unsaved(id, next) {
 function dismissPC(restore = true) {
   const host = $("#pcLayer"),
     focus = pc.returnTo;
+  menu.hidden = true;
   host.hidden = true;
   host.replaceChildren();
   host.onkeydown = null;
@@ -7423,7 +7496,15 @@ function pcKeys(e) {
     }
     if (ctrl && ["s", "o", "p"].includes(k)) {
       e.preventDefault();
-      if (k === "s" && pc.picker?.saving) $("#confirmSave").click();
+      if (!e.repeat && k === "s" && pc.picker?.saving)
+        $("#confirmSave").click();
+      else if (!e.repeat && k === "o" && pc.picker && !pc.picker.saving)
+        $("#confirmOpen").click();
+      else if (!e.repeat)
+        shortcutHelp(
+          "Finish this dialog",
+          "Choose a file or click Cancel to return to your document.",
+        );
     }
     return true;
   }
@@ -7447,7 +7528,7 @@ function pcKeys(e) {
   }
   return true;
 }
-function properties(id) {
+function properties(id, done = dismissPC) {
   const f = file(id);
   if (!f) return warn("Select a file first.");
   const [label, date, kind, size] = info(f),
@@ -7476,9 +7557,10 @@ function properties(id) {
     );
   systemDialog(
     title,
-    `<div class="propTabs"><button aria-pressed="true">General</button><button aria-pressed="false">Details</button></div><div class="propGrid">${general}</div><div class="propGrid" hidden>${details}</div><div class="sysFoot"><button class="sysPrimary">OK</button><button onclick="dismissPC()">Cancel</button><button id="applyProp" disabled>Apply</button></div>`,
-    { art: glyph(id), kind: "sysProperties" },
+    `<div class="propTabs"><button aria-pressed="true">General</button><button aria-pressed="false">Details</button></div><div class="propGrid">${general}</div><div class="propGrid" hidden>${details}</div><div class="sysFoot"><button class="sysPrimary">OK</button><button id="cancelProp">Cancel</button><button id="applyProp" disabled>Apply</button></div>`,
+    { art: glyph(id), kind: "sysProperties", cancel: done },
   );
+  $("#cancelProp").onclick = () => done();
   $(".propTabs")
     .querySelectorAll("button")
     .forEach(
@@ -7505,7 +7587,7 @@ function properties(id) {
   $("#applyProp").onclick = apply;
   $(".sysPrimary").onclick = () => {
     apply();
-    dismissPC();
+    done();
   };
 }
 const extension = (n) =>
@@ -7993,10 +8075,10 @@ function filePicker(kind, place, after) {
               a.name.localeCompare(b.name, undefined, { numeric: true }),
         );
     }
-    function select(f) {
+    function select(f, useName = true) {
       p.selected = f.id;
       ok.textContent = f.dir ? "Open" : verb;
-      if (!f.dir) input.value = f.name;
+      if (!f.dir && useName) input.value = f.name;
       $(".pickError").textContent = "";
       document
         .querySelectorAll("[data-upload]")
@@ -8249,6 +8331,14 @@ function filePicker(kind, place, after) {
       list();
     };
     $(".sysPicker").onkeydown = (e) => {
+      if (!menu.hidden) return;
+      if (e.altKey && e.key === "Enter" && p.selected !== null) {
+        e.preventDefault();
+        const row = $('[data-upload="' + p.selected + '"]');
+        if (row) inspect(file(p.selected));
+        return;
+      }
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (
         e.key === "Enter" &&
         (e.target === input || e.target.closest("[data-upload]"))
@@ -8273,6 +8363,66 @@ function filePicker(kind, place, after) {
         b.click();
         b.focus();
       }
+    };
+    function inspect(f) {
+      // Keep the incomplete filename, type, folder history and filter.
+      const filter = search.value;
+      p.filename = input.value;
+      p.type = type.value;
+      p.auto = !!$("#afterPublish")?.checked;
+      pc.picker = null;
+      properties(f.id, () => {
+        pc.picker = p;
+        show();
+        $("#pickSearch").value = filter;
+        $("#pickSearch").dispatchEvent(new Event("input"));
+        $('[data-upload="' + f.id + '"]')?.click();
+        if (saving) $("#saveName").value = p.filename;
+      });
+    }
+    p.refresh = list;
+    $(".sysPicker").oncontextmenu = (e) => {
+      if (e.target.closest("input, select")) return;
+      e.preventDefault();
+      const row = e.target.closest("[data-upload]");
+      const location = e.target.closest("[data-place]");
+      const actions = [];
+      if (row) {
+        const f = file(+row.dataset.upload);
+        select(f, !saving);
+        actions.push([
+          f.dir || !saving
+            ? submit
+            : () => {
+                select(f);
+                input.focus();
+                input.select();
+              },
+          f.dir ? "FolderOpen" : "FileText",
+          f.dir || !saving ? "Open" : "Use file name",
+        ]);
+        actions.push([() => inspect(f), "Info", "Properties", "Alt+Enter"]);
+      } else if (location) {
+        actions.push([
+          () => navigate(location.dataset.place),
+          "FolderOpen",
+          "Open",
+        ]);
+      } else {
+        actions.push([
+          () => $("#pickOrder").click(),
+          "ArrowUpDown",
+          "Sort by name",
+        ]);
+        actions.push([list, "RotateCw", "Refresh", "F5"]);
+        if ($("#pickNew"))
+          actions.push([
+            () => $("#pickNew").click(),
+            "FolderPlus",
+            "New folder",
+          ]);
+      }
+      popup(e.clientX, e.clientY, actions);
     };
     navigate(p.place, false);
     if (saving)
@@ -9485,8 +9635,8 @@ function start(m, reset = false, free = false) {
       state.runs[m] = missionFiles(m);
     }
     r = state.runs[m];
-    r.files = r.files.filter((f) => !f.pendingName);
   }
+  r.files = r.files.filter((f) => !f.pendingName);
   tabs = [{}];
   activeTab = 0;
   cursor = rangeStart = null;
@@ -9524,7 +9674,7 @@ function start(m, reset = false, free = false) {
   lesson();
   render();
   window.scrollTo(0, 0);
-  animateIn($("main"));
+  animateIn($("main"), "fade");
   if (current()?.ok()) advance();
   else refreshCoach();
 }
@@ -9995,18 +10145,8 @@ function help() {
 
 // Browsers can intercept these combinations before a page sees any key event.
 // Clicking a keycap calls the simulator action only, never a native key event.
-function virtualShortcut() {
-  if ($("main").hidden || demo) return null;
-  if ((lab || current()?.kind === "new") && !win.hidden && pc.active === "win")
-    return ["New folder", ["Ctrl", "Shift", "N"], createFolder];
-  if (pc.active !== "office" || !pc.word) return null;
-  if ((phase() === 2 || lab) && !$("#savePrompt"))
-    return ["Save As", ["F12"], saveDialog];
-  if (phase() === 3) return ["Save", ["Ctrl", "S"], saveReport];
-  return null;
-}
-function practiceKeys() {
-  const task = virtualShortcut();
+function practiceKeys(option = 0) {
+  const task = practiceOptions()[option];
   if (!task) return;
   const [action, sequence, run] = task;
   modal(
@@ -10040,16 +10180,26 @@ function practiceKeys() {
   update();
 }
 function shortcuts() {
-  const task = virtualShortcut();
+  const tasks = practiceOptions();
   modal(
     "Keyboard shortcuts",
-    '<div class="keyNotice"><b>In your browser</b><p>Use New → Folder, the search box and the navigation arrows. In Word, click Save or Save As. Browser shortcuts can open another window or leave this page.</p>' +
-      (task
-        ? '<button class="primary" onclick="practiceKeys()">Practise ' +
-          task[0] +
-          " with on-screen keys</button>"
-        : "") +
-      "</div><p>Click inside the practice desktop before using these shortcuts.</p>" +
+    '<div class="keyNotice"><b>Keep your practice in this tab</b><p>Some keys can open a real tab or a private window. Use New → Folder, the + tab button or Word’s Save As. You can also click the keys below.</p>' +
+      tasks
+        .map(
+          ([action], i) =>
+            '<button class="' +
+            (i ? "otherPractice" : "primary") +
+            '" onclick="practiceKeys(' +
+            i +
+            ')">Practise ' +
+            action +
+            " with on-screen keys</button>",
+        )
+        .join("") +
+      '</div><label class="keyToggle"><input type="checkbox" ' +
+      (showKeys ? "checked" : "") +
+      ' onchange="toggleKeyDisplay(this.checked)"> Light up my shortcuts and mouse clicks</label>' +
+      "<p>Click inside File Explorer first. If you are typing, press Escape to leave the box.</p>" +
       Object.entries({
         "Move selection": "↑ / ↓",
         "Extend selection": "Shift+↓",
@@ -10064,6 +10214,15 @@ function shortcuts() {
         Redo: "Ctrl+Y",
         Delete: "Delete",
         Open: "Enter",
+        Properties: "Alt+Enter",
+        "Right-click menu": "Shift+F10",
+        "Go back": "Alt+←",
+        "Go up a folder": "Alt+↑",
+        "Search this folder": "F3",
+        "Cancel or close": "Esc",
+        "Bold in Word": "Ctrl+B",
+        "Italic in Word": "Ctrl+I",
+        "Underline in Word": "Ctrl+U",
       })
         .map(([a, k]) => '<div class="between">' + a + keys(k) + "</div>")
         .join(""),
@@ -10414,8 +10573,9 @@ function syncToolbar() {
 }
 win.addEventListener("click", (e) => {
   let row = e.target.closest(".files [data-id]");
-  if (row && !e.target.closest("input")) choose(idOf(row), e);
-  else if (e.target.matches(".files")) {
+  if (row && row.isConnected && !e.target.closest("input"))
+    choose(idOf(row), e);
+  else if (e.target.matches(".files, .files .empty")) {
     cursor = null;
     sel = [];
     render();
@@ -10426,6 +10586,15 @@ win.ondblclick = (e) => {
   if (el && !e.target.closest("input")) go(idOf(el));
 };
 function popup(x, y, items) {
+  // Local callbacks keep selections and dialog state out of HTML attributes.
+  const actions = items.map(([action]) => action);
+  items = items.map(([action, ...rest], index) => [
+    typeof action === "function" ? "menu.run(" + index + ")" : action,
+    ...rest,
+  ]);
+  menu.run = (index) => actions[index]();
+  menu.inert = false;
+  menu.origin = document.activeElement;
   const compact = items.some((a) => a[2] === "Rename");
   const strip = compact
     ? items.filter((item) =>
@@ -10454,6 +10623,7 @@ function popup(x, y, items) {
       )
       .join("");
   menu.hidden = false;
+  menu.scrollTop = 0;
   chime("tap");
   let rect = desk.getBoundingClientRect();
   menu.style.left =
@@ -10513,6 +10683,17 @@ menu.onclick = () => (menu.hidden = true);
 win.oncontextmenu = (e) => {
   if (e.target.closest("input")) return;
   e.preventDefault();
+  const recent = e.target.closest("[data-recent]");
+  if (recent) {
+    const id = Number(recent.dataset.recent);
+    return popup(e.clientX, e.clientY, [
+      [() => preview(id), "FileText", "Open"],
+      [() => locate(id), "FolderOpen", "Open file location"],
+      [() => properties(id), "Info", "Properties"],
+    ]);
+  }
+  const tab = e.target.closest(".tabs > *");
+  if (tab) return explorerTabMenu(e, tab);
   let el = e.target.closest(".files [data-id]");
   const targetFolder = e.target.closest("nav [data-id]") || el;
   const dest = targetFolder && idOf(targetFolder);
@@ -10537,7 +10718,7 @@ win.oncontextmenu = (e) => {
         ],
       ]);
     popup(e.clientX, e.clientY, [
-      ["go(sel[0])", "FolderOpen", "Open", "Enter"],
+      [() => go(dest), "FolderOpen", "Open", "Enter"],
       ...(file(idOf(el)).dir
         ? [
             ["pasteInto(" + dest + ")", "ClipboardPaste", "Paste", "", !clip],
@@ -10548,7 +10729,7 @@ win.oncontextmenu = (e) => {
       ["copy(false)", "Copy", "Copy", "Ctrl+C"],
       ["rename()", "TextCursorInput", "Rename", "F2", sel.length !== 1],
       ["removeFiles()", "Trash2", "Delete", "Del"],
-      ["properties(sel[0])", "Info", "Properties", "Alt+Enter"],
+      [() => properties(dest), "Info", "Properties", "Alt+Enter"],
     ]);
   } else if (r.loc === "bin")
     popup(e.clientX, e.clientY, [
@@ -10587,10 +10768,11 @@ function warn(msg) {
 function writable(p) {
   return !["home", "pc", "drive", "bin"].includes(p);
 }
-function createFolder() {
+function createFolder(onDesktop = false) {
   clearCue();
   const s = current();
-  if (s && (s.kind !== "new" || r.loc !== resolve(s.where)))
+  const place = onDesktop ? "desktop" : r.loc;
+  if (s && (s.kind !== "new" || place !== resolve(s.where)))
     return correction(
       "Check your location",
       s.kind === "new"
@@ -10601,21 +10783,25 @@ function createFolder() {
             "."
         : s.tip,
     );
-  if (!writable(r.loc))
+  if (!writable(place))
     return warn("Open a location such as Downloads or Documents first.");
-  query = "";
+  if (!onDesktop) query = "";
   while ([90, 91, 92].includes(r.next)) r.next++;
   let id = r.next++,
-    n = "New folder";
-  while (folder(r.loc, n)) n += " (2)";
+    n = uniqueName("New folder", place);
   r.files.unshift({
     id,
-    p: r.loc,
+    p: place,
     name: n,
     dir: true,
     modified: Date.now(),
     pendingName: true,
   });
+  if (onDesktop) {
+    syncDesktop();
+    editDesktopName(id, true);
+    return;
+  }
   sel = [id];
   render();
   rename(true);
@@ -10626,9 +10812,14 @@ function rename(fresh = false) {
   const f = file(sel[0]),
     span = $('.files [data-id="' + f.id + '"] span');
   if (!span) return;
+  editFileName(f, span, fresh);
+}
+function editFileName(f, span, fresh) {
   const input = document.createElement("input");
+  input.setAttribute("aria-label", fresh ? "New item name" : "Rename item");
   span.replaceWith(input);
   input.value = rowInfo(f)[0];
+  input.scrollIntoView({ block: "nearest" });
   input.focus();
   input.setSelectionRange(
     0,
@@ -10702,6 +10893,20 @@ function rename(fresh = false) {
   refreshCoach();
   input.onkeydown = (e) => {
     e.stopPropagation();
+    if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+      e.preventDefault();
+      return openKeyboardMenu(input);
+    }
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      ["n", "s", "t", "o", "p"].includes(e.key.toLowerCase())
+    ) {
+      e.preventDefault();
+      return shortcutHelp(
+        "Finish the name",
+        "Press Enter to keep this name or Escape to cancel before trying another shortcut.",
+      );
+    }
     if (["Enter", "Escape"].includes(e.key)) {
       e.preventDefault();
       finish(e.key === "Escape");
@@ -10709,9 +10914,9 @@ function rename(fresh = false) {
   };
 }
 function copy(cut, key = false) {
-  if (r.loc === "bin") return warn("Restore an item before copying it.");
+  if (sel.some((id) => file(id)?.p === "bin"))
+    return warn("Restore an item before copying it.");
   if (!sel.length) return warn("Select a file first.");
-  clip = null;
   if (!allowed(sel, cut)) {
     return;
   }
@@ -11010,7 +11215,10 @@ function editPath() {
     if (field.isConnected) render();
   };
   field.onkeydown = (e) => {
-    if (e.key === "Escape") return render();
+    if (e.key === "Escape") {
+      e.preventDefault();
+      return render();
+    }
     if (e.key !== "Enter") return;
     e.preventDefault();
     const parts = field.value
@@ -11047,6 +11255,7 @@ function highlight(id) {
   $(at(id))?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 function keyboardSelect(id, e) {
+  if (document.activeElement.closest("button")) document.activeElement.blur();
   clearCue();
   if (!e.shiftKey) rangeStart = id;
   if (
@@ -11089,8 +11298,10 @@ function navigateList(e) {
         ),
       )
     ];
-  if (e.ctrlKey) highlight(id);
-  else keyboardSelect(id, e);
+  if (e.ctrlKey) {
+    if (document.activeElement.closest("button")) document.activeElement.blur();
+    highlight(id);
+  } else keyboardSelect(id, e);
 }
 function typeAhead(e) {
   const time = Date.now(),
@@ -11116,17 +11327,25 @@ function menuKeys(e) {
   if (menu.hidden) return false;
   const items = Array.from(menu.querySelectorAll("button:not(:disabled)"));
   const i = items.indexOf(document.activeElement);
-  if (e.key === "Escape") {
+  if (e.key === "Escape" || e.key === "Tab") {
     menu.hidden = true;
+    if (menu.origin?.isConnected && !menu.origin.closest("#menu"))
+      menu.origin.focus({ preventScroll: true });
     return true;
   }
-  if (e.key === "Enter" && i >= 0) {
-    items[i].click();
+  if ((e.key === "Enter" || e.key === " ") && items.length) {
+    items[Math.max(0, i)].click();
     return true;
   }
   if (e.key.startsWith("Arrow") && items.length) {
     const inc = ["ArrowUp", "ArrowLeft"].includes(e.key) ? -1 : 1;
-    items[(i + inc + items.length) % items.length].focus();
+    items[
+      i < 0
+        ? inc === 1
+          ? 0
+          : items.length - 1
+        : (i + inc + items.length) % items.length
+    ].focus();
     return true;
   }
   return false;
@@ -11143,7 +11362,6 @@ function keyboardAction(e) {
     }[k];
   if (e.ctrlKey || e.metaKey) {
     if (e.shiftKey) {
-      if (k === "n") return createFolder;
       if (k === "z") return () => historyChange(redo, undo);
       return;
     }
@@ -11206,6 +11424,7 @@ document.onkeydown = (e) => {
     dialog.open
   )
     return;
+  if (e.defaultPrevented || e.isComposing) return;
   if (!$("#flyout").hidden) {
     if (e.key === "Escape") closePanels();
     return;
@@ -11215,13 +11434,12 @@ document.onkeydown = (e) => {
     ["Enter", " "].includes(e.key)
   )
     return;
-  if (pcKeys(e)) return;
-  if (win.hidden) return;
-  if (menuKeys(e)) {
-    e.preventDefault();
-    return;
-  }
-  if (e.target.matches("input")) {
+  if (routeShortcut(e) || pcKeys(e)) return;
+  if (win.hidden || !pc.active) return;
+  if (
+    e.target.matches("input, textarea, select") ||
+    e.target.isContentEditable
+  ) {
     if (
       e.target.closest(".search") &&
       ["Enter", "ArrowDown", "Escape"].includes(e.key)
@@ -11245,7 +11463,10 @@ document.onkeydown = (e) => {
   const fn = keyboardAction(e);
   if (typeof fn === "function") {
     e.preventDefault();
-    if (!e.repeat || e.key.startsWith("Arrow")) fn();
+    if (!e.repeat || e.key.startsWith("Arrow")) {
+      fn();
+      queueMicrotask(refreshCoach);
+    }
   }
 };
 $("#icons").innerHTML = [
@@ -11799,13 +12020,13 @@ function goalText(s) {
       s.wanted +
       "</b>."
     );
-  if (s.kind === "new" && state.m === 0)
+  if (s.kind === "new")
     return (
       "Inside <b>" +
       esc(name(resolve(s.where))) +
       "</b>, choose <b>New → Folder</b>. Type <b>" +
       s.wanted +
-      "</b> and press Enter."
+      "</b> and press Enter. Use <b>Shortcuts</b> for safe on-screen keys."
     );
   return s.body;
 }
@@ -12239,7 +12460,7 @@ function explorerHighlights() {
   const box = $(".files");
   box.classList.remove("grid");
   if (r.loc === "pc") {
-    box.innerHTML = `<h3>Devices and drives</h3><button class="practiceDrive" onclick="go('drive')">${img("thispc")}<span>Local Disk (C:)<progress max="128" value="42"></progress>86 GB free of 128 GB</span></button>`;
+    box.innerHTML = `<h3>Devices and drives</h3><button class="practiceDrive" data-id="drive" onclick="go('drive')">${img("thispc")}<span>Local Disk (C:)<progress max="128" value="42"></progress>86 GB free of 128 GB</span></button>`;
     return;
   }
   box.innerHTML =
@@ -12247,14 +12468,14 @@ function explorerHighlights() {
     roots
       .map(
         (id) =>
-          `<button onclick="go('${id}')">${glyph(id)}${name(id)} ${icon("Pin", 12)}</button>`,
+          `<button data-id="${id}" onclick="go('${id}')">${glyph(id)}${name(id)} ${icon("Pin", 12)}</button>`,
       )
       .join("") +
     "</div><h3>Recent</h3>" +
     (recentFiles()
       .map(
         (f) =>
-          `<button class="historyFile" onclick="preview(${f.id})">${glyph(f.id)}${esc(f.name)} <small>${esc(name(f.p))}</small></button>`,
+          `<button class="historyFile" data-recent="${f.id}" onclick="preview(${f.id})">${glyph(f.id)}${esc(f.name)} <small>${esc(name(f.p))}</small></button>`,
       )
       .join("") || "<p>Files you open will appear here.</p>");
 }
@@ -12968,7 +13189,9 @@ function demoPlayer(session) {
         return;
       case "new":
         await click('[title="New"]', "Open the New menu.", newMenu);
-        await click('#menu [title="Folder"]', "Choose Folder.", createFolder);
+        await click('#menu [title="Folder"]', "Choose Folder.", () =>
+          createFolder(),
+        );
         return typeText(s.wanted);
       case "rename":
         await context(s.id, "Rename");
@@ -13012,6 +13235,668 @@ function demoPlayer(session) {
   }
   return { run, show };
 }
+</script>
+    <script>// All on-screen shortcuts call the same commands as the simulated apps.
+// A browser may reserve a physical chord before it reaches the document.
+function practiceOptions() {
+  if ($("main").hidden || demo || !pc) return [];
+  const tasks = [];
+  const add = (action, keys, run) => tasks.push([action, keys, run]);
+  const folderKeys = ["Ctrl", "Shift", "N"];
+  if (!$("#pcLayer").hidden) {
+    if ($("#pickNew"))
+      add("New folder", folderKeys, () => $("#pickNew").click());
+    return tasks;
+  }
+  if (pc.active === "win" || !pc.active) {
+    if (lab || current()?.kind === "new")
+      add("New folder", folderKeys, () => createFolder(!pc.active));
+    if (pc.active && current()?.kind !== "boot") {
+      add("New tab", ["Ctrl", "T"], () => switchTab(tabs.length));
+      add("Search", ["Ctrl", "F"], focusSearch);
+    }
+  } else if (pc.active === "office" && pc.word) {
+    const save = [
+      "Save",
+      ["Ctrl", "S"],
+      () => {
+        wordReturn();
+        saveReport();
+      },
+    ];
+    if (phase() === 3) add(...save);
+    add("Save As", ["F12"], () => saveDialog());
+    if (phase() !== 3) add(...save);
+    add("Open", ["Ctrl", "O"], () => wordBack("Open"));
+    add("Print", ["Ctrl", "P"], () => wordBack("Print"));
+  } else if (pc.active === "browser") {
+    add("Downloads", ["Ctrl", "J"], () => downloadPanel());
+    add("New tab", ["Ctrl", "T"], () => edgeOpen("new", true));
+  } else if (pc.active === "notepad") {
+    add("Save", ["Ctrl", "S"], saveText);
+    if (lab) add("New tab", ["Ctrl", "T"], newNoteTab);
+  }
+  return tasks;
+}
+
+function shortcutHelp(title, message) {
+  if (current()) correction(title, message);
+  else {
+    tone(false);
+    warn("Byte · " + message);
+  }
+}
+function openKeyboardMenu(target) {
+  const b = target.getBoundingClientRect();
+  target.dispatchEvent(
+    new MouseEvent("contextmenu", {
+      bubbles: true,
+      cancelable: true,
+      clientX: b.left + 20,
+      clientY: b.top + 15,
+    }),
+  );
+  if (!menu.hidden && !target.closest("input"))
+    $("#menu button:enabled")?.focus();
+}
+
+// Only handle commands for the front window. Text fields retain their native
+// selection, clipboard, cursor and undo behaviour.
+function routeShortcut(e) {
+  const k = e.key.toLowerCase(),
+    ctrl = e.ctrlKey || e.metaKey;
+  const handle = (run) => {
+    e.preventDefault();
+    if (!e.repeat) run();
+    queueMicrotask(refreshCoach);
+    return true;
+  };
+  const help = (message) => handle(() => shortcutHelp("Shortcut tip", message));
+  const inDialog = !$("#pcLayer").hidden;
+  if (k === "contextmenu" || (e.shiftKey && k === "f10")) {
+    const target = e.target.closest(
+      "#tasks button,#icons button,#tray,input,textarea,[contenteditable],.sysPicker",
+    );
+    if (target && desk.contains(e.target))
+      return handle(() => openKeyboardMenu(e.target));
+    if (!inDialog && pc.active === "win") return handle(contextKey);
+    return handle(() =>
+      openKeyboardMenu(
+        inDialog ? $(".sysDlg") : pc.active ? $("#" + pc.active) : desk,
+      ),
+    );
+  }
+  if (
+    !inDialog &&
+    k === "escape" &&
+    !$("#cue").hidden &&
+    !e.target.closest("input")
+  ) {
+    return handle(clearCue);
+  }
+  if (ctrl && !e.altKey && k === "n" && e.shiftKey) {
+    if (inDialog) {
+      if ($("#pickNew")) return handle(() => $("#pickNew").click());
+      return help(
+        "Choose an existing folder here. To create a folder, return to File Explorer.",
+      );
+    }
+    if (pc.active === "win") return handle(createFolder);
+    if (!pc.active) return handle(() => createFolder(true));
+    return help(
+      "Click the yellow File Explorer icon, then choose New → Folder in the right location.",
+    );
+  }
+  if (ctrl && !e.altKey && k === "t" && !e.shiftKey) {
+    const tab = practiceOptions().find(([name]) => name === "New tab");
+    if (tab) return handle(tab[2]);
+    return help(
+      "Use the + button at the top of File Explorer or Edge to open a practice tab.",
+    );
+  }
+  if (inDialog) {
+    if (pc.picker && $(".sysPicker")) {
+      if (e.altKey && ["arrowleft", "arrowright", "arrowup"].includes(k))
+        return handle(() =>
+          $(
+            {
+              arrowleft: "#pickBack",
+              arrowright: "#pickForward",
+              arrowup: "#pickUp",
+            }[k],
+          ).click(),
+        );
+      if (k === "f3" || (ctrl && ["f", "e"].includes(k)))
+        return handle(() => $("#pickSearch").select());
+      if (k === "f5") return handle(() => pc.picker.refresh());
+    }
+    if (k === "f12" || (ctrl && ["l", "j", "n", "f"].includes(k)))
+      return help(
+        "Finish or cancel the open dialog before using that shortcut.",
+      );
+    return false;
+  }
+  if (ctrl && k === "n" && !e.altKey) {
+    if (pc.active === "office" && lab) return handle(() => openWord(null));
+    if (pc.active === "notepad" && lab) return handle(newNoteTab);
+    return help(
+      "That shortcut opens a window. For a folder, choose New → Folder or use Shortcuts for on-screen keys.",
+    );
+  }
+  const typing =
+    e.target.matches("input,textarea,select") || e.target.isContentEditable;
+  if (
+    !typing &&
+    pc.active === "office" &&
+    pc.word &&
+    !$(".backstage") &&
+    ctrl &&
+    !e.altKey
+  ) {
+    const edit = {
+      a: "selectAll",
+      b: "bold",
+      i: "italic",
+      u: "underline",
+      z: e.shiftKey ? "redo" : "undo",
+      y: "redo",
+    };
+    if (Object.hasOwn(edit, k)) return handle(() => wordCommand(edit[k]));
+  }
+  if (
+    !typing &&
+    current() &&
+    pc.active !== "win" &&
+    pc.active !== "office" &&
+    pc.active !== "notepad" &&
+    (k === "f2" || k === "delete" || (ctrl && ["c", "x", "v", "a"].includes(k)))
+  ) {
+    return help(
+      "Click File Explorer on the taskbar, then select the file you want to work with.",
+    );
+  }
+  if (pc.active === "browser") {
+    if (k === "f5" || (ctrl && k === "r")) return handle(() => renderEdge());
+    if ((ctrl && k === "l") || (e.altKey && k === "d"))
+      return handle(() => $(".edgeNav input").select());
+  }
+  if (((ctrl && k === "r") || k === "f5") && pc.active !== "win")
+    return help("To refresh a folder, first click inside File Explorer.");
+  if (k === "f12" && !(pc.active === "office" && pc.word))
+    return help(
+      "Open your document in Word and use File → Save As. F12 can open browser tools.",
+    );
+  if (
+    ctrl &&
+    ["s", "o", "p"].includes(k) &&
+    !(pc.active === "office" && pc.word) &&
+    !(pc.active === "notepad" && k === "s")
+  ) {
+    if (k === "o" && pc.active === "office")
+      return handle(() => wordBack("Open"));
+    return help(
+      "Click your document in Word first. Use its File menu to open, save or print.",
+    );
+  }
+  if (ctrl && k === "j" && pc.active !== "browser")
+    return help(
+      "Open Microsoft Edge on the practice taskbar. Click its Downloads arrow.",
+    );
+  if (pc.active === "win") {
+    if (ctrl && k === "r") return handle(render);
+    if (
+      e.target.closest(".search, .crumb") &&
+      (["f3", "f4", "f5"].includes(k) ||
+        (ctrl && ["f", "l", "e"].includes(k)) ||
+        (e.altKey && ["arrowleft", "arrowright", "arrowup", "d"].includes(k)))
+    ) {
+      const fn = keyboardAction(e);
+      if (typeof fn === "function") return handle(fn);
+    }
+    if (e.target.closest(".search") && k === "f2")
+      return help(
+        "You’re in Search. Press ↓ to select a result, then press F2 to rename it.",
+      );
+    if (
+      k === "enter" &&
+      cursor == null &&
+      !sel.length &&
+      !e.target.closest("input,button")
+    )
+      return help(
+        "Click a file or folder once to select it, then press Enter to open it.",
+      );
+  }
+  if (!pc.active && !typing) {
+    const id = pc.desktopId;
+    if (ctrl && k === "v")
+      return handle(() =>
+        clip ? pasteInto("desktop") : warn("Copy or cut a file first."),
+      );
+    if (ctrl && ["z", "y"].includes(k))
+      return handle(() =>
+        k === "y" || e.shiftKey
+          ? historyChange(redo, undo)
+          : historyChange(undo, redo),
+      );
+    if (file(id)?.p === "desktop") {
+      if (k === "f2") return handle(() => editDesktopName(id));
+      if (e.altKey && k === "enter") return handle(() => properties(id));
+      if (k === "delete")
+        return handle(() =>
+          e.shiftKey ? permanentDelete([id]) : transfer([id], "bin", true),
+        );
+      if (ctrl && ["c", "x"].includes(k))
+        return handle(() => copyDesktop(id, k === "x"));
+    }
+  }
+  return false;
+}
+
+// Render only shortcut keys inside the practice desktop. Never echo typed
+// filenames, document text, login codes or certificate names.
+const keyDisplay = $("#keyDisplay");
+let showKeys = true,
+  fadeKeys,
+  lastModifier = "",
+  interrupted;
+function toggleKeyDisplay(enabled) {
+  showKeys = enabled;
+  if (!enabled) keyDisplay.hidden = true;
+}
+function usingSimulator() {
+  return (
+    !!pc &&
+    !$("main").hidden &&
+    !demo &&
+    !dialog.open &&
+    !document.body.classList.contains("signedOut")
+  );
+}
+function flashKeys(e, key) {
+  if (!showKeys) return;
+  const labels = [
+    e.ctrlKey && "Ctrl",
+    e.metaKey && "Win",
+    e.altKey && "Alt",
+    e.shiftKey && "Shift",
+    key,
+  ].filter(Boolean);
+  if (!labels.length) return;
+  keyDisplay.innerHTML = labels
+    .map((label) => "<kbd>" + esc(label) + "</kbd>")
+    .join("<span>+</span>");
+  keyDisplay.hidden = false;
+  keyDisplay.classList.add("pressed");
+  clearTimeout(fadeKeys);
+  fadeKeys = setTimeout(() => (keyDisplay.hidden = true), 1450);
+}
+document.addEventListener(
+  "keydown",
+  (e) => {
+    // Never run a real shortcut as a side effect of practising on-screen.
+    if (
+      dialog.open &&
+      dialog.querySelector(".keyNotice") &&
+      (e.key === "F12" ||
+        ((e.ctrlKey || e.metaKey) &&
+          ["n", "t", "j", "s", "p", "o", "f"].includes(e.key.toLowerCase())))
+    ) {
+      e.preventDefault();
+      const status = $("#practiceStatus");
+      if (status)
+        status.textContent =
+          "Click the highlighted key on screen to keep this in practice.";
+      return;
+    }
+    if (!usingSimulator() || e.isComposing) return;
+    if (menuKeys(e)) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    if (e.repeat) return;
+    const mod = ["Control", "Shift", "Meta", "Alt"].includes(e.key);
+    lastModifier =
+      mod && (e.ctrlKey || e.metaKey) ? (e.shiftKey ? "folder" : "ctrl") : "";
+    const label = {
+      ArrowUp: "↑",
+      ArrowDown: "↓",
+      ArrowLeft: "←",
+      ArrowRight: "→",
+      Escape: "Esc",
+      ContextMenu: "Menu",
+      " ": "Space",
+    }[e.key];
+    if (mod) flashKeys(e);
+    else if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      keyDisplay.hidden = true;
+    } else
+      flashKeys(e, label || (e.key.length === 1 ? e.key.toUpperCase() : e.key));
+  },
+  true,
+);
+document.addEventListener(
+  "keyup",
+  () => {
+    lastModifier = "";
+    keyDisplay.classList.remove("pressed");
+  },
+  true,
+);
+desk.addEventListener(
+  "pointerdown",
+  (e) => {
+    lastModifier = "";
+    if (
+      usingSimulator() &&
+      !e.target.closest("#menu,#cue") &&
+      [0, 2].includes(e.button)
+    )
+      flashKeys(e, e.button === 2 ? "Right-click" : "Click");
+  },
+  true,
+);
+desk.addEventListener(
+  "dblclick",
+  (e) => {
+    if (!usingSimulator()) return;
+    flashKeys(e, "Double-click");
+    keyDisplay.classList.remove("pressed");
+  },
+  true,
+);
+desk.addEventListener(
+  "pointerup",
+  () => keyDisplay.classList.remove("pressed"),
+  true,
+);
+window.addEventListener("blur", () => {
+  keyDisplay.hidden = true;
+  if (usingSimulator() && lastModifier)
+    interrupted = { step: current(), pc, modifier: lastModifier };
+  lastModifier = "";
+});
+window.addEventListener("focus", () => {
+  const pending = interrupted;
+  interrupted = null;
+  if (
+    !pending ||
+    !usingSimulator() ||
+    pending.pc !== pc ||
+    pending.step !== current()
+  )
+    return;
+  const tip =
+    pending.modifier === "folder" || current()?.kind === "new"
+      ? "For a new folder, use New → Folder. You can practise the keys safely in Shortcuts."
+      : "Use the + button for a practice tab. Shortcuts has on-screen keys for this window.";
+  if (current())
+    correction(
+      "Back in practice",
+      "If your browser took the shortcut, your work is safe. " + tip,
+      false,
+    );
+  else warn("Byte · " + tip);
+});
+
+// The same text clipboard is available to Word, Notepad and name fields.
+for (const type of ["copy", "cut"]) {
+  desk.addEventListener(type, (e) => {
+    const el = e.target;
+    if (!el.matches("input,textarea") || el.selectionStart === el.selectionEnd)
+      return;
+    pc.text = el.value.slice(el.selectionStart, el.selectionEnd);
+    pc.ribbonCopy = false;
+  });
+}
+desk.addEventListener("paste", (e) => {
+  if (
+    pc.ribbonCopy &&
+    e.target.matches("input,textarea") &&
+    e.target.selectionStart !== null
+  ) {
+    e.preventDefault();
+    document.execCommand("insertText", false, pc.text);
+  }
+});
+function editDesktopName(id, fresh = false) {
+  const icon = $('#icons [data-virtual="' + id + '"]');
+  if (!icon) return;
+  if (current())
+    return shortcutHelp(
+      "Find the file in Explorer",
+      nextAction(current()).text,
+    );
+  pc.desktopId = id;
+  icon.draggable = false;
+  editFileName(file(id), icon.querySelector("span"), fresh);
+}
+function copyDesktop(id, cut) {
+  sel = [id];
+  copy(cut);
+  sel = [];
+  render();
+}
+
+function explorerTabMenu(e, tab) {
+  const i = [...tab.parentNode.children].indexOf(tab);
+  popup(e.clientX, e.clientY, [
+    [() => switchTab(tabs.length), "Plus", "New tab"],
+    [
+      () => switchTab(tabs.length, i === activeTab ? r.loc : tabs[i].loc),
+      "Copy",
+      "Duplicate tab",
+    ],
+    [() => closeTab(i), "X", "Close tab"],
+  ]);
+}
+function taskMenu(e) {
+  const title = e.target.closest("button")?.title;
+  const id = Object.keys(pcApps).find((key) => pcApps[key] === title);
+  const items = [];
+  if (id) {
+    const w = $("#" + id),
+      running = id === "win" ? w.dataset.closed !== "yes" : !!w.firstChild;
+    const open = () => {
+      if (id === "win") {
+        if (win.hidden || pc.active !== id) toggleWin();
+      } else if (w.hidden || pc.active !== id) taskApp(id);
+    };
+    items.push([open, "PanelTop", w.hidden && running ? "Restore" : "Open"]);
+    if (id === "win") {
+      for (const loc of ["down", "docs", "desktop", "cloud"])
+        items.push([() => go(loc), places[loc][1], name(loc)]);
+    }
+    if (id === "browser")
+      items.push([() => portal(), "Globe", "School portal"]);
+    if (id === "office" && lab)
+      items.push([() => openWord(null), "FilePlus2", "Blank document"]);
+    if (running) {
+      if (!w.hidden)
+        items.push([
+          () => {
+            if (id === "win") {
+              raiseApp(id);
+              toggleWin();
+            } else minimiseApp(id);
+          },
+          "Minus",
+          "Minimise",
+        ]);
+      items.push([
+        () => {
+          if (id === "win") closeExplorer();
+          else {
+            showApp(id);
+            closeApp(id);
+          }
+        },
+        "X",
+        "Close window",
+      ]);
+    }
+  } else {
+    items.push(
+      [startMenu, "Search", "Start"],
+      [() => go("home"), "FolderOpen", "File Explorer"],
+      [() => quickSettings(), "Settings", "Quick settings"],
+    );
+    items.push([
+      () => {
+        for (const w of appWindows()) {
+          if (w.hidden) continue;
+          if (w === win) {
+            raiseApp("win");
+            toggleWin();
+          } else minimiseApp(w.id);
+        }
+      },
+      "Monitor",
+      "Show desktop",
+    ]);
+  }
+  popup(e.clientX, e.clientY, items);
+}
+
+function edgeMenu(e) {
+  const tab = pc.tabs[pc.index],
+    target = e.target.closest(".edgeTab");
+  if (target) {
+    const i = [...target.parentNode.children].indexOf(target);
+    return [
+      [() => edgeOpen("new", true), "Plus", "New tab"],
+      [
+        () => edgeOpen(pc.tabs[i].history[pc.tabs[i].pos], true),
+        "Copy",
+        "Duplicate tab",
+      ],
+      [() => edgeTab(i, true), "X", "Close tab"],
+    ];
+  }
+  const items = [];
+  const link = e.target.closest(".edgeResource, [data-show], #attach");
+  if (link)
+    items.push([
+      () => link.click(),
+      link.id === "attach" ? "Paperclip" : "Download",
+      link.textContent.includes("Show in folder")
+        ? "Show in folder"
+        : link.id === "attach"
+          ? "Attach file"
+          : "Download",
+    ]);
+  items.push(
+    [() => edgeTravel(-1), "ArrowLeft", "Back", "Alt+←", tab.pos === 0],
+    [
+      () => edgeTravel(1),
+      "ArrowRight",
+      "Forward",
+      "Alt+→",
+      tab.pos === tab.history.length - 1,
+    ],
+    [() => renderEdge(), "RotateCw", "Refresh", "F5"],
+    [() => downloadPanel(), "Download", "Downloads"],
+    [() => portal(), "Globe", "School portal"],
+  );
+  return items;
+}
+
+function wordMenu() {
+  if (!pc.word || $(".backstage"))
+    return [
+      [() => wordBack("Home"), "House", "Home"],
+      [() => wordBack("Open"), "FolderOpen", "Open"],
+      ...(pc.word ? [[wordReturn, "ArrowLeft", "Return to document"]] : []),
+    ];
+  const ed = $("#observation"),
+    selection = window.getSelection();
+  const range =
+    ed.contains(selection.anchorNode) && ed.contains(selection.focusNode)
+      ? selection.getRangeAt(0).cloneRange()
+      : null;
+  const selected = range && !range.collapsed;
+  const edit = (cmd) => () => {
+    ed.focus();
+    if (range && ed.contains(range.startContainer)) {
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    wordCommand(cmd);
+  };
+  const items = [];
+  if (ed.isContentEditable) {
+    items.push(
+      [edit("cut"), "Scissors", "Cut", "Ctrl+X", !selected],
+      [edit("copy"), "Copy", "Copy", "Ctrl+C", !selected],
+      [edit("paste"), "ClipboardPaste", "Paste", "Ctrl+V", !pc.text],
+      [edit("selectAll"), "List", "Select all", "Ctrl+A"],
+      [edit("bold"), "Bold", "Bold", "Ctrl+B"],
+      [edit("italic"), "Italic", "Italic", "Ctrl+I"],
+      [edit("underline"), "Underline", "Underline", "Ctrl+U"],
+      [edit("undo"), "Undo2", "Undo", "Ctrl+Z"],
+      [() => saveReport(), "Save", "Save", "Ctrl+S"],
+    );
+  }
+  items.push(
+    [() => saveDialog(), "SaveAll", "Save As"],
+    [wordSearch, "Search", "Find", "Ctrl+F"],
+  );
+  return items;
+}
+
+// Use the simulated clipboard for context-menu edits. Physical paste keeps
+// working normally, including when students type in Search and Save As.
+function textMenu(input) {
+  const a = input.selectionStart,
+    b = input.selectionEnd;
+  const act = (cmd) => () => {
+    input.focus();
+    input.setSelectionRange(a, b);
+    if (cmd === "selectAll") return input.select();
+    if (cmd === "cut" || cmd === "copy") {
+      pc.text = input.value.slice(a, b);
+      pc.ribbonCopy = true;
+      if (cmd === "copy") return;
+      return document.execCommand("delete");
+    }
+    if (cmd === "paste")
+      return document.execCommand("insertText", false, pc.text);
+    document.execCommand(cmd);
+  };
+  return [
+    [act("undo"), "Undo2", "Undo", "Ctrl+Z"],
+    [act("cut"), "Scissors", "Cut", "Ctrl+X", a === b],
+    [act("copy"), "Copy", "Copy", "Ctrl+C", a === b],
+    [act("paste"), "ClipboardPaste", "Paste", "Ctrl+V", !pc.text],
+    [act("selectAll"), "List", "Select all", "Ctrl+A"],
+  ];
+}
+menu.addEventListener("mousedown", (e) => e.preventDefault());
+menu.addEventListener("contextmenu", (e) => e.preventDefault());
+desk.addEventListener("contextmenu", (e) => {
+  if (e.defaultPrevented) return;
+  e.preventDefault();
+  const field = e.target.closest("input,textarea");
+  if (field && field.selectionStart !== null)
+    return popup(e.clientX, e.clientY, textMenu(field));
+  if (e.target.closest("#taskbar")) return taskMenu(e);
+  if (e.target.closest("#pcLayer")) {
+    if ($(".sysPicker")) return;
+    return popup(e.clientX, e.clientY, [[() => pc.cancel(), "X", "Close"]]);
+  }
+  let items;
+  if (e.target.closest("#browser")) items = edgeMenu(e);
+  if (e.target.closest("#office")) items = wordMenu();
+  if (e.target.closest("#notepad"))
+    items = [
+      [saveText, "Save", "Save", "Ctrl+S"],
+      [() => closeApp("notepad"), "X", "Close window"],
+    ];
+  if (e.target.closest("#viewer"))
+    items = [[() => closeApp("viewer"), "X", "Close window"]];
+  if (items) popup(e.clientX, e.clientY, items);
+});
 </script>
     <script>// Only sealed game saves, encrypted step summaries and one-way authentication
 // proofs cross this boundary. The class link does not grant access to a save.

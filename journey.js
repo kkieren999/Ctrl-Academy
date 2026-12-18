@@ -209,6 +209,7 @@ const motion = () =>
 function animateIn(el, style = "enter") {
   if (!motion() || !el || demo) return;
   const frames = {
+    fade: [{ opacity: 0.25 }, { opacity: 1 }],
     enter: [
       { opacity: 0.25, transform: "translateY(7px)" },
       { opacity: 1, transform: "none" },

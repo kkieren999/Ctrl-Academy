@@ -501,13 +501,13 @@ function goalText(s) {
       s.wanted +
       "</b>."
     );
-  if (s.kind === "new" && state.m === 0)
+  if (s.kind === "new")
     return (
       "Inside <b>" +
       esc(name(resolve(s.where))) +
       "</b>, choose <b>New → Folder</b>. Type <b>" +
       s.wanted +
-      "</b> and press Enter."
+      "</b> and press Enter. Use <b>Shortcuts</b> for safe on-screen keys."
     );
   return s.body;
 }
@@ -941,7 +941,7 @@ function explorerHighlights() {
   const box = $(".files");
   box.classList.remove("grid");
   if (r.loc === "pc") {
-    box.innerHTML = `<h3>Devices and drives</h3><button class="practiceDrive" onclick="go('drive')">${img("thispc")}<span>Local Disk (C:)<progress max="128" value="42"></progress>86 GB free of 128 GB</span></button>`;
+    box.innerHTML = `<h3>Devices and drives</h3><button class="practiceDrive" data-id="drive" onclick="go('drive')">${img("thispc")}<span>Local Disk (C:)<progress max="128" value="42"></progress>86 GB free of 128 GB</span></button>`;
     return;
   }
   box.innerHTML =
@@ -949,14 +949,14 @@ function explorerHighlights() {
     roots
       .map(
         (id) =>
-          `<button onclick="go('${id}')">${glyph(id)}${name(id)} ${icon("Pin", 12)}</button>`,
+          `<button data-id="${id}" onclick="go('${id}')">${glyph(id)}${name(id)} ${icon("Pin", 12)}</button>`,
       )
       .join("") +
     "</div><h3>Recent</h3>" +
     (recentFiles()
       .map(
         (f) =>
-          `<button class="historyFile" onclick="preview(${f.id})">${glyph(f.id)}${esc(f.name)} <small>${esc(name(f.p))}</small></button>`,
+          `<button class="historyFile" data-recent="${f.id}" onclick="preview(${f.id})">${glyph(f.id)}${esc(f.name)} <small>${esc(name(f.p))}</small></button>`,
       )
       .join("") || "<p>Files you open will appear here.</p>");
 }
