@@ -84,24 +84,45 @@ const { chromium } = require("playwright"),
     assert.equal(await snapshot(), before);
     await click("#tray");
     await p.fill("#volume", "40");
-    await p.waitForSelector("dialog[open]");
-    assert.equal(await p.evaluate(() => courseCount()), 0);
-    assert.match(await p.innerText("dialog"), /25 XP/);
-    assert.match(await p.innerText("dialog"), /Try again/);
-    await click("dialog .primary");
-    await p.waitForSelector("main");
-    assert.equal(await p.evaluate(() => r.step), 0);
-    assert.equal(await p.evaluate(() => r.helpStep), undefined);
-    await checkTask();
+    const checkVolumeOnly = async () => {
+      await p.waitForFunction(() => r.review?.total === 1);
+      await checkTask();
+      assert.match(await p.innerText("#lesson"), /Quick check 1 of 1/);
+      assert.match(await p.innerText("#lesson"), /Set the volume/);
+      assert.deepEqual(
+        await p.evaluate(() => [
+          r.step,
+          r.connected,
+          r.loudness,
+          r.helpStep ?? null,
+          r.review.pending.length,
+          courseCount(),
+          pathwayXP(state),
+        ]),
+        [1, true, 10, null, 1, 0, 25],
+      );
+    };
+    await checkVolumeOnly();
+    await click("#backHome");
+    await p.reload({ timeout: 30000 });
+    assert.match(await p.innerText(".acFeature"), /1 check left/);
+    await click(".acFeature .acPrimary");
+    await checkVolumeOnly();
+    // More help adds no duplicate and does not repeat the Wi-Fi task.
+    await click("footer button:first-of-type");
     await click("#tray");
-    await click("#wifiList");
-    await click("#chooseCampus");
-    await click("#connectWifi");
+    await p.fill("#volume", "40");
+    await checkVolumeOnly();
+    await click("footer .reset");
+    assert.match(await p.innerText("dialog"), /Restart this task/);
+    await click("dialog .primary");
+    await checkVolumeOnly();
     await click("#tray");
     await p.fill("#volume", "40");
     await p.waitForSelector("dialog[open]");
     assert.equal(await p.evaluate(() => courseCount()), 1);
     assert.match(await p.innerText("dialog"), /100 XP/);
+    assert.equal(await p.evaluate(() => pathwayXP(state)), 125);
     await click("dialog .primary");
     await checkTask();
     assert.ok(await p.locator("#tray svg:nth-child(2)").isVisible());
@@ -136,7 +157,7 @@ const { chromium } = require("playwright"),
     }
     assert.deepEqual(errors, []);
     console.log(
-      "Direct entry, diagnostic skip, gating, help, resume, Show me isolation, retry, File Rescue, Practice PC and responsive layouts passed.",
+      "Direct entry, diagnostic skip, gating, help, resume, Show me isolation, task-only checks, File Rescue, Practice PC and responsive layouts passed.",
     );
   } finally {
     await b.close();

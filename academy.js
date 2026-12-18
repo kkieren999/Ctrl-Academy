@@ -17,9 +17,15 @@ const academy = (() => {
   const lessonTag = (i) => {
     const b = progressBook();
     if (passedSkill(i)) return icon("CheckCircle2", 16) + " Completed";
-    if (b.runs[i + "test"] || b.runs[i + "learn"]) return "In progress";
+    const run = b.runs[i + "test"] || b.runs[i + "learn"];
+    if (run?.review?.total) return checksLeft(run);
+    if (run) return "In progress";
     return b.taught[i] ? "Try again" : catalogue[i][2] + " min";
   };
+  function checksLeft(run) {
+    const n = run.review.pending.length;
+    return n === 1 ? "1 check left" : n + " checks left";
+  }
   function home(view = "home", chosen = nextTrack()) {
     if (demo) return;
     if (view === "pc") return launchScreen(() => startLab());
@@ -106,7 +112,10 @@ const academy = (() => {
       ? "Both certificates are ready. Revisit your skills or open a practice PC to experiment."
       : check
         ? "Try six short tasks on a Windows 11 practice PC. Skip the lessons you already know."
-        : catalogue[i][3];
+        : saved?.review?.total
+          ? checksLeft(saved) +
+            ". Show what you can do on the tasks where you used help."
+          : catalogue[i][3];
     const launch = finished
       ? button("View certificates", "academy.home('awards')")
       : check
@@ -146,7 +155,7 @@ const academy = (() => {
     const b = progressBook();
     return `<div class="acTabs">${tracks.map((name, j) => `<button aria-pressed="${track === j}" onclick="academy.home('skills',${j})">${icon(badge(j), 17)}${name}</button>`).join("")}</div>
     <div class="acRow acIntro"><div><h2>${tracks[track]} · ${count(track)} / ${courseIds(track).length}</h2>
-    <p>${track && !certified(track - 1) ? "Earn " + tracks[track - 1] + " to unlock these skills." : track === 2 ? "Optional challenges for confident students. Your certificates are already secure." : "Choose a skill to start. Use Hint or Show me if you get stuck. Finish without help to earn the skill."}</p></div>
+    <p>${track && !certified(track - 1) ? "Earn " + tracks[track - 1] + " to unlock these skills." : track === 2 ? "Optional challenges for confident students. Your certificates are already secure." : "Choose a skill to start. If you use Hint or Show me, you’ll try just that task on your own at the end."}</p></div>
     ${track === 0 && b.diagnostic.index < 6 ? button(b.diagnostic.started ? "Resume diagnostic" : "5-minute diagnostic", "academy.diagnostic()", "Target", "acWhite") : certified(track) && track < 2 ? button("Certificate", "academy.certificate(" + track + ")", "Medal", "acWhite") : ""}</div>
     <div class="acModules">${courseIds(track)
       .map(
@@ -168,7 +177,7 @@ const academy = (() => {
       )
       .join("")}</div>
    <div class="acExtras">${card(glyphBox("Gift", 1), "Rewards shop", coins() + " coins to spend", "shop()")}${card(byteArt, "Agent locker", esc(state.agent || "Choose an avatar"), "locker()")}${card(glitchArt, "File Rescue", total() + " of 9 missions", "missions()")}</div>
-   <div class="acIntro"><h2>My skills passport</h2><p>Finish a skill without help for 100 XP. Finishing with Hint or Show me earns 25 XP. Each reward is paid once.</p></div>
+   <div class="acIntro"><h2>My skills passport</h2><p>Earn 100 XP for demonstrating every task on your own. If you use help, you earn 25 XP for practice before checking just those tasks. Each reward is paid once.</p></div>
    <div class="acCard acPassport">${catalogue.map(([title], i) => `<div class="acRow">${title}<span class="${passedSkill(i) ? "acPassed" : ""}">${passedSkill(i) ? "Independent" : progressBook().taught[i] ? "With support" : "Still to try"}</span></div>`).join("")}</div>`;
   }
   function choose(i) {
@@ -258,13 +267,10 @@ const academy = (() => {
       b = progressBook(),
       t = trackOf(i),
       before = experience(state);
-    const guided = usedSkillHelp(),
-      was = certified(t);
-    (guided ? b.taught : b.passed)[i] = true;
-    if (!guided) {
-      delete b.runs[i + "learn"];
-      delete b.runs[i + "test"];
-    }
+    const was = certified(t);
+    b.passed[i] = true;
+    delete b.runs[i + "learn"];
+    delete b.runs[i + "test"];
     if (courseIds(t).every(passedSkill) && !was) b.awards[t] = Date.now();
     delete b.runs[k];
     delete b.last;
@@ -276,17 +282,12 @@ const academy = (() => {
       earned = certified(t) && !was;
     home(earned ? "awards" : "skills", t);
     const next = nextSkill();
-    const retry = guided && !passedSkill(i);
-    const label = earned
-      ? tracks[t] + " earned!"
-      : guided
-        ? "Practice complete!"
-        : "Skill demonstrated!";
+    const label = earned ? tracks[t] + " earned!" : "Skill demonstrated!";
     modal(
       label,
       `<div class="acWon">${earned ? icon("Trophy", 58, "#c88814") : byteArt}<p><b>${catalogue[i][0]}</b> ${xp ? " · +" + xp + " XP" : ""}</p>
-   <p>${earned ? (t === 2 ? "All optional challenges completed." : "Your personal certificate is ready.") : retry ? "Try this skill again without Hint or Show me to earn it." : guided ? "You’ve already earned this skill." : "You completed this task independently."}</p></div>
-   ${earned && t < 2 ? '<button class="primary" onclick="academy.certificate(' + t + ')">Get my certificate</button>' : retry ? '<button class="primary" onclick="academy.launch(' + i + ",'test',true)\">Try again</button>" : next >= 0 ? '<button class="primary" onclick="academy.choose(' + next + ')">Next · ' + catalogue[next][0] + "</button>" : ""}
+   <p>${earned ? (t === 2 ? "All optional challenges completed." : "Your personal certificate is ready.") : "You showed you can do every task on your own."}</p></div>
+   ${earned && t < 2 ? '<button class="primary" onclick="academy.certificate(' + t + ')">Get my certificate</button>' : next >= 0 ? '<button class="primary" onclick="academy.choose(' + next + ')">Next · ' + catalogue[next][0] + "</button>" : ""}
    <button class="choice" onclick="academy.home()">Back to Home</button>`,
     );
     celebration();
@@ -296,6 +297,11 @@ const academy = (() => {
   }
   function restart() {
     const { i, mode } = activity;
+    if (r.review?.total)
+      return modal(
+        "Restart this task?",
+        `<p>Your other tasks are safe. You’ll start this check again.</p><button class="primary" onclick="openTaskCheck()">Restart task</button>`,
+      );
     modal(
       "Restart this skill?",
       `<p>Only the current attempt will restart. You keep your other skills and XP.</p><button class="primary" onclick="academy.launch(${i},'${mode === "diagnostic" ? mode : "test"}',true)">Restart skill</button>`,
@@ -304,7 +310,7 @@ const academy = (() => {
   function help() {
     modal(
       "How Ctrl Academy works",
-      `<p>Start with the optional skills check or choose a skill. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. Finish without help to earn the skill.</p><p class="note">Pass nine Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
+      `<p>Start with the optional skills check or choose a skill. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. At the end, you’ll try just those tasks again without help.</p><p class="note">Pass nine Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
     );
   }
   function basics() {

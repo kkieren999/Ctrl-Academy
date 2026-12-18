@@ -549,20 +549,93 @@ function freshPC(i) {
     work: {},
   };
 }
-// Record explicit help on the current run. A wrong click alone never costs a pass.
-function usedSkillHelp() {
-  return activity.mode === "learn" || r.helpStep != null;
+// Older in-progress saves recorded the most recent hint but no starting PC.
+// Rebuild that one task with its prerequisites and without its finished answer.
+function previousHelpCheckpoint() {
+  const { i, mode, helpStep: step } = r;
+  const task = activity.steps[step];
+  const base = { ...freshPC(i), i, mode, step };
+  if (!step || task.where === "bin") return base;
+  if (task.app) {
+    base.connected = r.connected;
+    base.work = structuredClone(r.work);
+    delete base.work.checks;
+    delete base.work.chart;
+    for (const input of task.inputs) delete base.work[input];
+  } else if (task.word) {
+    const text = mode === "learn" ? "Science report" : "Reef survey";
+    base.wordDraft = { text, rich: text };
+  } else if (task.kind === "assignment") {
+    base.phase = task.phase;
+    for (const id of [90, 91, 92].slice(0, Math.ceil(task.phase / 2))) {
+      const item = structuredClone(file(id));
+      if (task.phase === 3 && id === 91) item.content = item.rich = "";
+      base.files.push(item);
+    }
+    if (task.phase >= 6) base.attachment = 92;
+  } else if (task.kind === "boot") base.boot = task.index;
+  else if (
+    task.kind === "move" ||
+    task.kind === "copy" ||
+    task.where === "cloud"
+  ) {
+    base.files = structuredClone(r.files);
+    if (task.kind === "move") {
+      for (const item of base.files)
+        if (task.ids.includes(item.id)) item.p = "down";
+    } else if (task.kind === "copy") {
+      base.files = base.files.filter((f) => !task.ids.includes(f.source));
+    }
+  } else if (task.kind === "new" && schoolFolder()) {
+    base.files.push(structuredClone(file(schoolFolder())));
+  }
+  base.next = r.next;
+  return base;
+}
+// A checkpoint contains only the simulated PC, never earlier checkpoints.
+// Save it before the first edit, even if help is requested halfway through.
+function rememberTaskStart() {
+  if (activity.mode === "diagnostic") return;
+  const review = (r.review ??= { pending: [] });
+  if (review.total || review.start?.step === r.step) return;
+  if (Number.isInteger(r.helpStep) && r.helpStep >= 0 && r.helpStep < r.step) {
+    review.pending.push(previousHelpCheckpoint());
+    delete r.helpStep;
+  }
+  rememberExplorer();
+  const { review: ignored, helpStep, ...pcState } = r;
+  review.start = structuredClone(pcState);
 }
 function requestSkillHelp() {
   if (!activity || activity.mode === "diagnostic" || demo || !current()) return;
   r.helpStep = r.step;
-  $("#lesson .points").innerHTML = skillPoints();
-  $("footer .helpNote")?.remove();
+  $("footer .helpNote").textContent = taskHelpNote();
   $("#feedback").textContent = "";
   save();
 }
-function skillPoints() {
-  return icon("Zap", 15) + (usedSkillHelp() ? " 25 XP" : " 100 XP");
+function taskHelpNote() {
+  if (r.helpStep === r.step) return "You’ll try this task again on your own.";
+  if (r.review.total) return "Complete this task without help to tick it off.";
+  return "If you use help, you’ll try this task again at the end.";
+}
+function openTaskCheck() {
+  const { i, k, mode } = activity;
+  const review = r.review;
+  // Keep the original intact in case the student needs another demonstration.
+  progressBook().runs[k] = { ...structuredClone(review.pending[0]), review };
+  academy.launch(i, mode);
+}
+function completeTaskCheck() {
+  const { pending } = r.review;
+  const task = pending.shift();
+  const helped = r.helpStep === r.step;
+  if (helped) pending.push(task);
+  if (!pending.length) {
+    activity.finished = true;
+    return academy.finish();
+  }
+  openTaskCheck();
+  success(helped ? "Good practice! Try it on your own." : "Got it!");
 }
 function pathwayLesson() {
   const { mode, i, steps } = activity,
@@ -594,20 +667,25 @@ function pathwayLesson() {
     }
     showApp("office");
   }
+  rememberTaskStart();
   const body = mode === "learn" ? s.body : s.objective || s.body;
+  const checking = !!r.review?.total;
+  const total = checking ? r.review.total : steps.length;
+  const position = checking ? total - r.review.pending.length : r.step;
   const label = diag ? "Skills check " + (i + 1) + " / 6" : tracks[trackOf(i)];
   $("#lesson").innerHTML =
     `<div id="hero">${byteArt}<div><label>${label}</label><h1>${catalogue[i][0]}</h1></div></div>
- <div class="between">Task ${r.step + 1} of ${steps.length}<span class="points">${skillPoints()}</span></div>
- <div id="progress">${steps.map((_, j) => '<i class="' + (j <= r.step ? "on" : "") + '"></i>').join("")}</div>
+ <div class="between">${checking ? "Quick check" : "Task"} ${position + 1} of ${total}<span class="points">${icon("Zap", 15)} 100 XP</span></div>
+ <div id="progress">${Array.from({ length: total }, (_, j) => '<i class="' + (j <= position ? "on" : "") + '"></i>').join("")}</div>
+ ${checking ? `<div class="checkIntro">${icon("RotateCcw", 16)} Your turn</div>` : ""}
  <h2>${s.title}</h2><p>${body}</p>`;
   $("footer").innerHTML = diag
     ? `<button onclick="academy.skipDiagnostic()">${icon("BookOpen")} Practise later</button><button class="reset" onclick="restart()">${icon("RotateCcw")} Retry</button>`
-    : `${!passedSkill(i) && !usedSkillHelp() ? '<small class="helpNote">Finish without help to earn this skill.</small>' : ""}<button onclick="hint(true)">${icon("Lightbulb")} Hint</button><button class="primary" onclick="guide()">${icon("Play")} Show me</button><button class="reset" onclick="restart()">Restart</button>`;
+    : `<small class="helpNote">${taskHelpNote()}</small><button onclick="hint(true)">${icon("Lightbulb")} Hint</button><button class="primary" onclick="guide()">${icon("Play")} Show me</button><button class="reset" onclick="restart()">Restart</button>`;
   $("#feedback").removeAttribute("role");
   $("#feedback").textContent = "";
   $("aside").scrollTop = 0;
-  practice.speak({ title: s.title, body });
+  practice.speak({ title: checking ? "Your turn. " + s.title : s.title, body });
   score();
   save();
 }
@@ -626,6 +704,19 @@ function checkFeedback() {
 function advancePathway() {
   const s = current();
   if (demo || !s?.ok() || activity.finished) return;
+  if (r.review?.total) return completeTaskCheck();
+  if (r.review && r.helpStep === r.step) r.review.pending.push(r.review.start);
+  delete r.helpStep;
+  if (r.step + 1 === activity.steps.length && r.review?.pending.length) {
+    const { taught } = progressBook();
+    const earned = !taught[activity.i];
+    taught[activity.i] = true;
+    r.review.total = r.review.pending.length;
+    delete r.review.start;
+    openTaskCheck();
+    success(earned ? "Practice complete · +25 XP" : "Practice complete!");
+    return;
+  }
   r.step++;
   sel = s.kind === "select" ? sel : [];
   clip = null;

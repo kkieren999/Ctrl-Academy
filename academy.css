@@ -526,6 +526,18 @@ dialog .note {
     display: none;
   }
 }
+.inCourse .checkIntro {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--purple);
+  margin: 8px 0;
+}
+.inCourse:not(.details) .checkIntro {
+  display: none;
+}
 .inCourse .helpNote {
   display: none;
 }

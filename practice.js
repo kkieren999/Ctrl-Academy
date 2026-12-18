@@ -256,6 +256,7 @@ const practice = (() => {
       s.runs.length > levels.length
     )
       reject();
+    const checkpoints = [];
     if (s.pathways != null) {
       const { passed, taught, runs, awards, diagnostic: d } = s.pathways;
       for (const item of [passed, taught, runs, awards, d])
@@ -283,9 +284,47 @@ const practice = (() => {
           run.step >= courseSteps(run.i, run.mode).length
         )
           reject();
+        if (!run.review) continue;
+        const { pending, total, start } = run.review;
+        const length = courseSteps(run.i, run.mode).length;
+        if (
+          run.mode === "diagnostic" ||
+          !Array.isArray(pending) ||
+          pending.length > length ||
+          new Set(pending.map((p) => p.step)).size !== pending.length
+        )
+          reject();
+        if (total != null) {
+          if (
+            !Number.isInteger(total) ||
+            total < pending.length ||
+            total > length ||
+            start ||
+            pending[0]?.step !== run.step
+          )
+            reject();
+        } else if (
+          start?.step !== run.step ||
+          pending.some((p) => p.step >= run.step)
+        )
+          reject();
+        // Check stored starting points just like the live simulated desktop.
+        for (const p of start ? [...pending, start] : pending) {
+          if (
+            p.i !== run.i ||
+            p.mode !== run.mode ||
+            p.step >= length ||
+            p.review ||
+            p.helpStep != null ||
+            !p.work ||
+            typeof p.work !== "object"
+          )
+            reject();
+          checkpoints.push(p);
+        }
       }
     }
-    const extra = Object.values(s.pathways?.runs || {});
+    const extra = [...Object.values(s.pathways?.runs || {}), ...checkpoints];
     for (const [i, run] of [...s.runs, s.lab, ...extra].entries()) {
       if (!run) continue;
       if (

@@ -1076,7 +1076,7 @@ body:not(.playing) #expandCoach,
   border: 2px solid #e3f4ff;
   box-shadow: 0 6px 20px #09357826;
 }
-#desktop .glow {
+#desktop .glow:where(:not(#tray)) {
   position: relative;
 }
 @media (prefers-reduced-motion: no-preference) {

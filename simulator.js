@@ -1021,6 +1021,7 @@ function filePicker(kind, place, after) {
           f.p === p.place && f.name.toLowerCase() === filename.toLowerCase(),
       );
       const commit = () => {
+        const originalPC = pc;
         dismissPC(false);
         record();
         const f = exists || {
@@ -1044,6 +1045,8 @@ function filePicker(kind, place, after) {
           r.portalOpen = false;
           progressAssignment();
         }
+        // Advancing a quick check can load the next task on a different desktop.
+        if (pc !== originalPC || $("main").hidden) return;
         render();
         if (lab) success((asPDF ? "Published " : "Saved ") + f.name);
         if (asPDF && !dialog.open) {

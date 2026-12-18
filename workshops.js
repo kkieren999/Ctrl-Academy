@@ -63,6 +63,7 @@ function workshopSteps(app, test, integrated = false) {
       screen,
       where: () => r.loc,
       answer,
+      inputs: Object.keys(actions),
       valid,
       onPass,
       focus: () =>
