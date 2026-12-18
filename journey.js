@@ -26,8 +26,7 @@ const regions = [
 let mapY = 0,
   lab = false;
 const nextLevel = () => levels.findIndex((_, i) => !complete(i));
-const accessible = (i) =>
-  i === nextLevel() || complete(i) || !!state.runs[i];
+const accessible = (i) => i === nextLevel() || complete(i) || !!state.runs[i];
 function enterStop(i) {
   if (!accessible(i)) {
     const next = nextLevel();
@@ -101,6 +100,8 @@ function mapRegion([title, sub, badge, extra, action], j) {
     </div></section>`;
 }
 function missions(follow = false) {
+  activity = null;
+  academy.enterPC();
   if (!$("main").hidden && !demo && r) {
     rememberExplorer();
     save();
@@ -166,11 +167,7 @@ const sounds = {
 };
 let audio;
 function chime(event) {
-  if (
-    state.muted ||
-    demo ||
-    (event === "wrong" && state.mistakes === false)
-  )
+  if (state.muted || demo || (event === "wrong" && state.mistakes === false))
     return;
   try {
     if (state.volume === 0) return;

@@ -1,19 +1,36 @@
-# Ctrl Academy · Operation File Rescue
+# Ctrl Academy · Year 7 digital skills
 
 For a single-file version, download [Ctrl-Academy.html](https://github.com/kkieren999/Ctrl-Academy/raw/refs/heads/main/Ctrl-Academy.html) and open the saved file in your browser. Run `python3 build.py` after changing the sources to regenerate it.
 
-A Year 7 file management simulator for a desktop browser with a keyboard and mouse. Open [Ctrl Academy](https://kkieren999.github.io/Ctrl-Academy/) to start on the mission map. For development, run `python3 -m http.server 3000` and visit http://localhost:3000.
+A self-paced Windows 11 learning simulator for a desktop browser with a keyboard and mouse. Open [Ctrl Academy](https://kkieren999.github.io/Ctrl-Academy/) to start on the dashboard. For development, run `python3 -m http.server 3000` and visit http://localhost:3000.
+
+## Start a self-paced week
+
+1. On **Home**, choose **Try the skills check** or **Start learning**. The optional diagnostic includes the first six Essentials skills. It has no timer. **Practise later** leaves a skill on the learning pathway. Successfully demonstrated skills count immediately.
+2. On **Skills**, open any available module. **Teach me** provides Byte’s explanations, hints and animated demonstrations. **Test me** offers the independent check. If a student asks for teaching during a check, Byte helps with the current task. The full check must then be passed independently.
+3. Return to **Home** to continue a partially completed skill. The **Practice PC** is a separate sandbox. Open **Operation File Rescue** for the original story and nine bonus missions.
+4. On **Achievements**, review the skills passport, rewards and certificates. Each guided skill earns 25 XP once. Each independent pass earns 100 XP once. Printed and downloaded certificates include the qualification, date, entered name and nine checks. A student can download another copy later by entering the name again.
+
+| Pathway | What students do | Suggested pace |
+| --- | --- | --- |
+| Digital Essentials | Connect to Wi-Fi, adjust volume, manage windows, select files, organise folders, check OneDrive, locate downloads, submit a report, recover work and protect an account | Roughly 30–45 minutes across one to three days |
+| Digital Proficiency | Work efficiently, edit Word documents, use formulas and charts, present findings, reference sources, email and share safely, troubleshoot and complete an integrated challenge | Roughly 75–100 minutes including Essentials, across one week |
+| Digital Mastery | Three optional challenges in file organisation, spreadsheet accuracy and safe research | Extra time for fast finishers |
+
+Each qualification has eight modules followed by a practical challenge. Digital Proficiency opens after Essentials. Mastery earns a badge and is optional. Time estimates need classroom testing. Browser-only progress and certificates are intended for formative practice. For assessed work, observe the student completing an unfamiliar example on their own.
+
+The Windows environment and school software are simulations. The spreadsheet, presentation, email, OneDrive, Wi-Fi and research activities offer the controls needed for those tasks. They do not connect to real apps or accounts. Use the supplied practice data. The school portal is generic.
 
 ## Saving work in class
 
 - Each browser profile has **one shared practice save**. Return to the same site in the same browser profile on the same device. Use individual school browser profiles on shared devices. Clearing site data, closing a private window or signing out of a temporary school profile can remove progress.
-- Missions, simulated files, Open lab work, XP, rewards and preferences save automatically to `localStorage` under `ctrlAcademyWeek`. The app reuses existing Guest practice saves. No account, class code, external service or teacher approval is required. There is no live teacher dashboard or cross-device sync. Previous encrypted accounts and remote records are separate and are neither imported nor erased.
+- Diagnostics, module checkpoints, missions, simulated files, Open lab work, XP, rewards and preferences save automatically to `localStorage` under `ctrlAcademyWeek`. The app reuses existing Guest practice saves. No account, class code, external service or teacher approval is required. There is no live teacher dashboard or cross-device sync. Previous encrypted accounts and remote records are separate and are neither imported nor erased.
 - **Saved here** confirms a local save. If browser storage is blocked or full, the app warns you. Use one tab. File storage for a downloaded HTML copy varies by browser and is separate from the hosted site.
 - Use the **Settings** gear for sound, read-aloud, hints, demonstration speed, contrast, text size, shortcut display, motion and an optional made-up nickname and avatar. Use practice information only. The certificate name stays on screen and is excluded from the practice save.
-- **Settings → Reset progress → Reset progress** clears the missions, warm-up, Open lab files, rewards, nickname and avatar for this browser profile. Sound and learning preferences remain. **Cancel** or **Esc** leaves progress intact. Restart level and Reset lab are separate controls.
+- **Settings → Reset progress → Reset progress** clears both qualifications, badges, module progress, the diagnostic, missions, warm-up, Open lab files, rewards, nickname and avatar for this browser profile. Sound and learning preferences remain. **Cancel** or **Esc** leaves progress intact. Restart level and Reset lab are separate controls.
 - For previous administrators, the app no longer uses the old GitHub sync service. If you connected a token specifically for that service and have finished with it, you can revoke it in GitHub settings. The old service and private repository are managed separately.
 
-## Classroom plan
+## Optional Operation File Rescue plan
 
 [Student link](https://kkieren999.github.io/Ctrl-Academy/)
 
@@ -40,7 +57,7 @@ The desktop apps are classroom simulations. The Word ribbon supports common edit
 
 ### Progress and rewards
 
-The full screen warm-up awards 50 XP and 10 coins once, bringing the maximum to 2,350 XP. Each of the 46 mission steps awards 50 XP and 10 coins once. Completing a level adds 25 coins. Open the chest at the end of each completed lesson to collect another 30 coins once. Optional Glitch traps award five coins each once and cover ZIP archives, sync, duplicates, file types, sorting and upload limits. The shop lets students buy and equip cosmetic rewards. Unequipping and re-equipping is free. Completing all nine levels unlocks a named printable certificate.
+File Rescue and the full screen warm-up together offer 2,350 XP in addition to pathway rewards. Each of the 46 mission steps awards 50 XP and 10 coins once. Completing a level adds 25 coins. Open the chest at the end of each completed lesson to collect another 30 coins once. Optional Glitch traps award five coins each once and cover ZIP archives, sync, duplicates, file types, sorting and upload limits. The shop lets students buy and equip cosmetic rewards. Unequipping and re-equipping is free. Completing all nine levels unlocks a named printable certificate.
 
 The certificate name is used only for the certificate. Printing or saving a certificate creates a separate copy. Previously recorded first-level progress moves past the three new Explorer basics with credit for those actions. Replay the first level to practise them again.
 
@@ -63,6 +80,8 @@ Open lab is a separate, persistent practice desktop for the browser profile. Try
 The technique on the lesson card is a suggestion. Use the toolbar, a context menu, drag and drop, Ctrl-drag to copy, or the keyboard. Click the blank part of the path bar to enter a path such as `Documents\Year 7`, use the search field, or right-click a file for its context menu. The + button opens another simulated tab. Cut or copy before switching tabs, or right-click a destination folder to paste into it.
 
 ## Tests
+
+Run `node tests/pathways.cjs` for both qualifications and PDF downloads, and `node tests/coaching.cjs` for diagnostic skips, tutorial isolation, targeted help and the responsive dashboard. The File Rescue tests use the `?rescue=1` shortcut to enter the bonus trail.
 
 With the server running, install Playwright using `npm install --no-save playwright`, then `npx playwright install chromium` and `node tests/missions.cjs`. Run `node tests/practice.cjs` to test account-free startup, browser saves, reset, settings, storage failures, stale tabs and absence of progress requests. Run `node tests/journey.cjs` to check the map, lab, rewards and progress migration. Run `node tests/alternatives.cjs` for keyboard and mixed-method coverage. Run `node tests/fullscreen.cjs` for automatic launch, exit, resume and blocked fullscreen requests. Run `node tests/controls.cjs` to check shortcut focus, on-screen keys, mouse menus, Word and a PDF hand-in. Automated browser input checks what the page does when it receives a shortcut. Check reserved keys separately on managed school devices. Run `node tests/windows.cjs` for document identity, window switching, file dialogs, conflict resolution and upload checks. Run `node tests/beginners.cjs` for the interactive tour, common detours, dialog state, sorting, clipboard and the 1024 × 640 laptop layout. Set DEMOS=1 to run all 47 demonstrations (save and export share one of the 46 credit markers) at accelerated speed and verify state restoration. Alternatively set CHROMIUM to a local Chromium executable. Use the URL environment variable to specify a different server address.
 

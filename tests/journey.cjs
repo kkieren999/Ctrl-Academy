@@ -13,7 +13,7 @@ const assert = require("node:assert/strict");
     page.setDefaultTimeout(3500);
     const click = (s) => page.locator(s).click(),
       key = (s) => page.keyboard.press(s);
-    await page.goto(process.env.URL || "http://localhost:3000/");
+    await page.goto(require("./rescue-url.cjs"));
     await page.locator("#stop0").waitFor();
     const stops = await page
       .locator(".node")

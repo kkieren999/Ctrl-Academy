@@ -41,7 +41,7 @@ const assert = require("node:assert/strict");
     };
     const xp = '#tasks [title="File Explorer"]',
       edge = '#tasks [title="Microsoft Edge"]';
-    await p.goto(process.env.URL || "http://localhost:3000/", {
+    await p.goto(require("./rescue-url.cjs"), {
       timeout: 30000,
     });
     await click("#stop0");

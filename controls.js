@@ -75,6 +75,8 @@ function routeShortcut(e) {
   };
   const help = (message) => handle(() => shortcutHelp("Shortcut tip", message));
   const inDialog = !$("#pcLayer").hidden;
+  if (!inDialog && pc.active === "studio" && ctrl && k === "s")
+    return handle(() => $("#studio [data-do=save]")?.click());
   if (k === "contextmenu" || (e.shiftKey && k === "f10")) {
     const target = e.target.closest(
       "#tasks button,#icons button,#tray,input,textarea,[contenteditable],.sysPicker",

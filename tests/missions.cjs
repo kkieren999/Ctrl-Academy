@@ -27,7 +27,7 @@ const { chromium } = require("playwright"),
         });
       });
     }
-    await p.goto(process.env.URL || "http://localhost:3000/");
+    await p.goto(require("./rescue-url.cjs"));
     const restart = async () => {
       await p.reload();
       await p.waitForSelector("#stop0");

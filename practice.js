@@ -106,7 +106,8 @@ const practice = (() => {
       save();
     }
     applyPreferences();
-    missions();
+    if (new URLSearchParams(location.search).has("rescue")) missions();
+    else academy.home();
     window.addEventListener("storage", (event) => {
       if ((event.key === key || event.key === null) && event.newValue !== last)
         report("changed");
@@ -131,7 +132,7 @@ const practice = (() => {
         <b>${icon("Monitor", 19)} Progress in this browser</b>
         <p id="progressNote">${statusText()}</p>
         <p>Anyone using this browser profile shares the same progress.</p>
-        <div class="saveRow"><span>${total()} / 9 missions · ${experience(state)} XP</span>
+        <div class="saveRow"><span>${courseCount()} skills · ${experience(state)} XP</span>
         <button id="resetProgress">${icon("RotateCcw", 16)} Reset progress</button></div>
       </div>
       <details><summary>${icon("BookOpen")} Learning and accessibility</summary>
@@ -197,7 +198,7 @@ const practice = (() => {
     modal(
       "Reset progress?",
       `<div id="resetNotice">
-      <p>This clears <b>all nine missions</b>, the full screen warm-up, Open lab files, XP, coins, rewards, your nickname and avatar for everyone using this browser profile.</p>
+      <p>This clears <b>all pathways, diagnostics, certificates and rescue missions</b>, the full screen warm-up, Open lab files, XP, coins, rewards, your nickname and avatar for everyone using this browser profile.</p>
       <p>Your sound and learning settings stay. Your real school files are safe. <b>You can’t undo this.</b></p>
       <p role="alert" id="resetError" hidden></p>
       <div><button id="cancelReset">Cancel</button><button id="confirmReset">Reset progress</button></div>
@@ -258,7 +259,37 @@ const practice = (() => {
       s.runs.length > levels.length
     )
       reject();
-    for (const [i, run] of [...s.runs, s.lab].entries()) {
+    if (s.pathways != null) {
+      const { passed, taught, runs, awards, diagnostic: d } = s.pathways;
+      for (const item of [passed, taught, runs, awards, d])
+        if (!item || typeof item !== "object" || Array.isArray(item)) reject();
+      const skill = (id) =>
+        Number.isInteger(id) && id >= 0 && id < catalogue.length;
+      if (
+        !Number.isInteger(d.index) ||
+        d.index < 0 ||
+        d.index > 6 ||
+        ![d.passed, d.skips].every((a) => Array.isArray(a) && a.every(skill))
+      )
+        reject();
+      for (const records of [passed, taught])
+        if (Object.entries(records).some(([i, v]) => !skill(+i) || v !== true))
+          reject();
+      for (const [key, run] of Object.entries(runs)) {
+        if (
+          !run ||
+          !skill(run.i) ||
+          !["diagnostic", "learn", "test"].includes(run.mode) ||
+          key !== run.i + run.mode ||
+          !run.work ||
+          typeof run.work !== "object" ||
+          run.step >= courseSteps(run.i, run.mode).length
+        )
+          reject();
+      }
+    }
+    const extra = Object.values(s.pathways?.runs || {});
+    for (const [i, run] of [...s.runs, s.lab, ...extra].entries()) {
       if (!run) continue;
       if (
         !Array.isArray(run.files) ||
@@ -268,7 +299,8 @@ const practice = (() => {
         reject();
       if (
         run.step < 0 ||
-        run.step > (i === s.runs.length ? 0 : levelSizes[i]) ||
+        run.step >
+          (i > s.runs.length ? 40 : i === s.runs.length ? 0 : levelSizes[i]) ||
         run.files.length > 5000
       )
         reject();

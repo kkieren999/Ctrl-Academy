@@ -70,7 +70,7 @@ const assert = require("node:assert/strict");
       assert.deepEqual(errors, []);
       assert.equal(await snapshot(), before);
     };
-    await p.goto(process.env.URL || "http://127.0.0.1:3000/");
+    await p.goto(require("./rescue-url.cjs"));
     await snap("map");
     await click("#stop0");
     await require("./warmup.cjs")(p);

@@ -5,6 +5,7 @@ const pcApps = {
   browser: "Microsoft Edge",
   notepad: "Notepad",
   viewer: "Preview",
+  studio: "School apps",
 };
 let pc;
 const appWindows = () => Object.keys(pcApps).map((id) => $("#" + id));
@@ -45,6 +46,7 @@ function resetPC() {
   }
   dismissPC(false);
   updateTasks();
+  clock();
 }
 function updateTasks() {
   if (!pc) return;
@@ -53,7 +55,10 @@ function updateTasks() {
     const running =
       w.id === "win" ? !w.hidden || w.dataset.closed !== "yes" : !!w.firstChild;
     if (!w.hidden && w === win) w.dataset.closed = "no";
-    t.hidden = ["notepad", "viewer"].includes(w.id) && !running;
+    t.hidden =
+      w.id === "studio"
+        ? !current()?.app
+        : ["notepad", "viewer"].includes(w.id) && !running;
     t.classList.toggle("running", running && w.id === pc.active);
     t.classList.toggle("minimised", running && w.id !== pc.active);
     w.style.zIndex = String(Math.max(0, pc.stack.indexOf(w.id)) + 1);
@@ -97,6 +102,8 @@ function minimiseApp(id, close = false) {
   if (pc.active === "office") scheduleWordSave();
 }
 function taskApp(id) {
+  if (id === "studio" && !$("#studio").firstChild && current()?.app)
+    return workshopOpen(current());
   if (id === pc.active && !$("#" + id).hidden) return minimiseApp(id);
   if (id === "browser" && !$("#browser").firstChild) return portal();
   if (id === "office" && !$("#office").firstChild) {

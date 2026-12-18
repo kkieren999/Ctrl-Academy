@@ -28,7 +28,9 @@ function schoolPicture() {
   return '<img data-school-picture="true" alt="Byte, the rescue robot" src="assets/bot.svg" width="110">';
 }
 function validObservation(text) {
-  return /^coral\b/i.test(text.trim());
+  return activity?.i === 6 && activity.mode === "test"
+    ? /^turtle\b/i.test(text.trim())
+    : /^coral\b/i.test(text.trim());
 }
 function safeDocument(f) {
   if (!f.rich) return esc(f.content || "").replaceAll("\n", "<br>");
@@ -269,6 +271,11 @@ function wordChanged() {
   d.text = ed.innerText;
   d.rich = safeDocument({ rich: ed.innerHTML });
   d.dirty = true;
+  if (current()?.word && d.id === 0) {
+    r.wordDraft = { text: d.text, rich: d.rich, dirty: true };
+    save();
+    report();
+  }
   if (d.id === 91 && phase() === 3) {
     r.draft = d.text;
     save();
@@ -652,6 +659,10 @@ function saveReport(after) {
   record();
   Object.assign(f, wordData(), { modified: Date.now() });
   d.dirty = false;
+  if (current()?.word && d.id === 0) {
+    delete r.wordDraft;
+    report();
+  }
   wordStatus();
   render();
   if (!lab && d.id === 91 && phase() === 3) {

@@ -143,6 +143,7 @@ function practiceCopy() {
   };
 }
 async function guide() {
+  if (activity && activity.mode !== "learn") return academy.assist();
   if (demo) return;
   closePanels();
   const step = current();
@@ -151,6 +152,7 @@ async function guide() {
   const session = { cancel: new AbortController(), paused: false };
   demo = session;
   const restoreSession = practiceCopy();
+  if (step.app) workshopOpen(step);
   document.body.classList.add("watching");
   desk.inert = $("header").inert = dialog.inert = true;
   $("#playback").hidden = false;
@@ -175,6 +177,7 @@ async function guide() {
       feedback = "Try this step yourself. " + step.tip;
     }
   } finally {
+    closePanels();
     restoreSession();
     document.body.classList.remove("watching");
     desk.inert = $("header").inert = dialog.inert = false;
@@ -560,6 +563,8 @@ function demoPlayer(session) {
       await click(".sysCaption .exit", "Close this dialog first.", () =>
         dismissPC(false),
       );
+    if (s.beforeDemo) await s.beforeDemo({ click });
+    if (s.show) return s.show({ click, show, aim, wait, navigate, mark });
     if (s.kind === "boot") {
       if (s.index === 1) await explorer();
       await click(s.focus, s.tip, toggleWin);

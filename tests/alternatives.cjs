@@ -9,7 +9,7 @@ const assert = require("node:assert/strict");
     const errors = [];
     p.on("pageerror", (err) => errors.push(err.message));
     p.setDefaultTimeout(2300);
-    await p.goto(process.env.URL || "http://localhost:3000/");
+    await p.goto(require("./rescue-url.cjs"));
     const click = (s) => p.locator(s).click(),
       key = (k) => p.keyboard.press(k),
       type = async (t) => {

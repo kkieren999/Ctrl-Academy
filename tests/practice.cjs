@@ -1,7 +1,7 @@
 // Browser-only practice, including failure modes common on managed school PCs.
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
-const url = process.env.URL || "http://localhost:3000/";
+const url = require("./rescue-url.cjs");
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM,

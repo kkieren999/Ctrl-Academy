@@ -201,8 +201,27 @@ function startMenu() {
   f.className = "startPanel";
   const apps = [
     ["File Explorer", "explorer", "if(win.hidden)toggleWin();else go('home')"],
-    ["Microsoft Edge", "edge", "portal()"],
+    [
+      "Microsoft Edge",
+      "edge",
+      appNames[current()?.app]?.[1] === "edge"
+        ? "workshopOpen(current())"
+        : "portal()",
+    ],
     ["Word", "winWord", "wordApp()"],
+    ...(current()?.app && appNames[current().app][1] !== "edge"
+      ? [
+          [
+            appNames[current().app][0],
+            ["excel", "powerpoint", "edge", "onedrive"].includes(
+              appNames[current().app][1],
+            )
+              ? appNames[current().app][1]
+              : "docs",
+            "workshopOpen(current())",
+          ],
+        ]
+      : []),
     ["This PC", "thispc", "go('pc')"],
     ["Downloads", "down", "go('down')"],
     ["Documents", "docs", "go('docs')"],
@@ -265,6 +284,7 @@ function quickSettings(refresh = false) {
     return closePanels();
   f.hidden = false;
   f.className = "quick";
+  if (current()?.network) return networkPanel(f);
   f.innerHTML = `<b>Quick settings</b><div class="rowflex">${icon("Wifi")} School Wi-Fi · Connected</div><label for="volume">Simulation volume</label><div class="rowflex">${icon("Volume2")}<input id="volume" type="range" value="${state.volume ?? 70}"></div><button onclick="toggleSound();quickSettings(true)">${state.muted ? "Enable" : "Mute"} sound</button>`;
   $("#volume").oninput = (e) => {
     state.volume = Number(e.target.value);

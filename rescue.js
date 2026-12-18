@@ -62,10 +62,10 @@ const rank = () =>
 function experience(profile) {
   const steps =
     profile.earned?.length ?? profile.steps.reduce((a, b) => a + b, 0);
-  return (steps + (profile.screenSkill ? 1 : 0)) * 50;
+  return (steps + (profile.screenSkill ? 1 : 0)) * 50 + pathwayXP(profile);
 }
 const coins = () =>
-  (state.earned.length + (state.screenSkill ? 1 : 0)) * 10 +
+  experience(state) / 5 +
   total() * 25 +
   (state.bonus || 0) -
   (state.spent || 0);
@@ -89,7 +89,7 @@ function shop() {
   const owned = state.owned || [];
   modal(
     "Rewards shop",
-    `<p class="balance">${coin} ${coins()} coins · 10 per step + 25 per level</p>
+    `<p class="balance">${coin} ${coins()} coins · Earn coins by completing skills and missions</p>
  <div class="stock">${stock
    .map(([id, title, type, cost], i) => {
      const equipped = state.gear?.[type] === id,
@@ -135,6 +135,7 @@ function locker() {
     save();
     dialog.close();
     if (!$("#map").hidden) missions();
+    else if (!$("#hub").hidden) academy.home();
   };
 }
 function celebration() {
@@ -229,7 +230,7 @@ function progressAssignment() {
   if (!demo) $("#publishNotice")?.remove();
   r.phase = (r.phase || 0) + 1;
   if (demo) drawAssignment(r.phase === 8 ? -1 : r.phase);
-  else if (state.m === 5 && r.phase === 4) {
+  else if (!activity && state.m === 5 && r.phase === 4) {
     lesson();
     render();
     success("Report saved · Now make a PDF", true);

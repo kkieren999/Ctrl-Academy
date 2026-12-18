@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM,
   });
-  const url = process.env.URL || "http://localhost:3000/";
+  const url = require("./rescue-url.cjs");
   try {
     const p = await browser.newPage();
     p.setDefaultTimeout(5000);

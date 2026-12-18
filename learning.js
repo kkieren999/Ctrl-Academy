@@ -221,7 +221,8 @@ function firstSteps(launch = false) {
     };
     $("#tourSkip").onclick = () => {
       dialog.close();
-      if (launch) openLevel(0);
+      if (typeof launch === "function") launch();
+      else if (launch) openLevel(0);
     };
     $("#tourBack").onclick = () => {
       index--;
@@ -569,6 +570,7 @@ function selectionPlan(s) {
   return { ids, range, text };
 }
 function showCount(s) {
+  if (activity && activity.mode !== "learn") return;
   $("#feedback").textContent =
     sel.length +
     " selected · " +
@@ -666,6 +668,11 @@ const explorerTask = '#tasks [title="File Explorer"]',
   wordTask = '#tasks [title="Word documents"]',
   edgeTask = '#tasks [title="Microsoft Edge"]';
 function nextAction(s) {
+  if (s.kind === "skill")
+    return {
+      target: typeof s.focus === "function" ? s.focus() : s.focus,
+      text: s.tip,
+    };
   const step = (target, text) => ({ target, text });
   const i = phase();
   const p = pc.picker;
@@ -1043,6 +1050,20 @@ function keepCueClear(el) {
 }
 // Read the live controls after navigation settles, including dialog changes.
 function refreshCoach() {
+  if (activity) {
+    if (
+      !demo &&
+      !dialog.open &&
+      current() &&
+      coaching === current() &&
+      $("#cue").hidden &&
+      !current().ok()
+    ) {
+      clearCue();
+      point(current());
+    }
+    return;
+  }
   if (demo || lab || $("main").hidden || !r) return;
   const s = current();
   if (!s) return;

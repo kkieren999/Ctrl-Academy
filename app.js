@@ -62,6 +62,7 @@ const keys = (s) =>
     .map((k) => "<kbd>" + k + "</kbd>")
     .join(" + ") +
   "</div>";
+let activity = null;
 let state = { m: 0, runs: [], earned: [] };
 let demo = null;
 const save = () => {
@@ -451,6 +452,7 @@ const levels = [
 const practicePDF = assignmentSteps(5)[4];
 const legacyScience = make("down", "Downloads", "Science");
 function current() {
+  if (activity && r) return activity.steps[r.step];
   if (lab || !r) return;
   if (state.m === 5 && r.step === 6 && r.phase >= 4) return practicePDF;
   if (state.m === 2 && !r.step && !schoolFolder()) return legacyScience;
@@ -460,13 +462,16 @@ function complete(i) {
   return levels[i][1].every((_, j) => state.earned.includes(i + "-" + j));
 }
 const total = () => levels.filter((_, i) => complete(i)).length;
-function start(m, reset = false, free = false) {
+function start(m, reset = false, free = false, session = null) {
+  activity = session;
+  academy.enterPC();
   if (!$("#map").hidden) mapY = window.scrollY;
   lab = free;
   document.body.classList.toggle("inLab", lab);
   document.body.classList.add("playing");
-  if (!lab) state.m = m;
-  if (lab) r = state.lab;
+  if (!lab && !activity) state.m = m;
+  if (activity) r = activity.run;
+  else if (lab) r = state.lab;
   else {
     if (reset || !state.runs[m]) {
       state.runs[m] = missionFiles(m);
@@ -478,7 +483,7 @@ function start(m, reset = false, free = false) {
   activeTab = 0;
   cursor = rangeStart = null;
   expanded.clear();
-  if (!lab && [2, 8].includes(m)) {
+  if (!activity && !lab && [2, 8].includes(m)) {
     expanded.add("docs");
     if (schoolFolder()) expanded.add(schoolFolder());
   }
@@ -517,6 +522,7 @@ function start(m, reset = false, free = false) {
   else refreshCoach();
 }
 function lesson() {
+  if (activity) return pathwayLesson();
   document.body.classList.toggle("boss", state.m === 8 && !!current());
   drawAssignment();
   const [title, steps] = levels[state.m],
@@ -579,6 +585,7 @@ function lesson() {
   save();
 }
 function advance() {
+  if (activity) return advancePathway();
   const s = current();
   if (demo || !s?.ok()) return;
   let gained = 0;
@@ -641,8 +648,7 @@ function score() {
   applyGear();
   $("#score").innerHTML = icon("Zap") + experience(state) + " XP";
   $("#sound").innerHTML =
-    icon(state.muted ? "VolumeX" : "Volume2") +
-    (state.muted ? "Off" : "On");
+    icon(state.muted ? "VolumeX" : "Volume2") + (state.muted ? "Off" : "On");
   $("#sound").title = state.muted ? "Enable sound" : "Mute sound";
 }
 function toggleSound() {
@@ -687,6 +693,7 @@ function point(s) {
   keepCueClear(el);
 }
 function correction(title, msg, wrong = true) {
+  if (activity && activity.mode !== "learn") return checkFeedback();
   const s = current();
   if (!s || demo) return;
   clearCue();
@@ -716,6 +723,7 @@ function correction(title, msg, wrong = true) {
   if (!wrong || state.hints !== false) point(s);
 }
 function hint() {
+  if (activity && activity.mode !== "learn") return academy.assist();
   const s = current();
   if (s) {
     coaching = s;
@@ -746,7 +754,7 @@ function allowName(fresh, n, id) {
 }
 function eligibleFiles(s) {
   if (s.kind === "sort") return s.missing();
-  if (state.m === 2 && s.kind === "move")
+  if (!activity && state.m === 2 && s.kind === "move")
     return levels[2][1].slice(r.step).flatMap((task) => task.ids);
   return s.ids;
 }
@@ -961,6 +969,7 @@ function closeAward() {
   missions();
 }
 function help() {
+  if (activity) return academy.help();
   modal(
     "Operation File Rescue",
     "<p>Byte needs help defeating Glitch. Choose the glowing mission on the map. Each lesson has three missions, a reward chest and a bonus activity. In Open lab you can experiment with your own persistent practice files. All files, uploads and submissions are simulated. Your school folders follow you between missions. Byte supplies extra practice files and a fresh PC for the final challenge. Read the goal, try the suggested method or choose another. Correct actions automatically take you to the next step. Earn 50 XP and 10 coins per new step. Visit the shop for cosmetic rewards.</p><br><p>Double-click folders to open them. Right-click for options. If you get stuck, use Show hint for a clue or Show me to watch a demonstration. Then try it yourself. You can mute sounds in the top bar.</p><br><p>Finish all nine levels for your certificate. There is no timer or penalty for retries.</p>",
@@ -1053,6 +1062,7 @@ function shortcuts() {
   );
 }
 function restart() {
+  if (activity) return academy.restart();
   if (lab)
     return modal(
       "Reset the practice lab?",
@@ -2339,11 +2349,17 @@ $("#tasks").innerHTML =
   button("taskApp('browser')", img("edge"), "Microsoft Edge") +
   button("taskApp('office')", img("winWord"), "Word documents") +
   button("taskApp('notepad')", icon("NotebookPen", 24, "#1669ac"), "Notepad") +
-  button("taskApp('viewer')", icon("Image", 24, "#1269ac"), "Preview");
+  button("taskApp('viewer')", icon("Image", 24, "#1269ac"), "Preview") +
+  button("taskApp('studio')", icon("LayoutGrid", 24), "School apps");
 function clock() {
   let d = new Date();
   $("#tray").innerHTML =
-    ["ChevronUp", "Wifi", "Volume2", "BatteryFull"]
+    [
+      "ChevronUp",
+      current()?.network && !r.connected ? "WifiOff" : "Wifi",
+      "Volume2",
+      "BatteryFull",
+    ]
       .map((i) => icon(i, 17))
       .join("") +
     "<div>" +

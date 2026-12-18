@@ -3,18 +3,21 @@
   <meta charset="utf-8" /><link rel="icon" href="assets/bot.svg" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>Operation File Rescue • Ctrl Academy</title
-  ><link rel="stylesheet" href="style.css?v=local1" />
-  <link rel="stylesheet" href="journey.css?v=local1" />
-  <link rel="stylesheet" href="settings.css?v=local1" />
-  <link rel="stylesheet" href="simulator.css?v=local1" />
+  /><title>Ctrl Academy · Year 7 Digital Skills</title
+  ><link rel="stylesheet" href="style.css?v=path1" />
+  <link rel="stylesheet" href="journey.css?v=path1" />
+  <link rel="stylesheet" href="settings.css?v=path1" />
+  <link rel="stylesheet" href="simulator.css?v=path1" />
+  <link rel="stylesheet" href="academy.css?v=path1" />
   <body>
+    <div id="hub" hidden></div>
     <div id="loading">
       <img src="assets/bot.svg" width="132" alt="" />
-      <h2>Starting Operation File Rescue…</h2>
+      <h2>Starting Ctrl Academy…</h2>
       <progress></progress>
     </div>
     <header>
+      <button id="backHome" onclick="academy.home()" title="Home" data-icon="House"></button>
       <strong
         ><span class="logo" data-icon="CornerDownLeft"></span>Ctrl
         Academy</strong
@@ -71,6 +74,7 @@
         <div id="browser" class="pcWindow" hidden></div>
         <div id="notepad" class="pcWindow" hidden></div>
         <div id="viewer" class="pcWindow" hidden></div>
+        <div id="studio" class="pcWindow" hidden></div>
         <div id="pcLayer" hidden></div>
         <div id="taskbar">
           <div id="tasks"></div>
@@ -117,16 +121,19 @@
       <span></span>
     </div>
     <dialog></dialog>
-    <script src="icons.js?v=local1"></script>
-    <script src="rescue.js?v=local1"></script>
-    <script src="journey.js?v=local1"></script>
-    <script src="desktop.js?v=local1"></script>
-    <script src="simulator.js?v=local1"></script>
-    <script src="word.js?v=local1"></script>
-    <script src="app.js?v=local1"></script>
-    <script src="learning.js?v=local1"></script>
-    <script src="demo.js?v=local1"></script>
-    <script src="controls.js?v=local1"></script>
-    <script src="practice.js?v=local1"></script>
+    <script src="icons.js?v=path1"></script>
+    <script src="rescue.js?v=path1"></script>
+    <script src="journey.js?v=path1"></script>
+    <script src="desktop.js?v=path1"></script>
+    <script src="simulator.js?v=path1"></script>
+    <script src="word.js?v=path1"></script>
+    <script src="app.js?v=path1"></script>
+    <script src="learning.js?v=path1"></script>
+    <script src="demo.js?v=path1"></script>
+    <script src="controls.js?v=path1"></script>
+    <script src="workshops.js?v=path1"></script>
+    <script src="pathways.js?v=path1"></script>
+    <script src="academy.js?v=path1"></script>
+    <script src="practice.js?v=path1"></script>
   </body>
 </html>

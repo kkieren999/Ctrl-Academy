@@ -20,7 +20,7 @@ const { chromium } = require("playwright"),
           .getByRole("button", { name: s, exact: true })
           .click(),
       ctrl = (key) => p.keyboard.press("Control+" + key);
-    await p.goto(process.env.URL || "http://localhost:3000/");
+    await p.goto(require("./rescue-url.cjs"));
     await click(".labLink");
     await folder("down");
     await open(0);
