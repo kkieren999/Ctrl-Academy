@@ -5886,7 +5886,9 @@ dialog .keyNotice button { margin:3px 3px 3px 0; font-size:13px; padding:8px 12p
       <button id="sound" onclick="toggleSound()"></button><b id="score"></b
       ><button title="Help" onclick="help()" data-icon="CircleHelp"></button
       ><button
+        id="screenToggle"
         title="Full screen"
+        aria-label="Full screen"
         onclick="fullscreen()"
         data-icon="Maximize"
       ></button>
@@ -6684,7 +6686,8 @@ function missions(follow = false) {
   <p>${end ? "You rescued the school computer! Collect your rewards or replay any mission." : "Glitch has scrambled the school PC. Join Byte to rescue your files and hand in your assignment."}</p>
   <div class="rowflex"><b>${total()} / 9 missions</b><button class="identity" onclick="locker()">${esc(state.avatar || "🦊")} ${esc(state.agent || "Set nickname")}</button></div>
   <div class="meter">${levels.map((_, i) => '<i class="' + (complete(i) ? "filled" : "") + '"></i>').join("")}</div>
-  <div class="intro"><button class="primary" onclick="${end ? "certificate()" : "enterStop(" + currentLevel + ")"}">${end ? "Get certificate" : (state.runs[currentLevel]?.step ? "Continue" : "Start") + " · " + levels[currentLevel][0]} ${icon("ArrowRight")}</button></div></section>
+  <div class="intro"><button class="primary" onclick="${end ? "certificate()" : "enterStop(" + currentLevel + ")"}">${end ? "Get certificate" : (state.runs[currentLevel]?.step ? "Continue" : "Start") + " · " + levels[currentLevel][0]} ${icon("ArrowRight")}</button></div>
+  ${!end && automaticFullscreen && document.fullscreenEnabled ? '<p class="note" id="screenTip">Missions open in full screen. Press Esc to exit.</p>' : ""}</section>
   <button class="tourLink" onclick="firstSteps()">${icon("MousePointerClick", 26)}<span><b>PC basics</b><small>Mouse, keyboard and desktop tour</small></span>${icon("ChevronRight")}</button>
   <button class="labLink" onclick="startLab()">${icon("Monitor", 26)}<span><b>Open lab</b><small>Practise on your own desktop</small></span>${icon("ChevronRight")}</button>
   <p class="note">${school.statusText()}</p>
@@ -9664,6 +9667,7 @@ function start(m, reset = false, free = false) {
   dialog.close();
   $("#map").hidden = true;
   $("main").hidden = false;
+  fullscreen(true);
   closePanels();
   win.hidden = current()?.kind === "boot" && current().index !== 1;
   resetPC();
@@ -10239,12 +10243,38 @@ function restart() {
     '<p>This resets this level’s files and steps. You keep your XP.</p><button class="primary" onclick="start(state.m,true)">Restart level</button>',
   );
 }
-async function fullscreen() {
+// Request once from the click that opens the simulator. Never fight Escape
+// or keep asking if the school browser blocks fullscreen.
+let automaticFullscreen = true;
+document.addEventListener("fullscreenchange", () => {
+  automaticFullscreen = false;
+  const active = !!document.fullscreenElement;
+  const toggle = $("#screenToggle");
+  toggle.title = active ? "Exit full screen" : "Full screen";
+  toggle.setAttribute("aria-label", toggle.title);
+  toggle.innerHTML = icon(active ? "Shrink" : "Maximize", 23);
+  $("#screenTip")?.remove();
+});
+async function fullscreen(automatic = false) {
+  if (
+    automatic &&
+    (!automaticFullscreen ||
+      document.fullscreenElement ||
+      !document.fullscreenEnabled ||
+      navigator.userActivation?.isActive === false)
+  )
+    return;
+  automaticFullscreen = false;
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
   } catch {
-    help();
+    // A blocked automatic request must never interrupt a mission.
+    if (!automatic)
+      modal(
+        "Full screen is unavailable",
+        "<p>Your browser didn’t allow the change. You can keep practising in this window.</p>",
+      );
   }
 }
 const button = (fn, html, title = "", disabled = false, cls = "") =>

@@ -501,6 +501,7 @@ function start(m, reset = false, free = false) {
   dialog.close();
   $("#map").hidden = true;
   $("main").hidden = false;
+  fullscreen(true);
   closePanels();
   win.hidden = current()?.kind === "boot" && current().index !== 1;
   resetPC();
@@ -1076,12 +1077,38 @@ function restart() {
     '<p>This resets this level’s files and steps. You keep your XP.</p><button class="primary" onclick="start(state.m,true)">Restart level</button>',
   );
 }
-async function fullscreen() {
+// Request once from the click that opens the simulator. Never fight Escape
+// or keep asking if the school browser blocks fullscreen.
+let automaticFullscreen = true;
+document.addEventListener("fullscreenchange", () => {
+  automaticFullscreen = false;
+  const active = !!document.fullscreenElement;
+  const toggle = $("#screenToggle");
+  toggle.title = active ? "Exit full screen" : "Full screen";
+  toggle.setAttribute("aria-label", toggle.title);
+  toggle.innerHTML = icon(active ? "Shrink" : "Maximize", 23);
+  $("#screenTip")?.remove();
+});
+async function fullscreen(automatic = false) {
+  if (
+    automatic &&
+    (!automaticFullscreen ||
+      document.fullscreenElement ||
+      !document.fullscreenEnabled ||
+      navigator.userActivation?.isActive === false)
+  )
+    return;
+  automaticFullscreen = false;
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
   } catch {
-    help();
+    // A blocked automatic request must never interrupt a mission.
+    if (!automatic)
+      modal(
+        "Full screen is unavailable",
+        "<p>Your browser didn’t allow the change. You can keep practising in this window.</p>",
+      );
   }
 }
 const button = (fn, html, title = "", disabled = false, cls = "") =>

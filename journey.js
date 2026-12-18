@@ -137,7 +137,8 @@ function missions(follow = false) {
   <p>${end ? "You rescued the school computer! Collect your rewards or replay any mission." : "Glitch has scrambled the school PC. Join Byte to rescue your files and hand in your assignment."}</p>
   <div class="rowflex"><b>${total()} / 9 missions</b><button class="identity" onclick="locker()">${esc(state.avatar || "🦊")} ${esc(state.agent || "Set nickname")}</button></div>
   <div class="meter">${levels.map((_, i) => '<i class="' + (complete(i) ? "filled" : "") + '"></i>').join("")}</div>
-  <div class="intro"><button class="primary" onclick="${end ? "certificate()" : "enterStop(" + currentLevel + ")"}">${end ? "Get certificate" : (state.runs[currentLevel]?.step ? "Continue" : "Start") + " · " + levels[currentLevel][0]} ${icon("ArrowRight")}</button></div></section>
+  <div class="intro"><button class="primary" onclick="${end ? "certificate()" : "enterStop(" + currentLevel + ")"}">${end ? "Get certificate" : (state.runs[currentLevel]?.step ? "Continue" : "Start") + " · " + levels[currentLevel][0]} ${icon("ArrowRight")}</button></div>
+  ${!end && automaticFullscreen && document.fullscreenEnabled ? '<p class="note" id="screenTip">Missions open in full screen. Press Esc to exit.</p>' : ""}</section>
   <button class="tourLink" onclick="firstSteps()">${icon("MousePointerClick", 26)}<span><b>PC basics</b><small>Mouse, keyboard and desktop tour</small></span>${icon("ChevronRight")}</button>
   <button class="labLink" onclick="startLab()">${icon("Monitor", 26)}<span><b>Open lab</b><small>Practise on your own desktop</small></span>${icon("ChevronRight")}</button>
   <p class="note">${school.statusText()}</p>
