@@ -45,8 +45,12 @@ const { chromium } = require("playwright"),
     const moduleStart = async (i) => {
       await key("Escape");
       await click(".acNav button:nth-child(2)");
-      await click(".acTabs button:nth-child(" + (Math.floor(i / 9) + 1) + ")");
-      await click(".acModule:nth-child(" + ((i % 9) + 1) + ")");
+      await click(
+        ".acTabs button:nth-child(" +
+          (await p.evaluate((i) => trackOf(i) + 1, i)) +
+          ")",
+      );
+      await click(`.acModule[data-skill="${i}"]`);
       await wait("main");
       assert.equal(await p.locator("dialog[open]").count(), 0);
       await p.waitForFunction((i) => activity?.i === i, i);
@@ -206,6 +210,11 @@ const { chromium } = require("playwright"),
     await click(row(5));
     await click('#win [title="Restore"]');
     await passed(7);
+    await launch(21);
+    for (const id of ["#pwNew", "#pwConfirm"])
+      await fill(id, "Pencil!Moon3Swan");
+    await click("#pwSubmit");
+    await passed(21);
     await launch(8);
     await make("Geography");
     await go("down");
@@ -284,7 +293,7 @@ const { chromium } = require("playwright"),
     await key("Escape");
     await verify(1);
     await p.reload();
-    assert.equal(await p.evaluate(() => courseCount()), 18);
+    assert.equal(await p.evaluate(() => courseCount()), 19);
     assert.equal(
       await p.locator(".acFeature h2").innerText(),
       "Archive rescue",

@@ -127,11 +127,24 @@ const catalogue = [
     6,
     "Check a suspicious email and verify an AI claim against a source.",
   ],
+  [
+    "Create a secure password",
+    "KeyRound",
+    4,
+    "Make and confirm a passphrase for a fictional student.",
+  ],
 ];
 const tracks = ["Digital Essentials", "Digital Proficiency", "Digital Mastery"];
-const trackOf = (i) => Math.floor(i / 9);
-const courseIds = (track) =>
-  catalogue.map((_, i) => i).filter((i) => trackOf(i) === track);
+// Codes also identify saved runs, so presentation order is independent of ID.
+const passwordSkill = 21;
+const pathwayOrder = [
+  [0, 1, 2, 3, 4, 5, 6, 7, passwordSkill, 8],
+  [9, 10, 11, 12, 13, 14, 15, 16, 17],
+  [18, 19, 20],
+];
+const trackOf = (i) => pathwayOrder.findIndex((ids) => ids.includes(i));
+const courseIds = (track) => pathwayOrder[track];
+const skillOrder = pathwayOrder.flat();
 const pathwayXP = (profile) =>
   Object.keys(profile.pathways?.passed || {}).length * 100 +
   Object.keys(profile.pathways?.taught || {}).length * 25;
@@ -147,12 +160,20 @@ function progressBook() {
 }
 const certified = (t) => !!progressBook().awards[t];
 const passedSkill = (i) => !!progressBook().passed[i];
-const unlocked = (i) =>
-  (i < 9 || certified(0)) &&
-  (i < 18 || certified(1)) &&
-  (![8, 17].includes(i) ||
-    courseIds(trackOf(i)).slice(0, -1).every(passedSkill));
-const nextSkill = () => catalogue.findIndex((_, i) => !passedSkill(i));
+const unlocked = (i) => {
+  const t = trackOf(i);
+  if (t < 0 || (t > 0 && !certified(t - 1))) return false;
+  if (![8, 17].includes(i)) return true;
+  // Existing students can revisit their award or finish a challenge in progress.
+  const { runs } = progressBook();
+  return (
+    passedSkill(i) ||
+    !!runs[i + "test"] ||
+    !!runs[i + "learn"] ||
+    courseIds(t).slice(0, -1).every(passedSkill)
+  );
+};
+const nextSkill = () => skillOrder.find((i) => !passedSkill(i)) ?? -1;
 const goal = (s, objective) => ({ ...s, objective });
 function networkTasks(test, fix = false, variant = 0) {
   const target = [test ? 40 : 60, 65, 25][variant];
@@ -460,6 +481,8 @@ function courseSteps(i, mode) {
       );
     case 7:
       return [...workshopSteps("safety", test), retrieve];
+    case passwordSkill:
+      return [passwordStep()];
     case 8:
       return [
         make("docs", "Documents", "Geography"),

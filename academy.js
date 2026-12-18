@@ -28,6 +28,10 @@ const academy = (() => {
   }
   function home(view = "home", chosen = nextTrack()) {
     if (demo) return;
+    if ($("#pwNew")) {
+      clearPasswordPractice();
+      $("#studio").replaceChildren();
+    }
     if (view === "pc") return launchScreen(() => startLab());
     if (!$("main").hidden && r && !activity?.finished) {
       rememberExplorer();
@@ -139,8 +143,8 @@ const academy = (() => {
     <div class="acLabel">${check ? "Getting started" : finished ? "Digital Mastery" : tracks[trackOf(i)]} ${!finished ? " <i></i> " + (check ? "5" : catalogue[i][2]) + " min" : ""}</div>
     <h2>${next}</h2><p>${body}</p><div class="acActions">${launch}</div>
     </div><img src="assets/course.svg" alt=""></section>
-    <section class="acCard acTracks"><div class="acRow"><h2>Your pathway</h2>${pill(courseCount() + " / 21")}</div>
-    ${tracks.map((name, t) => `<button class="acTrack" onclick="academy.home('skills',${t})">${glyphBox(badge(t), t)}<span><b>${name}</b><small>${count(t)} of ${courseIds(t).length} skills · ${t === 2 ? "Optional" : certified(t) ? "Earned" : t === 0 ? "30–45 min" : "75–100 min total"}</small><span class="acMeter"><i style="width:${(100 * count(t)) / courseIds(t).length}%"></i></span></span>${icon(certified(t) ? "CheckCircle2" : "ChevronRight", 17)}</button>`).join("")}
+    <section class="acCard acTracks"><div class="acRow"><h2>Your pathway</h2>${pill(courseCount() + " / " + catalogue.length)}</div>
+    ${tracks.map((name, t) => `<button class="acTrack" onclick="academy.home('skills',${t})">${glyphBox(badge(t), t)}<span><b>${name}</b><small>${count(t)} of ${courseIds(t).length} skills · ${t === 2 ? "Optional" : certified(t) ? "Earned" : t === 0 ? "35–50 min" : "80–105 min total"}</small><span class="acMeter"><i style="width:${(100 * count(t)) / courseIds(t).length}%"></i></span></span>${icon(certified(t) ? "CheckCircle2" : "ChevronRight", 17)}</button>`).join("")}
     <button class="acLink" onclick="academy.home('skills')">Explore all skills ${icon("ArrowRight", 16)}</button></section>
     </div>
     <div class="acExtras">
@@ -159,12 +163,23 @@ const academy = (() => {
     ${track === 0 && b.diagnostic.index < 6 ? button(b.diagnostic.started ? "Resume diagnostic" : "5-minute diagnostic", "academy.diagnostic()", "Target", "acWhite") : certified(track) && track < 2 ? button("Certificate", "academy.certificate(" + track + ")", "Medal", "acWhite") : ""}</div>
     <div class="acModules">${courseIds(track)
       .map(
-        (i) => `<button class="acCard acModule" onclick="academy.choose(${i})">
+        (
+          i,
+        ) => `<button class="acCard acModule" data-skill="${i}" onclick="academy.choose(${i})">
     <span class="acRow">${glyphBox(catalogue[i][1], i % 4)}<span class="acStatus ${passedSkill(i) ? "acPassed" : ""}">${!unlocked(i) ? icon("Lock", 15) + " Locked" : lessonTag(i)}</span></span>
     <strong>${catalogue[i][0]}</strong><small>${catalogue[i][3]}</small>
     <span class="acMore">${passedSkill(i) ? "Practise again" : unlocked(i) ? "Open skill" : "How to unlock"}${icon("ArrowRight", 16)}</span></button>`,
       )
-      .join("")}</div>`;
+      .join("")}</div>
+      ${track === 2 ? masteryGame() : ""}`;
+  }
+  function masteryGame() {
+    return `<section class="acCard acGame">
+      ${glyphBox("Sparkles", 2)}
+      <div><small>Optional · No XP</small><h2>The Password Game</h2>
+      <p>Can you keep up as the rules get sillier? This puzzle opens on neal.fun in a new tab. Use made-up text only. Never enter a real password.</p></div>
+      ${certified(1) ? '<a class="acPrimary" href="https://neal.fun/password-game/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Play on neal.fun ' + icon("ArrowRight", 16) + "</a>" : '<span class="acStatus">' + icon("Lock", 15) + " Earn Proficiency to play</span>"}
+    </section>`;
   }
   function awards() {
     return `<div class="acExtras">${tracks
@@ -178,7 +193,7 @@ const academy = (() => {
       .join("")}</div>
    <div class="acExtras">${card(glyphBox("Gift", 1), "Rewards shop", coins() + " coins to spend", "shop()")}${card(byteArt, "Agent locker", esc(state.agent || "Choose an avatar"), "locker()")}${card(glitchArt, "File Rescue", total() + " of 9 missions", "missions()")}</div>
    <div class="acIntro"><h2>My skills passport</h2><p>Earn 100 XP for demonstrating every task on your own. If you use help, you earn 25 XP for practice before checking just those tasks. Each reward is paid once.</p></div>
-   <div class="acCard acPassport">${catalogue.map(([title], i) => `<div class="acRow">${title}<span class="${passedSkill(i) ? "acPassed" : ""}">${passedSkill(i) ? "Independent" : progressBook().taught[i] ? "With support" : "Still to try"}</span></div>`).join("")}</div>`;
+   <div class="acCard acPassport">${skillOrder.map((i) => `<div class="acRow">${catalogue[i][0]}<span class="${passedSkill(i) ? "acPassed" : ""}">${passedSkill(i) ? "Independent" : progressBook().taught[i] ? "With support" : "Still to try"}</span></div>`).join("")}</div>`;
   }
   function choose(i) {
     if (!unlocked(i))
@@ -311,7 +326,7 @@ const academy = (() => {
   function help() {
     modal(
       "How Ctrl Academy works",
-      `<p>Start with the optional skills check or choose a skill. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. At the end, show what you can do with a new example for each task where you used help.</p><p class="note">Pass nine Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
+      `<p>Start with the optional skills check or choose a skill. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. At the end, show what you can do with a new example for each task where you used help.</p><p class="note">Pass ten Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
     );
   }
   function basics() {
@@ -344,7 +359,9 @@ const academy = (() => {
         name,
         tracks[t],
         dateLabel(t),
-        courseIds(t).map((i) => catalogue[i][0]),
+        courseIds(t)
+          .filter(passedSkill)
+          .map((i) => catalogue[i][0]),
       );
       $("#certDownload").onclick = () => certificatePDF(tracks[t]);
       scrollTo(0, 0);
@@ -431,11 +448,13 @@ function drawCertificate(name, qualification, date, skills) {
   skills.forEach((v, i) =>
     text(
       v,
-      829 + Math.floor(i / 3) * 58,
+      skills.length > 9
+        ? 804 + Math.floor(i / 3) * 57
+        : 829 + Math.floor(i / 3) * 58,
       26,
       620,
       ink,
-      376 + (i % 3) * 466,
+      skills.length === 10 && i === 9 ? 842 : 376 + (i % 3) * 466,
       444,
     ),
   );

@@ -309,6 +309,10 @@ document.addEventListener(
       return;
     }
     if (!usingSimulator() || e.isComposing) return;
+    if (e.target.closest(".pwField")) {
+      keyDisplay.hidden = true;
+      return;
+    }
     if (menuKeys(e)) {
       e.preventDefault();
       e.stopPropagation();

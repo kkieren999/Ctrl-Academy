@@ -49,7 +49,7 @@ const { chromium } = require("playwright"),
     for (let n = 0; n < 6; n++) await click("footer button:first-of-type");
     assert.match(await p.innerText("dialog"), /0 of 6/);
     await click("dialog .primary");
-    await click(".acModule:nth-child(9)");
+    await click(".acModule[data-skill='8']");
     assert.match(await p.innerText("dialog"), /unlock/);
     await p.keyboard.press("Escape");
     await click(".acModule:first-child");

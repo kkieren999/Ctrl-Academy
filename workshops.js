@@ -1,5 +1,6 @@
 // Focused school app simulations. Nothing leaves the practice desktop.
 const appNames = {
+  password: ["Microsoft Edge", "edge", "#007687"],
   excel: ["Excel", "excel", "#147447"],
   slides: ["PowerPoint", "powerpoint", "#b34427"],
   research: ["Microsoft Edge", "edge", "#225da4"],
@@ -573,6 +574,7 @@ function workshopSteps(app, test, integrated = false, variant = 0) {
   return results;
 }
 function workshopOpen(step) {
+  if (step.app === "password") return openPasswordPractice(step);
   const app = step.app,
     [name, art, colour] = appNames[app],
     box = $("#studio");

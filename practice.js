@@ -45,7 +45,7 @@ const practice = (() => {
     bar.innerHTML =
       icon(ok ? "CheckCircle2" : "CircleHelp", 16) +
       "<span>" +
-      (ok ? "Saved here" : "Unsaved") +
+      (ok ? "Progress saved" : "Unsaved") +
       "</span>";
     $("#storage").hidden = ok;
     $("#storage").textContent = ok ? "" : bar.title;

@@ -36,7 +36,7 @@ const url = require("./rescue-url.cjs");
         .count(),
       0,
     );
-    assert.match(await p.textContent("#autosave"), /Saved here/);
+    assert.match(await p.textContent("#autosave"), /Progress saved/);
     await p.evaluate(() =>
       localStorage.setItem("otherSiteData", "leave alone"),
     );

@@ -26,6 +26,7 @@ function initPC() {
   });
 }
 function resetPC() {
+  clearPasswordPractice();
   $("#publishNotice")?.remove();
   pc = {
     active: win.hidden ? null : "win",
@@ -58,7 +59,9 @@ function updateTasks() {
     t.hidden =
       w.id === "studio"
         ? !current()?.app
-        : ["notepad", "viewer"].includes(w.id) && !running;
+        : !running &&
+          (["notepad", "viewer"].includes(w.id) ||
+            (w.id === "browser" && current()?.app === "password"));
     t.classList.toggle("running", running && w.id === pc.active);
     t.classList.toggle("minimised", running && w.id !== pc.active);
     w.style.zIndex = String(Math.max(0, pc.stack.indexOf(w.id)) + 1);
@@ -88,6 +91,7 @@ function minimiseApp(id, close = false) {
   windowMotion(w, true);
   w.hidden = true;
   if (close) {
+    clearPasswordPractice(w);
     w.replaceChildren();
     w.removeAttribute("style");
     w.className = "pcWindow";

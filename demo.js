@@ -29,6 +29,10 @@ function stopDemo() {
   if (demo) demo.cancel.abort();
 }
 function practiceCopy() {
+  const studio = $("#studio");
+  const passwordDemo = current()?.app === "password";
+  const clearDraft = () => clearPasswordPractice(studio);
+  if (passwordDemo) window.addEventListener("pagehide", clearDraft);
   const saved = {
     r,
     sel,
@@ -62,7 +66,8 @@ function practiceCopy() {
     focus: document.activeElement,
     notice: $("#publishNotice"),
     windows: [...appWindows().slice(1), $("#pcLayer")].map((node) => {
-      const original = node.cloneNode(true);
+      // The password demo builds its own example. Do not duplicate form values.
+      const original = node.cloneNode(node !== studio || !passwordDemo);
       node.replaceWith(original);
       return [node, original];
     }),
@@ -127,6 +132,7 @@ function practiceCopy() {
     ({ r, sel, clip, undo, redo, back, forward, query, sort, reverse, grid } =
       saved);
     dismissPC(false);
+    window.removeEventListener("pagehide", clearDraft);
     saved.windows.forEach(([node, temporary]) => temporary.replaceWith(node));
     for (const el of saved.inert) el.inert = true;
     ({ pc, cursor, rangeStart, tabs, activeTab } = saved);
