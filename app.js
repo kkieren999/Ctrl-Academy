@@ -911,7 +911,7 @@ function certificate() {
   if (!school.canPrint())
     return modal(
       "Ready for your teacher check",
-      "<p>Ask your teacher to check your skills and approve your certificate. Your teacher can print it or share an updated class file. Log out, load that file and sign in again to print here.</p>",
+      "<p>Ask your teacher to check your skills and approve your certificate. Your teacher can print it. To print here after approval, log out and sign in again with your class link or updated class file.</p>",
     );
   modal(
     "You earned it!",

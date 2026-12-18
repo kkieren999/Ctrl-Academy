@@ -6,24 +6,36 @@ A Year 7 file management simulator for a desktop browser with a keyboard and mou
 
 ## Set up your first class
 
-GitHub Pages hosts the application. The browser keeps all profiles, practice files and registers locally. No Supabase project, school email, GitHub account or server is required for students or teachers. Progress on separate computers travels in files. There is no automatic online sync.
+GitHub Pages hosts the application. Each browser autosaves locally. Connected classes also save encrypted progress in the private [Ctrl-Academy-Progress](https://github.com/kkieren999/Ctrl-Academy-Progress) repository. Students use their class link and code, without a GitHub account or a Save button.
 
-1. On your own teacher PC, select **Teacher area → Create my teacher dashboard**. Set a unique passphrase of at least 14 characters. Keep it safe. There is no password reset.
-2. Select **New class**. Use a group label such as 7A and enter the number of students. Print the private login cards before closing the window. Only the agent number is needed on your separate school register. Avoid entering student names.
-3. Optionally mute sounds or limit the lessons, then **Save class settings**. Choose **Save class file** and share that one file privately with the class on your usual school platform. Give each student only their own printed code. Use **Back up dashboard** to save a separate private teacher backup. Never distribute that backup.
-4. On each student's first visit, have them select **Load a file**, choose the class JSON file and enter the two words and four digits on their card. Spaces, hyphens and capitalisation are flexible. Use the same browser and school profile next time. Students can change their avatar, nickname, sounds, text size, contrast, hints, motion, read-aloud option and demonstration speed under **Settings**. Read-aloud needs a locally installed English voice.
-5. At the end of each lesson, students select **Save progress file** on the map, hand the file in privately through your school platform, then log out. To change PCs, choose **Load a file** on the new PC and open the latest progress file with the original code. A class file alone does not transfer the whole virtual desktop.
-6. Open the correct class and select **Import progress files**. Select multiple returned files together. The dashboard keeps the highest step counts per mission for each agent. **Refresh** also checks for reports saved in the same browser. Select an agent for mission details or to replace a lost code. Back up the dashboard again after changes or imports.
-7. After all nine missions, check independent work, choose **Verify independent skills** and approve. Print the certificate from the dashboard or share an updated class file so students can print it themselves. Students need to log out, load the updated class file and sign in again after a settings change, code replacement or approval.
+### Connect the school repository once
 
-**Independent use** — **Create my code** makes a personal profile, separate from all class registers. Write down the code. **Guest practice** opens the shared local practice save, including progress from before this update. Guest practice has no private code or file export. For class results, start with a teacher-issued code.
+1. As the **kkieren999** account owner, confirm the repository name is **Ctrl-Academy-Progress** and visibility is **Private**. Keep it separate from this public app.
+2. Open [Connect class autosave](https://ctrl-academy-sync.racingelm2048.chatgpt.site/). Follow the link there to create a fine-grained GitHub personal access token. Choose **Only select repositories** and grant access to **Ctrl-Academy-Progress** only. Set **Contents** to **Read and write** and retain the required read-only Metadata permission. Set an expiry and note the date.
+3. Enter the token only on that setup page. It checks ownership, checks privacy and writes a file to the private progress folder. Copy the resulting **teacher pairing key** somewhere private. The key can be used for additional classes. Keep both secrets out of chat, source control and student materials.
+4. Before expiry, reconnect on the same setup page with a new restricted token, then revoke the old token on GitHub. This rotates the pairing key for adding classes. Existing class links keep working.
 
-### Privacy and recovery
+### In the classroom
 
-- Student profiles and teacher registers are encrypted locally with AES-GCM. A key is derived from the code or passphrase using PBKDF2-SHA256. Exported progress files contain the encrypted practice save and, for class members, a separate encrypted step summary. The teacher dashboard reads the summary only. The class file contains encrypted individual access records. Agent IDs and file metadata are visible. Keep all files on approved school systems and keep codes private.
-- Clearing site data, using private browsing or changing browser profiles can remove access to local saves. Use **Teacher area → Restore backup** with your original passphrase to move your register. A replacement student code carries forward recorded progress only. A lost personal code cannot be recovered.
-- Log out on shared PCs and decline browser prompts to save codes. Signed-in profiles time out after 20 minutes without interaction. The app has no central identity checks or remote revocation. Anyone can create a separate empty register. Old exports remain usable on other devices and short codes can be guessed. Keep sensitive information out of the app. Treat the dashboard as a practice aid and check competency in person.
+1. On your own PC, select **Teacher area → Create my teacher dashboard**. Choose a unique passphrase of at least 14 characters. Existing teachers can open their register as usual.
+2. Select **New class** or choose an existing class. Print private login cards before closing the codes window. Keep your list of names and agent numbers separately.
+3. Choose **Connect autosave** in Class access. Paste the **teacher pairing key**. Choose **Copy class link** and share that link via your school platform. Each class has its own link. Existing students should use it on the PC with their current progress first. Once they see **Synced**, they can use the same link and code on another PC.
+4. Use **Back up dashboard** after connecting, changing the class or importing work. Keep the encrypted backup and your teacher passphrase safe. Teacher registers stay local. Use **Teacher area → Restore backup** to move the register.
+5. Have students log out before leaving a PC. **Saved here** means this browser has the work. **Synced** means the private GitHub copy is up to date. On narrow screens, hover over the status icon or check Settings for the full message. Closing a browser is less reliable than logging out when a network write is pending.
+6. Select **Refresh** in the dashboard to bring in synced step counts. Select an agent to review missions or replace a lost code. A replacement keeps recorded step credit. Check independent work after all nine missions, then choose **Verify independent skills**. Print a certificate or have the student sign in again to print it. Lesson locks, class mute and approval apply at the next connected login.
 
+### Offline and independent use
+
+- For a class without online sync, share a class file and private codes. Students choose **Load a file** before their first login. To move progress manually, use **Settings → My code → Download a backup** and load it with the original code on the next computer. The teacher can select multiple backups under **Import progress files**.
+- **Create my code** creates a personal browser-only profile. **Guest practice** opens a shared local practice save, including earlier progress from before the accounts update. Neither uses the class service.
+- Use the gear to change the avatar, made-up nickname, sounds, text size, contrast, hints, motion, read-aloud and demonstration speed. Read-aloud requires an installed local English voice.
+
+### Privacy, reliability and recovery
+
+- The application encrypts profiles and teacher registers using AES-GCM with keys derived from codes or passphrases via PBKDF2-SHA256. Student and teacher files use separate keys. The teacher sees progress counts. The full practice save, including any nickname and virtual files, stays encrypted during upload. Avoid real names or sensitive work. Anyone with a student's code and class link may access their profile. These are practice accounts.
+- The Sites service keeps the GitHub connection credential encrypted in its server database with a separate runtime secret. It stores a hash of the teacher pairing key. GitHub holds the class manifest and individual saves under `progress/<class-id>/`. File identifiers, change times, sizes and Git history are visible to repository administrators. Deleting a file does not erase its history. Keep the repo private. The service checks visibility before writes.
+- Online updates are grouped to reduce GitHub API traffic. The app tries a first write within a few seconds, then usually waits about 90 seconds between changes. It also attempts to sync when leaving the tab and waits for pending work on logout. A failed connection keeps the local copy and retries. If both PCs changed, log in again and compare the two copies before choosing one. Use one PC at a time. GitHub rate limits and the per-save size cap can delay or stop syncing. This is designed for a classroom trial.
+- If a connection fails, return to the same browser and computer and check your internet connection. If necessary, download a backup before clearing browser data. Teachers should check the private repository name, token expiry and permissions. Refresh after reconnecting. Never distribute the teacher backup. Signed-in profiles time out after 20 minutes without interaction. Decline browser prompts to save student codes.
 
 ## Classroom plan
 
@@ -51,7 +63,7 @@ Each of the 46 steps awards 50 XP and 10 coins once. Completing a level adds 25 
 
 Legacy guest practice uses localStorage under `ctrlAcademyWeek`. The certificate name is used only for the certificate. Printing or saving a certificate creates a separate copy. Previously recorded first-level progress moves past the three new Explorer basics with credit for those actions. Replay the first level to practise them again.
 
-The virtual desktop uses simulated school files and submissions. The login and dashboard only handle real files that you explicitly choose to load, download or print. Chrome and Edge can open a private window for Ctrl+Shift+N before a page gets a key event. Full screen does not guarantee interception. Teach New → Folder in the simulator. For New folder, Save As and Save, open Shortcuts during the relevant step and click the on-screen practice keys. These buttons only call simulator actions. If another window opens, return to the original tab.
+The virtual desktop uses simulated school files and submissions. Connected classes automatically upload encrypted simulation progress. The simulator cannot browse your real folders. Chrome and Edge can open a private window for Ctrl+Shift+N before a page gets a key event. Full screen does not guarantee interception. Teach New → Folder in the simulator. For New folder, Save As and Save, open Shortcuts during the relevant step and click the on-screen practice keys. These buttons only call simulator actions. If another window opens, return to the original tab.
 
 ## Open lab
 
@@ -63,7 +75,7 @@ The technique on the lesson card is a suggestion. Use the toolbar, a context men
 
 ## Tests
 
-With the server running, install Playwright using `npm install --no-save playwright`, then `npx playwright install chromium` and `node tests/missions.cjs`. Run `node tests/accounts.cjs` for cross-browser class file transfers, registration, settings, recovery and private saves. Run `CLASSROOM=1 node tests/missions.cjs` for the teacher approval and certificate route. Run `node tests/journey.cjs` to check the map, lab, rewards and progress migration. Run `node tests/alternatives.cjs` for keyboard and mixed-method coverage. Set DEMOS=1 to run all 46 demonstrations at accelerated speed and verify state restoration. Alternatively set CHROMIUM to a local Chromium executable. Use the URL environment variable to specify a different server address.
+With the server running, install Playwright using `npm install --no-save playwright`, then `npx playwright install chromium` and `node tests/missions.cjs`. Run `node tests/sync.cjs` with Node 22 or newer for class pairing, cross-device sync, agent separation, conflict handling, offline recovery and revocation. The test runs the worker source in `_sync/` against a simulated GitHub API with no production writes. Run `node tests/accounts.cjs` for cross-browser class file transfers, registration, settings, recovery and private saves. Run `CLASSROOM=1 node tests/missions.cjs` for the teacher approval and certificate route. Run `node tests/journey.cjs` to check the map, lab, rewards and progress migration. Run `node tests/alternatives.cjs` for keyboard and mixed-method coverage. Set DEMOS=1 to run all 46 demonstrations at accelerated speed and verify state restoration. Alternatively set CHROMIUM to a local Chromium executable. Use the URL environment variable to specify a different server address.
 
 ## Assets
 

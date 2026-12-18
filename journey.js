@@ -135,7 +135,6 @@ function missions(follow = false) {
   <div class="meter">${levels.map((_, i) => '<i class="' + (complete(i) ? "filled" : "") + '"></i>').join("")}</div>
   <div class="intro"><button class="primary" onclick="${end ? "certificate()" : "enterStop(" + currentLevel + ")"}">${end ? "Get certificate" : (state.runs[currentLevel]?.step ? "Continue" : "Start") + " · " + levels[currentLevel][0]} ${icon("ArrowRight")}</button></div></section>
   <button class="labLink" onclick="startLab()">${icon("Monitor", 26)}<span><b>Open lab</b><small>Practise on your own desktop</small></span>${icon("ChevronRight")}</button>
-  ${school.mapSave()}
   <p class="note">${school.statusText()}</p>
   </div></div>`;
   const focus = end ? $(".finish") : $("#stop" + currentLevel);

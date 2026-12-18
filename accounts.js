@@ -26,7 +26,10 @@ const school = (() => {
     writing = null,
     last = "",
     rawSave,
-    generation = 0,
+    saveFailed = false,
+    cloud = null,
+    syncStatus = "",
+    teacherError = "",
     idleTimer,
     snapshot,
     cardList = [],
@@ -77,7 +80,8 @@ const school = (() => {
     kind = "none";
     document.body.classList.add("signedOut");
     root.hidden = false;
-    formPage(`<div><div class="label">Student login</div><h1>Welcome back!</h1><p>Enter your two words and number to pick up where you left off.</p></div>
+    const linked = !!classSync.invitation();
+    formPage(`<div><div class="label">${linked ? "Class login" : "Student login"}</div><h1>Welcome back!</h1><p>${linked ? "Enter your teacher’s two words and number. Your progress will sync automatically." : "Enter your two words and number to pick up where you left off."}</p></div>
   ${message ? '<div class="ok" role="status">' + esc(message) + "</div>" : ""}
   <form id="studentLogin" class="stack" autocomplete="off">
   <div><label for="entryCode">Your login code</label><div class="field">${icon("KeyRound", 20)}<input id="entryCode" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="60" required placeholder="Word-Word-1234">${B("eye", icon("Eye"), "", 'aria-label="Show code"')}</div>
@@ -85,7 +89,7 @@ const school = (() => {
   ${notice}${submit("Log in")}</form>
   <div class="or">Practising on your own?</div>
   ${B("create", icon("UserRoundPlus") + "Create my code", "outline")}
-  <div class="tip"><div class="row">${icon("Monitor", 20)}<small>Have a class file or saved progress? Load it first. Your work stays in this browser.</small></div>${B("load", icon("FolderOpen") + "Load a file", "link")}</div>
+  <div class="tip"><div class="row">${icon("Monitor", 20)}<small>${linked ? "Use the same class link and code on another PC." : "For class autosave, open your teacher’s link. You can also load a class file or backup."}</small></div>${B("load", icon("FolderOpen") + "Load a file", "link")}</div>
   <div class="between">${B("teacher", icon("Users") + "Teacher area", "link")}${B("guest", "Guest practice", "link")}</div>`);
   }
   function lost() {
@@ -98,7 +102,7 @@ const school = (() => {
     formPage(`<div><div class="label">Personal profile</div><h1>Meet your code</h1><p>Write this code inside your planner. You’ll need it each time you log in.</p></div>
   <div class="secret">${esc(code)}</div>
   ${B("create", icon("Shuffle") + "Try different words", "link")}
-  <div class="tip row">${icon("ShieldCheck", 23)}<span>Keep it private. Anyone with your code can open your profile. Save a progress file in Settings before changing computers.</span></div>
+  <div class="tip row">${icon("ShieldCheck", 23)}<span>Keep it private. Anyone with your code can open your profile. Progress saves automatically here. For another computer, download a backup in Settings.</span></div>
   <form id="finish" class="stack"><label class="confirm"><input type="checkbox" required id="written">I’ve written down my code.</label>${notice}${submit("Start my journey")}</form>
   ${B("login", "Back to login", "link")}`);
   }
@@ -172,17 +176,88 @@ const school = (() => {
     if (!/^[a-z]+[ -]*[a-z]+[ -]*[0-9]{4}$/i.test(code.trim()))
       fail(errors.invalid);
     student = null;
+    cloud = null;
+    syncStatus = "";
     keyring = await deviceKey(code);
     snapshot = localStorage.getItem(keyring.id);
-    const ticket = await ticketFor(keyring);
+    let ticket = await ticketFor(keyring);
     if (create) {
       if (snapshot || ticket)
         friendly("That code is taken. Choose different words.");
       await localWrite(JSON.stringify(emptyState()));
     }
-    loginCode = code.trim();
-    if (!snapshot && !ticket) fail(errors.invalid);
-    const saved = snapshot ? await unseal(keyring.key, snapshot) : null;
+    let saved = snapshot ? await unseal(keyring.key, snapshot) : null;
+    let connection,
+      remote,
+      adopt = false;
+    const access =
+      classSync.invitation() ||
+      (ticket?.invite ? { room: ticket.roomId, key: ticket.invite } : null);
+    if (!create && access && (!saved || saved.seat)) {
+      connection = await classSync.student(access, keyring, setSyncStatus);
+      try {
+        remote = await connection.read();
+      } catch (e) {
+        if (e.status === 403 || e.status === 404)
+          friendly(
+            "Check your class link and private code. Ask your teacher if your code has changed.",
+          );
+        if (
+          !snapshot ||
+          !ticket ||
+          ticket.roomId !== access.room ||
+          ticket.invite !== access.key
+        )
+          friendly(
+            "Couldn’t reach your class. Check the connection and try again.",
+          );
+        connection.setStudent(ticket.id);
+        connection.disconnected();
+      }
+      if (remote) {
+        ticket = await unseal(await rawKey(keyring.ticket), remote.ticket);
+        validateTicket(ticket);
+        if (
+          ticket.roomId !== access.room ||
+          ticket.invite !== access.key ||
+          (remote.encrypted ? !classSync.sha(remote.sha) : remote.sha !== null)
+        )
+          fail(errors.data);
+        if (saved && saved.seat !== ticket.id) fail(errors.invalid);
+        connection.setStudent(ticket.id);
+        const choice = connection.choose(snapshot, remote);
+        adopt = choice === "remote";
+        if (choice === "conflict") {
+          const local = await unseal(keyring.key, snapshot),
+            other = await unseal(keyring.key, remote.encrypted);
+          const message =
+            "This PC and your online save both changed. Your PC has " +
+            local.state.earned.length +
+            " steps. Your online save has " +
+            other.state.earned.length +
+            " steps.";
+          adopt = confirm(
+            message + " Use the online save and replace this PC’s copy?",
+          );
+          if (
+            !adopt &&
+            !confirm(
+              "Use this PC’s copy to replace the online save instead? Cancel to stop and keep both copies.",
+            )
+          )
+            friendly(
+              "No progress changed. Ask your teacher before choosing a copy.",
+            );
+        }
+        if (adopt) saved = await unseal(keyring.key, remote.encrypted);
+        if (saved && saved.seat !== ticket.id) fail(errors.invalid);
+        if (saved) validateState(saved.state);
+        const pack = storedClass(ticket.roomId) || { tickets: {}, revision: 0 };
+        pack.tickets[keyring.id] = remote.ticket;
+        localStorage.setItem(roomPrefix + ticket.roomId, JSON.stringify(pack));
+      }
+    }
+    if (!saved && !ticket) fail(errors.invalid);
     if (saved?.seat && !ticket)
       friendly(
         "This class code has changed. Ask your teacher for the latest class file.",
@@ -192,13 +267,32 @@ const school = (() => {
     const profile = saved?.state || emptyState();
     validateState(profile);
     if (student) {
+      const before = profile.earned.length;
       student.steps.forEach((count, i) => {
         for (let j = 0; j < count; j++)
           if (!profile.earned.includes(i + "-" + j))
             profile.earned.push(i + "-" + j);
       });
-      await localWrite(JSON.stringify(profile));
+      const changed = before !== profile.earned.length;
+      if (
+        adopt ||
+        changed ||
+        !snapshot ||
+        !localStorage.getItem(reportPrefix + student.id)
+      )
+        await localWrite(JSON.stringify(profile));
+      if (connection) {
+        if (remote)
+          connection.remember(
+            adopt && !changed ? snapshot : remote.encrypted,
+            remote.sha,
+          );
+        cloud = connection;
+        if (!remote) setSyncStatus("offline");
+        cloud.queue(snapshot, localStorage.getItem(reportPrefix + student.id));
+      }
     }
+    loginCode = code.trim();
     begin("device", profile);
   }
   function guest() {
@@ -218,6 +312,8 @@ const school = (() => {
     document.body.classList.remove("signedOut");
     migrateProfile();
     preferences();
+    updateSaveStatus();
+    if (syncStatus) setSyncStatus(syncStatus);
     missions();
 
     activity();
@@ -293,18 +389,91 @@ const school = (() => {
   const quiet = () => !!student?.muted;
   const allowed = (i) => !student || i < student.unlocked * 3;
   const canPrint = () => !student || student.approved;
-  function mapSave() {
-    return kind === "device"
-      ? '<button class="labLink saveProgress" onclick="school.progress()">' +
-          icon("Download", 23) +
-          "<span><b>Save progress file</b><small>" +
-          (student
-            ? "Hand in to your teacher"
-            : "Take your progress to another PC") +
-          "</small></span>" +
-          icon("ArrowRight") +
-          "</button>"
-      : "";
+  const syncLabels = {
+    queued: [
+      "pending",
+      "Saved here",
+      "Saved on this PC. Waiting to sync with your class.",
+      "Monitor",
+    ],
+    syncing: [
+      "pending",
+      "Syncing…",
+      "Saving to your private class folder",
+      "RefreshCw",
+    ],
+    synced: [
+      "saved",
+      "Synced",
+      "Saved on this PC and in your private class folder",
+      "Cloud",
+    ],
+    offline: [
+      "error",
+      "Offline",
+      "Saved on this PC. Class sync will retry automatically.",
+      "Monitor",
+    ],
+    conflict: [
+      "error",
+      "Two copies",
+      "Your online copy changed. Log in again to choose which copy to keep.",
+      "CircleHelp",
+    ],
+    expired: [
+      "error",
+      "Check code",
+      "Class sync paused. Check your class link and code with your teacher.",
+      "CircleHelp",
+    ],
+    large: [
+      "error",
+      "PC only",
+      "This save is too large to sync. Download a backup in Settings.",
+      "CircleHelp",
+    ],
+  };
+  function setSyncStatus(value) {
+    syncStatus = value;
+    updateSaveStatus();
+    if (kind !== "device") return;
+    if (syncLabels[value][0] === "error") showSync(syncLabels[value][2], true);
+    else if (
+      !saveFailed &&
+      Object.values(syncLabels).some(
+        (label) => label[2] === $("#syncState").textContent,
+      )
+    )
+      $("#syncState").hidden = true;
+  }
+  function updateSaveStatus() {
+    const bar = $("#autosave");
+    bar.hidden = kind !== "device";
+    if (bar.hidden) return;
+    const [style, label, detail, symbol] = saveFailed
+      ? [
+          "error",
+          "Unsaved",
+          "Check browser storage and retry in Settings",
+          "CircleHelp",
+        ]
+      : dirty
+        ? ["pending", "Saving…", "Saving on this browser", "RefreshCw"]
+        : cloud && syncLabels[syncStatus]
+          ? syncLabels[syncStatus]
+          : [
+              "saved",
+              "Saved here",
+              "Progress saved automatically in this browser",
+              "CheckCircle2",
+            ];
+    const description = $("#syncDescription");
+    if (description) description.textContent = detail;
+    if (bar.title === detail) return;
+    bar.dataset.state = style;
+    bar.title = detail;
+    bar.setAttribute("aria-label", detail);
+    bar.innerHTML = icon(symbol, 16) + "<span>" + label + "</span>";
   }
   function statusText() {
     if (student)
@@ -312,10 +481,12 @@ const school = (() => {
         fmt(student.seat) +
         " · " +
         esc(student.room) +
-        "<br>Keep your code private. Log out when you finish."
+        (cloud
+          ? "<br>Use your class link on another PC. Wait for Synced or log out before switching."
+          : "<br>Progress saves on this PC. Log out when you finish.")
       );
     if (kind === "device")
-      return "Device-only profile · Return to this browser on this computer.";
+      return "Progress saves automatically in this browser. Use this computer next time.";
     return "Guest practice · This progress is shared by anyone using this browser profile.";
   }
   function showSync(text, error = false) {
@@ -342,8 +513,10 @@ const school = (() => {
     if (serial === last && !dirty) return;
     rawSave = serial;
     dirty = true;
-    clearTimeout(generation);
-    generation = setTimeout(flush, 220);
+    saveFailed = false;
+    updateSaveStatus();
+    // Start encryption now. While it runs, coalesce new actions into rawSave.
+    flush();
   }
   async function flush() {
     if (writing) return writing;
@@ -353,11 +526,17 @@ const school = (() => {
         if (kind === "device") await localWrite(serial);
         last = serial;
         dirty = rawSave !== serial;
-        $("#syncState").hidden = true;
+        if (
+          saveFailed ||
+          $("#syncState").textContent.startsWith("Unsaved progress.")
+        )
+          $("#syncState").hidden = true;
+        saveFailed = false;
       }
       return true;
     })()
       .catch((e) => {
+        saveFailed = true;
         showSync(
           "Unsaved progress. " +
             (Object.values(errors).includes(e.message)
@@ -367,7 +546,11 @@ const school = (() => {
         );
         return false;
       })
-      .finally(() => (writing = null));
+      .finally(() => {
+        writing = null;
+        updateSaveStatus();
+        if (dirty && !saveFailed) flush();
+      });
     return writing;
   }
   window.addEventListener("beforeunload", (e) => {
@@ -379,20 +562,44 @@ const school = (() => {
   window.addEventListener("pageshow", (e) => {
     if (e.persisted) location.reload();
   });
+  window.addEventListener("online", () => cloud?.send());
+  document.addEventListener("visibilitychange", async () => {
+    if (!document.hidden || !cloud) return;
+    if (dirty) await flush();
+    cloud?.send();
+  });
+  window.addEventListener("pagehide", () => cloud?.send());
   function endSession() {
-    clearTimeout(generation);
+    cloud?.stop();
     dirty = false;
     loginCode = "";
     auth = student = keyring = null;
     location.reload();
   }
   async function logout(force = false) {
-    if (!force && dirty && !(await flush())) {
+    while (!force && dirty) {
+      if (await flush()) continue;
       modal(
         "Progress has not saved",
         '<p>Retry before leaving, or sign out now and lose the last unsaved changes.</p><button class="primary" onclick="dialog.close();school.logout()">Retry</button><button onclick="school.logout(true)">Log out without saving</button>',
       );
       return;
+    }
+    if (!force && cloud) {
+      document.body.inert = true;
+      let done = false;
+      try {
+        done = await cloud.finish();
+      } finally {
+        document.body.inert = false;
+      }
+      if (!done) {
+        modal(
+          "Progress saved on this PC",
+          '<p>Class sync has not finished. Use this browser next time to retry. Your other PCs may have an older copy.</p><button class="primary" onclick="dialog.close();school.logout()">Retry sync</button><button onclick="school.logout(true)">Log out with local copy</button>',
+        );
+        return;
+      }
     }
     endSession();
   }
@@ -513,13 +720,17 @@ const school = (() => {
       '</div><div class="panel"><h2 style="margin-bottom:14px">' +
       labels[tab] +
       "</h2>" +
-      (kind === "device" && (tab === 0 || tab === 3)
-        ? B("export", icon("Download") + "Save progress file", "primary") +
-          '<p class="fileNote">Use it to move to another PC. Your teacher can read the class progress summary for their own students.</p>'
+      (kind === "device" && tab === 3
+        ? B("export", icon("Download") + "Download a backup", "outline") +
+          '<p class="fileNote">Backups are optional. Keep your file and login code private.</p>'
+        : "") +
+      (cloud
+        ? '<p class="fileNote" id="syncDescription" role="status"></p>'
         : "") +
       pages[tab] +
       notice +
       "</div></div></div>";
+    updateSaveStatus();
     window.scrollTo(0, 0);
   }
   function back() {
@@ -588,6 +799,33 @@ const school = (() => {
   function progressOf(person) {
     return person.steps.filter((n, i) => n === levelSizes[i]).length;
   }
+  function syncPanel(cls) {
+    if (!cls.sync)
+      return (
+        '<div class="syncPanel"><b>' +
+        icon("Cloud") +
+        " Class autosave</b><p>Let students continue on another PC with their login code.</p>" +
+        B("connect", "Connect autosave", "outline") +
+        "</div>"
+      );
+    if (cls.sync.revision !== cls.revision)
+      return '<div class="syncPanel"><b>Class update waiting</b><p>Use Refresh to retry. Share the link once the class is connected.</p></div>';
+    return (
+      '<div class="syncPanel"><b>' +
+      icon("Cloud") +
+      ' Class autosave connected</b><p>Share this link with your class. Students sign in with their own codes.</p><input id="classLink" aria-label="Class link" readonly value="' +
+      esc(classSync.link(cls)) +
+      '">' +
+      B("copyLink", "Copy class link", "outline") +
+      "</div>"
+    );
+  }
+  function connectClass() {
+    modal(
+      "Connect autosave",
+      `<form class="teacherForm" id="connectClass"><p>First, the repository owner needs to <a href="${classSync.endpoint}/" target="_blank" rel="noopener noreferrer">connect the private GitHub folder</a>.</p><label>Teacher pairing key<input type="password" id="pairKey" required autocomplete="off" maxlength="80"></label><p>Use the pairing key from that page. Never enter a GitHub token here.</p>${notice}${submit("Connect this class", "Cloud")}</form>`,
+    );
+  }
   function monitor() {
     const cls = activeClass();
 
@@ -605,14 +843,15 @@ const school = (() => {
       (cls
         ? `<div class="teacherGrid"><div class="panel">
     <div class="between"><h2>Class access</h2>${B("batch", icon("UserRoundPlus") + "Generate codes", "outline")}</div>
-    <p>Give each student a private code. Share one class file through your school platform. Students select <b>Load a file</b> before their first login.</p>
+    ${syncPanel(cls)}
+    <p>${cls.sync ? "Class file for offline use" : "Without class sync, give each student a private code and a class file to load before their first login."}</p>
     ${B("pack", icon("Download") + "Save class file", "outline")}
     <form id="policy">
     <label class="option"><span>Mute class sounds</span><input type="checkbox" id="quiet" ${cls.muted ? "checked" : ""}></label>
     <label class="option"><span>Open through</span><select id="limit">${[1, 2, 3].map((i) => `<option value="${i}" ${cls.unlocked === i ? "selected" : ""}>Lesson ${i}</option>`).join("")}</select></label>
-    ${submit("Save class settings", "Check")}<small>Changes apply on next login here. Share a new class file for other PCs.</small></form></div>
+    ${submit("Save class settings", "Check")}<small>${cls.sync ? "Changes apply at next class login." : "Changes apply on next login here. Share a new class file for other PCs."}</small></form></div>
     <div class="panel"><div class="between"><h2>Progress</h2><b>${roster.roster.filter((p) => progressOf(p) === 9).length}/${roster.roster.length} finished</b></div>
-    ${B("collect", icon("FolderOpen") + "Import progress files", "outline")}<p>Collect files using <b>Save progress file</b> on the student map. Select an agent below to review steps, replace a code or approve a certificate.</p>
+    ${B("collect", icon("FolderOpen") + "Import progress files", "outline")}<p>${cls.sync ? "Use <b>Refresh</b> to check the latest synced work." : "For other PCs, collect backups from <b>Settings → My code → Download a backup</b>."} Select an agent below to review steps, replace a code or approve a certificate.</p>
     <div class="pupils"><div class="pupil headings"><span>Agent</span><span>Lesson 1</span><span>Lesson 2</span><span>Lesson 3</span></div>
     ${
       roster.roster
@@ -646,7 +885,7 @@ const school = (() => {
         .join("") || "<p>No students yet. Generate login cards to begin.</p>"
     }</div>
     <small>Counts show completed practice steps. Check independent work before approving a certificate.</small></div></div>`
-        : '<div class="panel"><h2>Create your first class</h2><p>Select <b>New class</b> and enter the number of students. Print a private login card for each student, then share the class file. Keep your list of agent numbers and names separately.</p></div>') +
+        : '<div class="panel"><h2>Create your first class</h2><p>Select <b>New class</b> and enter the number of students. Print a private login card for each student, then choose Connect autosave to get your class link. Keep your list of agent numbers and names separately.</p></div>') +
       "</div>";
     window.scrollTo(0, 0);
   }
@@ -704,9 +943,10 @@ const school = (() => {
     delete result.cards;
     dialog.close();
     monitor();
+    if (teacherError) $("#ctrl-door .err").textContent = teacherError;
     if (cardList.length) cardDialog();
     else if (action === "approve") detail(targetAgent);
-    else if (action === "policy")
+    else if (action === "policy" && !teacherError)
       $("#update").textContent = "✓ Class settings updated";
   }
   function batch(create = false) {
@@ -764,6 +1004,7 @@ const school = (() => {
     if (
       !t ||
       !validId(t.id) ||
+      (t.invite != null && !classSync.hex(t.invite)) ||
       !validId(t.roomId) ||
       !validSecret(t.secret) ||
       !validSteps(t.steps) ||
@@ -787,6 +1028,10 @@ const school = (() => {
     for (const c of v.rooms) {
       if (
         !validId(c.id) ||
+        (c.sync &&
+          (!classSync.hex(c.sync.admin) ||
+            !classSync.hex(c.sync.invite) ||
+            (c.sync.sha !== null && !classSync.sha(c.sync.sha)))) ||
         typeof c.title !== "string" ||
         c.title.length > 50 ||
         ![1, 2, 3].includes(c.unlocked) ||
@@ -807,6 +1052,7 @@ const school = (() => {
         unlocked: room.unlocked,
         muted: room.muted,
         revision: room.revision,
+        invite: room.sync?.invite,
       });
     }
   }
@@ -851,6 +1097,7 @@ const school = (() => {
     if (report) localStorage.setItem(reportPrefix + student.id, report);
     localStorage.setItem(keyring.id, next);
     snapshot = next;
+    if (cloud && report) cloud.queue(next, report);
   }
   function download(name, packet) {
     const url = URL.createObjectURL(
@@ -944,6 +1191,7 @@ const school = (() => {
         approved: s.approved,
         steps: s.steps,
         revision: room.revision,
+        invite: room.sync?.invite,
       });
     }
     return { type: "class", roomId: room.id, revision: room.revision, tickets };
@@ -977,6 +1225,7 @@ const school = (() => {
   }
   async function localClass(action, payload) {
     ensureSingleTab();
+    teacherError = "";
     let cls = vault.rooms.find((c) => c.id === payload.room) || vault.rooms[0],
       cards = [];
     if (action === "create") {
@@ -997,6 +1246,31 @@ const school = (() => {
           try {
             await mergeReport(s, report);
           } catch {}
+      }
+      if (action === "connect") {
+        if (cls.sync) fail(errors.data);
+        try {
+          cls.sync = await classSync.pair(cls, payload.pairing);
+        } catch {
+          friendly(
+            "Check your teacher pairing key and internet connection. Your class is still saved here.",
+          );
+        }
+      }
+      if (
+        cls.sync &&
+        cls.sync.revision === cls.revision &&
+        ["refresh", "reset"].includes(action)
+      ) {
+        try {
+          await classSync.reports(cls, students, mergeReport);
+        } catch (e) {
+          teacherError =
+            e.status === 409
+              ? "The online class changed. Restore your latest teacher backup."
+              : "Class sync unavailable. Showing the last recorded progress. Check the connection and use Refresh.";
+          if (action === "reset") friendly(teacherError);
+        }
       }
       if (action === "policy") {
         cls.unlocked = payload.unlocked;
@@ -1037,6 +1311,21 @@ const school = (() => {
     for (const room of action === "initial" ? vault.rooms : cls ? [cls] : []) {
       const pack = await classPacket(room);
       localStorage.setItem(roomPrefix + room.id, JSON.stringify(pack));
+      if (room === cls && room.sync && room.sync.revision !== room.revision) {
+        try {
+          await classSync.publish(
+            room,
+            vault.students.filter((s) => s.room === room.id),
+            pack.tickets,
+          );
+          await saveRegister();
+        } catch (e) {
+          teacherError =
+            e.status === 409
+              ? "A different register updated this class. Restore your most recent teacher backup."
+              : "Class changes saved here only. Check the connection and use Refresh to retry.";
+        }
+      }
     }
     return {
       rooms: vault.rooms,
@@ -1163,7 +1452,7 @@ const school = (() => {
     const approve = action === "approve";
     modal(
       approve ? "Approve certificate?" : "Replace code?",
-      `<p>${approve ? "Confirm the student can independently organise, save and submit schoolwork. You can print here or distribute the updated class file to enable pupil printing." : "A new code keeps recorded step credit. The old one stops working here. Other computers must load the updated class file. Unshared work and practice files stay on the original PC."}</p>${notice}${B(approve ? "verify" : "replace", approve ? "Approve" : "Replace and show code", "primary")}`,
+      `<p>${approve ? "Confirm the student can independently organise, save and submit schoolwork. Print here or let the student log in again with the class link or updated class file." : "A new code keeps recorded step credit. The old one stops working here. Use your class link or an updated class file on other computers. Unshared work and practice files stay on the original PC."}</p>${notice}${B(approve ? "verify" : "replace", approve ? "Approve" : "Replace and show code", "primary")}`,
     );
   }
   async function task(work) {
@@ -1223,11 +1512,20 @@ const school = (() => {
         save();
         settings(0);
       } else if (a.startsWith("tab")) settings(+a.slice(3));
-      else if (a === "newClass" || a === "batch") batch(a === "newClass");
+      else if (a === "connect") connectClass();
+      else if (a === "copyLink") {
+        try {
+          await navigator.clipboard.writeText($("#classLink").value);
+          el.textContent = "Copied";
+        } catch {
+          $("#classLink").select();
+          el.textContent = "Press Ctrl+C";
+        }
+      } else if (a === "newClass" || a === "batch") batch(a === "newClass");
       else if (a.startsWith("person")) detail(+a.slice(6));
       else if (a === "refresh") {
         await manage("refresh");
-        $("#update").textContent = "✓ Register updated";
+        if (!teacherError) $("#update").textContent = "✓ Register updated";
       } else if (a === "reset" || a === "approve") confirmAction(a);
       else if (a === "replace" || a === "verify")
         await manage(a === "replace" ? "reset" : "approve", {
@@ -1265,6 +1563,7 @@ const school = (() => {
         "policy",
         "teacherAward",
         "newClassForm",
+        "connectClass",
         "batchForm",
         "restoreFile",
       ].includes(id)
@@ -1276,7 +1575,11 @@ const school = (() => {
       else if (id === "finish") await signIn(loginCode, true);
       else if (id === "teacherLogin" || id === "registerTeacher")
         await openTeacher(id === "registerTeacher");
-      else if (id === "policy")
+      else if (id === "connectClass") {
+        const pairing = $("#pairKey").value.trim();
+        $("#pairKey").value = "";
+        await manage("connect", { pairing });
+      } else if (id === "policy")
         await manage("policy", {
           unlocked: +$("#limit").value,
           muted: $("#quiet").checked,
@@ -1329,7 +1632,5 @@ const school = (() => {
     logout,
     statusText,
     speak,
-    mapSave,
-    progress: () => task(exportProgress),
   };
 })();

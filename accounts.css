@@ -982,20 +982,60 @@ body.contrast :is(#lesson, .region, .tip, #win, button.primary) {
   }
 }
 
-@media (max-width: 650px) {
-  .rail:has(.saveProgress) {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+#autosave {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #13715e;
+  font-size: 13px;
+  font-weight: 660;
+  white-space: nowrap;
+  margin-right: 6px;
+}
+#autosave[data-state="pending"] {
+  color: #6046bb;
+}
+#autosave[data-state="error"] {
+  color: #a71a33;
+}
+@media (max-width: 1150px) {
+  #autosave span {
+    display: none;
   }
-  .rail:has(.saveProgress) .dispatch {
-    grid-column: 1/-1;
-    justify-content: center;
+}
+@media (max-width: 520px) {
+  #autosave {
+    margin-right: 1px;
   }
-  .rail:has(.saveProgress) .labLink {
-    width: 100%;
-    justify-content: center;
-  }
-  .rail:has(.saveProgress) .labLink span {
-    margin-right: 0;
-  }
+}
+#ctrl-door .syncPanel {
+  background: #f1edff;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 14px 0;
+}
+#ctrl-door .syncPanel b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #4f2dc0;
+}
+#ctrl-door .syncPanel button {
+  background: white;
+}
+#ctrl-door #classLink {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 9px;
+  border: 1px solid #d8d3f2;
+  border-radius: 9px;
+  padding: 9px;
+  background: white;
+}
+#ctrl-door #syncDescription {
+  color: #463890;
+  font-weight: 650;
+}
+#ctrl-door #syncDescription:empty {
+  display: none;
 }

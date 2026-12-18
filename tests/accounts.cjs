@@ -106,6 +106,9 @@ const { chromium } = require("playwright"),
     await p.check('[data-pref="reduced"]');
     await p.selectOption("#speed", "1.55");
     await click(p, "tab3");
+    await p.waitForSelector('#autosave[data-state="saved"]', {
+      state: "attached",
+    });
     const report = await download(p, "export");
     for (const word of [code, "Fox Lab", "Volcanoes", "0-0"]) {
       assert(!report.buffer.includes(word));
