@@ -25,6 +25,7 @@ function initPC() {
   });
 }
 function resetPC() {
+  $("#publishNotice")?.remove();
   pc = {
     active: win.hidden ? null : "win",
     stack: ["win"],
@@ -72,6 +73,7 @@ function showApp(id) {
   raiseApp(id);
   fitWindows();
   if (wasHidden) windowMotion(w);
+  if (id === "office") scheduleWordSave();
 }
 function minimiseApp(id, close = false) {
   const w = $("#" + id);
@@ -90,11 +92,20 @@ function minimiseApp(id, close = false) {
       .find((k) => !$("#" + k).hidden) || null,
   );
   if (pc.active === "win") report();
+  if (pc.active === "office") scheduleWordSave();
 }
 function taskApp(id) {
   if (id === pc.active && !$("#" + id).hidden) return minimiseApp(id);
   if (id === "browser" && !$("#browser").firstChild) return portal();
-  if (id === "office" && !$("#office").firstChild) return wordApp();
+  if (id === "office" && !$("#office").firstChild) {
+    wordApp();
+    if (phase() === 1 && !demo)
+      correction(
+        "Find the worksheet",
+        "Click File Explorer, open Downloads and double-click Field Notes.docx.",
+      );
+    return;
+  }
   showApp(id);
 }
 function pcControls(id) {
@@ -133,7 +144,10 @@ function closeApp(id) {
     }
     pc.notes.clear();
   }
-  if (id === "office") pc.word = null;
+  if (id === "office") {
+    clearTimeout(pc.word?.timer);
+    pc.word = null;
+  }
   if (id === "notepad") pc.note = null;
   if (id === "browser") {
     pc.tabs = [];
@@ -364,6 +378,7 @@ function preview(id) {
         " to open it.",
       [["OK"]],
     );
+  rememberOpened(id);
   if (ext === "docx") {
     if (id === 90 && phase() === 1) return openTemplate();
     return openWord(id);
@@ -555,17 +570,40 @@ function pdfBody(f) {
     return `<div class="reportLine">YEAR 7 SCIENCE <span>FIELD NOTES</span></div><h2>Life on the reef</h2><p>${reefIntro}</p><b>Observation</b><p>${safeDocument(f)}</p>`;
   return `<div class="reportLine">YEAR 7 <span>WORKSHEET</span></div><h2>${esc(f.name.replace(/\.pdf$/i, ""))}</h2><p>${{ 1: "Write three equivalent fractions for ½.", 8: "Write a four-line poem about the seasons." }[f.source ?? f.id] || "Draw a plant cell. Label the nucleus, cell wall and cytoplasm."}</p>`;
 }
+// Checking a submission is a separate action from attaching the file.
+function receiptCheck() {
+  const receipt = r.receipt || "FR-709";
+  const choices = ["Reef Report.docx · Submitted", "Reef Report.pdf · Draft"];
+  const buttons = choices.map(
+    (label) =>
+      '<button class="checkAgain" onclick="checkReceiptAgain()">' +
+      label +
+      "</button>",
+  );
+  buttons.splice(
+    Number(receipt.slice(-1)) % 3,
+    0,
+    '<button id="confirmReceipt" onclick="progressAssignment()">Reef Report.pdf · Submitted</button>',
+  );
+  return `<p>Receipt <strong>${esc(receipt)}</strong> · Science</p><div class="checkReceipt"><b>Byte’s check · What does the receipt confirm?</b>${buttons.join("")}</div>`;
+}
+function checkReceiptAgain() {
+  correction(
+    "Check your receipt",
+    "Read the status above the title and the file ending beside the attachment.",
+  );
+}
 function schoolPage(i) {
   const assignment = i >= 0,
     submit = i >= 5;
   const id = assignment ? 90 : 9,
     label = assignment ? "Field Notes.docx" : "Cells.pdf";
-  const resource = `<button class="edgeResource" id="${assignment ? "getTemplate" : "getCells"}" onclick="downloadFile(${id})">${assignment ? img("winWord") : icon("FileText", 22, "#ce332b")} ${label}<span class="space"></span>${icon(file(id) ? "FolderOpen" : "Download")} ${file(id) ? "Show in folder" : "Download"}</button>`;
+  const resource = `<button class="edgeResource" id="${assignment ? "getTemplate" : "getCells"}" onclick="downloadFile(${id})">${assignment ? img("winWord") : icon("FileText", 22, "#ce332b")} ${label}<span class="space"></span>${icon(file(id) ? "FolderOpen" : "Download")} ${file(id) ? "Show in folder" : "Download"}</button>${file(id) && (lab || state.m === 6) ? '<button class="dlLink" id="downloadAgain" onclick="downloadAgain(' + id + ')">Download again</button>' : ""}`;
   return `<div class="siteBar">${icon("BookOpen")} School portal <span>Year 7 &nbsp; / &nbsp; Science</span></div><div class="siteBody"><section class="sheet">
  <label>${submit ? (i === 7 ? "✓ Submitted" : i === 6 ? "Draft · Not submitted" : "Awaiting upload") : "Class materials"}</label>
  <h2>${assignment ? "Life on the reef" : "Cells and living things"}</h2>
  <p>${submit ? "Hand in one PDF of your field report." : assignment ? "Download the worksheet and save your own copy in OneDrive." : "Download the worksheet for your Biology folder."}</p>
- ${!submit ? resource : i === 5 ? '<button id="attach" onclick="pickUpload()">' + icon("Paperclip") + " Attach file</button>" : `<div class="attached">${glyph(92)} Reef Report.pdf</div>${i === 6 ? '<button id="handIn" onclick="progressAssignment()">Submit</button>' : `<p>Receipt ${esc(r.receipt || "FR-709")} · Science</p><button id="confirmReceipt" onclick="progressAssignment()">Confirm receipt</button>`}`}
+ ${!submit ? resource : i === 5 ? '<button id="attach" onclick="pickUpload()">' + icon("Paperclip") + " Attach file</button>" : `<div class="attached">${glyph(92)} Reef Report.pdf</div>${i === 6 ? '<button id="handIn" onclick="progressAssignment()">Submit</button>' : receiptCheck()}`}
  </section></div>`;
 }
 function renderEdge(i = phase()) {
@@ -616,10 +654,12 @@ function downloadPanel(animate = false) {
     $("#downloadPanel").remove();
     if (!animate) return;
   }
-  const items = [90, 9].filter((id) => file(id) && parent(id) !== "bin");
+  const items = r.files
+    .filter((f) => ([90, 9].includes(f.id) || f.download) && f.p !== "bin")
+    .map((f) => f.id);
   $("#browser").insertAdjacentHTML(
     "beforeend",
-    `<div id="downloadPanel" class="${animate ? "justDownloaded" : ""}"><div><b>Downloads</b><span class="space"></span><button onclick="go('down')" title="Open downloads folder">${icon("FolderOpen")}</button><button onclick="downloadPanel()" title="Close downloads">${icon("X")}</button></div>${items.map((id) => `<div>${glyph(id)}<div><strong>${esc(name(id))}</strong><br><button class="dlLink" onclick="preview(${id})">Open file</button></div><span class="space"></span><button data-show="${id}" title="Show in folder" onclick="showDownloaded(${id})">${icon("FolderOpen")} Show in folder</button></div>`).join("") || "<p>No downloads yet</p>"}</div>`,
+    `<div id="downloadPanel" class="${animate ? "justDownloaded" : ""}"><div><b>Downloads</b><span class="space"></span><button onclick="go('down')" title="Open downloads folder">${icon("FolderOpen")}</button><button onclick="downloadPanel()" title="Close downloads">${icon("X")}</button></div>${items.map((id) => `<div>${glyph(id)}<div><strong>${esc(name(id))}</strong><br><button class="dlLink" onclick="preview(${id})">Open file</button>${animate && id === items[0] ? '<span class="dlDone"> ✓ Downloaded</span>' : ""}</div><span class="space"></span><button data-show="${id}" title="Show in folder" onclick="showDownloaded(${id})">${icon("FolderOpen")} Show in folder</button></div>`).join("") || "<p>No downloads yet</p>"}</div>`,
   );
 }
 function showDownloaded(id) {
@@ -644,7 +684,7 @@ function downloadFile(id = 9) {
   renderEdge();
   downloadPanel(true);
   chime("down");
-  if (id === 90) progressAssignment();
+  if (id === 90 && !lab) progressAssignment();
   else if (lab) success("Cells.pdf · Downloaded");
 }
 function getTemplate() {
@@ -657,7 +697,15 @@ function openTemplate() {
 function drawAssignment(i = phase()) {
   if (pc.lastPhase === i) return;
   pc.lastPhase = i;
-  if (i === 2 || i === 3 || i === 4) openWord(i === 2 ? 90 : 91, true);
+  if (i === 2 || i === 3 || i === 4) {
+    const id = i === 2 ? 90 : 91;
+    if (pc.word?.id !== id) openWord(id, true);
+    else {
+      wordReturn();
+      showApp("office");
+      if (i === 3 && !demo) $("#observation").focus({ preventScroll: true });
+    }
+  }
   if (i === 0 && pc.tabs.length) renderEdge(i);
   if (i === 5) {
     if (pc.tabs.length) renderEdge(i);
@@ -673,55 +721,47 @@ function drawAssignment(i = phase()) {
     showApp("browser");
   }
 }
-function pcTarget(s) {
-  const edge = "#tasks [title='Microsoft Edge']",
-    word = "#tasks [title='Word documents']",
-    xp = "#tasks [title='File Explorer']";
-  const i = phase();
-  if (pc.picker) {
-    const p = pc.picker;
-    if (p.kind === "open") return "#saveName";
-    if (p.place !== "cloud") return "#pick-cloud";
-    if (p.kind === "attach")
-      return p.selected === 92 ? "#confirmOpen" : '[data-upload="92"]';
-    if (!/^reef report(\.docx|\.pdf)?$/i.test($("#saveName").value.trim()))
-      return "#saveName";
-    return "#confirmSave";
-  }
-  if (s.kind === "download" || i === 0 || i === 1) {
-    if (pc.active === "browser" && $("[data-show]")) return "[data-show]";
-    if (i === 1)
-      return pc.active !== "win"
-        ? xp
-        : r.loc !== "down"
-          ? side("down")
-          : at(90);
-    return pc.active === "browser" && $("#getTemplate,#getCells")
-      ? "#getTemplate,#getCells"
-      : edge;
-  }
-  if (i >= 5)
-    return pc.active === "browser" && $(i === 5 ? "#attach" : s.focus)
-      ? i === 5
-        ? "#attach"
-        : s.focus
-      : edge;
-  if (pc.active !== "office") return word;
-  if (pc.word?.id !== (i === 2 ? 90 : 91))
-    return $(".backstage") ? "#recent" + (i === 2 ? 90 : 91) : "#wordFile";
-  if ($(".backstage"))
-    return i === 2
-      ? $("#browseSave")
-        ? "#browseSave"
-        : "#saveAs"
-      : i === 3
-        ? "#fileSave"
-        : $("#createPDF")
-          ? "#createPDF"
-          : "#exportPDF";
-  return i === 3 && pc.word?.text.trim().toLowerCase() === "coral"
-    ? "#saveDoc"
-    : s.focus;
+function downloadAgain(id) {
+  const original = file(id);
+  if (!original) return;
+  if ([90, 91, 92].includes(r.next)) r.next = 93;
+  const copy = {
+    id: r.next++,
+    p: "down",
+    name: uniqueName(original.name, "down", 1),
+    download: true,
+    modified: Date.now(),
+    worksheet: id === 90,
+  };
+  r.files.unshift(copy);
+  render();
+  downloadPanel(true);
+  chime("down");
+  $("#feedback").textContent =
+    copy.name +
+    " is another copy. Use the original " +
+    original.name +
+    " for this task.";
+}
+function publishNotice(f) {
+  const w = $("#publishNotice") || document.createElement("div");
+  w.id = "publishNotice";
+  w.role = "status";
+  w.innerHTML =
+    icon("Check", 18, "#16805c") +
+    "<span>" +
+    esc(f.name) +
+    " saved in " +
+    esc(name(f.p)) +
+    "</span><button>Show in folder</button><button aria-label='Dismiss'>×</button>";
+  w.querySelector("button").onclick = () => {
+    w.remove();
+    locate(f.id);
+  };
+  w.lastChild.onclick = () => w.remove();
+  desk.append(w);
+  clearTimeout(w.timer);
+  w.timer = setTimeout(() => w.remove(), 5500);
 }
 // Open, Save As and Publish share the same virtual folders, history and selection rules.
 function pickUpload() {
@@ -925,7 +965,8 @@ function filePicker(kind, place, after) {
       if (!validName(v)) return bad("Enter a valid Windows file name.");
       const suffix = type.value,
         asPDF = suffix === "pdf";
-      let filename = v.replace(/\.(docx|pdf)$/i, "") + "." + suffix;
+      let filename =
+        cleanEnding(v, suffix).replace(/\.(docx|pdf)$/i, "") + "." + suffix;
       if (!lab) {
         if (asPDF && phase() !== 4)
           return bad(
@@ -950,10 +991,7 @@ function filePicker(kind, place, after) {
           return bad(
             "Name this copy Reef Report. Keep the ." + suffix + " extension.",
           );
-        if (
-          asPDF &&
-          (pc.word.id !== 91 || pc.word.text.trim().toLowerCase() !== "coral")
-        )
+        if (asPDF && (pc.word.id !== 91 || !validObservation(pc.word.text)))
           return bad("Return to the completed Reef Report.docx to publish it.");
         if (!asPDF && pc.word.id !== 90)
           return bad("Open Field Notes.docx from Downloads first.");
@@ -989,8 +1027,14 @@ function filePicker(kind, place, after) {
         }
         render();
         if (lab) success((asPDF ? "Published " : "Saved ") + f.name);
-        if (asPDF && p.auto) edgeOpen(f.id, true);
-        else if (asPDF) showApp("office");
+        if (asPDF && !dialog.open) {
+          if (p.auto) edgeOpen(f.id, true);
+          else {
+            wordReturn();
+            showApp("office");
+          }
+          if (!demo) publishNotice(f);
+        }
         if (!asPDF) after?.();
       };
       p.auto = !!$("#afterPublish")?.checked;
@@ -1036,6 +1080,7 @@ function filePicker(kind, place, after) {
           id,
           p: p.place,
           dir: true,
+          modified: Date.now(),
           name: uniqueName("New folder", p.place),
         });
         render();
@@ -1098,12 +1143,12 @@ function validName(n) {
     !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(n)
   );
 }
-function uniqueName(n, place) {
+function uniqueName(n, place, start = 2) {
   const dot = n.lastIndexOf("."),
     stem = dot < 0 ? n : n.slice(0, dot),
     suffix = dot < 0 ? "" : n.slice(dot);
   let result = n,
-    i = 2;
+    i = start;
   while (
     r.files.some(
       (f) => f.p === place && f.name.toLowerCase() === result.toLowerCase(),

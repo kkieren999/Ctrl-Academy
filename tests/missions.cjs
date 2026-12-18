@@ -125,6 +125,11 @@ const { chromium } = require("playwright"),
           .locator(".node")
           .nth(i - 1)
           .click();
+        if ([2, 4, 7, 9].includes(i))
+          await p
+            .locator("#briefChoices button")
+            .nth(i === 2 || i === 4 ? 1 : 0)
+            .click();
         await watch();
       },
       next = async () => {
@@ -175,7 +180,7 @@ const { chromium } = require("playwright"),
       await download();
       await open(90);
       await check();
-      if (firstReport) await virtualKeys(["Ctrl", "Shift", "S"]);
+      if (firstReport) await virtualKeys(["F12"]);
       else {
         await click("#wordFile");
         await click("#saveAs");
@@ -191,11 +196,19 @@ const { chromium } = require("playwright"),
       await p.fill("#observation", "Coral");
       if (firstReport) await virtualKeys(["Ctrl", "S"]);
       else await click("#saveDoc");
+      if (firstReport) {
+        await watch();
+        await click("#wordFile");
+        await click("#exportPDF");
+        await click("#createPDF");
+        await click("#confirmSave");
+      }
       firstReport = false;
       await check();
     }
     assert.equal(await p.locator(".node").count(), 9);
     await click(".intro button");
+    await click("#tourSkip");
     await watch();
     await click('#tasks [title="File Explorer"]');
     await check();
@@ -232,12 +245,14 @@ const { chromium } = require("playwright"),
     }
     await next();
     await level(3);
-    await create("Science");
+    assert.match(await p.innerText(row(0)), /Volcano Report/);
+    await go(13);
     await check();
+    await go("down");
     await drag(0, nav("docs"));
     assert(await p.locator("#cue.wrong").isVisible());
     for (let i of [0, 3, 6]) {
-      await drag(i, row(11));
+      await drag(i, nav(13));
       await check();
     }
     await next();
@@ -256,9 +271,9 @@ const { chromium } = require("playwright"),
     await click(row(0));
     await p.locator(row(2)).click({ modifiers: ["Shift"] });
     await check();
-    await click("[title=Copy]");
+    await click(".toolbar [title=Copy]");
     await go("desktop");
-    await click("[title=Paste]");
+    await click(".toolbar [title=Paste]");
     await check();
     await go("down");
     await drag(6, nav("pics"));
@@ -286,7 +301,7 @@ const { chromium } = require("playwright"),
     await click(row(9));
     await key("Control+x");
     await go("docs");
-    await open(11);
+    await p.locator(".files .line").filter({ hasText: "Biology" }).dblclick();
     await key("Control+v");
     await check();
     await next();
@@ -296,6 +311,7 @@ const { chromium } = require("playwright"),
     await check();
     await drag(6, nav("pics"));
     await check();
+    await go("down");
     await multi(2, 5, 8);
     await drag(2, nav("docs"));
     await check();
@@ -339,6 +355,10 @@ const { chromium } = require("playwright"),
     await click("#handIn");
     await check();
     assert.match(await p.textContent(".sheet"), /Submitted/);
+    await p.locator(".checkAgain").first().click();
+    assert.equal(await p.evaluate(() => r.phase), 7);
+    assert(await p.isVisible("#cue.wrong"));
+    await click("#cue button:first-child");
     await click("#confirmReceipt");
     await check();
     await next();
@@ -351,6 +371,9 @@ const { chromium } = require("playwright"),
       await teacher.click('[data-action="person0"]');
       assert.match(await teacher.innerText("dialog"), /2300 XP/);
       await teacher.click('[data-action="approve"]');
+      assert(await teacher.isDisabled('[data-action="verify"]'));
+      for (const box of await teacher.locator("#skillCheck input").all())
+        await box.check();
       await teacher.click('[data-action="verify"]');
       await teacher.click('[data-action="printAward"]');
       await teacher.fill("#awardName", "Sample only");
@@ -397,7 +420,7 @@ const { chromium } = require("playwright"),
       await next();
     }
     assert.deepEqual(errors, []);
-    if (walkthrough) assert.equal(demonstrations, 46);
+    if (walkthrough) assert.equal(demonstrations, 47);
     console.log(demonstrations, "demos");
     console.log("Passed all 9 levels, feedback, certificate and reload");
   } finally {

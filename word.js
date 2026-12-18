@@ -24,6 +24,12 @@ const wordTabs = [
   "Help",
 ];
 // Rebuild a restricted set of formatting tags, including when loading imported progress.
+function schoolPicture() {
+  return '<img data-school-picture="true" alt="Byte, the rescue robot" src="assets/bot.svg" width="110">';
+}
+function validObservation(text) {
+  return /^coral\b/i.test(text.trim());
+}
 function safeDocument(f) {
   if (!f.rich) return esc(f.content || "").replaceAll("\n", "<br>");
   const tmp = document.createElement("template");
@@ -33,6 +39,8 @@ function safeDocument(f) {
     if (depth > 40) return "";
     const tag = node.nodeName.toLowerCase();
     if (tag === "br") return "<br>";
+    if (tag === "img" && node.hasAttribute("data-school-picture"))
+      return schoolPicture();
     const inner = Array.from(node.childNodes, (c) => clean(c, depth + 1)).join(
       "",
     );
@@ -43,6 +51,11 @@ function safeDocument(f) {
     }
     if (
       [
+        "table",
+        "tbody",
+        "tr",
+        "td",
+        "th",
         "div",
         "p",
         "b",
@@ -78,7 +91,7 @@ function wordData() {
 function wordApp() {
   closePanels();
   if ($("#office").firstChild) return showApp("office");
-  if (phase() === 1) return openTemplate();
+
   if (phase() >= 2) return openWord(phase() === 2 ? 90 : 91);
   pc.word = null;
   showApp("office");
@@ -93,6 +106,7 @@ function openWord(id, force = false) {
   }
   if (!force && pc.word?.dirty)
     return unsaved("office", () => openWord(id, true));
+  if (f) rememberOpened(f.id);
   const worksheet = !!f?.worksheet || [90, 91].includes(id);
   const recovered =
     id === 91 &&
@@ -167,12 +181,22 @@ function wordReturn() {
   const ed = $("#observation");
   if (!editable) ed.onclick = () => saveReport();
   ed.oninput = wordChanged;
+  ed.oncopy = ed.oncut = () => {
+    const text = window.getSelection().toString();
+    if (text) {
+      pc.text = text;
+      pc.ribbonCopy = false;
+    }
+  };
   ed.onpaste = (e) => {
     e.preventDefault();
     document.execCommand(
       "insertText",
       false,
-      e.clipboardData.getData("text/plain").slice(0, 6000),
+      (pc.ribbonCopy ? pc.text : e.clipboardData.getData("text/plain")).slice(
+        0,
+        6000,
+      ),
     );
   };
   ed.ondrop = (e) => e.preventDefault();
@@ -196,7 +220,7 @@ function wordStatus() {
     (f?.name || "Document1") + (d.id === 90 && !lab ? " · Read-Only" : "");
   $("#wordState").textContent = d.dirty
     ? "Unsaved changes"
-    : name(f?.p) + (d.id === 91 ? " · Saved" : "");
+    : name(f?.p) + (f?.p === "cloud" ? " · ✓ Synced" : "");
   $("#wordCount").textContent =
     $("#office .wordPaper").innerText.trim().split(/\s+/).filter(Boolean)
       .length + " words";
@@ -250,11 +274,28 @@ function wordChanged() {
     save();
   }
   wordStatus();
-  if (
-    d.auto &&
-    (lab || (phase() === 3 && d.text.trim().toLowerCase() === "coral"))
-  )
+  scheduleWordSave();
+}
+function scheduleWordSave() {
+  const d = pc.word;
+  if (!d) return;
+  clearTimeout(d.timer);
+  if (!d.auto || !d.dirty || demo) return;
+  d.timer = setTimeout(() => {
+    if (
+      d !== pc.word ||
+      !d.dirty ||
+      !d.auto ||
+      demo ||
+      dialog.open ||
+      $("main").hidden ||
+      !$("#pcLayer").hidden ||
+      pc.active !== "office"
+    )
+      return;
+    if (!lab && phase() === 3 && !validObservation(d.text)) return;
     saveReport();
+  }, 1100);
 }
 function wordRead() {
   const d = pc.word;
@@ -272,7 +313,7 @@ function toggleWordAuto() {
   if (d.place !== "cloud") return wordBack("Save As");
   d.auto = !d.auto;
   wordStatus();
-  if (d.auto && d.dirty) saveReport();
+  scheduleWordSave();
 }
 function wordAction(cmd, ic, label, large = false) {
   return `<button class="${large ? "rLarge" : ""}" title="${label}" aria-label="${label}" data-command="${cmd}" onclick="wordCommand('${cmd}')">${icon(ic, large ? 24 : 16)}${large ? label : ""}</button>`;
@@ -311,12 +352,15 @@ function wordTab(tab) {
     );
   const groups = {
     Home: home,
-    Insert: group(
-      "Text",
-      large("date", "CalendarDays", "Date and time") +
-        large("symbol", "Sigma", "Symbol") +
-        large("rule", "Minus", "Horizontal line"),
-    ),
+    Insert:
+      group("Tables", large("table", "Table2", "Table")) +
+      group("Illustrations", large("picture", "Image", "Pictures")) +
+      group(
+        "Text",
+        large("date", "CalendarDays", "Date and time") +
+          large("symbol", "Sigma", "Symbol") +
+          large("rule", "Minus", "Horizontal line"),
+      ),
     Draw: group(
       "Pens",
       large("foreColor", "PenLine", "Red pen") +
@@ -432,6 +476,14 @@ function wordCommand(cmd) {
     return wordFormat("size", cmd === "style2" ? 20 : 11);
   }
   ed.focus();
+  if (cmd === "table" || cmd === "picture") {
+    const html =
+      cmd === "table"
+        ? "<table><tbody><tr><td>Topic</td><td>Notes</td></tr><tr><td><br></td><td><br></td></tr></tbody></table><br>"
+        : schoolPicture();
+    document.execCommand("insertHTML", false, html);
+    return;
+  }
   const insert = {
     symbol: "°",
     date: new Date().toLocaleDateString("en-GB"),
@@ -442,6 +494,7 @@ function wordCommand(cmd) {
   };
   if (cmd === "copy" || cmd === "cut") {
     pc.text = window.getSelection().toString();
+    pc.ribbonCopy = !!pc.text;
     if (cmd === "cut") document.execCommand("delete");
     return;
   }
@@ -522,9 +575,8 @@ function wordBack(tab) {
         `<button ${id ? 'id="' + id + '"' : ""} aria-pressed="${label === tab}" onclick="wordBack('${label}')">${icon(ic, 18)}${label}</button>`,
     )
     .join("");
-  const recent = r.files
-    .filter((f) => extension(f.name) === "docx" && !paths(f.id).includes("bin"))
-    .sort((a, b) => (b.modified || 0) - (a.modified || 0))
+  const recent = recentFiles()
+    .filter((f) => extension(f.name) === "docx")
     .map(
       (f) =>
         `<button class="recentDoc" id="recent${f.id}" onclick="preview(${f.id})">${img("winWord")}<span>${esc(f.name)}<small>${esc(pcPath(f.p))}</small></span></button>`,
@@ -572,6 +624,7 @@ function wordBack(tab) {
   );
   bindWindow(w, $(".backstage .sysTop"));
   if (!demo) $(".backNav button").focus({ preventScroll: true });
+  if (phase() === 4) $("#exportPDF")?.scrollIntoView({ block: "nearest" });
 }
 function saveReport(after) {
   const d = pc.word;
@@ -591,7 +644,7 @@ function saveReport(after) {
   }
   const f = file(d.id);
   if (!f || f.p === "bin") return saveDialog("docs", after);
-  if (!lab && d.id === 91 && d.text.trim().toLowerCase() !== "coral")
+  if (!lab && d.id === 91 && !validObservation(d.text))
     return correction(
       "Check your observation",
       "Type Coral in the observation box, then choose Save.",
@@ -621,9 +674,25 @@ function wordKeys(e) {
     return;
   }
   if (!pc.word) return;
+  if (ctrl && k === "v" && pc.ribbonCopy && e.target.id === "observation") {
+    e.preventDefault();
+    return wordCommand("paste");
+  }
   if (k === "f12" || (ctrl && ["s", "p", "o", "f"].includes(k))) {
     e.preventDefault();
-    if (k === "f12" || (k === "s" && e.shiftKey)) return saveDialog();
+    if (k === "f12") return saveDialog();
+    if (k === "s" && e.shiftKey) {
+      wordReturn();
+      return pcPrompt(
+        "Apply Styles",
+        "Choose a style for your text.",
+        ["Normal", "No Spacing", "Heading 1"]
+          .map((label, j) => [label, () => wordCommand("style" + j)])
+          .concat([["Cancel"]]),
+        0,
+        img("winWord"),
+      );
+    }
     if (k === "s") {
       wordReturn();
       return saveReport();

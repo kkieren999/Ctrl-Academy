@@ -30,6 +30,7 @@ const places = {
   pics: ["Pictures", "Image", "#167ddf"],
   music: ["Music", "Music", "#dc4756"],
   videos: ["Videos", "Film", "#af50c5"],
+  drive: ["Local Disk (C:)", "Laptop", "#2885c5"],
   pc: ["This PC", "Laptop", "#4488aa"],
   bin: ["Recycle Bin", "Trash2", "#489ea9"],
 };
@@ -89,7 +90,8 @@ const at = (id) => '.files [data-id="' + id + '"]';
 const side = (id) => 'nav [data-id="' + id + '"]';
 const findFolder = (p, n) => folder(resolve(p), n);
 const resolve = (x) => (typeof x === "function" ? x() : x);
-const science = () => folder("down", "Science"),
+const science = () =>
+    folder(schoolFolder(), "Science") ?? folder("down", "Science"),
   schoolFolder = () => folder("docs", "Year 7");
 function make(p, location, n) {
   return {
@@ -111,19 +113,27 @@ function visit(p, location) {
     body:
       "Open <b>" +
       location +
-      "</b>. Check the path at the top to see where you are.",
+      "</b>. The address bar at the top shows your location. Each part of the path is a folder.",
     method: "Navigation",
     tip: "Click " + location + " in the left sidebar.",
     where: p,
-    focus: side(p),
-    ok: () => r.loc === p,
+    focus: () => side(resolve(p)),
+    ok: () => r.loc === resolve(p),
     kind: "visit",
   };
 }
 function renameTask(id, n, reason) {
   return {
     title: "Rename a file",
-    body: "Rename <b>" + sample[id] + "</b> to <b>" + n + "</b>. " + reason,
+    body:
+      "Rename <b>" +
+      sample[id] +
+      "</b>. Type <b>" +
+      n.split(".")[0] +
+      "</b> and keep the ." +
+      n.split(".")[1] +
+      " ending. " +
+      reason,
     method: "Right-click",
     tip:
       "Right-click the file and choose Rename. Type " +
@@ -185,6 +195,9 @@ function selectTask(ids, range) {
   return {
     title: range ? "Select a range" : "Select separate files",
     body:
+      (range
+        ? "Shift selects neighbours. Ctrl adds separate files. "
+        : "Hold Ctrl while clicking the second file. ") +
       "Select only <b>" +
       ids.map((i) => sample[i]).join(", ") +
       "</b>. Keep them selected for the next step.",
@@ -202,14 +215,19 @@ function selectTask(ids, range) {
 }
 const download = {
   title: "Download a worksheet",
-  body: "Open <b>Microsoft Edge</b> on the taskbar. Download <b>Cells.pdf</b> from the school portal and find it in Downloads.",
+  body: "Open <b>Microsoft Edge</b> on the taskbar. Download <b>Cells.pdf</b> from the school portal and select it in Downloads. Show in folder selects it for you.",
   method: "School portal",
   tip: "Click the blue and green swirl. Download Cells.pdf and click Show in folder.",
   where: "down",
   focus: '#tasks [title="Microsoft Edge"]',
   kind: "download",
   ok: () =>
-    moved(9, "down") && r.loc === "down" && pc.active === "win" && !win.hidden,
+    moved(9, "down") &&
+    sel.length === 1 &&
+    sel[0] === 9 &&
+    r.loc === "down" &&
+    pc.active === "win" &&
+    !win.hidden,
 };
 const groups = [
   [0, 3, 6, 9],
@@ -237,13 +255,13 @@ const bootSteps = [
   ],
   [
     "Minimise the window",
-    "Keep File Explorer running but hide its window.",
+    "Click the <b>−</b> at the top right to hide File Explorer. It stays open on the taskbar.",
     "Choose the minus sign at the top right. Closing with × ends the window instead.",
     "#win [title=Minimise]",
   ],
   [
     "Bring it back",
-    "Restore <b>File Explorer</b> from the taskbar.",
+    "Click the yellow folder once on the taskbar to bring File Explorer back.",
     "Click its yellow folder again. The line under the icon means the app is still open.",
     "#tasks [title='File Explorer']",
   ],
@@ -297,7 +315,7 @@ const levels = [
   [
     "Drag and organise",
     [
-      make("down", "Downloads", "Science"),
+      visit(science, "Science"),
       move([0], science, "Science"),
       move([3], science, "Science"),
       move([6], science, "Science"),
@@ -395,13 +413,18 @@ const levels = [
     [
       {
         title: "Find the photo",
-        body: "Find and select <b>Rainforest.jpg</b> in Downloads.",
+        body: "Use <b>Search Downloads</b> to narrow the list, then select <b>Rainforest.jpg</b>. You can also sort by Name, Date modified, Type or Size.",
         method: "Search",
         tip: "Type rain in Search Downloads, then click Rainforest.jpg.",
         where: "down",
         focus: ".search",
         kind: "search",
-        ok: () => r.loc === "down" && sel.length === 1 && sel.includes(6),
+        ok: () =>
+          r.loc === "down" &&
+          query.trim().length > 0 &&
+          visible().some((f) => f.id === 6) &&
+          sel.length === 1 &&
+          sel.includes(6),
       },
       move([6], "pics", "Pictures"),
       move(
@@ -423,8 +446,15 @@ const levels = [
     ],
   ],
 ];
+// Keep the original progress IDs. Saving and publishing share the last
+// checkpoint in lesson two, including when resuming an older profile.
+const practicePDF = assignmentSteps(5)[4];
+const legacyScience = make("down", "Downloads", "Science");
 function current() {
-  return lab ? undefined : levels[state.m][1][r.step];
+  if (lab || !r) return;
+  if (state.m === 5 && r.step === 6 && r.phase >= 4) return practicePDF;
+  if (state.m === 2 && !r.step && !schoolFolder()) return legacyScience;
+  return levels[state.m][1][r.step];
 }
 function complete(i) {
   return levels[i][1].every((_, j) => state.earned.includes(i + "-" + j));
@@ -439,29 +469,35 @@ function start(m, reset = false, free = false) {
   if (lab) r = state.lab;
   else {
     if (reset || !state.runs[m]) {
-      const files = sample.map((name, id) => ({ name, id, p: "down" }));
-      state.runs[m] = {
-        files,
-        loc: m === 0 ? "home" : "down",
-        next: 11,
-        step: 0,
-      };
+      state.runs[m] = missionFiles(m);
     }
     r = state.runs[m];
+    r.files = r.files.filter((f) => !f.pendingName);
   }
   tabs = [{}];
   activeTab = 0;
   cursor = rangeStart = null;
   expanded.clear();
-  sel = [];
-  clip = null;
+  if (!lab && [2, 8].includes(m)) {
+    expanded.add("docs");
+    if (schoolFolder()) expanded.add(schoolFolder());
+  }
+  const snap = r.explorer;
+  sel = snap?.sel?.filter((id) => file(id)?.p === r.loc) || [];
+  clip =
+    snap?.clip?.ids?.length && snap.clip.ids.every((id) => file(id))
+      ? structuredClone(snap.clip)
+      : null;
+  if (!lab && clip && !["sort", "move", "copy"].includes(current()?.kind))
+    clip = null;
   undo = [];
   redo = [];
   back = [];
   forward = [];
-  query = "";
-  sort = -1;
-  grid = false;
+  query = snap?.query || "";
+  sort = snap?.sort ?? -1;
+  reverse = !!snap?.reverse;
+  grid = !!snap?.grid;
   dialog.close();
   $("#map").hidden = true;
   $("main").hidden = false;
@@ -477,6 +513,7 @@ function start(m, reset = false, free = false) {
   window.scrollTo(0, 0);
   animateIn($("main"));
   if (current()?.ok()) advance();
+  else refreshCoach();
 }
 function lesson() {
   document.body.classList.toggle("boss", state.m === 8 && !!current());
@@ -489,8 +526,10 @@ function lesson() {
   $("#lesson").innerHTML =
     `<div id="hero"><img src="assets/bot.svg" alt=""><div><label>Level ${state.m + 1} of 9</label><h1>${title}</h1></div></div><div class="between">Step ${Math.min(r.step + 1, steps.length)} of ${steps.length}<span class="points">${icon("Zap", 15)} 50 XP</span></div><div id="progress">${steps.map((_, i) => '<i class="' + (i <= r.step ? "on" : "") + '"></i>').join("")}</div><h2>${s?.title || "Level complete!"}</h2><p>${s?.body || "Head back to the map to pick your next level."}</p>${s ? '<div class="tip">' + icon("Lightbulb", 20) + " " + "Try this · " + s.method + "<p>" + s.tip + "</p></div>" : ""}`;
   if (s) {
-    school.speak(s);
+    school.speak({ ...s, body: goalText(s) });
     const message = missionsText[state.m];
+    if (state.m === 5 && s.kind === "assignment" && s.phase >= 3)
+      $("#lesson h2").textContent += s.phase === 3 ? " · 1/2" : " · 2/2";
     const isBoss = state.m === 8;
     const percent = Math.floor(
       (100 *
@@ -529,11 +568,13 @@ function lesson() {
         `<div class="speech">${jab ? glitchArt : ""}<span><b>${jab ? "Glitch" : "Byte"}</b> ${line}</span></div>`,
       );
   }
+  coaching = null;
   $("#feedback").textContent = "";
   $("footer button").hidden = !s;
   $("footer .primary").innerHTML = s
     ? icon("MousePointerClick") + " Show me"
     : "Level map" + icon("ArrowRight");
+  refreshCoach();
   save();
 }
 function advance() {
@@ -550,7 +591,7 @@ function advance() {
   clip = null;
   if (state.m !== 5 || r.step !== 1) undo = [];
   redo = [];
-  query = "";
+  if (s.kind !== "search") query = "";
   clearCue();
   lesson();
   render();
@@ -568,6 +609,20 @@ function advance() {
     $("#feedback").textContent = gained
       ? "✓ " + s.title + "  ·  +" + gained + " XP  ·  +" + gained / 5 + " coins"
       : "Correct. Keep going!";
+    if (s.method === "Recycle Bin")
+      $("#feedback").textContent =
+        "✓ Restored to Downloads. Open Downloads to find your draft.";
+    if (s.kind === "search")
+      $("#feedback").textContent =
+        "✓ You found it! Drag it to Pictures, then clear the search with ×.";
+    if (s.kind === "sort")
+      $("#feedback").textContent =
+        "✓ All three subjects rescued! You can pause here and resume from the map.";
+    if (s.kind === "assignment" && s.phase === 4)
+      $("#feedback").textContent = "✓ Reef Report.pdf saved in OneDrive.";
+    if (s.kind === "assignment" && s.phase === 2)
+      $("#feedback").textContent =
+        "✓ OneDrive is your school’s cloud storage. Your original is safe.";
   }
 }
 const extras = [
@@ -630,42 +685,22 @@ function destination(s) {
   if (s.kind === "move" || s.kind === "copy") return resolve(s.dest);
 }
 function point(s) {
-  if (s?.kind === "boot") {
-    $(s.focus)?.classList.add("glow");
-    return;
-  }
-  if (s?.kind === "assignment" || s?.kind === "download") {
-    const el = $(pcTarget(s));
-    if (el) {
-      el.scrollIntoView({ block: "nearest", inline: "nearest" });
-      el.classList.add("glow");
-    }
-    return;
-  }
   if (!s) return;
-  if (pc.active !== "win") {
-    $("#tasks [title='File Explorer']").classList.add("glow");
-    return;
-  }
-  const to = destination(s);
-  const where = to ?? resolve(s.where);
-  const route = paths(where);
-  let selector = resolve(s.focus);
-  if (win.hidden) selector = "#tasks [title='File Explorer']";
-  else if (s.kind !== "download" && where !== r.loc) {
-    selector = route.includes(r.loc)
-      ? at(route[route.indexOf(r.loc) + 1])
-      : side(route[0]);
-  } else if (to) selector = '[title="Paste"]';
-  const targets = document.querySelectorAll(selector);
-  targets.forEach((el) => el.classList.add("glow"));
-  if (!targets.length && query) $(".search").classList.add("glow");
+  const { target } = nextAction(s);
+  if (!target) return;
+  const elements = document.querySelectorAll(target);
+  elements.forEach((el) => el.classList.add("glow"));
+  const el = elements[0];
+  el?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  keepCueClear(el);
 }
 function correction(title, msg, wrong = true) {
   const s = current();
   if (!s || demo) return;
   clearCue();
   menu.hidden = true;
+  if (wrong && (msg === s.tip || msg === s.body?.replace(/<[^>]*>/g, "")))
+    msg = nextAction(s).text;
   if (wrong) tone(false);
   else chime("tap");
   const cue = $("#cue");
@@ -682,12 +717,18 @@ function correction(title, msg, wrong = true) {
     icon("ArrowRight", 15) +
     "</button>";
   cue.hidden = false;
-  if (wrong) animateIn(cue, "shake");
+  if (wrong) {
+    animateIn(cue, "shake");
+    if (state.hints !== false) coaching = s;
+  }
   if (!wrong || state.hints !== false) point(s);
 }
 function hint() {
   const s = current();
-  if (s) correction("Try this", s.kind === "sort" ? sortHint() : s.tip, false);
+  if (s) {
+    coaching = s;
+    correction("Try this", nextAction(s).text, false);
+  }
 }
 function allowName(fresh, n, id) {
   const s = current();
@@ -770,7 +811,7 @@ function report() {
       if (current() === s) advance();
     });
   } else if (s.kind === "sort") {
-    $("#feedback").textContent = sortHint();
+    $("#feedback").textContent = subjectProgress();
     const percent = Math.floor(
       (100 * (r.step + 1 - s.missing().length / 10)) / levels[8][1].length,
     );
@@ -785,13 +826,16 @@ function selectionFeedback() {
   if (!s) return;
   if (s.ok()) return report();
   if (s.kind === "select") {
+    showCount(s);
     if (sel.some((id) => !s.ids.includes(id)))
-      correction("Check the highlighted files", s.tip);
-    else if (sel.length)
-      $("#feedback").textContent =
-        sel.length + " of " + s.ids.length + " selected. " + s.tip;
+      correction("Check the highlighted files", selectionPlan(s).text);
   } else if (s.kind === "search" && sel.length)
-    correction("Find the photo", s.tip);
+    correction(
+      "Find the photo",
+      sel.includes(6)
+        ? "You found it by sight! Now practise using Search Downloads. Type rain and select the photo."
+        : nextAction(s).text,
+    );
   else if (s.kind === "rename" && sel.some((id) => id !== s.id))
     correction("Select " + name(s.id), s.tip);
   else if (
@@ -932,7 +976,7 @@ function closeAward() {
 function help() {
   modal(
     "Operation File Rescue",
-    "<p>Byte needs help defeating Glitch. Choose the glowing mission on the map. Each lesson has three missions, a reward chest and a bonus activity. In Open lab you can experiment with your own persistent practice files. All files, uploads and submissions are simulated. Each mission starts with its own practice files. Read the goal, try the suggested method or choose another. Correct actions automatically take you to the next step. Earn 50 XP and 10 coins per new step. Visit the shop for cosmetic rewards.</p><br><p>Double-click folders to open them. Right-click for options. If you get stuck, use Show hint for a clue or Show me to watch a demonstration. Then try it yourself. You can mute sounds in the top bar.</p><br><p>Finish all nine levels for your certificate. There is no timer or penalty for retries.</p>",
+    "<p>Byte needs help defeating Glitch. Choose the glowing mission on the map. Each lesson has three missions, a reward chest and a bonus activity. In Open lab you can experiment with your own persistent practice files. All files, uploads and submissions are simulated. Your school folders follow you between missions. Byte supplies extra practice files and a fresh PC for the final challenge. Read the goal, try the suggested method or choose another. Correct actions automatically take you to the next step. Earn 50 XP and 10 coins per new step. Visit the shop for cosmetic rewards.</p><br><p>Double-click folders to open them. Right-click for options. If you get stuck, use Show hint for a clue or Show me to watch a demonstration. Then try it yourself. You can mute sounds in the top bar.</p><br><p>Finish all nine levels for your certificate. There is no timer or penalty for retries.</p>",
   );
 }
 
@@ -944,7 +988,7 @@ function virtualShortcut() {
     return ["New folder", ["Ctrl", "Shift", "N"], createFolder];
   if (pc.active !== "office" || !pc.word) return null;
   if ((phase() === 2 || lab) && !$("#savePrompt"))
-    return ["Save As", ["Ctrl", "Shift", "S"], saveDialog];
+    return ["Save As", ["F12"], saveDialog];
   if (phase() === 3) return ["Save", ["Ctrl", "S"], saveReport];
   return null;
 }
@@ -1058,7 +1102,7 @@ function go(id, history = true) {
   if (
     current()?.kind === "visit" &&
     !["home", "pc"].includes(id) &&
-    id !== resolve(current().where) &&
+    !paths(resolve(current().where)).includes(id) &&
     !current().ok()
   ) {
     correction("Look in the sidebar", current().tip);
@@ -1131,6 +1175,7 @@ function glyph(id) {
 }
 function render() {
   if (!name(r.loc)) r.loc = "down";
+  rememberExplorer();
   save();
   menu.hidden = true;
   const loc = r.loc,
@@ -1151,9 +1196,10 @@ function render() {
    )
    .join(
      "",
-   )}</div><div class="search"><input type="search" placeholder="Search ${l}" value="${esc(query)}" oninput="query=this.value;sel=[];cursor=null;rows();syncToolbar()">${icon("Search", 16)}</div></div>
+   )}</div><div class="search"><input type="search" placeholder="Search ${l}" value="${esc(query)}" oninput="query=this.value;sel=[];cursor=null;rows();syncToolbar();clearCue();refreshCoach()">${icon("Search", 16)}</div></div>
  <div class="toolbar">${button("newMenu(this)", icon("CirclePlus", 18, "#0874c9") + " New " + icon("ChevronDown", 12), "New")}<i></i>${tool("copy(true)", "Scissors", "Cut", !sel.length, "#268bc2")}${tool("copy(false)", "Copy", "Copy", !sel.length, "#2876ba")}${tool("paste()", "ClipboardPaste", "Paste", !clip)}${tool("rename()", "TextCursorInput", "Rename", sel.length !== 1, "#215dab")}${tool("removeFiles()", "Trash2", "Delete", !sel.length)}<i></i>${button("sortMenu(this)", icon("ArrowDownWideNarrow", 16, "#0774b7") + " Sort " + icon("ChevronDown", 12))}${button("viewMenu(this)", icon("List", 17) + " View " + icon("ChevronDown", 12))}<i></i>${tool("more(this)", "Ellipsis", "More")}</div>
  <div class="body"><nav>${Object.keys(places)
+   .filter((id) => id !== "drive")
    .map((id) => (["desktop", "pc"].includes(id) ? "<hr>" : "") + treeItem(id))
    .join("")}</nav><div class="files"></div></div><div class="status"></div>`;
   if (r.loc === "bin") {
@@ -1184,6 +1230,7 @@ function render() {
   $(".tabs .front")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   if (!demo && cursor !== null) highlight(cursor);
   syncDesktop();
+  refreshCoach();
 }
 function info(f) {
   if (places[f.id]) return [name(f.id), "", "System folder", ""];
@@ -1221,9 +1268,12 @@ function rowInfo(f) {
   return details;
 }
 function visible() {
-  let items = ["home", "pc"].includes(r.loc)
-    ? roots.map((id) => ({ id, name: name(id), dir: true }))
-    : r.files.filter((f) => f.p === r.loc);
+  let items =
+    r.loc === "pc"
+      ? [{ id: "drive", name: name("drive"), dir: true }]
+      : ["home", "drive"].includes(r.loc)
+        ? roots.map((id) => ({ id, name: name(id), dir: true }))
+        : r.files.filter((f) => f.p === r.loc);
   items = items.filter(
     (f) =>
       (!f.hidden || r.showHidden || r.loc === "bin") &&
@@ -1285,6 +1335,17 @@ function rows() {
     '<div class="space"></div>' +
     button("grid=false;rows()", icon("List", 16), "Details") +
     button("grid=true;rows()", icon("LayoutGrid", 16), "Icons");
+  explorerHighlights();
+  if (r.loc === "cloud")
+    document
+      .querySelectorAll(".files [data-id] > div:first-child")
+      .forEach((el) =>
+        el.insertAdjacentHTML(
+          "beforeend",
+          '<b title="Synced to school OneDrive" class="synced">✓</b>',
+        ),
+      );
+  if (!demo && current()?.kind === "select") showCount(current());
 }
 function maximize() {
   resizeWindow(win);
@@ -1321,8 +1382,7 @@ function choose(id, e) {
       b = ids.indexOf(id);
     sel = ids.slice(Math.min(a, b), Math.max(a, b) + 1);
   } else sel = [id];
-  if (e.keyboard) report();
-  else selectionFeedback();
+  selectionFeedback();
   if (!demo && !e.keyboard) highlight(id);
   // Preserve row nodes so the second click opens the item.
   document
@@ -1331,6 +1391,7 @@ function choose(id, e) {
   $(".status").firstChild.textContent =
     visible().length + " items   |   " + sel.length + " selected";
   syncToolbar();
+  refreshCoach();
 }
 function syncToolbar() {
   document.querySelectorAll(".toolbar button").forEach((b) => {
@@ -1442,7 +1503,7 @@ win.oncontextmenu = (e) => {
   let el = e.target.closest(".files [data-id]");
   const targetFolder = e.target.closest("nav [data-id]") || el;
   const dest = targetFolder && idOf(targetFolder);
-  if (targetFolder && places[dest])
+  if (targetFolder && (places[dest] || (!el && file(dest)?.dir)))
     return popup(e.clientX, e.clientY, [
       ["go(" + jsId(dest) + ")", "FolderPlus", "Open", "Enter"],
       ["pasteInto(" + jsId(dest) + ")", "ClipboardPaste", "Paste", "", !clip],
@@ -1511,7 +1572,7 @@ function warn(msg) {
   menu.hidden = true;
 }
 function writable(p) {
-  return !["home", "pc", "bin"].includes(p);
+  return !["home", "pc", "drive", "bin"].includes(p);
 }
 function createFolder() {
   clearCue();
@@ -1534,7 +1595,14 @@ function createFolder() {
   let id = r.next++,
     n = "New folder";
   while (folder(r.loc, n)) n += " (2)";
-  r.files.unshift({ id, p: r.loc, name: n, dir: true });
+  r.files.unshift({
+    id,
+    p: r.loc,
+    name: n,
+    dir: true,
+    modified: Date.now(),
+    pendingName: true,
+  });
   sel = [id];
   render();
   rename(true);
@@ -1558,11 +1626,13 @@ function rename(fresh = false) {
     if (done) return;
     done = true;
     let n = input.value.trim();
+    if (!f.dir && !lab) n = cleanEnding(n, extension(f.name));
     if (
       !f.dir &&
       n &&
       extension(f.name) &&
-      (r.hideExtensions || !n.includes("."))
+      (!n.includes(".") ||
+        (r.hideExtensions && extension(n) !== extension(f.name)))
     )
       n += f.name.slice(f.name.lastIndexOf("."));
     if (fresh) r.files = r.files.filter((a) => a.id !== f.id);
@@ -1581,7 +1651,10 @@ function rename(fresh = false) {
         const apply = () => {
           if (allowName(fresh, n, f.id)) {
             record();
-            if (fresh) r.files.unshift(f);
+            if (fresh) {
+              delete f.pendingName;
+              r.files.unshift(f);
+            }
             if (!f.dir && extension(f.name) !== extension(n))
               f.originalType ??= extension(f.name);
             f.name = n;
@@ -1613,6 +1686,7 @@ function rename(fresh = false) {
     if (!$("#cue").hidden) point(current());
   }
   input.onblur = () => finish(false);
+  refreshCoach();
   input.onkeydown = (e) => {
     e.stopPropagation();
     if (["Enter", "Escape"].includes(e.key)) {
@@ -1635,6 +1709,12 @@ function copy(cut, key = false) {
     sel.length +
     " selected. Open the destination and paste.";
   clip = { cut, ids: [...sel], key };
+  $("#feedback").textContent =
+    (cut ? "Cut · " : "Copied · ") +
+    sel.length +
+    " on the clipboard. " +
+    (cut ? "Paste finishes the move." : "Paste makes another copy.");
+  animateIn($("#feedback"));
   chime("tap");
   render();
 }
@@ -1850,15 +1930,13 @@ let tabs = [],
 const expanded = new Set();
 const jsId = (id) => (typeof id === "number" ? id : "'" + id + "'");
 function tabStrip() {
-  const locations = demo
-    ? [r.loc]
-    : tabs.map((t, i) => (i === activeTab ? r.loc : t.loc));
+  const locations = tabs.map((t, i) => (i === activeTab ? r.loc : t.loc));
   return (
     '<div class="tabs">' +
     locations
       .map(
         (id, i) =>
-          `<div class="tab ${demo || i === activeTab ? "front" : ""}"><button class="tabName" onclick="switchTab(${i})">${glyph(name(id) ? id : "home")}<span>${esc(name(id) || "Home")}</span></button>${button("closeTab(" + i + ")", icon("X", 14), "Close tab")}</div>`,
+          `<div class="tab ${i === activeTab ? "front" : ""}"><button class="tabName" onclick="switchTab(${i})">${glyph(name(id) ? id : "home")}<span>${esc(name(id) || "Home")}</span></button>${button("closeTab(" + i + ")", icon("X", 14), "Close tab")}</div>`,
       )
       .join("") +
     "</div>"
@@ -2170,7 +2248,13 @@ $("#icons").innerHTML = [
 $("#tasks").innerHTML =
   button("startMenu()", "<i></i>", "Start") +
   button("startMenu()", icon("Search", 24), "Search") +
-  button("toggleWin()", img("explorer"), "File Explorer", false, "running") +
+  button(
+    "if(event.detail<2) toggleWin()",
+    img("explorer"),
+    "File Explorer",
+    false,
+    "running",
+  ) +
   button("taskApp('browser')", img("edge"), "Microsoft Edge") +
   button("taskApp('office')", img("winWord"), "Word documents") +
   button("taskApp('notepad')", icon("NotebookPen", 24, "#1669ac"), "Notepad") +

@@ -93,6 +93,7 @@ const { chromium } = require("playwright"),
     assert.match(await p.innerText("dialog"), /teacher/);
     await p.keyboard.press("Escape");
     await p.click("#stop0");
+    await p.click("#tourSkip");
     await p.click('#tasks [title="File Explorer"]');
     await p.waitForFunction(() =>
       document.querySelector("#score").innerText.includes("50 XP"),

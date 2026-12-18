@@ -81,16 +81,24 @@ const school = (() => {
     document.body.classList.add("signedOut");
     root.hidden = false;
     const linked = !!classSync.invitation();
-    formPage(`<div><div class="label">${linked ? "Class login" : "Student login"}</div><h1>Welcome back!</h1><p>${linked ? "Enter your teacher’s two words and number. Your progress will sync automatically." : "Enter your two words and number to pick up where you left off."}</p></div>
+    formPage(`<div><div class="label">${linked ? "Class login" : "Student login"}</div><h1>Ready to play?</h1><p>${linked ? "Enter your teacher’s two words and number. Your progress will sync automatically." : "Enter your two words and number. For a class, open your teacher’s link first."}</p></div>
   ${message ? '<div class="ok" role="status">' + esc(message) + "</div>" : ""}
+  ${linked ? "" : B("first", "New here? Help me get started " + icon("ArrowRight", 15), "link firstHelp")}
   <form id="studentLogin" class="stack" autocomplete="off">
   <div><label for="entryCode">Your login code</label><div class="field">${icon("KeyRound", 20)}<input id="entryCode" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="60" required placeholder="Word-Word-1234">${B("eye", icon("Eye"), "", 'aria-label="Show code"')}</div>
   <div class="between"><small>Spaces or hyphens both work.</small>${B("lost", "Lost your code?", "link")}</div></div>
   ${notice}${submit("Log in")}</form>
-  <div class="or">Practising on your own?</div>
+  <div class="or">First time practising on your own?</div>
   ${B("create", icon("UserRoundPlus") + "Create my code", "outline")}
-  <div class="tip"><div class="row">${icon("Monitor", 20)}<small>${linked ? "Use the same class link and code on another PC." : "For class autosave, open your teacher’s link. You can also load a class file or backup."}</small></div>${B("load", icon("FolderOpen") + "Load a file", "link")}</div>
-  <div class="between">${B("teacher", icon("Users") + "Teacher area", "link")}${B("guest", "Guest practice", "link")}</div>`);
+  <div class="tip"><div class="row">${icon("Monitor", 20)}<small>${linked ? "Use the same class link and code on another PC." : "Your own code saves on this browser. Load a file for a class list or backup."}</small></div>${B("load", icon("FolderOpen") + "Load a file", "link")}</div>
+  <div class="between">${B("teacher", icon("Users") + "Teacher area", "link")}${B("guest", "Guest practice", "link")}</div><small>Guest progress is shared by everyone using this browser profile.</small>`);
+  }
+  function firstLogin() {
+    formPage(`<h1>How are you joining?</h1>
+      <p>Choose the option that fits your lesson.</p>
+      <div class="tip"><b>With my class</b><p>Open the link your teacher gave you, then enter the code on your card. If your teacher gave you a class file, load it first.</p>${B("load", "Load a class file", "link")}</div>
+      <div class="tip"><b>On my own</b><p>Create a private code. Keep it safe and use the same browser next time.</p>${B("create", "Create my code", "outline")}</div>
+      <small>Just exploring? Guest progress is shared with others using this browser.</small>${B("guest", "Try guest practice", "link")}${B("login", "Back to login", "outline")}`);
   }
   function lost() {
     formPage(
@@ -364,6 +372,25 @@ const school = (() => {
         reject();
       for (const k of ["phase", "boot", "attachment"])
         if (run[k] != null && !Number.isSafeInteger(run[k])) reject();
+      const view = run.explorer;
+      if (
+        view &&
+        (!Array.isArray(view.sel) ||
+          typeof view.query !== "string" ||
+          !Number.isInteger(view.sort) ||
+          view.sort < -1 ||
+          view.sort > 3 ||
+          (view.clip &&
+            (!Array.isArray(view.clip.ids) ||
+              !view.clip.ids.every(Number.isSafeInteger) ||
+              typeof view.clip.cut !== "boolean")))
+      )
+        reject();
+      if (
+        run.recent &&
+        (!Array.isArray(run.recent) || !run.recent.every(Number.isSafeInteger))
+      )
+        reject();
       const ids = new Set(run.files.map((f) => f.id));
       const location = (id) =>
         (typeof id === "string" && Object.hasOwn(places, id)) || ids.has(id);
@@ -1450,10 +1477,31 @@ const school = (() => {
   }
   function confirmAction(action) {
     const approve = action === "approve";
+    const skills = [
+      "Open, minimise, restore and close a window. Navigate and create nested folders.",
+      "Rename without changing the file type. Find a file with Search.",
+      "Select a group, copy or move it and restore a deleted file.",
+      "Download a template, save an editable copy and export a PDF.",
+      "Attach the right PDF, submit it and identify the receipt.",
+    ];
+    const check = approve
+      ? '<fieldset id="skillCheck"><legend>Observed without coaching</legend>' +
+        skills
+          .map((text) => '<label><input type="checkbox">' + text + "</label>")
+          .join("") +
+        "</fieldset>"
+      : "";
     modal(
       approve ? "Approve certificate?" : "Replace code?",
-      `<p>${approve ? "Confirm the student can independently organise, save and submit schoolwork. Print here or let the student log in again with the class link or updated class file." : "A new code keeps recorded step credit. The old one stops working here. Use your class link or an updated class file on other computers. Unshared work and practice files stay on the original PC."}</p>${notice}${B(approve ? "verify" : "replace", approve ? "Approve" : "Replace and show code", "primary")}`,
+      `<p>${approve ? "Confirm the student can independently organise, save and submit schoolwork. Print here or let the student log in again with the class link or updated class file." : "A new code keeps recorded step credit. The old one stops working here. Use your class link or an updated class file on other computers. Unshared work and practice files stay on the original PC."}</p>${check}${notice}${B(approve ? "verify" : "replace", approve ? "Approve" : "Replace and show code", "primary")}`,
     );
+    if (approve) {
+      const btn = dialog.querySelector('[data-action="verify"]');
+      btn.disabled = true;
+      $("#skillCheck").onchange = () => {
+        btn.disabled = !!$("#skillCheck input:not(:checked)");
+      };
+    }
   }
   async function task(work) {
     if (busy) return;
@@ -1483,6 +1531,7 @@ const school = (() => {
         el.innerHTML = icon(visible ? "Eye" : "EyeOff");
         el.setAttribute("aria-label", visible ? "Show code" : "Hide code");
       } else if (a === "login") login();
+      else if (a === "first") firstLogin();
       else if (a === "lost") lost();
       else if (a === "create") showCode(deviceCode());
       else if (a === "guest") guest();

@@ -1345,3 +1345,366 @@
     height: calc(100% - 50px);
   }
 }
+
+/* Short desktop exercises in the Academy briefing. */
+dialog:has(#training),
+dialog:has(#briefChoices) {
+  width: min(528px, 95vw);
+}
+.tourTalk,
+.tourBar,
+.tourFoot,
+.fileTypes,
+.tourStage,
+.miniBar,
+.miniWin > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tourTalk {
+  margin: 16px 0;
+  line-height: 1.55;
+}
+.tourTalk img {
+  width: 74px;
+  flex: none;
+}
+.tourBar {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #665598;
+}
+.tourBar progress {
+  flex: 1;
+  accent-color: #7342ea;
+  height: 10px;
+}
+.tourStage {
+  background: #f1f5ff;
+  border: 1px solid #d9dff6;
+  border-radius: 14px;
+  justify-content: center;
+  min-height: 160px;
+  padding: 16px;
+  text-align: center;
+  font-size: 15px;
+}
+.tourStage img {
+  width: 76px;
+}
+.tourStage input {
+  width: 128px;
+  background: white;
+  border: 1px solid #8662e6;
+  padding: 10px;
+  border-radius: 7px;
+}
+.tourStage button {
+  flex-direction: column;
+  padding: 10px;
+}
+.tourStage .selected,
+#tourRename {
+  background: #dbeeff;
+  box-shadow: inset 0 0 0 2px #3983da;
+  opacity: 1;
+}
+.tourStage button img {
+  width: 49px;
+  pointer-events: none;
+}
+#tourFile[draggable] {
+  cursor: grab;
+}
+.tourFoot {
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.tourFoot button {
+  font-size: 12px;
+  color: #583bbe;
+}
+#tourResult,
+#briefHelp {
+  color: #a83d14;
+  font-size: 14px;
+  margin-top: 9px;
+}
+.fileTypes {
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 8px;
+}
+.fileTypes span {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.fileTypes img {
+  width: 24px;
+}
+.miniPC {
+  position: relative;
+  overflow: hidden;
+  background: center/cover var(--practiceWallpaper);
+  height: 195px;
+  padding: 0;
+}
+.miniBar {
+  position: absolute;
+  bottom: 0;
+  background: #ecf5ffed;
+  justify-content: center;
+  width: 100%;
+  height: 41px;
+}
+.miniBar img,
+.miniBar button img {
+  margin: 0;
+  width: 26px;
+}
+.miniBar button {
+  padding: 5px;
+}
+.miniWin {
+  background: white;
+  position: absolute;
+  top: 11%;
+  width: 80%;
+  height: 61%;
+  border-radius: 8px;
+  text-align: left;
+  overflow: hidden;
+  font:
+    14px "Segoe UI",
+    sans-serif;
+  box-shadow: 0 3px 11px #07155840;
+}
+.miniWin.big {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 41px);
+  border-radius: 0;
+}
+.miniWin > div {
+  background: #dce9fa;
+  padding-left: 12px;
+  gap: 1px;
+}
+.miniWin button {
+  padding: 5px 12px;
+  font-size: 18px;
+}
+.miniWin button:first-of-type {
+  margin-left: auto;
+}
+#tourPath {
+  background: #f4f6f9;
+  margin: 10px;
+  font-size: 15px;
+  border-radius: 4px;
+}
+#desktop .backNav button {
+  min-height: 24px;
+}
+@media (max-height: 780px) {
+  #desktop #office .backNav button {
+    padding: 5px 10px;
+    margin: 0;
+    font-size: 13px;
+  }
+  .backNav {
+    padding: 4px;
+  }
+}
+#dragTip,
+#publishNotice {
+  pointer-events: none;
+  box-shadow: 0 3px 12px #10213935;
+  background: #fff;
+  color: #17477a;
+  border: 1px solid #cad9ec;
+  border-radius: 6px;
+  z-index: 9;
+}
+#dragTip {
+  position: fixed;
+  padding: 5px 10px;
+  font-size: 13px;
+  max-width: 310px;
+}
+#publishNotice {
+  position: absolute;
+  pointer-events: auto;
+  bottom: 57px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px;
+  max-width: 94%;
+}
+#desktop #publishNotice button {
+  background: #ecf3fe;
+  padding: 6px;
+  color: #135c9b;
+}
+#desktop .over {
+  box-shadow: inset 0 0 0 2px #1684cd;
+  background: #d9edff;
+}
+#desktop .synced {
+  font: 600 11px/14px Arial;
+  color: #16805c;
+  border: 1px solid;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  text-align: center;
+  flex: none;
+  margin-left: auto;
+}
+#desktop .files h3 {
+  font-size: 14px;
+  margin: 15px 12px 7px;
+}
+.pins {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 4px;
+}
+#win .files .pins button,
+#win .files .practiceDrive,
+#win .files .historyFile {
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 12px;
+}
+#win .pins img,
+#win .practiceDrive img {
+  width: 34px;
+}
+#win .historyFile img {
+  width: 21px;
+}
+#win .historyFile small {
+  color: #5e6773;
+}
+.practiceDrive {
+  text-align: left;
+}
+.practiceDrive progress {
+  display: block;
+  margin: 5px 0;
+  accent-color: #0078d4;
+}
+.wordPaper td,
+.wordPaper th {
+  border: 1px solid #8795a5;
+  padding: 6px;
+  min-width: 100px;
+}
+.wordPaper table {
+  border-collapse: collapse;
+}
+.wordPaper [data-school-picture] {
+  width: 96px;
+  display: block;
+}
+.dlDone {
+  color: #157047;
+  font-size: 12px;
+}
+@keyframes downloading {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.lowMotion) .justDownloaded:after {
+    content: "";
+    display: block;
+    height: 3px;
+    background: #177ac9;
+    transform-origin: left;
+    animation: downloading 0.7s ease-out;
+  }
+  body:not(.lowMotion) .dlDone {
+    animation: enter 0.3s ease 0.55s both;
+  }
+}
+#desktop:has(#cue:not([hidden])) #publishNotice {
+  visibility: hidden;
+}
+.crumb.pathReady {
+  box-shadow: inset 0 0 0 2px #69b6e0;
+}
+@media (min-width: 821px) and (max-height: 700px) {
+  .playing:not(.watching, .inLab, .details)
+    #lesson:has(.speech)
+    ~ #feedback:not(:empty) {
+    font-size: 12px;
+  }
+  .playing:not(.watching, .inLab, .details)
+    aside:has(#feedback:not(:empty))
+    #lesson
+    .speech {
+    display: none;
+  }
+}
+#desktop #browser .checkReceipt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+}
+#desktop #browser .checkReceipt b {
+  width: 100%;
+  color: #403484;
+}
+#desktop #browser .checkReceipt button {
+  color: #144286;
+  background: #edf3ff;
+  padding: 6px;
+  border: 1px solid #cedefa;
+}
+#desktop #browser .checkReceipt button:hover {
+  background: #dfebff;
+}
+#desktop #browser .sheet button#downloadAgain {
+  padding: 6px 0;
+  background: transparent;
+  color: #1d4d98;
+  font-size: 13px;
+}
+@media (max-height: 740px) {
+  #browser .siteBody {
+    padding: 9px;
+  }
+  #browser .sheet {
+    padding: 10px 16px;
+  }
+  #browser .sheet h2 {
+    font-size: 19px;
+    margin: 4px 0;
+  }
+  #browser .sheet p {
+    margin: 3px 0 7px;
+  }
+  #browser .sheet:has(.checkReceipt) > p:first-of-type {
+    display: none;
+  }
+  #browser .attached {
+    padding: 4px;
+    margin-bottom: 4px;
+  }
+  #browser .siteBar {
+    padding-block: 6px;
+  }
+}

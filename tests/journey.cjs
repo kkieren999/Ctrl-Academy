@@ -59,6 +59,7 @@ const assert = require("node:assert/strict");
     await key("Escape");
     await click("header [data-icon=Map]");
     await click("#stop0");
+    await page.click("#tourSkip");
     await click('#tasks [title="File Explorer"]');
     await click("#win [title=Close]");
     assert(await page.isVisible("#cue.wrong"));

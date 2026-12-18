@@ -19,7 +19,7 @@ const missionsText = [
     "You can move two at once? That seems unfair.",
   ],
   [
-    "We need a backup. Copy keeps the original safe when you paste a second version.",
+    "I added fresh practice downloads. Your earlier work is safe. Copy keeps both versions.",
     "Two versions? Which one is the original?",
   ],
   [
@@ -45,7 +45,7 @@ const victory = [
   "The school folders are back online. You’ve earned the Folder Fixer badge!",
   "You moved the whole batch. Let’s protect the originals next.",
   "The backups are safe. Now for a recovery drill.",
-  "Draft recovered and working copy saved! You’ve earned the Recovery Expert badge.",
+  "Draft recovered, working copy saved and PDF published! You’ve earned the Recovery Expert badge.",
   "The Biology worksheet is safe. One more hunt before our final showdown.",
   "Photo recovered. Glitch has taken over the school portal!",
   "Submission confirmed. Glitch is out of the system. The portal is secure!",
@@ -156,7 +156,7 @@ const assignmentInfo = [
   ],
   [
     "Protect the original",
-    "Use <b>Save As</b> to create <b>Reef Report.docx</b> in <b>OneDrive</b>.",
+    "Use <b>Save As</b> in OneDrive. Type <b>Reef Report</b> and keep the .docx ending.",
     "Select File → Save As → Browse. Choose OneDrive and name your copy Reef Report. This keeps the template blank.",
     "#wordFile",
   ],
@@ -186,7 +186,7 @@ const assignmentInfo = [
   ],
   [
     "Check the receipt",
-    "Check that the portal says <b>Submitted</b> and shows your PDF. Confirm the receipt.",
+    "Read the <b>receipt</b>. Which filename and status does it confirm?",
     "A receipt is evidence that the portal accepted your work.",
     "#confirmReceipt",
   ],
@@ -220,9 +220,14 @@ function phase() {
 }
 function progressAssignment() {
   clearCue();
+  if (!demo) $("#publishNotice")?.remove();
   r.phase = (r.phase || 0) + 1;
   if (demo) drawAssignment(r.phase === 8 ? -1 : r.phase);
-  else advance();
+  else if (state.m === 5 && r.phase === 4) {
+    lesson();
+    render();
+    success("Report saved · Now make a PDF", true);
+  } else advance();
 }
 const traps = [
   [

@@ -30,7 +30,7 @@ header button:hover,
 }
 .pathway,
 .dispatch,
-.labLink {
+:is(.labLink, .tourLink) {
   border: 1px solid #dcdff0;
   border-radius: 23px;
   background: white;
@@ -115,12 +115,12 @@ header button:hover,
 }
 .dispatch .intro button,
 .finish .primary,
-.labLink {
+:is(.labLink, .tourLink) {
   width: 100%;
   max-width: none;
 }
 .primary,
-.labLink {
+:is(.labLink, .tourLink) {
   transition:
     transform 0.14s,
     background 0.14s;
@@ -132,24 +132,24 @@ header button:hover,
   font-weight: 750;
 }
 .primary:hover,
-.labLink:hover {
+:is(.labLink, .tourLink):hover {
   transform: translateY(-2px);
 }
 .primary:active,
-.labLink:active {
+:is(.labLink, .tourLink):active {
   transform: translateY(2px);
 }
-.labLink {
+:is(.labLink, .tourLink) {
   padding: 19px 20px;
   text-align: left;
   gap: 13px;
   color: #5b35cc;
   border-radius: 17px;
 }
-.labLink span {
+:is(.labLink, .tourLink) span {
   margin-right: auto;
 }
-.labLink small {
+:is(.labLink, .tourLink) small {
   display: block;
   font-weight: 500;
   color: #636782;
@@ -489,7 +489,7 @@ header button:hover,
   .dispatch h1 br,
   .dispatch .rowflex,
   .meter,
-  .labLink small {
+  :is(.labLink, .tourLink) small {
     display: none;
   }
   .dispatch h1 {
@@ -511,11 +511,11 @@ header button:hover,
     border: none;
     padding: 0;
   }
-  .labLink {
+  :is(.labLink, .tourLink) {
     width: auto;
     padding: 12px;
   }
-  .labLink svg:last-child {
+  :is(.labLink, .tourLink) svg:last-child {
     display: none;
   }
   #map {
@@ -572,7 +572,7 @@ header button:hover,
   .dispatch .intro {
     flex: 1;
   }
-  .labLink {
+  :is(.labLink, .tourLink) {
     font-size: 12px;
     padding: 11px 8px;
     gap: 6px;

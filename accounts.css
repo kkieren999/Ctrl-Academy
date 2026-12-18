@@ -1039,3 +1039,77 @@ body.contrast :is(#lesson, .region, .tip, #win, button.primary) {
 #ctrl-door #syncDescription:empty {
   display: none;
 }
+#ctrl-door .firstHelp {
+  justify-self: start;
+  padding: 0;
+  min-height: 24px;
+  font-size: 14px;
+}
+#skillCheck {
+  border: 1px solid #dfdbed;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-top: 14px;
+}
+#skillCheck legend {
+  font-size: 13px;
+  color: #5631bd;
+  font-weight: bold;
+  padding: 0 5px;
+}
+#skillCheck label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.4;
+  padding: 6px 0;
+  cursor: pointer;
+}
+#skillCheck input {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin-top: 2px;
+  accent-color: #6136e2;
+}
+@media (min-width: 800px) and (max-height: 820px) {
+  body.signedOut {
+    padding-block: 10px;
+  }
+  #ctrl-door .entry {
+    min-height: 0;
+  }
+  #ctrl-door .entry .right {
+    padding-block: 14px;
+  }
+  #ctrl-door .form.stack,
+  #ctrl-door #studentLogin {
+    gap: 7px;
+  }
+  #ctrl-door .entry .tip {
+    padding: 7px 12px;
+  }
+  #ctrl-door .entry .tip .link {
+    min-height: 23px;
+    padding-block: 2px;
+  }
+  #ctrl-door .form h1 {
+    font-size: 26px;
+    margin-block: 4px;
+  }
+  #ctrl-door .form p {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  #ctrl-door .cover {
+    padding-block: 22px;
+  }
+  #ctrl-door .cover .label {
+    margin-top: 32px;
+  }
+  #ctrl-door .form .between .link {
+    min-height: 26px;
+    padding-block: 2px;
+  }
+}

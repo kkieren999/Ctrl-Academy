@@ -59,7 +59,7 @@ const { chromium } = require("playwright"),
     await click("#office [title=Close]");
     await open(100);
     assert(await p.isVisible("#observation b,#observation strong"));
-    await ctrl("Shift+s");
+    await key("F12");
     await click("#confirmSave");
     await answer("No");
     await key("Escape");
@@ -152,7 +152,7 @@ const { chromium } = require("playwright"),
     await folder("cloud");
     await open(91);
     assert.equal(await p.innerText("#observation"), "Coral");
-    await ctrl("Shift+s");
+    await key("F12");
     await p.selectOption("#saveType", "pdf");
     await key("Tab");
     await click("#confirmSave");

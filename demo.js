@@ -48,9 +48,21 @@ function practiceCopy() {
     rangeStart,
     tabs,
     activeTab,
+    picker: pc.picker && {
+      kind: pc.picker.kind,
+      place: pc.picker.place,
+      filename: $("#saveName")?.value,
+      type: $("#saveType")?.value,
+      search: $("#pickSearch")?.value,
+      selected: pc.picker.selected,
+      auto: $("#afterPublish")?.checked,
+    },
+    backstage: $(".backBody h2")?.textContent,
+    downloads: !!$("#downloadPanel"),
+    focus: document.activeElement,
+    notice: $("#publishNotice"),
     windows: [...appWindows().slice(1), $("#pcLayer")].map((node) => {
-      const original = node.cloneNode(false);
-      original.hidden = true;
+      const original = node.cloneNode(true);
       node.replaceWith(original);
       return [node, original];
     }),
@@ -61,20 +73,55 @@ function practiceCopy() {
     scroll: $(".files").scrollTop,
   };
   r = structuredClone(r);
-  tabs = [{}];
-  activeTab = 0;
-  cursor = rangeStart = null;
-  resetPC();
-  sel = [];
-  clip = null;
+  if (saved.notice) saved.notice.hidden = true;
+  // Temporary windows use their own handlers. Keep sort, tabs, active
+  // document, picker location, selections and clipboard exactly as found.
+  pc = {
+    ...saved.pc,
+    stack: [...saved.pc.stack],
+    tabs: structuredClone(saved.pc.tabs),
+    word: structuredClone(saved.pc.word),
+    picker: null,
+    cancel: null,
+    returnTo: null,
+  };
+  tabs = structuredClone(tabs);
+  sel = [...sel];
+  clip = structuredClone(clip);
   undo = [];
   redo = [];
   back = [];
   forward = [];
-  query = "";
-  sort = -1;
-  reverse = false;
-  grid = false;
+  if (pc.tabs.length) {
+    renderEdge();
+    if (saved.downloads) downloadPanel();
+  }
+  if (pc.word) {
+    const office = $("#office");
+    const scroll =
+      saved.windows
+        .find(([node]) => node.id === "office")[0]
+        .querySelector(".wordWork")?.scrollTop || 0;
+    office.replaceChildren();
+    wordReturn();
+    $(".wordWork").scrollTop = scroll;
+  }
+  if (saved.backstage) wordBack(saved.backstage);
+  const picker = saved.picker;
+  if (picker) {
+    filePicker(picker.kind, picker.place);
+    const assign = (sel, value, event) => {
+      const node = $(sel);
+      node.value = value;
+      node.dispatchEvent(new Event(event));
+    };
+    assign("#saveType", picker.type, "change");
+    assign("#pickSearch", picker.search, "input");
+    if (picker.selected != null)
+      $('[data-upload="' + picker.selected + '"]')?.click();
+    $("#saveName").value = picker.filename;
+    if ($("#afterPublish")) $("#afterPublish").checked = !!picker.auto;
+  }
   return () => {
     dialog.close();
     ({ r, sel, clip, undo, redo, back, forward, query, sort, reverse, grid } =
@@ -91,6 +138,8 @@ function practiceCopy() {
     win.dataset.closed = saved.closed;
     render();
     $(".files").scrollTop = saved.scroll;
+    if (saved.notice) saved.notice.hidden = false;
+    saved.focus?.focus({ preventScroll: true });
   };
 }
 async function guide() {
@@ -132,7 +181,12 @@ async function guide() {
     $("#playback").hidden = pointer.hidden = true;
     demo = null;
     $("#feedback").textContent = feedback;
+    coaching = step;
     point(step);
+    $("#feedback").textContent = feedback.startsWith("Try this")
+      ? feedback
+      : "Your turn · " + nextAction(step).text;
+    scheduleWordSave();
   }
 }
 
@@ -201,7 +255,8 @@ function demoPlayer(session) {
   }
   async function navigate(id) {
     if (r.loc === id) return;
-    for (const part of paths(id)) {
+    const route = paths(id);
+    for (const part of route.slice(route.indexOf(r.loc) + 1)) {
       if (r.loc === part) continue;
       const nested = !!file(part);
       await click(
@@ -281,20 +336,29 @@ function demoPlayer(session) {
     menu.hidden = true;
   }
   async function transport(ids, dest, toolbar = false) {
-    await navigate(parent(ids[0]));
-    await mark(ids);
-    if (toolbar)
-      await click('[title="Copy"]', "Choose Copy to keep the originals.", () =>
-        copy(false),
-      );
-    else {
-      await show("Cut the selected files.", ["Ctrl", "X"], 1000);
-      copy(true, true);
+    const ready =
+      clip && clip.cut !== toolbar && clip.ids.every((id) => ids.includes(id));
+    if (!ready) {
+      await navigate(parent(ids[0]));
+      if (sel.length !== ids.length || ids.some((id) => !sel.includes(id)))
+        await mark(ids);
+      if (toolbar)
+        await click(
+          '.toolbar [title="Copy"]',
+          "Choose Copy to keep the originals.",
+          () => copy(false),
+        );
+      else {
+        await show("Cut the selected files.", ["Ctrl", "X"], 1000);
+        copy(true, true);
+      }
     }
     await navigate(dest);
     if (toolbar)
-      await click('[title="Paste"]', "Paste into " + name(dest) + ".", () =>
-        paste(),
+      await click(
+        '.toolbar [title="Paste"]',
+        "Paste into " + name(dest) + ".",
+        () => paste(),
       );
     else {
       await show("Paste into " + name(dest) + ".", ["Ctrl", "V"], 1000);
@@ -303,8 +367,6 @@ function demoPlayer(session) {
     await wait(650);
   }
   async function demoAssignment(i) {
-    drawAssignment();
-    const tap = (selector, text) => click(selector, text, (el) => el.click());
     async function fill(field, value, suffix = "") {
       await click(field, "Click where you want to type.", () => {});
       const input = $(field);
@@ -327,98 +389,212 @@ function demoPlayer(session) {
         );
       }
     }
-    switch (i) {
-      case 0:
-        await click(
-          "#tasks [title='Microsoft Edge']",
-          "Open the school portal.",
-          portal,
-        );
-        await tap("#getTemplate", "Download the editable Word template.");
-        await aim(
-          '[data-show="90"]',
-          "Show in folder will take you to Downloads.",
-        );
-        break;
-      case 1:
-        portal();
-        downloadPanel();
-        await tap(
-          '[data-show="90"]',
-          "Click Show in folder to find the template.",
-        );
-        await click(
-          at(90),
-          "Open Field Notes.docx.",
-          () => go(90),
-          "",
-          "Double-click",
-        );
-        break;
-      case 2:
-        await tap("#wordFile", "Open Word’s File menu.");
-        await tap("#saveAs", "Save As keeps the original blank.");
-        await tap("#browseSave", "Browse your school folders.");
-        await tap("#pick-cloud", "Choose OneDrive – School.");
-        await fill("#saveName", "Reef Report", ".docx");
-        await tap("#confirmSave", "Save your own copy.");
-        break;
-      case 3:
-        await fill("#observation", "Coral");
-        await tap("#saveDoc", "Save your changes to Reef Report.");
-        break;
-      case 4:
-        await tap("#wordFile", "Open the File menu.");
-        await tap("#exportPDF", "Choose Export to make a PDF.");
-        await tap("#createPDF", "Choose Create PDF/XPS.");
-        await aim(
-          "#pick-cloud",
-          "Keep the PDF in OneDrive alongside the Word file.",
-        );
-        await tap("#confirmSave", "Check the filename and click Publish.");
-        break;
-      case 5:
-        await click(
-          "#tasks [title='Microsoft Edge']",
-          "Return to the school portal.",
-          portal,
-        );
-        await tap("#attach", "Click Attach file to browse.");
-        await tap("#pick-cloud", "Open OneDrive – School.");
-        await tap(
-          '[data-upload="92"]',
-          "Select Reef Report.pdf with one click.",
-        );
-        await tap("#confirmOpen", "Click Open to attach the selected PDF.");
-        break;
-      case 6:
-        await tap("#handIn", "Check the attachment, then submit.");
-        break;
-      case 7:
-        await tap("#confirmReceipt", "Check the receipt and the PDF name.");
+    if (i === 0 || (i >= 5 && !pc.picker)) await showPortal();
+    if (i === 1) {
+      if (pc.active === "browser") await revealDownload(90);
+      else {
+        await explorer();
+        await navigate("down");
+        await clearFilter();
+      }
+      await click(
+        at(90),
+        "Open Field Notes.docx.",
+        () => go(90),
+        "",
+        "Double-click",
+      );
+      return;
     }
+    if (i >= 2 && i <= 4 && !pc.picker) {
+      if (pc.active !== "office")
+        await tap(wordTask, "Return to Word on the taskbar.");
+      const id = i === 2 ? 90 : 91;
+      if (pc.word?.id !== id) {
+        if (!$(".backstage")) await tap("#wordFile", "Open the File menu.");
+        if (!$("#recent" + id))
+          await tap(".backNav [onclick*=Home]", "Choose Home to see Recent.");
+        if ($("#recent" + id))
+          await tap("#recent" + id, "Open " + name(id) + " from Recent.");
+        else {
+          await explorer();
+          await navigate(parent(id));
+          await click(
+            at(id),
+            "Open " + name(id),
+            () => go(id),
+            "",
+            "Double-click",
+          );
+        }
+      }
+      if (i === 3 && $(".backstage"))
+        await tap(".backNav button", "Go back to your document.");
+    }
+    if (i === 0) {
+      await tap("#getTemplate", "Download the editable Word template.");
+      return show(
+        "The worksheet is in Downloads. Next we’ll find it.",
+        [],
+        900,
+      );
+    }
+    if (i === 3) {
+      if (pc.word.read) await tap(".wordEdit", "Switch to Editing.");
+      if (!validObservation(pc.word.text)) {
+        if (pc.word.text)
+          await show("Select the old observation first.", ["Ctrl", "A"]);
+        await fill("#observation", "Coral");
+      }
+      return tap("#saveDoc", "Save your changes to Reef Report.");
+    }
+    if (i === 2 || i === 4) {
+      const pdf = i === 4;
+      if (!pc.picker) {
+        if (!$(".backstage")) await tap("#wordFile", "Open Word’s File menu.");
+        if (pdf) {
+          if (!$("#createPDF"))
+            await tap("#exportPDF", "Choose Export to make a PDF.");
+          await tap("#createPDF", "Choose Create PDF/XPS.");
+        } else {
+          if (!$('#saveAs[aria-pressed="true"]') || !$("#browseSave"))
+            await tap("#saveAs", "Save As keeps the original blank.");
+          await tap("#browseSave", "Browse your school folders.");
+        }
+      }
+      if (pc.picker.place !== "cloud")
+        await tap("#pick-cloud", "Choose OneDrive – School.");
+      const ext = pdf ? "pdf" : "docx";
+      if ($("#saveType").value !== ext)
+        await click(
+          "#saveType",
+          "Choose the " + ext.toUpperCase() + " format.",
+          (el) => {
+            el.value = ext;
+            el.dispatchEvent(new Event("change"));
+          },
+        );
+      if (!/^reef report(\.docx|\.pdf)?$/i.test($("#saveName").value.trim())) {
+        await show("Select the name, leaving the extension.", [], 650);
+        await fill("#saveName", "Reef Report", "." + ext);
+      }
+      await tap(
+        "#confirmSave",
+        pdf ? "Check the name and click Publish." : "Save your own copy.",
+      );
+      return;
+    }
+    if (i === 5) {
+      if (!pc.picker) await tap("#attach", "Click Attach file to browse.");
+      if (pc.picker.place !== "cloud")
+        await tap("#pick-cloud", "Open OneDrive – School.");
+      if (!$('[data-upload="92"]')) {
+        if ($("#pickSearch").value)
+          await click("#pickSearch", "Clear the search.", (el) => {
+            el.value = "";
+            el.dispatchEvent(new Event("input"));
+          });
+        if ($("#saveType").value === "docx")
+          await click("#saveType", "Choose All files.", (el) => {
+            el.value = "";
+            el.dispatchEvent(new Event("change"));
+          });
+      }
+      if (pc.picker.selected !== 92)
+        await tap('[data-upload="92"]', "Select Reef Report.pdf.");
+      return tap("#confirmOpen", "Click Open to attach the PDF.");
+    }
+    if (i === 6) return tap("#handIn", "Check the attachment, then submit.");
+    if (i === 7)
+      return tap("#confirmReceipt", "Check that the receipt names your PDF.");
+  }
+  const tap = (selector, text) => click(selector, text, (el) => el.click());
+  async function explorer() {
+    if (win.hidden || pc.active !== "win")
+      await tap(explorerTask, "Return to File Explorer.");
+  }
+  async function clearFilter() {
+    if (query)
+      await click(
+        ".search input",
+        "Clear the search to see all the files.",
+        () => {
+          query = "";
+          sel = [];
+          render();
+        },
+        "",
+        "Clear",
+      );
+  }
+  async function browser() {
+    if (pc.active !== "browser") await tap(edgeTask, "Switch to Edge.");
+  }
+  async function showPortal() {
+    await browser();
+    if ($("#downloadPanel"))
+      await tap('#downloadPanel [title="Close downloads"]', "Close Downloads.");
+    if (!$(".siteBody"))
+      await tap(
+        ".pdfTools button:first-child,.edgeBlank button",
+        "Go back to the school portal.",
+      );
+  }
+  async function revealDownload(id) {
+    if (!$("#downloadPanel"))
+      await tap("#edgeDownloads", "Open Downloads in Edge.");
+    await tap(
+      '[data-show="' + id + '"]',
+      "Show in folder selects the downloaded file.",
+    );
   }
   async function run(s) {
     await show("Watch first. Your own files will stay as they are.", [], 850);
+    const p = pc.picker;
+    const usable =
+      p &&
+      ((s.phase === 2 && p.kind === "save" && pc.word?.id === 90) ||
+        (s.phase === 4 && p.saving && pc.word?.id === 91) ||
+        (s.phase === 5 && p.kind === "attach"));
+    if (!$("#pcLayer").hidden && !usable)
+      await click(".sysCaption .exit", "Close this dialog first.", () =>
+        dismissPC(false),
+      );
     if (s.kind === "boot") {
+      if (s.index === 1) await explorer();
       await click(s.focus, s.tip, toggleWin);
       return;
     }
-    if (win.hidden)
-      await click(
-        "#tasks [title='File Explorer']",
-        "Open File Explorer.",
-        toggleWin,
-      );
     if (s.kind === "assignment") return demoAssignment(s.phase);
     if (s.kind === "download") {
-      await click(s.focus, "Open Microsoft Edge.", portal);
-      await click("#getCells", "Download Cells.pdf.", () => downloadFile(9));
-      await click('[data-show="9"]', "Choose Show in folder.", () =>
-        showDownloaded(9),
-      );
-      await aim(at(9), "Find Cells.pdf in Downloads.");
+      if (!file(9)) {
+        await showPortal();
+        await tap("#getCells", "Download Cells.pdf.");
+      }
+      if (pc.active === "browser") await revealDownload(9);
+      else {
+        await explorer();
+        await navigate("down");
+        await clearFilter();
+        await mark([9]);
+      }
+      await aim(at(9), "Cells.pdf is selected in Downloads.");
       return;
+    }
+    await explorer();
+    if (
+      query &&
+      (s.kind !== "move" || !s.missing || s.missing().some((id) => !$(at(id))))
+    )
+      await clearFilter();
+    if (destination(s) && clip) {
+      const dest = destination(s);
+      await navigate(dest);
+      await tap(
+        '.toolbar [title="Paste"]',
+        "Your selection is on the clipboard. Paste it here.",
+      );
+      if (s.ok()) return;
     }
     if (s.kind === "sort") {
       for (const group of groups) {
@@ -444,7 +620,8 @@ function demoPlayer(session) {
         await typeText("rain", true);
         return mark([6]);
       case "select":
-        return mark(s.ids, s.range);
+        const plan = selectionPlan(s);
+        return mark(plan.ids, plan.range);
       case "copy":
         return transport(s.missing(), resolve(s.dest), true);
       case "move": {
@@ -457,11 +634,12 @@ function demoPlayer(session) {
           removeFiles();
           return;
         }
-        if (s.method === "Cut and paste") return transport(ids, dest);
+        if (s.method === "Cut and paste" || (!$(side(dest)) && !$(at(dest))))
+          return transport(ids, dest);
         await mark(ids);
         pointer.classList.add("pressing");
         await aim(
-          file(dest) ? at(dest) : side(dest),
+          $(at(dest)) ? at(dest) : side(dest),
           "Hold the mouse button and drag to " + name(dest) + ".",
           ["Hold", "Drag"],
           true,

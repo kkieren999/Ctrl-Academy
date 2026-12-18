@@ -42,7 +42,13 @@ function checkLab() {
 function newText() {
   if (!lab || !writable(r.loc)) return warn("Open a writable folder first.");
   const id = r.next++;
-  r.files.unshift({ id, p: r.loc, name: "New Text Document.txt", content: "" });
+  r.files.unshift({
+    id,
+    p: r.loc,
+    name: "New Text Document.txt",
+    modified: Date.now(),
+    content: "",
+  });
   sel = [id];
   query = "";
   render();

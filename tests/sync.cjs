@@ -154,6 +154,7 @@ async function setup() {
     const a = await visit(route);
     await enter(a, first);
     await a.click("#stop0");
+    await a.click("#tourSkip");
     await a.click('#tasks [title="File Explorer"]');
     await synced(a);
     assert.match(await a.innerText("#score"), /50 XP/);

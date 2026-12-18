@@ -59,20 +59,20 @@ Allow 15–20 minutes per session on a laptop with a mouse or trackpad and keybo
 
 | Lesson | Suggested route | Exit question |
 | --- | --- | --- |
-| 1 · Operation Boot Up | 3 min opening, minimising and restoring Explorer, 5 min building folders, 4 min renaming, 5 min grouping files, 2 min review | What does the extension tell you, and how would you find the file next week? |
-| 2 · Operation File Rescue | 4 min each on moving and copying, 3 min on recovery, 5 min practising download and Save As, 2 min review | When would Save overwrite something you wanted to keep? |
+| 1 · Operation Boot Up | 2 min PC basics tour, 3 min window controls, 4 min folder paths, 4 min useful filenames, 4 min moving into Year 7, 2 min review | What does the extension tell you, and how would you find the file next week? |
+| 2 · Operation File Rescue | 3 min each on moving and copying, 3 min on recovery, 8 min downloading, saving and publishing a PDF, 2 min review | When would Save overwrite something you wanted to keep? |
 | 3 · Operation Hand In | 3 min school portal, 3 min file detective, 6 min organising the boss desktop, 6 min handing in and checking the receipt, 2 min certificate | What proves the teacher received the assignment? |
 
 Use **Mission map** to start the next session. Byte gives guidance and Glitch tests common misconceptions. Students can watch Show me, pause or press Escape, then try again without losing points. Mute sounds in the header or adjust the simulation volume in the Windows tray. OS reduced-motion preferences are respected. Use the panel toggle in the header to expand Byte’s coaching notes on larger screens. Revisit completed levels to practise with a different method.
 
 ### Teacher walkthrough
 
-In the boss level, download Cells.pdf, create Science, Maths and English folders under Documents, then organise ten files. Science gets the volcano, rainforest, solar system and cells resources. Maths gets fractions, times tables and algebra. English gets the remaining three.
+Use **PC basics** on the mission map to repeat the hands-on introduction. During File detective, use Search Downloads to find the rainforest photo, then clear the search to see the other files. In the boss level, download Cells.pdf, create Science, Maths and English folders under Documents, then organise ten files. Science gets the volcano, rainforest, solar system and cells resources. Maths gets fractions, times tables and algebra. English gets the remaining three.
 
 1. Open Edge and download **Field Notes.docx**. Choose **Show in folder** and open the worksheet from Downloads.
-2. In Word, choose **File → Save As → Browse**. Choose **OneDrive – School**, enter **Reef Report** and keep **Word Document (*.docx)**. Save, enter **Coral** in the observation area and click the Save icon. Lesson two ends here.
-3. In the final challenge, choose **File → Export → Create PDF/XPS** and publish **Reef Report.pdf** to the same folder. **Save As → PDF** also works.
-4. Return to the school portal in Edge. Choose **Attach file**, open OneDrive, select the PDF and click **Open**. Double-click or Enter works too. Check the filename before clicking **Submit**, then confirm the receipt.
+2. In Word, choose **File → Save As → Browse**. Choose **OneDrive – School**, enter **Reef Report** and keep **Word Document (*.docx)**. Save, enter **Coral** in the observation area and click the Save icon.
+3. In the guided practice at the end of Lesson 2 and again in the final challenge, choose **File → Export → Create PDF/XPS** and publish **Reef Report.pdf** to the same folder. **Save As → PDF** also works.
+4. Return to the school portal in Edge. Choose **Attach file**, open OneDrive, select the PDF and click **Open**. Double-click or Enter works too. Check the filename before clicking **Submit**, then identify the file and status on the receipt. The teacher checklist groups independent observations into five areas. Check these before approving a class certificate.
 
 The desktop apps are classroom simulations. The Word ribbon supports common editing tasks and selected tools on each tab. The assignment template protects the original. In Open lab, launch Word from the taskbar to try a blank document or open a recent file. Simulated printing, OneDrive, PDF publishing and school submissions stay inside the practice desktop. Only the Academy certificate uses actual browser printing.
 
@@ -82,11 +82,11 @@ Each of the 46 steps awards 50 XP and 10 coins once. Completing a level adds 25 
 
 Legacy guest practice uses localStorage under `ctrlAcademyWeek`. The certificate name is used only for the certificate. Printing or saving a certificate creates a separate copy. Previously recorded first-level progress moves past the three new Explorer basics with credit for those actions. Replay the first level to practise them again.
 
-The virtual desktop uses simulated school files and submissions. Connected classes automatically upload encrypted simulation progress. The simulator cannot browse your real folders. Chrome and Edge can open a private window for Ctrl+Shift+N before a page gets a key event. Full screen does not guarantee interception. Teach New → Folder in the simulator. For New folder, Save As and Save, open Shortcuts during the relevant step and click the on-screen practice keys. These buttons only call simulator actions. If another window opens, return to the original tab.
+The virtual desktop uses simulated school files and submissions. Connected classes automatically upload encrypted simulation progress. The simulator cannot browse your real folders. Chrome and Edge can open a private window for Ctrl+Shift+N before a page gets a key event. Full screen does not guarantee interception. Teach New → Folder in the simulator. Word for Windows uses F12 for Save As and Ctrl+Shift+S for Apply Styles. F12 can open developer tools. For New folder, Save As and Save, open Shortcuts during the relevant step and click the on-screen practice keys. These buttons only call simulator actions. If another window opens, return to the original tab.
 
 ## Open lab
 
-Open lab is a separate, persistent practice desktop for the browser profile. Try creating a text document, editing it in the simulated Notepad, checking Properties and recovering it from the Recycle Bin. There is an optional file detective challenge. Reset lab affects only the practice desktop. Avoid entering personal information. The nine guided missions retain their own independent file sets so replaying one cannot affect any other mission.
+Open lab is a separate, persistent practice desktop for the browser profile. Try creating a text document, editing it in the simulated Notepad, checking Properties and recovering it from the Recycle Bin. There is an optional file detective challenge. Reset lab affects only the practice desktop. Avoid entering personal information. New missions carry forward a copy of earlier folders and files. Byte adds practice downloads when needed. The final challenge starts on a fresh PC. Replaying a mission leaves the other checkpoints intact. Returning to the map retains the virtual clipboard and Explorer view. The clipboard contains practice file references only.
 
 ## File Explorer practice
 
@@ -94,7 +94,7 @@ The technique on the lesson card is a suggestion. Use the toolbar, a context men
 
 ## Tests
 
-With the server running, install Playwright using `npm install --no-save playwright`, then `npx playwright install chromium` and `node tests/missions.cjs`. Run `node --test tests/connection.cjs` to verify setup error handling. Run `node tests/sync.cjs` with Node 22 or newer for class pairing, cross-device sync, agent separation, conflict handling, offline recovery and revocation. The test runs the worker source in `_sync/` against a simulated GitHub API with no production writes. Run `node tests/accounts.cjs` for cross-browser class file transfers, registration, settings, recovery and private saves. Run `CLASSROOM=1 node tests/missions.cjs` for the teacher approval and certificate route. Run `node tests/journey.cjs` to check the map, lab, rewards and progress migration. Run `node tests/alternatives.cjs` for keyboard and mixed-method coverage. Run `node tests/windows.cjs` for document identity, window switching, file dialogs, conflict resolution and upload checks. Set DEMOS=1 to run all 46 demonstrations at accelerated speed and verify state restoration. Alternatively set CHROMIUM to a local Chromium executable. Use the URL environment variable to specify a different server address.
+With the server running, install Playwright using `npm install --no-save playwright`, then `npx playwright install chromium` and `node tests/missions.cjs`. Run `node --test tests/connection.cjs` to verify setup error handling. Run `node tests/sync.cjs` with Node 22 or newer for class pairing, cross-device sync, agent separation, conflict handling, offline recovery and revocation. The test runs the worker source in `_sync/` against a simulated GitHub API with no production writes. Run `node tests/accounts.cjs` for cross-browser class file transfers, registration, settings, recovery and private saves. Run `CLASSROOM=1 node tests/missions.cjs` for the teacher approval and certificate route. Run `node tests/journey.cjs` to check the map, lab, rewards and progress migration. Run `node tests/alternatives.cjs` for keyboard and mixed-method coverage. Run `node tests/windows.cjs` for document identity, window switching, file dialogs, conflict resolution and upload checks. Run `node tests/beginners.cjs` for the interactive tour, common detours, dialog state, sorting, clipboard and the 1024 × 640 laptop layout. Set DEMOS=1 to run all 47 demonstrations (save and export share one of the 46 credit markers) at accelerated speed and verify state restoration. Alternatively set CHROMIUM to a local Chromium executable. Use the URL environment variable to specify a different server address.
 
 ## Assets
 

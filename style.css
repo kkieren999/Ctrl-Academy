@@ -298,9 +298,12 @@ dialog img {
   margin: auto;
   width: 110px;
 }
+:root {
+  --practiceWallpaper: url(assets/img0.jpg);
+}
 #desktop {
   position: relative;
-  background: center/cover url(assets/img0.jpg);
+  background: center/cover var(--practiceWallpaper);
   overflow: hidden;
   font:
     14px "Segoe UI",
