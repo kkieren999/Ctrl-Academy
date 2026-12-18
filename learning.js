@@ -1,3 +1,154 @@
+// Keep the real header button available and avoid a modal intercepting Esc.
+// Advance only when the browser confirms the change, including a native exit.
+function screenWarmup(next) {
+  dialog.close();
+  const map = $("#map"),
+    toggle = $("#screenToggle");
+  const original = toggle.onclick,
+    scroll = window.scrollY;
+  const lesson = document.createElement("section");
+  lesson.id = "screenLesson";
+  lesson.setAttribute("aria-label", "Full screen warm-up");
+  map.before(lesson);
+  $("#wallet").inert = true;
+  map.hidden = true;
+  window.scrollTo(0, 0);
+  let model = !document.fullscreenEnabled;
+  let stage = document.fullscreenElement ? 1 : 0;
+  let busy = false;
+  const replay = !!state.screenSkill;
+  let showAward = false;
+  const steps = ["Enter", "Exit", "Enter again"];
+
+  function finish() {
+    document.removeEventListener("fullscreenchange", changed);
+    document.removeEventListener("keydown", practiceEscape);
+    toggle.onclick = original;
+    toggle.disabled = false;
+    lesson.remove();
+    $("#wallet").inert = false;
+    map.hidden = false;
+    window.scrollTo(0, scroll);
+    if (!state.screenSkill) {
+      state.screenSkipped = true;
+      save();
+    }
+    $("#screenTip")?.remove();
+    next();
+  }
+  function advanceScreen(active) {
+    if (!lesson.isConnected || active === (stage % 2 === 1)) return;
+    stage = stage === 3 ? 2 : stage + 1;
+    if (stage === 3) {
+      showAward = !state.screenSkill;
+      if (!state.screenSkill || !model)
+        state.screenSkill = model ? "model" : "live";
+      delete state.screenSkipped;
+      score();
+      save();
+      chime("level");
+      animateIn($("#score"), "pulse");
+      animateIn($("#wallet"), "pulse");
+    } else chime("step");
+    draw();
+  }
+  function changed() {
+    if (!model) advanceScreen(!!document.fullscreenElement);
+  }
+  function practiceEscape(e) {
+    if (e.key !== "Escape" || e.repeat || busy) return;
+    if (model && stage === 1) {
+      e.preventDefault();
+      advanceScreen(false);
+    } else if (stage === 0 || stage === 2) {
+      $("#screenStatus").textContent =
+        "Esc takes you out of full screen. Click Enter full screen to go in.";
+      tone(false);
+    }
+  }
+  async function changeMode() {
+    if (busy) return;
+    if (model) return advanceScreen(stage % 2 === 0);
+    busy = true;
+    toggle.disabled = true;
+    $("#screenAction").disabled = true;
+    const allowed = await fullscreen();
+    busy = false;
+    toggle.disabled = false;
+    if (!lesson.isConnected) return;
+    if (!allowed) {
+      const status = $("#screenStatus");
+      status.textContent = document.fullscreenElement
+        ? "Press Esc to leave full screen."
+        : "Your browser blocked that change. Try again or use the practice screen below.";
+      $("#screenAction").disabled = false;
+      if (!document.fullscreenElement) $("#useModel").hidden = false;
+      tone(false);
+    }
+  }
+  function draw() {
+    const done = stage === 3,
+      exit = stage === 1,
+      full = exit || done;
+    const title = [
+      "Enter full screen",
+      "Exit full screen",
+      "Go back to full screen",
+      "Ready for rescue!",
+    ][stage];
+    const action = done
+      ? "Continue"
+      : exit
+        ? "Exit full screen"
+        : "Enter full screen";
+    const art = full ? "Shrink" : "Maximize";
+    const corner = model ? "in the practice screen below" : "at the top right";
+    const note = [
+      "Full screen hides your browser tabs and gives you more room. Click the four corners " +
+        corner +
+        ".",
+      "Press <kbd>Esc</kbd> at the top left of your keyboard, or click the inward arrows " +
+        corner +
+        ". Your work stays safe.",
+      "The tabs are back. Click the four corners again and stay in full screen for your mission.",
+      model
+        ? "You did it on the practice screen. You can keep learning in this window."
+        : "You’re back in full screen. Leave it on for the mission. You can press <kbd>Esc</kbd> whenever you need your tabs.",
+    ][stage];
+    lesson.dataset.stage = stage;
+    lesson.dataset.model = model;
+    lesson.innerHTML = `
+      <div class="screenCard">
+        <div class="between"><b>PC BASICS · WARM-UP</b><span class="points">${icon("Zap", 16)} ${replay ? "Replay" : "50 XP"}</span></div>
+        <ol>${steps.map((label, i) => `<li class="${i < stage ? "finished" : ""}" ${i === stage ? 'aria-current="step"' : ""}><span>${i < stage ? icon("Check", 16) : i + 1}</span>${label}</li>`).join("")}</ol>
+        <div class="screenTalk">${byteArt}<div aria-live="polite"><h1>${title}</h1><p>${note}</p></div></div>
+        ${model ? '<p class="modelNote">Practice screen · Your browser will stay in its window.</p>' : ""}
+        <div class="screenExample ${full ? "expanded" : ""}">
+          <div class="screenTabs"><span>Ctrl Academy</span> +</div>
+          <div class="screenWindow"><div><b>Ctrl Academy</b>${done ? icon(art, 22) : '<button id="screenExampleButton" aria-label="' + action + ' from example">' + icon(art, 22) + "</button>"}</div><span>${exit ? "<kbd>Esc</kbd>" : icon(done ? "CheckCircle2" : "Maximize", 36)}</span></div>
+        </div>
+        <p id="screenStatus" role="status">${done ? (showAward ? "✓ +50 XP and +10 coins" : "Practice complete · XP already earned") : ""}</p>
+        <button class="primary" id="screenAction">${icon(done ? "ArrowRight" : art)} ${action}</button>
+        <button id="useModel" hidden>Use the practice screen</button>
+        ${done ? "" : '<button id="skipScreen">Skip warm-up</button>'}
+      </div>`;
+    $("#screenAction").onclick = done ? finish : changeMode;
+    $("#useModel").onclick = () => {
+      model = true;
+      draw();
+    };
+    if (!done) {
+      $("#screenExampleButton").onclick = changeMode;
+      $("#skipScreen").onclick = finish;
+    }
+    $("#screenAction").focus({ preventScroll: true });
+  }
+  toggle.onclick = changeMode;
+  document.addEventListener("fullscreenchange", changed);
+  document.addEventListener("keydown", practiceEscape);
+  draw();
+}
+
 // Short, replayable exercises before the first assessed action.
 function firstSteps(launch = false) {
   let index = 0;

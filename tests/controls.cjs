@@ -46,6 +46,7 @@ const assert = require("node:assert/strict");
     });
     await click("[data-action=guest]");
     await click("#stop0");
+    await click("#skipScreen");
     await click("#tourSkip");
     await right(xp);
     await action("Open");

@@ -639,7 +639,7 @@ const extras = [
 ];
 function score() {
   applyGear();
-  $("#score").innerHTML = icon("Zap") + state.earned.length * 50 + " XP";
+  $("#score").innerHTML = icon("Zap") + experience(state) + " XP";
   $("#sound").innerHTML =
     icon(state.muted || school.quiet() ? "VolumeX" : "Volume2") +
     (state.muted || school.quiet() ? "Off" : "On");
@@ -961,7 +961,7 @@ function certificate() {
     if (!n) return $("#award input").focus();
     dialog.close();
     $("#awardPage").innerHTML =
-      `<section class="paper"><label>Ctrl Academy · Year 7 · Rescue Champion</label>${icon("Trophy", 60, "#b77c1e")}<h1>Certificate of completion</h1><p>Awarded to</p><h2>${esc(n)}</h2><p>for completing all nine levels of <b>Operation File Rescue</b> at Ctrl Academy.</p><p>Folder organisation · File recovery · Assignment submission</p><strong>${new Date().toLocaleDateString("en-GB", { dateStyle: "long" })} &nbsp; • &nbsp; ${state.earned.length * 50} XP</strong></section><button onclick="closeAward()">Back to map</button><button onclick="closeAward();certificate()">Edit name</button><button class="primary" onclick="window.print()">Print / Save PDF</button>`;
+      `<section class="paper"><label>Ctrl Academy · Year 7 · Rescue Champion</label>${icon("Trophy", 60, "#b77c1e")}<h1>Certificate of completion</h1><p>Awarded to</p><h2>${esc(n)}</h2><p>for completing all nine levels of <b>Operation File Rescue</b> at Ctrl Academy.</p><p>Folder organisation · File recovery · Assignment submission</p><strong>${new Date().toLocaleDateString("en-GB", { dateStyle: "long" })} &nbsp; • &nbsp; ${experience(state)} XP</strong></section><button onclick="closeAward()">Back to map</button><button onclick="closeAward();certificate()">Edit name</button><button class="primary" onclick="window.print()">Print / Save PDF</button>`;
     chime("treasure");
     $("#awardPage").hidden = false;
     $("#map").hidden = true;
@@ -1102,13 +1102,15 @@ async function fullscreen(automatic = false) {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
+    return true;
   } catch {
     // A blocked automatic request must never interrupt a mission.
-    if (!automatic)
+    if (!automatic && !$("#screenLesson"))
       modal(
         "Full screen is unavailable",
         "<p>Your browser didn’t allow the change. You can keep practising in this window.</p>",
       );
+    return false;
   }
 }
 const button = (fn, html, title = "", disabled = false, cls = "") =>

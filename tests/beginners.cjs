@@ -78,6 +78,7 @@ const assert = require("node:assert/strict");
     await click("[data-action=guest]");
     await snap("map");
     await click("#stop0");
+    await require("./warmup.cjs")(p);
     await snap("story");
     await click("#tourNext");
     await click("#tourFile");

@@ -208,6 +208,8 @@ const { chromium } = require("playwright"),
     }
     assert.equal(await p.locator(".node").count(), 9);
     await click(".intro button");
+    await require("./warmup.cjs")(p);
+    xp += 50;
     await click("#tourSkip");
     await watch();
     await click('#tasks [title="File Explorer"]');
@@ -369,7 +371,7 @@ const { chromium } = require("playwright"),
       await teacher.click('[data-action="refresh"]');
       await teacher.waitForSelector("#update:not(:empty)");
       await teacher.click('[data-action="person0"]');
-      assert.match(await teacher.innerText("dialog"), /2300 XP/);
+      assert.match(await teacher.innerText("dialog"), /2350 XP/);
       await teacher.click('[data-action="approve"]');
       assert(await teacher.isDisabled('[data-action="verify"]'));
       for (const box of await teacher.locator("#skillCheck input").all())
@@ -393,6 +395,7 @@ const { chromium } = require("playwright"),
     await p.fill("#award input", "Test Student");
     await click("#award button");
     assert.equal(await p.textContent(".paper h2"), "Test Student");
+    assert.match(await p.innerText(".paper"), /2350 XP/);
     assert.equal(
       await p.evaluate(() =>
         JSON.stringify(localStorage).includes("Test Student"),
@@ -404,7 +407,7 @@ const { chromium } = require("playwright"),
       await p.pdf({ path: process.env.PDF, preferCSSPageSize: true });
     await restart();
     assert.equal(await p.locator(".node.done").count(), 9);
-    assert.equal(await p.textContent("#score"), "2300 XP");
+    assert.equal(await p.textContent("#score"), "2350 XP");
     await click("#wallet");
     await click('[data-item="gold"]');
     assert.equal(await p.evaluate(() => state.gear.Assistant), "gold");

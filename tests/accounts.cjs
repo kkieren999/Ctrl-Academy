@@ -93,10 +93,11 @@ const { chromium } = require("playwright"),
     assert.match(await p.innerText("dialog"), /teacher/);
     await p.keyboard.press("Escape");
     await p.click("#stop0");
+    await require("./warmup.cjs")(p);
     await p.click("#tourSkip");
     await p.click('#tasks [title="File Explorer"]');
     await p.waitForFunction(() =>
-      document.querySelector("#score").innerText.includes("50 XP"),
+      document.querySelector("#score").innerText.includes("100 XP"),
     );
     await p.click("#account");
     await p.fill("#nick", "Fox Lab");
@@ -140,7 +141,7 @@ const { chromium } = require("playwright"),
       document.querySelector("#update")?.textContent.includes("1 of 2"),
     );
     await click(t, "person0");
-    assert.match(await t.innerText("dialog"), /50 XP/);
+    assert.match(await t.innerText("dialog"), /100 XP/);
     await t.keyboard.press("Escape");
     const backup = await download(t, "backup");
     assert(!backup.buffer.includes(password) && !backup.buffer.includes(code));
@@ -149,7 +150,7 @@ const { chromium } = require("playwright"),
     await t.fill("#teacherPass", password);
     await t.click("form .primary");
     await click(t, "person0");
-    assert.match(await t.innerText("dialog"), /50 XP/);
+    assert.match(await t.innerText("dialog"), /100 XP/);
     await click(t, "reset");
     await click(t, "replace");
     await codes.first().waitFor();
@@ -164,7 +165,7 @@ const { chromium } = require("playwright"),
     await p.waitForSelector(".err:not(:empty)");
     await enter(p, newCode);
     await p.waitForSelector("#stop0");
-    assert.match(await p.innerText("#score"), /50 XP/);
+    assert.match(await p.innerText("#score"), /100 XP/);
     await logout(s);
     await click(s, "teacher");
     await upload(s, "restore", backup);
@@ -172,7 +173,7 @@ const { chromium } = require("playwright"),
     await s.fill("#teacherPass", password);
     await s.click("form .primary");
     await click(s, "person0");
-    assert.match(await s.innerText("dialog"), /50 XP/);
+    assert.match(await s.innerText("dialog"), /100 XP/);
     await s.keyboard.press("Escape");
     await logout(s);
     await click(s, "create");

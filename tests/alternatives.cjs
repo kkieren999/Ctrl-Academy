@@ -36,6 +36,7 @@ const assert = require("node:assert/strict");
           await p.locator("#briefChoices button").nth(1).click();
       };
     await click(".intro button");
+    await click("#skipScreen");
     await click("#tourSkip");
     await click('[title="Start"]');
     await p.fill("#flyout input", "file explorer");

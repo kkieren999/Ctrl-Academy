@@ -1114,3 +1114,115 @@ body:not(.playing) #expandCoach,
     scale: 1;
   }
 }
+
+/* The real full screen control remains clickable throughout the warm-up. */
+body:has(#screenLesson) header button:not(#screenToggle, #sound, #wallet) {
+  display: none;
+}
+#screenExampleButton { padding: 5px; margin: -5px; }
+#screenExampleButton:hover { background: #e5e0ff; }
+body:has(#screenLesson) #screenToggle,
+:fullscreen #screenToggle {
+  display: inline-flex;
+}
+body:has(#screenLesson:not([data-stage="3"])) #screenToggle {
+  color: white;
+  background: #5c35dd;
+  outline: 4px solid #d5ccff;
+  outline-offset: 2px;
+  margin-inline: 8px;
+  box-shadow: 0 3px #35189e;
+}
+body:has(#screenLesson[data-model="true"]) #screenToggle {
+  display: none;
+}
+#screenLesson {
+  min-height: calc(100dvh - 68px);
+  display: grid;
+  place-items: center;
+  padding: 24px 14px;
+  background: radial-gradient(#dddafa 1.2px, transparent 1.2px) center / 22px 22px,
+    #f4f5fd;
+}
+.screenCard {
+  width: min(530px, 100%);
+  border: 1px solid #dedaf6;
+  border-radius: 24px;
+  background: white;
+  padding: clamp(18px, 3vw, 32px);
+  box-shadow: 0 7px #e4e0fb, 0 20px 40px #4933ab12;
+  text-align: center;
+}
+.screenCard .between > b { font-size: 12px; color: #6446d6; letter-spacing: 1.4px; }
+.screenCard ol, .screenCard li, .screenCard li span, .screenTalk, .screenWindow > div {
+  display: flex;
+  align-items: center;
+}
+.screenCard ol {
+  padding: 0;
+  margin: 20px 0;
+  justify-content: space-between;
+  gap: 6px;
+}
+.screenCard li {
+  flex: 1;
+  justify-content: center;
+  gap: 6px;
+  background: #f3f4fa;
+  padding: 9px 4px;
+  color: #6e7386;
+  font-weight: 650;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.screenCard li span {
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  justify-content: center;
+  background: #fff;
+}
+.screenCard li[aria-current] { background: #ede8ff; color: #5132ce; box-shadow: inset 0 0 0 2px #7a5aed; }
+.screenCard li.finished { background: #ddf8ee; color: #006c56; }
+.screenTalk { gap: 18px; text-align: left; }
+.screenTalk .byte { width: 20%; }
+.screenTalk h1 { margin: 0 0 8px; font-size: clamp(21px, 3vw, 27px); letter-spacing: -.8px; }
+.screenTalk p, .screenCard .modelNote { margin: 0; font-size: 15px; line-height: 1.5; color: #494d67; }
+.screenCard .modelNote { margin-top: 10px; font-size: 13px; color: #5b3ed0; font-weight: 600; }
+.screenExample {
+  margin: 18px auto 0;
+  max-width: 345px;
+  height: 142px;
+  background: #e5e7f7;
+  border: 2px solid #d6daef;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+.screenTabs { display: flex; align-items: center; gap: 8px; padding: 5px 8px 0; font-size: 11px; }
+.screenTabs span { background: white; padding: 4px 17px; border-radius: 7px 7px 0 0; }
+.screenWindow { flex: 1; display: grid; grid-template-rows: auto 1fr; background: linear-gradient(125deg,#6152ea,#432aa4); }
+.screenWindow > div { justify-content: space-between; background: white; font-size: 12px; padding: 6px 11px; }
+.screenWindow > div svg { color: #5e36e6; outline: 2px solid; border-radius: 4px; padding: 3px; }
+.screenWindow > span { display: grid; place-items: center; color: white; }
+.screenExample.expanded .screenTabs { display: none; }
+.screenWindow kbd { padding: 6px 18px; font-size: 22px; color: #31236b; background: white; }
+#screenLesson[data-stage="3"] .screenWindow { background: #008768; }
+#screenStatus { color: #aa401b; margin: 12px 0 0; font-weight: 650; font-size: 14px; }
+#screenLesson[data-stage="3"] #screenStatus { color: #00775a; }
+#screenAction { width: 100%; margin: 14px 0 5px; }
+#useModel, #skipScreen { color: #5b5f7b; font-size: 13px; margin-top: 6px; }
+@media (max-height: 720px) {
+  #screenLesson { padding-block: 10px; }
+  .screenCard { padding-block: 15px; }
+  .screenCard ol { margin-block: 10px; }
+  .screenExample { height: 108px; margin-top: 10px; }
+}
+@media (max-width: 480px) {
+  .screenCard li { flex-direction: column; font-size: 12px; }
+  .screenTalk { gap: 9px; }
+  .screenTalk .byte { width: 48px; }
+  .screenCard .between > b { letter-spacing: .5px; }
+}

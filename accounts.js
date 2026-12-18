@@ -281,7 +281,8 @@ const school = (() => {
           if (!profile.earned.includes(i + "-" + j))
             profile.earned.push(i + "-" + j);
       });
-      const changed = before !== profile.earned.length;
+      const screenChanged = mergeScreenSkill(profile, student);
+      const changed = before !== profile.earned.length || screenChanged;
       if (
         adopt ||
         changed ||
@@ -341,6 +342,7 @@ const school = (() => {
     for (const name of ["chests", "owned", "traps"])
       if (s[name] != null && !Array.isArray(s[name])) reject();
     if (
+      !validScreenSkill(s.screenSkill) ||
       !Array.isArray(s.earned) ||
       !Array.isArray(s.runs) ||
       !Number.isInteger(s.m) ||
@@ -665,7 +667,7 @@ const school = (() => {
       `<label class="option"><span><b>${title}</b><small>${sub}</small></span><input type="checkbox" data-pref="${key}" ${invert ? "data-invert" : ""} ${Boolean(state[key]) !== invert ? "checked" : ""}></label>`;
     const pages = [
       `<div class="stack"><p>Choose an avatar and a made-up nickname. Leave out your real name.</p><div class="avatars">${avatars.map((a, i) => B("avatar" + i, a, "", `aria-pressed="${a === (state.avatar || avatars[0])}" aria-label="${["Fox", "Panda", "Tiger", "Frog", "Octopus", "Owl"][i]}"`)).join("")}</div><label>Nickname<div class="field"><input id="nick" maxlength="18" autocomplete="off" value="${esc(state.agent || "")}" placeholder="Optional"></div></label>
-    <div class="tip">${rank()} · ${total()}/9 missions · ${state.earned.length * 50} XP</div>${B("shop", icon("Star") + "Customise in the shop", "outline")}</div>`,
+    <div class="tip">${rank()} · ${total()}/9 missions · ${experience(state)} XP</div>${B("shop", icon("Star") + "Customise in the shop", "outline")}</div>`,
       (quiet()
         ? '<p class="tip">Sound is currently muted by your teacher.</p>'
         : "") +
@@ -922,7 +924,8 @@ const school = (() => {
     const s = roster.roster[i];
     modal(
       fmt(s.seat),
-      `<p>${progressOf(s)}/9 missions · ${s.steps.reduce((a, b) => a + b, 0) * 50} XP</p>
+      `<p>${progressOf(s)}/9 missions · ${experience(s)} XP</p>
+  <div class="stepReview"><span>Full screen warm-up</span><b>${s.screenSkill === "live" ? "Completed · 50 XP" : s.screenSkill === "model" ? "Simulation · 50 XP" : "—"}</b></div>
   ${levels.map(([title], j) => `<div class="stepReview"><span>${title}</span><b>${s.steps[j]}/${levelSizes[j]}</b></div>`).join("")}
   <div class="err" role="alert"></div>
   ${B("reset", "Replace lost code", "outline")}${s.approved ? B("printAward", "Print certificate", "primary") : progressOf(s) === 9 ? B("approve", "Verify independent skills", "primary") : ""}`,
@@ -1023,6 +1026,18 @@ const school = (() => {
     typeof v === "string" &&
     v.startsWith("ctrlDevice.") &&
     validSecret(v.slice(11));
+  const validScreenSkill = (v) => v == null || v === "live" || v === "model";
+  function mergeScreenSkill(target, source) {
+    if (!validScreenSkill(source.screenSkill)) fail(errors.data);
+    if (
+      !source.screenSkill ||
+      target.screenSkill === "live" ||
+      target.screenSkill === source.screenSkill
+    )
+      return false;
+    target.screenSkill = source.screenSkill;
+    return true;
+  }
   const validSteps = (v) =>
     Array.isArray(v) &&
     v.length === levelSizes.length &&
@@ -1035,6 +1050,7 @@ const school = (() => {
       !validId(t.roomId) ||
       !validSecret(t.secret) ||
       !validSteps(t.steps) ||
+      !validScreenSkill(t.screenSkill) ||
       !Number.isInteger(t.seat) ||
       t.seat < 1 ||
       t.seat > 100 ||
@@ -1119,6 +1135,7 @@ const school = (() => {
       report = await seal(await rawKey(student.secret), {
         id: student.id,
         steps: countSteps(profile),
+        screenSkill: profile.screenSkill,
       });
     if (localStorage.getItem(keyring.id) !== snapshot) fail(errors.conflict);
     if (report) localStorage.setItem(reportPrefix + student.id, report);
@@ -1217,6 +1234,7 @@ const school = (() => {
         unlocked: room.unlocked,
         approved: s.approved,
         steps: s.steps,
+        screenSkill: s.screenSkill,
         revision: room.revision,
         invite: room.sync?.invite,
       });
@@ -1226,6 +1244,7 @@ const school = (() => {
   async function mergeReport(person, cipher) {
     const data = await unseal(await rawKey(person.secret), cipher);
     if (data.id !== person.id || !validSteps(data.steps)) fail(errors.data);
+    mergeScreenSkill(person, data);
     person.steps = person.steps.map((v, i) => Math.max(v, data.steps[i]));
   }
   async function issue(room, seat, progress) {
@@ -1247,6 +1266,7 @@ const school = (() => {
       secret: encode(bytes(32)),
       approved: progress?.approved || false,
       steps: progress?.steps || levelSizes.map(() => 0),
+      screenSkill: progress?.screenSkill,
     };
     return { person, code };
   }

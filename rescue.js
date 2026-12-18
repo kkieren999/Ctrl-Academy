@@ -58,8 +58,14 @@ const rank = () =>
       : [0, 1, 2].every(complete)
         ? "Folder Fixer"
         : "Rookie";
+// Warm-up credit is independent of mission IDs, including on older saves.
+function experience(profile) {
+  const steps =
+    profile.earned?.length ?? profile.steps.reduce((a, b) => a + b, 0);
+  return (steps + (profile.screenSkill ? 1 : 0)) * 50;
+}
 const coins = () =>
-  state.earned.length * 10 +
+  (state.earned.length + (state.screenSkill ? 1 : 0)) * 10 +
   total() * 25 +
   (state.bonus || 0) -
   (state.spent || 0);

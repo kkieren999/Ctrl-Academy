@@ -154,10 +154,11 @@ async function setup() {
     const a = await visit(route);
     await enter(a, first);
     await a.click("#stop0");
+    await require("./warmup.cjs")(a);
     await a.click("#tourSkip");
     await a.click('#tasks [title="File Explorer"]');
     await synced(a);
-    assert.match(await a.innerText("#score"), /50 XP/);
+    assert.match(await a.innerText("#score"), /100 XP/);
     assert.equal(await a.locator(".saveProgress").count(), 0);
     const b = await visit(route);
     await enter(b, first);
@@ -191,7 +192,7 @@ async function setup() {
     await click(teacher, "refresh");
     await teacher.waitForSelector("#update:not(:empty)");
     await click(teacher, "person0");
-    assert.match(await teacher.innerText("dialog"), /100 XP/);
+    assert.match(await teacher.innerText("dialog"), /150 XP/);
     await teacher.keyboard.press("Escape");
     await a.click('#win [title="Minimise"]');
     await a.waitForSelector("#autosave[data-state=pending]");

@@ -2949,6 +2949,118 @@ body:not(.playing) #expandCoach,
     scale: 1;
   }
 }
+
+/* The real full screen control remains clickable throughout the warm-up. */
+body:has(#screenLesson) header button:not(#screenToggle, #sound, #wallet) {
+  display: none;
+}
+#screenExampleButton { padding: 5px; margin: -5px; }
+#screenExampleButton:hover { background: #e5e0ff; }
+body:has(#screenLesson) #screenToggle,
+:fullscreen #screenToggle {
+  display: inline-flex;
+}
+body:has(#screenLesson:not([data-stage="3"])) #screenToggle {
+  color: white;
+  background: #5c35dd;
+  outline: 4px solid #d5ccff;
+  outline-offset: 2px;
+  margin-inline: 8px;
+  box-shadow: 0 3px #35189e;
+}
+body:has(#screenLesson[data-model="true"]) #screenToggle {
+  display: none;
+}
+#screenLesson {
+  min-height: calc(100dvh - 68px);
+  display: grid;
+  place-items: center;
+  padding: 24px 14px;
+  background: radial-gradient(#dddafa 1.2px, transparent 1.2px) center / 22px 22px,
+    #f4f5fd;
+}
+.screenCard {
+  width: min(530px, 100%);
+  border: 1px solid #dedaf6;
+  border-radius: 24px;
+  background: white;
+  padding: clamp(18px, 3vw, 32px);
+  box-shadow: 0 7px #e4e0fb, 0 20px 40px #4933ab12;
+  text-align: center;
+}
+.screenCard .between > b { font-size: 12px; color: #6446d6; letter-spacing: 1.4px; }
+.screenCard ol, .screenCard li, .screenCard li span, .screenTalk, .screenWindow > div {
+  display: flex;
+  align-items: center;
+}
+.screenCard ol {
+  padding: 0;
+  margin: 20px 0;
+  justify-content: space-between;
+  gap: 6px;
+}
+.screenCard li {
+  flex: 1;
+  justify-content: center;
+  gap: 6px;
+  background: #f3f4fa;
+  padding: 9px 4px;
+  color: #6e7386;
+  font-weight: 650;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.screenCard li span {
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  justify-content: center;
+  background: #fff;
+}
+.screenCard li[aria-current] { background: #ede8ff; color: #5132ce; box-shadow: inset 0 0 0 2px #7a5aed; }
+.screenCard li.finished { background: #ddf8ee; color: #006c56; }
+.screenTalk { gap: 18px; text-align: left; }
+.screenTalk .byte { width: 20%; }
+.screenTalk h1 { margin: 0 0 8px; font-size: clamp(21px, 3vw, 27px); letter-spacing: -.8px; }
+.screenTalk p, .screenCard .modelNote { margin: 0; font-size: 15px; line-height: 1.5; color: #494d67; }
+.screenCard .modelNote { margin-top: 10px; font-size: 13px; color: #5b3ed0; font-weight: 600; }
+.screenExample {
+  margin: 18px auto 0;
+  max-width: 345px;
+  height: 142px;
+  background: #e5e7f7;
+  border: 2px solid #d6daef;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+.screenTabs { display: flex; align-items: center; gap: 8px; padding: 5px 8px 0; font-size: 11px; }
+.screenTabs span { background: white; padding: 4px 17px; border-radius: 7px 7px 0 0; }
+.screenWindow { flex: 1; display: grid; grid-template-rows: auto 1fr; background: linear-gradient(125deg,#6152ea,#432aa4); }
+.screenWindow > div { justify-content: space-between; background: white; font-size: 12px; padding: 6px 11px; }
+.screenWindow > div svg { color: #5e36e6; outline: 2px solid; border-radius: 4px; padding: 3px; }
+.screenWindow > span { display: grid; place-items: center; color: white; }
+.screenExample.expanded .screenTabs { display: none; }
+.screenWindow kbd { padding: 6px 18px; font-size: 22px; color: #31236b; background: white; }
+#screenLesson[data-stage="3"] .screenWindow { background: #008768; }
+#screenStatus { color: #aa401b; margin: 12px 0 0; font-weight: 650; font-size: 14px; }
+#screenLesson[data-stage="3"] #screenStatus { color: #00775a; }
+#screenAction { width: 100%; margin: 14px 0 5px; }
+#useModel, #skipScreen { color: #5b5f7b; font-size: 13px; margin-top: 6px; }
+@media (max-height: 720px) {
+  #screenLesson { padding-block: 10px; }
+  .screenCard { padding-block: 15px; }
+  .screenCard ol { margin-block: 10px; }
+  .screenExample { height: 108px; margin-top: 10px; }
+}
+@media (max-width: 480px) {
+  .screenCard li { flex-direction: column; font-size: 12px; }
+  .screenTalk { gap: 9px; }
+  .screenTalk .byte { width: 48px; }
+  .screenCard .between > b { letter-spacing: .5px; }
+}
 </style>
   <style>#ctrl-door {
   font:
@@ -6287,8 +6399,14 @@ const rank = () =>
       : [0, 1, 2].every(complete)
         ? "Folder Fixer"
         : "Rookie";
+// Warm-up credit is independent of mission IDs, including on older saves.
+function experience(profile) {
+  const steps =
+    profile.earned?.length ?? profile.steps.reduce((a, b) => a + b, 0);
+  return (steps + (profile.screenSkill ? 1 : 0)) * 50;
+}
 const coins = () =>
-  state.earned.length * 10 +
+  (state.earned.length + (state.screenSkill ? 1 : 0)) * 10 +
   total() * 25 +
   (state.bonus || 0) -
   (state.spent || 0);
@@ -6591,6 +6709,8 @@ function enterStop(i) {
       `<p>Complete <b>${levels[next][0]}</b> to move further along the path. Bonus missions are always open.</p><button class="primary" onclick="enterStop(${next})">Play ${levels[next][0]} ${icon("ArrowRight")}</button>`,
     );
   }
+  if (!state.screenSkill && !state.screenSkipped)
+    return screenWarmup(() => briefMission(i));
   briefMission(i);
 }
 function treasure(j) {
@@ -6687,8 +6807,8 @@ function missions(follow = false) {
   <div class="rowflex"><b>${total()} / 9 missions</b><button class="identity" onclick="locker()">${esc(state.avatar || "🦊")} ${esc(state.agent || "Set nickname")}</button></div>
   <div class="meter">${levels.map((_, i) => '<i class="' + (complete(i) ? "filled" : "") + '"></i>').join("")}</div>
   <div class="intro"><button class="primary" onclick="${end ? "certificate()" : "enterStop(" + currentLevel + ")"}">${end ? "Get certificate" : (state.runs[currentLevel]?.step ? "Continue" : "Start") + " · " + levels[currentLevel][0]} ${icon("ArrowRight")}</button></div>
-  ${!end && automaticFullscreen && document.fullscreenEnabled ? '<p class="note" id="screenTip">Missions open in full screen. Press Esc to exit.</p>' : ""}</section>
-  <button class="tourLink" onclick="firstSteps()">${icon("MousePointerClick", 26)}<span><b>PC basics</b><small>Mouse, keyboard and desktop tour</small></span>${icon("ChevronRight")}</button>
+  ${!end && !state.screenSkill && !state.screenSkipped ? '<p class="note" id="screenTip">Start with Byte’s full screen warm-up · 50 XP</p>' : !end && automaticFullscreen && document.fullscreenEnabled ? '<p class="note" id="screenTip">Missions open in full screen. Press Esc to exit.</p>' : ""}</section>
+  <button class="tourLink" onclick="screenWarmup(() => firstSteps())">${icon("MousePointerClick", 26)}<span><b>PC basics</b><small>Full screen, mouse and keyboard</small></span>${icon("ChevronRight")}</button>
   <button class="labLink" onclick="startLab()">${icon("Monitor", 26)}<span><b>Open lab</b><small>Practise on your own desktop</small></span>${icon("ChevronRight")}</button>
   <p class="note">${school.statusText()}</p>
   </div></div>`;
@@ -9805,7 +9925,7 @@ const extras = [
 ];
 function score() {
   applyGear();
-  $("#score").innerHTML = icon("Zap") + state.earned.length * 50 + " XP";
+  $("#score").innerHTML = icon("Zap") + experience(state) + " XP";
   $("#sound").innerHTML =
     icon(state.muted || school.quiet() ? "VolumeX" : "Volume2") +
     (state.muted || school.quiet() ? "Off" : "On");
@@ -10127,7 +10247,7 @@ function certificate() {
     if (!n) return $("#award input").focus();
     dialog.close();
     $("#awardPage").innerHTML =
-      `<section class="paper"><label>Ctrl Academy · Year 7 · Rescue Champion</label>${icon("Trophy", 60, "#b77c1e")}<h1>Certificate of completion</h1><p>Awarded to</p><h2>${esc(n)}</h2><p>for completing all nine levels of <b>Operation File Rescue</b> at Ctrl Academy.</p><p>Folder organisation · File recovery · Assignment submission</p><strong>${new Date().toLocaleDateString("en-GB", { dateStyle: "long" })} &nbsp; • &nbsp; ${state.earned.length * 50} XP</strong></section><button onclick="closeAward()">Back to map</button><button onclick="closeAward();certificate()">Edit name</button><button class="primary" onclick="window.print()">Print / Save PDF</button>`;
+      `<section class="paper"><label>Ctrl Academy · Year 7 · Rescue Champion</label>${icon("Trophy", 60, "#b77c1e")}<h1>Certificate of completion</h1><p>Awarded to</p><h2>${esc(n)}</h2><p>for completing all nine levels of <b>Operation File Rescue</b> at Ctrl Academy.</p><p>Folder organisation · File recovery · Assignment submission</p><strong>${new Date().toLocaleDateString("en-GB", { dateStyle: "long" })} &nbsp; • &nbsp; ${experience(state)} XP</strong></section><button onclick="closeAward()">Back to map</button><button onclick="closeAward();certificate()">Edit name</button><button class="primary" onclick="window.print()">Print / Save PDF</button>`;
     chime("treasure");
     $("#awardPage").hidden = false;
     $("#map").hidden = true;
@@ -10268,13 +10388,15 @@ async function fullscreen(automatic = false) {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
+    return true;
   } catch {
     // A blocked automatic request must never interrupt a mission.
-    if (!automatic)
+    if (!automatic && !$("#screenLesson"))
       modal(
         "Full screen is unavailable",
         "<p>Your browser didn’t allow the change. You can keep practising in this window.</p>",
       );
+    return false;
   }
 }
 const button = (fn, html, title = "", disabled = false, cls = "") =>
@@ -11547,7 +11669,158 @@ document.addEventListener(
   true,
 );
 </script>
-    <script>// Short, replayable exercises before the first assessed action.
+    <script>// Keep the real header button available and avoid a modal intercepting Esc.
+// Advance only when the browser confirms the change, including a native exit.
+function screenWarmup(next) {
+  dialog.close();
+  const map = $("#map"),
+    toggle = $("#screenToggle");
+  const original = toggle.onclick,
+    scroll = window.scrollY;
+  const lesson = document.createElement("section");
+  lesson.id = "screenLesson";
+  lesson.setAttribute("aria-label", "Full screen warm-up");
+  map.before(lesson);
+  $("#wallet").inert = true;
+  map.hidden = true;
+  window.scrollTo(0, 0);
+  let model = !document.fullscreenEnabled;
+  let stage = document.fullscreenElement ? 1 : 0;
+  let busy = false;
+  const replay = !!state.screenSkill;
+  let showAward = false;
+  const steps = ["Enter", "Exit", "Enter again"];
+
+  function finish() {
+    document.removeEventListener("fullscreenchange", changed);
+    document.removeEventListener("keydown", practiceEscape);
+    toggle.onclick = original;
+    toggle.disabled = false;
+    lesson.remove();
+    $("#wallet").inert = false;
+    map.hidden = false;
+    window.scrollTo(0, scroll);
+    if (!state.screenSkill) {
+      state.screenSkipped = true;
+      save();
+    }
+    $("#screenTip")?.remove();
+    next();
+  }
+  function advanceScreen(active) {
+    if (!lesson.isConnected || active === (stage % 2 === 1)) return;
+    stage = stage === 3 ? 2 : stage + 1;
+    if (stage === 3) {
+      showAward = !state.screenSkill;
+      if (!state.screenSkill || !model)
+        state.screenSkill = model ? "model" : "live";
+      delete state.screenSkipped;
+      score();
+      save();
+      chime("level");
+      animateIn($("#score"), "pulse");
+      animateIn($("#wallet"), "pulse");
+    } else chime("step");
+    draw();
+  }
+  function changed() {
+    if (!model) advanceScreen(!!document.fullscreenElement);
+  }
+  function practiceEscape(e) {
+    if (e.key !== "Escape" || e.repeat || busy) return;
+    if (model && stage === 1) {
+      e.preventDefault();
+      advanceScreen(false);
+    } else if (stage === 0 || stage === 2) {
+      $("#screenStatus").textContent =
+        "Esc takes you out of full screen. Click Enter full screen to go in.";
+      tone(false);
+    }
+  }
+  async function changeMode() {
+    if (busy) return;
+    if (model) return advanceScreen(stage % 2 === 0);
+    busy = true;
+    toggle.disabled = true;
+    $("#screenAction").disabled = true;
+    const allowed = await fullscreen();
+    busy = false;
+    toggle.disabled = false;
+    if (!lesson.isConnected) return;
+    if (!allowed) {
+      const status = $("#screenStatus");
+      status.textContent = document.fullscreenElement
+        ? "Press Esc to leave full screen."
+        : "Your browser blocked that change. Try again or use the practice screen below.";
+      $("#screenAction").disabled = false;
+      if (!document.fullscreenElement) $("#useModel").hidden = false;
+      tone(false);
+    }
+  }
+  function draw() {
+    const done = stage === 3,
+      exit = stage === 1,
+      full = exit || done;
+    const title = [
+      "Enter full screen",
+      "Exit full screen",
+      "Go back to full screen",
+      "Ready for rescue!",
+    ][stage];
+    const action = done
+      ? "Continue"
+      : exit
+        ? "Exit full screen"
+        : "Enter full screen";
+    const art = full ? "Shrink" : "Maximize";
+    const corner = model ? "in the practice screen below" : "at the top right";
+    const note = [
+      "Full screen hides your browser tabs and gives you more room. Click the four corners " +
+        corner +
+        ".",
+      "Press <kbd>Esc</kbd> at the top left of your keyboard, or click the inward arrows " +
+        corner +
+        ". Your work stays safe.",
+      "The tabs are back. Click the four corners again and stay in full screen for your mission.",
+      model
+        ? "You did it on the practice screen. You can keep learning in this window."
+        : "You’re back in full screen. Leave it on for the mission. You can press <kbd>Esc</kbd> whenever you need your tabs.",
+    ][stage];
+    lesson.dataset.stage = stage;
+    lesson.dataset.model = model;
+    lesson.innerHTML = `
+      <div class="screenCard">
+        <div class="between"><b>PC BASICS · WARM-UP</b><span class="points">${icon("Zap", 16)} ${replay ? "Replay" : "50 XP"}</span></div>
+        <ol>${steps.map((label, i) => `<li class="${i < stage ? "finished" : ""}" ${i === stage ? 'aria-current="step"' : ""}><span>${i < stage ? icon("Check", 16) : i + 1}</span>${label}</li>`).join("")}</ol>
+        <div class="screenTalk">${byteArt}<div aria-live="polite"><h1>${title}</h1><p>${note}</p></div></div>
+        ${model ? '<p class="modelNote">Practice screen · Your browser will stay in its window.</p>' : ""}
+        <div class="screenExample ${full ? "expanded" : ""}">
+          <div class="screenTabs"><span>Ctrl Academy</span> +</div>
+          <div class="screenWindow"><div><b>Ctrl Academy</b>${done ? icon(art, 22) : '<button id="screenExampleButton" aria-label="' + action + ' from example">' + icon(art, 22) + "</button>"}</div><span>${exit ? "<kbd>Esc</kbd>" : icon(done ? "CheckCircle2" : "Maximize", 36)}</span></div>
+        </div>
+        <p id="screenStatus" role="status">${done ? (showAward ? "✓ +50 XP and +10 coins" : "Practice complete · XP already earned") : ""}</p>
+        <button class="primary" id="screenAction">${icon(done ? "ArrowRight" : art)} ${action}</button>
+        <button id="useModel" hidden>Use the practice screen</button>
+        ${done ? "" : '<button id="skipScreen">Skip warm-up</button>'}
+      </div>`;
+    $("#screenAction").onclick = done ? finish : changeMode;
+    $("#useModel").onclick = () => {
+      model = true;
+      draw();
+    };
+    if (!done) {
+      $("#screenExampleButton").onclick = changeMode;
+      $("#skipScreen").onclick = finish;
+    }
+    $("#screenAction").focus({ preventScroll: true });
+  }
+  toggle.onclick = changeMode;
+  document.addEventListener("fullscreenchange", changed);
+  document.addEventListener("keydown", practiceEscape);
+  draw();
+}
+
+// Short, replayable exercises before the first assessed action.
 function firstSteps(launch = false) {
   let index = 0;
   const tour = [
@@ -14464,7 +14737,8 @@ const classSync = (() => {
           if (!profile.earned.includes(i + "-" + j))
             profile.earned.push(i + "-" + j);
       });
-      const changed = before !== profile.earned.length;
+      const screenChanged = mergeScreenSkill(profile, student);
+      const changed = before !== profile.earned.length || screenChanged;
       if (
         adopt ||
         changed ||
@@ -14524,6 +14798,7 @@ const classSync = (() => {
     for (const name of ["chests", "owned", "traps"])
       if (s[name] != null && !Array.isArray(s[name])) reject();
     if (
+      !validScreenSkill(s.screenSkill) ||
       !Array.isArray(s.earned) ||
       !Array.isArray(s.runs) ||
       !Number.isInteger(s.m) ||
@@ -14848,7 +15123,7 @@ const classSync = (() => {
       `<label class="option"><span><b>${title}</b><small>${sub}</small></span><input type="checkbox" data-pref="${key}" ${invert ? "data-invert" : ""} ${Boolean(state[key]) !== invert ? "checked" : ""}></label>`;
     const pages = [
       `<div class="stack"><p>Choose an avatar and a made-up nickname. Leave out your real name.</p><div class="avatars">${avatars.map((a, i) => B("avatar" + i, a, "", `aria-pressed="${a === (state.avatar || avatars[0])}" aria-label="${["Fox", "Panda", "Tiger", "Frog", "Octopus", "Owl"][i]}"`)).join("")}</div><label>Nickname<div class="field"><input id="nick" maxlength="18" autocomplete="off" value="${esc(state.agent || "")}" placeholder="Optional"></div></label>
-    <div class="tip">${rank()} · ${total()}/9 missions · ${state.earned.length * 50} XP</div>${B("shop", icon("Star") + "Customise in the shop", "outline")}</div>`,
+    <div class="tip">${rank()} · ${total()}/9 missions · ${experience(state)} XP</div>${B("shop", icon("Star") + "Customise in the shop", "outline")}</div>`,
       (quiet()
         ? '<p class="tip">Sound is currently muted by your teacher.</p>'
         : "") +
@@ -15105,7 +15380,8 @@ const classSync = (() => {
     const s = roster.roster[i];
     modal(
       fmt(s.seat),
-      `<p>${progressOf(s)}/9 missions · ${s.steps.reduce((a, b) => a + b, 0) * 50} XP</p>
+      `<p>${progressOf(s)}/9 missions · ${experience(s)} XP</p>
+  <div class="stepReview"><span>Full screen warm-up</span><b>${s.screenSkill === "live" ? "Completed · 50 XP" : s.screenSkill === "model" ? "Simulation · 50 XP" : "—"}</b></div>
   ${levels.map(([title], j) => `<div class="stepReview"><span>${title}</span><b>${s.steps[j]}/${levelSizes[j]}</b></div>`).join("")}
   <div class="err" role="alert"></div>
   ${B("reset", "Replace lost code", "outline")}${s.approved ? B("printAward", "Print certificate", "primary") : progressOf(s) === 9 ? B("approve", "Verify independent skills", "primary") : ""}`,
@@ -15206,6 +15482,18 @@ const classSync = (() => {
     typeof v === "string" &&
     v.startsWith("ctrlDevice.") &&
     validSecret(v.slice(11));
+  const validScreenSkill = (v) => v == null || v === "live" || v === "model";
+  function mergeScreenSkill(target, source) {
+    if (!validScreenSkill(source.screenSkill)) fail(errors.data);
+    if (
+      !source.screenSkill ||
+      target.screenSkill === "live" ||
+      target.screenSkill === source.screenSkill
+    )
+      return false;
+    target.screenSkill = source.screenSkill;
+    return true;
+  }
   const validSteps = (v) =>
     Array.isArray(v) &&
     v.length === levelSizes.length &&
@@ -15218,6 +15506,7 @@ const classSync = (() => {
       !validId(t.roomId) ||
       !validSecret(t.secret) ||
       !validSteps(t.steps) ||
+      !validScreenSkill(t.screenSkill) ||
       !Number.isInteger(t.seat) ||
       t.seat < 1 ||
       t.seat > 100 ||
@@ -15302,6 +15591,7 @@ const classSync = (() => {
       report = await seal(await rawKey(student.secret), {
         id: student.id,
         steps: countSteps(profile),
+        screenSkill: profile.screenSkill,
       });
     if (localStorage.getItem(keyring.id) !== snapshot) fail(errors.conflict);
     if (report) localStorage.setItem(reportPrefix + student.id, report);
@@ -15400,6 +15690,7 @@ const classSync = (() => {
         unlocked: room.unlocked,
         approved: s.approved,
         steps: s.steps,
+        screenSkill: s.screenSkill,
         revision: room.revision,
         invite: room.sync?.invite,
       });
@@ -15409,6 +15700,7 @@ const classSync = (() => {
   async function mergeReport(person, cipher) {
     const data = await unseal(await rawKey(person.secret), cipher);
     if (data.id !== person.id || !validSteps(data.steps)) fail(errors.data);
+    mergeScreenSkill(person, data);
     person.steps = person.steps.map((v, i) => Math.max(v, data.steps[i]));
   }
   async function issue(room, seat, progress) {
@@ -15430,6 +15722,7 @@ const classSync = (() => {
       secret: encode(bytes(32)),
       approved: progress?.approved || false,
       steps: progress?.steps || levelSizes.map(() => 0),
+      screenSkill: progress?.screenSkill,
     };
     return { person, code };
   }
