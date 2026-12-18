@@ -284,6 +284,11 @@ const practice = (() => {
           run.step >= courseSteps(run.i, run.mode).length
         )
           reject();
+        if (
+          run.variant != null &&
+          (!run.review?.total || ![1, 2].includes(run.variant))
+        )
+          reject();
         if (!run.review) continue;
         const { pending, total, start } = run.review;
         const length = courseSteps(run.i, run.mode).length;

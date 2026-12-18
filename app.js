@@ -832,9 +832,9 @@ function selectionFeedback() {
       correction("Check the highlighted files", selectionPlan(s).text);
   } else if (s.kind === "search" && sel.length)
     correction(
-      "Find the photo",
-      sel.includes(6)
-        ? "You found it by sight! Now practise using Search Downloads. Type rain and select the photo."
+      s.title,
+      sel.includes(s.id ?? 6)
+        ? "You found it by sight! Now use Search Downloads. " + s.tip
         : nextAction(s).text,
     );
   else if (s.kind === "rename" && sel.some((id) => id !== s.id))
@@ -1162,7 +1162,7 @@ function go(id, history = true) {
   if (phase() === 1 && id !== "down")
     return correction(
       "Find your template",
-      "Open Downloads and double-click Field Notes.docx.",
+      `Open Downloads and double-click ${resourceName(90)}.`,
     );
   if (!s || id === "home" || id === "pc" || s.kind === "download") return;
   const to = destination(s);

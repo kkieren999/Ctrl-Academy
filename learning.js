@@ -732,7 +732,7 @@ function nextAction(s) {
         ? step("#confirmOpen", "Click Open to attach your PDF.")
         : step(
             '[data-upload="92"]',
-            "Select Reef Report.pdf. The Word file is your editable copy.",
+            `Select ${reportName()}.pdf. The Word file is your editable copy.`,
           );
     }
     const ext = i === 4 ? "pdf" : "docx";
@@ -745,11 +745,11 @@ function nextAction(s) {
       cleanEnding($("#saveName").value.trim().toLowerCase(), ext).replace(
         /\.(docx|pdf)$/,
         "",
-      ) !== "reef report"
+      ) !== reportName().toLowerCase()
     )
       return step(
         "#saveName",
-        "Select the file name, type Reef Report and keep the ." +
+        `Select the file name, type ${reportName()} and keep the .` +
           ext +
           " ending.",
       );
@@ -791,8 +791,8 @@ function nextAction(s) {
       return step(
         at(id),
         i === 1
-          ? "Double-click Field Notes.docx to open the worksheet."
-          : "Click Cells.pdf once to select your download.",
+          ? `Double-click ${resourceName(90)} to open the worksheet.`
+          : `Click ${resourceName(9)} once to select your download.`,
       );
     }
     if (pc.active !== "browser")
@@ -821,9 +821,7 @@ function nextAction(s) {
           ? "Check the PDF name and click Submit."
           : i === 7
             ? "Match both the file ending and the submission status on your receipt."
-            : "Click the download button beside " +
-              (id === 9 ? "Cells.pdf" : "Field Notes.docx") +
-              ".",
+            : "Click the download button beside " + resourceName(id) + ".",
     );
   }
   if (i >= 2 && i <= 4) {
@@ -913,13 +911,12 @@ function nextAction(s) {
       '.toolbar [title="Paste"]',
       "Paste here in " + name(dest) + " with the clipboard button or Ctrl + V.",
     );
-  if (s.kind === "search")
-    return query.trim() && $(at(6))
-      ? step(at(6), "Select " + name(6) + " from the search results.")
-      : step(
-          ".search input",
-          "Type rain in Search Downloads, then select " + name(6) + ".",
-        );
+  if (s.kind === "search") {
+    const id = s.id ?? 6;
+    return query.trim() && $(at(id))
+      ? step(at(id), "Select " + name(id) + " from the search results.")
+      : step(".search input", s.tip);
+  }
   if (
     query &&
     (s.kind === "new" ||
@@ -999,7 +996,10 @@ function nextAction(s) {
   if (s.missing) {
     const ids = s.missing();
     if (s.method === "Recycle Bin")
-      return step(at(5), "Right-click Story Ideas.txt and choose Restore.");
+      return step(
+        at(ids[0]),
+        `Right-click ${name(ids[0])} and choose Restore.`,
+      );
     if (resolve(s.dest) === "bin")
       return step(at(5), "Select Story Ideas.txt and press Delete.");
     if (

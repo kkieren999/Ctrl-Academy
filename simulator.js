@@ -79,6 +79,7 @@ function showApp(id) {
   fitWindows();
   if (wasHidden) windowMotion(w);
   if (id === "office") scheduleWordSave();
+  if (current()?.windowTask) report();
   // On a pointer launch, the taskbar must not keep Enter and Space.
   if (document.activeElement.closest("#tasks")) document.activeElement.blur();
 }
@@ -100,6 +101,7 @@ function minimiseApp(id, close = false) {
   );
   if (pc.active === "win") report();
   if (pc.active === "office") scheduleWordSave();
+  if (current()?.windowTask) report();
 }
 function taskApp(id) {
   if (id === "studio" && !$("#studio").firstChild && current()?.app)
@@ -111,7 +113,7 @@ function taskApp(id) {
     if (phase() === 1 && !demo)
       correction(
         "Find the worksheet",
-        "Click File Explorer, open Downloads and double-click Field Notes.docx.",
+        `Click File Explorer, open Downloads and double-click ${resourceName(90)}.`,
       );
     return;
   }
@@ -592,7 +594,10 @@ function pdfBody(f) {
 // Checking a submission is a separate action from attaching the file.
 function receiptCheck() {
   const receipt = r.receipt || "FR-709";
-  const choices = ["Reef Report.docx · Submitted", "Reef Report.pdf · Draft"];
+  const choices = [
+    reportName() + ".docx · Submitted",
+    reportName() + ".pdf · Draft",
+  ];
   const buttons = choices.map(
     (label) =>
       '<button class="checkAgain" onclick="checkReceiptAgain()">' +
@@ -600,9 +605,9 @@ function receiptCheck() {
       "</button>",
   );
   buttons.splice(
-    Number(receipt.slice(-1)) % 3,
+    (Number(receipt.slice(-1)) + (r.variant || 0)) % 3,
     0,
-    '<button id="confirmReceipt" onclick="progressAssignment()">Reef Report.pdf · Submitted</button>',
+    `<button id="confirmReceipt" onclick="progressAssignment()">${reportName()}.pdf · Submitted</button>`,
   );
   return `<p>Receipt <strong>${esc(receipt)}</strong> · Science</p><div class="checkReceipt"><b>Byte’s check · What does the receipt confirm?</b>${buttons.join("")}</div>`;
 }
@@ -612,17 +617,39 @@ function checkReceiptAgain() {
     "Read the status above the title and the file ending beside the attachment.",
   );
 }
+function resourceName(id) {
+  return id === 90
+    ? current()?.template || "Field Notes.docx"
+    : current()?.worksheet || "Cells.pdf";
+}
+function reportName() {
+  return current()?.report || "Reef Report";
+}
 function schoolPage(i) {
   const assignment = i >= 0,
     submit = i >= 5;
   const id = assignment ? 90 : 9,
-    label = assignment ? "Field Notes.docx" : "Cells.pdf";
+    label = resourceName(id);
   const resource = `<button class="edgeResource" id="${assignment ? "getTemplate" : "getCells"}" onclick="downloadFile(${id})">${assignment ? img("winWord") : icon("FileText", 22, "#ce332b")} ${label}<span class="space"></span>${icon(file(id) ? "FolderOpen" : "Download")} ${file(id) ? "Show in folder" : "Download"}</button>${file(id) && (lab || state.m === 6) ? '<button class="dlLink" id="downloadAgain" onclick="downloadAgain(' + id + ')">Download again</button>' : ""}`;
+  const other =
+    (current()?.template || current()?.worksheet) && (i === 0 || i === -1)
+      ? `<button class="edgeResource" onclick="correction('Check the file name','Look for ${label}.')">${assignment ? img("winWord") : icon("FileText", 22, "#ce332b")} ${assignment ? "Field Notes.docx" : "Cells.pdf"}<span class="space"></span>${icon("Download")} Download</button>`
+      : "";
+  const otherDraft =
+    i === 6 && current()?.report
+      ? `<div class="attached">${icon("FileText")} Reef Report.pdf</div><button onclick="correction('Check the draft','Find the draft named in your task.')">Submit</button>`
+      : "";
+  const draft =
+    i < 6
+      ? ""
+      : `<div class="attached">${glyph(92)} ${reportName()}.pdf</div>${i === 6 ? '<button id="handIn" onclick="progressAssignment()">Submit</button>' : i === 7 ? receiptCheck() : ""}`;
+  const choices = (extra, correct) =>
+    r.variant === 2 ? correct + extra : extra + correct;
   return `<div class="siteBar">${icon("BookOpen")} School portal <span>Year 7 &nbsp; / &nbsp; Science</span></div><div class="siteBody"><section class="sheet">
  <label>${submit ? (i === 7 ? "✓ Submitted" : i === 6 ? "Draft · Not submitted" : "Awaiting upload") : "Class materials"}</label>
  <h2>${assignment ? "Life on the reef" : "Cells and living things"}</h2>
  <p>${submit ? "Hand in one PDF of your field report." : assignment ? "Download the worksheet and save your own copy in OneDrive." : "Download the worksheet for your Biology folder."}</p>
- ${!submit ? resource : i === 5 ? '<button id="attach" onclick="pickUpload()">' + icon("Paperclip") + " Attach file</button>" : `<div class="attached">${glyph(92)} Reef Report.pdf</div>${i === 6 ? '<button id="handIn" onclick="progressAssignment()">Submit</button>' : receiptCheck()}`}
+ ${!submit ? choices(other, resource) : i === 5 ? '<button id="attach" onclick="pickUpload()">' + icon("Paperclip") + " Attach file</button>" : choices(otherDraft, draft)}
  </section></div>`;
 }
 function renderEdge(i = phase()) {
@@ -695,7 +722,7 @@ function downloadFile(id = 9) {
     id,
     p: "down",
     modified: Date.now(),
-    name: id === 90 ? "Field Notes.docx" : "Cells.pdf",
+    name: resourceName(id),
   });
   query = "";
   sel = [];
@@ -965,7 +992,7 @@ function filePicker(kind, place, after) {
           return bad("Choose OneDrive to find your report.", "#pick-cloud");
         if (attach && match?.id !== 92)
           return bad(
-            "Select Reef Report.pdf. The Word file is your editable copy.",
+            `Select ${reportName()}.pdf. The Word file is your editable copy.`,
             '[data-upload="92"]',
           );
         if (!match || (!attach && extension(match.name) !== "docx"))
@@ -989,7 +1016,7 @@ function filePicker(kind, place, after) {
       if (!lab) {
         if (asPDF && phase() !== 4)
           return bad(
-            "Save your editable Reef Report.docx before publishing a PDF.",
+            `Save your editable ${reportName()}.docx before publishing a PDF.`,
             "#saveType",
           );
         if (!asPDF && phase() !== 2 && phase() !== 4)
@@ -1006,15 +1033,18 @@ function filePicker(kind, place, after) {
             "Choose PDF under Save as type for your teacher.",
             "#saveType",
           );
-        if (filename.toLowerCase() !== "reef report." + suffix)
+        if (
+          filename.toLowerCase() !==
+          reportName().toLowerCase() + "." + suffix
+        )
           return bad(
-            "Name this copy Reef Report. Keep the ." + suffix + " extension.",
+            `Name this copy ${reportName()}. Keep the .${suffix} extension.`,
           );
         if (asPDF && (pc.word.id !== 91 || !validObservation(pc.word.text)))
-          return bad("Return to the completed Reef Report.docx to publish it.");
+          return bad(`Return to the completed ${name(91)} to publish it.`);
         if (!asPDF && pc.word.id !== 90)
-          return bad("Open Field Notes.docx from Downloads first.");
-        filename = "Reef Report." + suffix;
+          return bad(`Open ${resourceName(90)} from Downloads first.`);
+        filename = reportName() + "." + suffix;
       }
       const exists = r.files.find(
         (f) =>

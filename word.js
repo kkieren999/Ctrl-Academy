@@ -1,6 +1,6 @@
 // Desktop Word practice. Text and formatting live on each virtual file, never on the mission.
 const reefIntro =
-  "On the reef you spotted a colony of tiny animals that build a hard skeleton. Record what you observed.";
+  "You are studying wildlife on a coral reef. Record the animal you spotted during your survey.";
 const wordFonts = [
   "Aptos (Body)",
   "Arial",
@@ -28,7 +28,10 @@ function schoolPicture() {
   return '<img data-school-picture="true" alt="Byte, the rescue robot" src="assets/bot.svg" width="110">';
 }
 function observationTarget() {
-  return activity?.i === 6 && activity.mode === "test" ? "Turtle" : "Coral";
+  return (
+    current()?.observation ||
+    (activity?.i === 6 && activity.mode === "test" ? "Turtle" : "Coral")
+  );
 }
 function validObservation(text) {
   return new RegExp(`^${observationTarget()}\\b`, "i").test(text.trim());
@@ -647,7 +650,7 @@ function saveReport(after) {
         )
       : correction(
           "Open your working copy",
-          "Choose File, then open Reef Report.docx in Recent.",
+          `Choose File, then open ${name(91)} in Recent.`,
         );
   }
   const f = file(d.id);

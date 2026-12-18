@@ -154,8 +154,9 @@ const unlocked = (i) =>
     courseIds(trackOf(i)).slice(0, -1).every(passedSkill));
 const nextSkill = () => catalogue.findIndex((_, i) => !passedSkill(i));
 const goal = (s, objective) => ({ ...s, objective });
-function networkTasks(test, fix = false) {
-  const target = test ? 40 : 60;
+function networkTasks(test, fix = false, variant = 0) {
+  const target = [test ? 40 : 60, 65, 25][variant];
+  const wifi = ["Campus Wi-Fi", "Library Wi-Fi", "Lab Wi-Fi"][variant];
   const pick = async ({ click }, selector, text) =>
     click(selector, text, (el) => el.click());
   return [
@@ -163,9 +164,10 @@ function networkTasks(test, fix = false) {
       title: fix ? "Restore the connection" : "Join school Wi-Fi",
       kind: "skill",
       network: true,
-      body: "Connect to <b>Campus Wi-Fi</b>. Public hotspots can expose your work.",
-      objective: "Connect this PC to Campus Wi-Fi.",
-      tip: "Click the Wi-Fi and speaker area on the taskbar. Open Wi-Fi, choose Campus Wi-Fi and connect.",
+      wifi,
+      body: `Connect to <b>${wifi}</b>. Public hotspots can expose your work.`,
+      objective: `Connect this PC to ${wifi}.`,
+      tip: `Click the Wi-Fi and speaker area on the taskbar. Open Wi-Fi, choose ${wifi} and connect.`,
       where: () => r.loc,
       focus: () =>
         $("#connectWifi")
@@ -179,7 +181,7 @@ function networkTasks(test, fix = false) {
       async show(d) {
         await pick(d, "#tray", "Open Quick Settings.");
         await pick(d, "#wifiList", "See the available networks.");
-        await pick(d, "#chooseCampus", "Use the school network.");
+        await pick(d, "#chooseCampus", "Choose " + wifi + ".");
         await pick(d, "#connectWifi", "Connect to the approved network.");
       },
     },
@@ -214,9 +216,12 @@ function networkTasks(test, fix = false) {
   ];
 }
 function networkPanel(f) {
-  f.innerHTML = `<b>Quick Settings</b><button id="wifiList">${icon("Wifi")} ${r.connected ? "Campus Wi-Fi · Connected" : "Wi-Fi · Not connected"} ${icon("ChevronRight")}</button><label for="volume">Practice volume · <span id="loudness">${r.loudness}%</span></label><div class="rowflex">${icon("Volume2")}<input id="volume" type="range" value="${r.loudness}"></div>`;
+  const wifi = current().wifi || "Campus Wi-Fi";
+  f.innerHTML = `<b>Quick Settings</b><button id="wifiList">${icon("Wifi")} ${r.connected ? wifi + " · Connected" : "Wi-Fi · Not connected"} ${icon("ChevronRight")}</button><label for="volume">Practice volume · <span id="loudness">${r.loudness}%</span></label><div class="rowflex">${icon("Volume2")}<input id="volume" type="range" value="${r.loudness}"></div>`;
   $("#wifiList").onclick = () => {
-    f.innerHTML = `<button onclick="quickSettings(true)">${icon("ArrowLeft")} Wi-Fi</button><button id="chooseCampus">${icon("Wifi")} Campus Wi-Fi · Secured</button><div id="campusChoice"></div><button id="choosePublic">${icon("Wifi")} Free public Wi-Fi · Open</button>`;
+    f.innerHTML = `<button onclick="quickSettings(true)">${icon("ArrowLeft")} Wi-Fi</button><button id="chooseCampus">${icon("Wifi")} ${wifi} · Secured</button><div id="campusChoice"></div><button id="choosePublic">${icon("Wifi")} Free public Wi-Fi · Open</button>`;
+    if (current().wifi && r.variant)
+      f.insertBefore($("#choosePublic"), $("#chooseCampus"));
     $("#choosePublic").onclick = () =>
       correction(
         "Check the network",
@@ -239,8 +244,11 @@ function networkPanel(f) {
   };
   $("#volume").onchange = report;
 }
-function wordTasks(test) {
-  const title = test ? "Reef survey" : "Science report";
+function wordTasks(
+  test,
+  title = test ? "Reef survey" : "Science report",
+  filename = "Volcanoes.docx",
+) {
   const returnToWord = () => {
     if (pc.word?.id !== 0) openWord(0, true);
     else {
@@ -294,7 +302,7 @@ function wordTasks(test) {
     {
       ...base,
       title: "Save your document",
-      body: "Save the formatted title in <b>Volcanoes.docx</b>.",
+      body: `Save the formatted title in <b>${filename}</b>.`,
       tip: "Click the floppy disk at the top of Word or press Ctrl + S.",
       focus: "#saveDoc",
       ok: () =>
@@ -614,22 +622,30 @@ function requestSkillHelp() {
   save();
 }
 function taskHelpNote() {
-  if (r.helpStep === r.step) return "You’ll try this task again on your own.";
+  if (r.helpStep === r.step)
+    return "You’ll try a new example of this task on your own.";
   if (r.review.total) return "Complete this task without help to tick it off.";
-  return "If you use help, you’ll try this task again at the end.";
+  return "If you use help, you’ll try a new example at the end.";
 }
 function openTaskCheck() {
   const { i, k, mode } = activity;
   const review = r.review;
   // Keep the original intact in case the student needs another demonstration.
   progressBook().runs[k] = { ...structuredClone(review.pending[0]), review };
-  academy.launch(i, mode);
+  academy.launch(i, mode, false, true);
+}
+function restartTaskCheck() {
+  if (r.helpStep === r.step) r.review.pending[0].alternate = r.variant === 1;
+  openTaskCheck();
 }
 function completeTaskCheck() {
   const { pending } = r.review;
   const task = pending.shift();
   const helped = r.helpStep === r.step;
-  if (helped) pending.push(task);
+  if (helped) {
+    task.alternate = r.variant === 1;
+    pending.push(task);
+  }
   if (!pending.length) {
     activity.finished = true;
     return academy.finish();
@@ -651,6 +667,7 @@ function pathwayLesson() {
     win.hidden = true;
     raiseApp(null);
   }
+  s.setup?.();
   if (s.app) workshopOpen(s);
   else if ($("#studio").firstChild) minimiseApp("studio", true);
   if (s.word) {
@@ -668,7 +685,7 @@ function pathwayLesson() {
     showApp("office");
   }
   rememberTaskStart();
-  const body = mode === "learn" ? s.body : s.objective || s.body;
+  const body = mode === "learn" && !r.variant ? s.body : s.objective || s.body;
   const checking = !!r.review?.total;
   const total = checking ? r.review.total : steps.length;
   const position = checking ? total - r.review.pending.length : r.step;
@@ -677,7 +694,7 @@ function pathwayLesson() {
     `<div id="hero">${byteArt}<div><label>${label}</label><h1>${catalogue[i][0]}</h1></div></div>
  <div class="between">${checking ? "Quick check" : "Task"} ${position + 1} of ${total}<span class="points">${icon("Zap", 15)} 100 XP</span></div>
  <div id="progress">${Array.from({ length: total }, (_, j) => '<i class="' + (j <= position ? "on" : "") + '"></i>').join("")}</div>
- ${checking ? `<div class="checkIntro">${icon("RotateCcw", 16)} Your turn</div>` : ""}
+ ${checking ? `<div class="checkIntro">${icon("RotateCcw", 16)} Your turn${r.variant ? " · New example" : ""}</div>` : ""}
  <h2>${s.title}</h2><p>${body}</p>`;
   $("footer").innerHTML = diag
     ? `<button onclick="academy.skipDiagnostic()">${icon("BookOpen")} Practise later</button><button class="reset" onclick="restart()">${icon("RotateCcw")} Retry</button>`

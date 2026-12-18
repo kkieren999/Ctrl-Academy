@@ -155,7 +155,7 @@ const academy = (() => {
     const b = progressBook();
     return `<div class="acTabs">${tracks.map((name, j) => `<button aria-pressed="${track === j}" onclick="academy.home('skills',${j})">${icon(badge(j), 17)}${name}</button>`).join("")}</div>
     <div class="acRow acIntro"><div><h2>${tracks[track]} · ${count(track)} / ${courseIds(track).length}</h2>
-    <p>${track && !certified(track - 1) ? "Earn " + tracks[track - 1] + " to unlock these skills." : track === 2 ? "Optional challenges for confident students. Your certificates are already secure." : "Choose a skill to start. If you use Hint or Show me, you’ll try just that task on your own at the end."}</p></div>
+    <p>${track && !certified(track - 1) ? "Earn " + tracks[track - 1] + " to unlock these skills." : track === 2 ? "Optional challenges for confident students. Your certificates are already secure." : "Choose a skill to start. If you use help, you’ll try just that task with a new example at the end."}</p></div>
     ${track === 0 && b.diagnostic.index < 6 ? button(b.diagnostic.started ? "Resume diagnostic" : "5-minute diagnostic", "academy.diagnostic()", "Target", "acWhite") : certified(track) && track < 2 ? button("Certificate", "academy.certificate(" + track + ")", "Medal", "acWhite") : ""}</div>
     <div class="acModules">${courseIds(track)
       .map(
@@ -211,7 +211,7 @@ const academy = (() => {
    <button class="primary" id="beginCheck" onclick="academy.launch(${d.index},'diagnostic')">${d.started ? "Continue" : "Start skills check"} ${icon("ArrowRight")}</button>`,
     );
   }
-  function launch(i, mode, reset = false) {
+  function launch(i, mode, reset = false, freshCheck = false) {
     if (!unlocked(i) || !catalogue[i]) return;
     const b = progressBook(),
       k = i + mode;
@@ -223,6 +223,7 @@ const academy = (() => {
     if (reset && mode === "test") delete b.runs[i + "learn"];
     if (reset || !b.runs[k] || b.runs[k].step >= steps.length)
       b.runs[k] = { ...freshPC(i), i, mode };
+    installCheck(b.runs[k], steps, freshCheck);
     b.last = k;
     save();
 
@@ -300,7 +301,7 @@ const academy = (() => {
     if (r.review?.total)
       return modal(
         "Restart this task?",
-        `<p>Your other tasks are safe. You’ll start this check again.</p><button class="primary" onclick="openTaskCheck()">Restart task</button>`,
+        `<p>Your other tasks are safe. You’ll start this check again.</p><button class="primary" onclick="restartTaskCheck()">Restart task</button>`,
       );
     modal(
       "Restart this skill?",
@@ -310,7 +311,7 @@ const academy = (() => {
   function help() {
     modal(
       "How Ctrl Academy works",
-      `<p>Start with the optional skills check or choose a skill. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. At the end, you’ll try just those tasks again without help.</p><p class="note">Pass nine Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
+      `<p>Start with the optional skills check or choose a skill. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. At the end, show what you can do with a new example for each task where you used help.</p><p class="note">Pass nine Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
     );
   }
   function basics() {

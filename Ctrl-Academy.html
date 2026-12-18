@@ -7685,6 +7685,7 @@ function showApp(id) {
   fitWindows();
   if (wasHidden) windowMotion(w);
   if (id === "office") scheduleWordSave();
+  if (current()?.windowTask) report();
   // On a pointer launch, the taskbar must not keep Enter and Space.
   if (document.activeElement.closest("#tasks")) document.activeElement.blur();
 }
@@ -7706,6 +7707,7 @@ function minimiseApp(id, close = false) {
   );
   if (pc.active === "win") report();
   if (pc.active === "office") scheduleWordSave();
+  if (current()?.windowTask) report();
 }
 function taskApp(id) {
   if (id === "studio" && !$("#studio").firstChild && current()?.app)
@@ -7717,7 +7719,7 @@ function taskApp(id) {
     if (phase() === 1 && !demo)
       correction(
         "Find the worksheet",
-        "Click File Explorer, open Downloads and double-click Field Notes.docx.",
+        `Click File Explorer, open Downloads and double-click ${resourceName(90)}.`,
       );
     return;
   }
@@ -8198,7 +8200,10 @@ function pdfBody(f) {
 // Checking a submission is a separate action from attaching the file.
 function receiptCheck() {
   const receipt = r.receipt || "FR-709";
-  const choices = ["Reef Report.docx · Submitted", "Reef Report.pdf · Draft"];
+  const choices = [
+    reportName() + ".docx · Submitted",
+    reportName() + ".pdf · Draft",
+  ];
   const buttons = choices.map(
     (label) =>
       '<button class="checkAgain" onclick="checkReceiptAgain()">' +
@@ -8206,9 +8211,9 @@ function receiptCheck() {
       "</button>",
   );
   buttons.splice(
-    Number(receipt.slice(-1)) % 3,
+    (Number(receipt.slice(-1)) + (r.variant || 0)) % 3,
     0,
-    '<button id="confirmReceipt" onclick="progressAssignment()">Reef Report.pdf · Submitted</button>',
+    `<button id="confirmReceipt" onclick="progressAssignment()">${reportName()}.pdf · Submitted</button>`,
   );
   return `<p>Receipt <strong>${esc(receipt)}</strong> · Science</p><div class="checkReceipt"><b>Byte’s check · What does the receipt confirm?</b>${buttons.join("")}</div>`;
 }
@@ -8218,17 +8223,39 @@ function checkReceiptAgain() {
     "Read the status above the title and the file ending beside the attachment.",
   );
 }
+function resourceName(id) {
+  return id === 90
+    ? current()?.template || "Field Notes.docx"
+    : current()?.worksheet || "Cells.pdf";
+}
+function reportName() {
+  return current()?.report || "Reef Report";
+}
 function schoolPage(i) {
   const assignment = i >= 0,
     submit = i >= 5;
   const id = assignment ? 90 : 9,
-    label = assignment ? "Field Notes.docx" : "Cells.pdf";
+    label = resourceName(id);
   const resource = `<button class="edgeResource" id="${assignment ? "getTemplate" : "getCells"}" onclick="downloadFile(${id})">${assignment ? img("winWord") : icon("FileText", 22, "#ce332b")} ${label}<span class="space"></span>${icon(file(id) ? "FolderOpen" : "Download")} ${file(id) ? "Show in folder" : "Download"}</button>${file(id) && (lab || state.m === 6) ? '<button class="dlLink" id="downloadAgain" onclick="downloadAgain(' + id + ')">Download again</button>' : ""}`;
+  const other =
+    (current()?.template || current()?.worksheet) && (i === 0 || i === -1)
+      ? `<button class="edgeResource" onclick="correction('Check the file name','Look for ${label}.')">${assignment ? img("winWord") : icon("FileText", 22, "#ce332b")} ${assignment ? "Field Notes.docx" : "Cells.pdf"}<span class="space"></span>${icon("Download")} Download</button>`
+      : "";
+  const otherDraft =
+    i === 6 && current()?.report
+      ? `<div class="attached">${icon("FileText")} Reef Report.pdf</div><button onclick="correction('Check the draft','Find the draft named in your task.')">Submit</button>`
+      : "";
+  const draft =
+    i < 6
+      ? ""
+      : `<div class="attached">${glyph(92)} ${reportName()}.pdf</div>${i === 6 ? '<button id="handIn" onclick="progressAssignment()">Submit</button>' : i === 7 ? receiptCheck() : ""}`;
+  const choices = (extra, correct) =>
+    r.variant === 2 ? correct + extra : extra + correct;
   return `<div class="siteBar">${icon("BookOpen")} School portal <span>Year 7 &nbsp; / &nbsp; Science</span></div><div class="siteBody"><section class="sheet">
  <label>${submit ? (i === 7 ? "✓ Submitted" : i === 6 ? "Draft · Not submitted" : "Awaiting upload") : "Class materials"}</label>
  <h2>${assignment ? "Life on the reef" : "Cells and living things"}</h2>
  <p>${submit ? "Hand in one PDF of your field report." : assignment ? "Download the worksheet and save your own copy in OneDrive." : "Download the worksheet for your Biology folder."}</p>
- ${!submit ? resource : i === 5 ? '<button id="attach" onclick="pickUpload()">' + icon("Paperclip") + " Attach file</button>" : `<div class="attached">${glyph(92)} Reef Report.pdf</div>${i === 6 ? '<button id="handIn" onclick="progressAssignment()">Submit</button>' : receiptCheck()}`}
+ ${!submit ? choices(other, resource) : i === 5 ? '<button id="attach" onclick="pickUpload()">' + icon("Paperclip") + " Attach file</button>" : choices(otherDraft, draft)}
  </section></div>`;
 }
 function renderEdge(i = phase()) {
@@ -8301,7 +8328,7 @@ function downloadFile(id = 9) {
     id,
     p: "down",
     modified: Date.now(),
-    name: id === 90 ? "Field Notes.docx" : "Cells.pdf",
+    name: resourceName(id),
   });
   query = "";
   sel = [];
@@ -8571,7 +8598,7 @@ function filePicker(kind, place, after) {
           return bad("Choose OneDrive to find your report.", "#pick-cloud");
         if (attach && match?.id !== 92)
           return bad(
-            "Select Reef Report.pdf. The Word file is your editable copy.",
+            `Select ${reportName()}.pdf. The Word file is your editable copy.`,
             '[data-upload="92"]',
           );
         if (!match || (!attach && extension(match.name) !== "docx"))
@@ -8595,7 +8622,7 @@ function filePicker(kind, place, after) {
       if (!lab) {
         if (asPDF && phase() !== 4)
           return bad(
-            "Save your editable Reef Report.docx before publishing a PDF.",
+            `Save your editable ${reportName()}.docx before publishing a PDF.`,
             "#saveType",
           );
         if (!asPDF && phase() !== 2 && phase() !== 4)
@@ -8612,15 +8639,18 @@ function filePicker(kind, place, after) {
             "Choose PDF under Save as type for your teacher.",
             "#saveType",
           );
-        if (filename.toLowerCase() !== "reef report." + suffix)
+        if (
+          filename.toLowerCase() !==
+          reportName().toLowerCase() + "." + suffix
+        )
           return bad(
-            "Name this copy Reef Report. Keep the ." + suffix + " extension.",
+            `Name this copy ${reportName()}. Keep the .${suffix} extension.`,
           );
         if (asPDF && (pc.word.id !== 91 || !validObservation(pc.word.text)))
-          return bad("Return to the completed Reef Report.docx to publish it.");
+          return bad(`Return to the completed ${name(91)} to publish it.`);
         if (!asPDF && pc.word.id !== 90)
-          return bad("Open Field Notes.docx from Downloads first.");
-        filename = "Reef Report." + suffix;
+          return bad(`Open ${resourceName(90)} from Downloads first.`);
+        filename = reportName() + "." + suffix;
       }
       const exists = r.files.find(
         (f) =>
@@ -8856,7 +8886,7 @@ function uniqueName(n, place, start = 2) {
 </script>
     <script>// Desktop Word practice. Text and formatting live on each virtual file, never on the mission.
 const reefIntro =
-  "On the reef you spotted a colony of tiny animals that build a hard skeleton. Record what you observed.";
+  "You are studying wildlife on a coral reef. Record the animal you spotted during your survey.";
 const wordFonts = [
   "Aptos (Body)",
   "Arial",
@@ -8884,7 +8914,10 @@ function schoolPicture() {
   return '<img data-school-picture="true" alt="Byte, the rescue robot" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzAgMTMwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icCIgeDI9Ii4zIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2I3YTRmZiIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM4OTY0ZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0YTI2Y2IiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InciIGN4PSIuMzgiIGN5PSIuMjQiIHI9Ii43OCI+PHN0b3Agc3RvcC1jb2xvcj0id2hpdGUiLz48c3RvcCBvZmZzZXQ9Ii42NSIgc3RvcC1jb2xvcj0iI2Y2ZjZmZiIvPjxzdG9wIG9mZnNldD0iLjg4IiBzdG9wLWNvbG9yPSIjZGJkY2ZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYWJhM2ViIi8+PC9yYWRpYWxHcmFkaWVudD4KPC9kZWZzPgo8ZWxsaXBzZSBjeD0iNjQiIGN5PSIxMTgiIHJ4PSIyOCIgcnk9IjQiIGZpbGw9IiM2ODQ4ZDQiIG9wYWNpdHk9Ii4xNyIvPgo8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtOCA2NSA2NSkiPgo8cGF0aCBkPSJNNjUgMzZWMTgiIHN0cm9rZT0iIzY2NDRkNCIgc3Ryb2tlLXdpZHRoPSI1Ii8+PGNpcmNsZSBjeD0iNjUiIGN5PSIxNSIgcj0iNyIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB4PSIxMyIgeT0iNDMiIHdpZHRoPSIxMDMiIGhlaWdodD0iMzIiIHJ4PSIxNCIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB4PSI0MSIgeT0iNzEiIHdpZHRoPSI0NyIgaGVpZ2h0PSI0MSIgcng9IjIwIiBmaWxsPSJ1cmwoI3cpIi8+CjxwYXRoIGQ9Ik01NiA5MWw4IDYgMTAtOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNzY1MWVkIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cmVjdCB4PSIyMiIgeT0iMjYiIHdpZHRoPSI4NSIgaGVpZ2h0PSI1NyIgcng9IjI2IiBmaWxsPSJ1cmwoI3cpIi8+CjxyZWN0IHg9IjMxIiB5PSIzNSIgd2lkdGg9IjY3IiBoZWlnaHQ9IjM5IiByeD0iMTgiIGZpbGw9IiMyMTFlNGIiLz4KPHBhdGggZD0iTTQ4IDQ5djhtMzItOHY4bS0yMSAzcTUgNyAxMSAwIiBzdHJva2U9IiM2ZGZhZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CjxlbGxpcHNlIGN4PSIzMiIgY3k9IjkyIiByeD0iOCIgcnk9IjE0IiB0cmFuc2Zvcm09InJvdGF0ZSgzMiAzMiA5MikiIGZpbGw9InVybCgjdykiLz48ZWxsaXBzZSBjeD0iMTAxIiBjeT0iODciIHJ4PSI5IiByeT0iMTUiIHRyYW5zZm9ybT0icm90YXRlKDUwIDEwMSA4NykiIGZpbGw9InVybCgjdykiLz48L2c+CjxwYXRoIGZpbGw9IiNmZmJhMjciIGQ9Ik0xNyAxM3ExIDEwIDEwIDExLTkgMi0xMCAxMS0yLTktMTAtMTEgOC0xIDEwLTExTTExMiA4M3EyIDggOCA5LTYgMS04IDktMi04LTgtOSA2LTEgOC05Ii8+CjxwYXRoIGZpbGw9IiM4NTU1ZmYiIGQ9Ik0xMDkgNXExIDExIDEwIDEyLTkgMS0xMCAxMi0yLTExLTExLTEyIDktMSAxMS0xMiIvPgo8L3N2Zz4K" width="110">';
 }
 function observationTarget() {
-  return activity?.i === 6 && activity.mode === "test" ? "Turtle" : "Coral";
+  return (
+    current()?.observation ||
+    (activity?.i === 6 && activity.mode === "test" ? "Turtle" : "Coral")
+  );
 }
 function validObservation(text) {
   return new RegExp(`^${observationTarget()}\\b`, "i").test(text.trim());
@@ -9503,7 +9536,7 @@ function saveReport(after) {
         )
       : correction(
           "Open your working copy",
-          "Choose File, then open Reef Report.docx in Recent.",
+          `Choose File, then open ${name(91)} in Recent.`,
         );
   }
   const f = file(d.id);
@@ -10407,9 +10440,9 @@ function selectionFeedback() {
       correction("Check the highlighted files", selectionPlan(s).text);
   } else if (s.kind === "search" && sel.length)
     correction(
-      "Find the photo",
-      sel.includes(6)
-        ? "You found it by sight! Now practise using Search Downloads. Type rain and select the photo."
+      s.title,
+      sel.includes(s.id ?? 6)
+        ? "You found it by sight! Now use Search Downloads. " + s.tip
         : nextAction(s).text,
     );
   else if (s.kind === "rename" && sel.some((id) => id !== s.id))
@@ -10737,7 +10770,7 @@ function go(id, history = true) {
   if (phase() === 1 && id !== "down")
     return correction(
       "Find your template",
-      "Open Downloads and double-click Field Notes.docx.",
+      `Open Downloads and double-click ${resourceName(90)}.`,
     );
   if (!s || id === "home" || id === "pc" || s.kind === "download") return;
   const to = destination(s);
@@ -12690,7 +12723,7 @@ function nextAction(s) {
         ? step("#confirmOpen", "Click Open to attach your PDF.")
         : step(
             '[data-upload="92"]',
-            "Select Reef Report.pdf. The Word file is your editable copy.",
+            `Select ${reportName()}.pdf. The Word file is your editable copy.`,
           );
     }
     const ext = i === 4 ? "pdf" : "docx";
@@ -12703,11 +12736,11 @@ function nextAction(s) {
       cleanEnding($("#saveName").value.trim().toLowerCase(), ext).replace(
         /\.(docx|pdf)$/,
         "",
-      ) !== "reef report"
+      ) !== reportName().toLowerCase()
     )
       return step(
         "#saveName",
-        "Select the file name, type Reef Report and keep the ." +
+        `Select the file name, type ${reportName()} and keep the .` +
           ext +
           " ending.",
       );
@@ -12749,8 +12782,8 @@ function nextAction(s) {
       return step(
         at(id),
         i === 1
-          ? "Double-click Field Notes.docx to open the worksheet."
-          : "Click Cells.pdf once to select your download.",
+          ? `Double-click ${resourceName(90)} to open the worksheet.`
+          : `Click ${resourceName(9)} once to select your download.`,
       );
     }
     if (pc.active !== "browser")
@@ -12779,9 +12812,7 @@ function nextAction(s) {
           ? "Check the PDF name and click Submit."
           : i === 7
             ? "Match both the file ending and the submission status on your receipt."
-            : "Click the download button beside " +
-              (id === 9 ? "Cells.pdf" : "Field Notes.docx") +
-              ".",
+            : "Click the download button beside " + resourceName(id) + ".",
     );
   }
   if (i >= 2 && i <= 4) {
@@ -12871,13 +12902,12 @@ function nextAction(s) {
       '.toolbar [title="Paste"]',
       "Paste here in " + name(dest) + " with the clipboard button or Ctrl + V.",
     );
-  if (s.kind === "search")
-    return query.trim() && $(at(6))
-      ? step(at(6), "Select " + name(6) + " from the search results.")
-      : step(
-          ".search input",
-          "Type rain in Search Downloads, then select " + name(6) + ".",
-        );
+  if (s.kind === "search") {
+    const id = s.id ?? 6;
+    return query.trim() && $(at(id))
+      ? step(at(id), "Select " + name(id) + " from the search results.")
+      : step(".search input", s.tip);
+  }
   if (
     query &&
     (s.kind === "new" ||
@@ -12957,7 +12987,10 @@ function nextAction(s) {
   if (s.missing) {
     const ids = s.missing();
     if (s.method === "Recycle Bin")
-      return step(at(5), "Right-click Story Ideas.txt and choose Restore.");
+      return step(
+        at(ids[0]),
+        `Right-click ${name(ids[0])} and choose Restore.`,
+      );
     if (resolve(s.dest) === "bin")
       return step(at(5), "Select Story Ideas.txt and press Delete.");
     if (
@@ -13595,7 +13628,7 @@ function demoPlayer(session) {
       }
       await click(
         at(90),
-        "Open Field Notes.docx.",
+        `Open ${resourceName(90)}.`,
         () => go(90),
         "",
         "Double-click",
@@ -13642,7 +13675,7 @@ function demoPlayer(session) {
           await show("Select the old observation first.", ["Ctrl", "A"]);
         await fill("#observation", observationTarget());
       }
-      return tap("#saveDoc", "Save your changes to Reef Report.");
+      return tap("#saveDoc", `Save your changes to ${name(91)}.`);
     }
     if (i === 2 || i === 4) {
       const pdf = i === 4;
@@ -13670,9 +13703,14 @@ function demoPlayer(session) {
             el.dispatchEvent(new Event("change"));
           },
         );
-      if (!/^reef report(\.docx|\.pdf)?$/i.test($("#saveName").value.trim())) {
+      if (
+        $("#saveName")
+          .value.trim()
+          .replace(/\.(docx|pdf)$/i, "")
+          .toLowerCase() !== reportName().toLowerCase()
+      ) {
         await show("Select the name, leaving the extension.", [], 650);
-        await fill("#saveName", "Reef Report", "." + ext);
+        await fill("#saveName", reportName(), "." + ext);
       }
       await tap(
         "#confirmSave",
@@ -13697,7 +13735,7 @@ function demoPlayer(session) {
           });
       }
       if (pc.picker.selected !== 92)
-        await tap('[data-upload="92"]', "Select Reef Report.pdf.");
+        await tap('[data-upload="92"]', `Select ${reportName()}.pdf.`);
       return tap("#confirmOpen", "Click Open to attach the PDF.");
     }
     if (i === 6) return tap("#handIn", "Check the attachment, then submit.");
@@ -13767,7 +13805,7 @@ function demoPlayer(session) {
     if (s.kind === "download") {
       if (!file(9)) {
         await showPortal();
-        await tap("#getCells", "Download Cells.pdf.");
+        await tap("#getCells", `Download ${resourceName(9)}.`);
       }
       if (pc.active === "browser") await revealDownload(9);
       else {
@@ -13776,7 +13814,7 @@ function demoPlayer(session) {
         await clearFilter();
         await mark([9]);
       }
-      await aim(at(9), "Cells.pdf is selected in Downloads.");
+      await aim(at(9), `${resourceName(9)} is selected in Downloads.`);
       return;
     }
     await explorer();
@@ -13817,8 +13855,8 @@ function demoPlayer(session) {
         return typeText(s.wanted.split(".")[0]);
       case "search":
         await click(".search input", "Click Search Downloads.", () => {});
-        await typeText("rain", true);
-        return mark([6]);
+        await typeText(s.term || "rain", true);
+        return mark([s.id ?? 6]);
       case "select":
         const plan = selectionPlan(s);
         return mark(plan.ids, plan.range);
@@ -14543,22 +14581,48 @@ const wsButton = (id, label, primary = false) =>
   `<button type="button" data-do="${id}" class="${primary ? "wsBlue" : ""}">${label}</button>`;
 const wsCommands = (...commands) =>
   '<div class="wsCommands">' + commands.join("") + "</div>";
-function chartHTML(vals) {
-  return `<div class="surveyChart"><b>Club votes</b>${["Art", "Music", "Sport"].map((label, j) => `<div>${label}<span><i style="width:${(vals[j] / Math.max(...vals)) * 100}%"></i></span>${vals[j]}</div>`).join("")}</div>`;
+const clubs = [
+  ["Art", "Music", "Sport"],
+  ["Drama", "Chess", "Dance"],
+  ["Coding", "Design", "Maths"],
+];
+function chartHTML(vals, variant = 0) {
+  return `<div class="surveyChart"><b>Club votes</b>${clubs[variant].map((label, j) => `<div>${label}<span><i style="width:${(vals[j] / Math.max(...vals)) * 100}%"></i></span>${vals[j]}</div>`).join("")}</div>`;
 }
-function workshopSteps(app, test, integrated = false) {
+function workshopSteps(app, test, integrated = false, variant = 0) {
   const results = [];
-  const values = integrated
-    ? test
-      ? [13, 8, 11]
-      : [7, 9, 16]
-    : test
-      ? [5, 12, 7]
-      : [8, 6, 10];
-  const winner = ["Art", "Music", "Sport"][values.indexOf(Math.max(...values))];
+  const example = (normal, a, b) => [normal, a, b][variant];
+  const labels = clubs[variant];
+  const values = example(
+    integrated
+      ? test
+        ? [13, 8, 11]
+        : [7, 9, 16]
+      : test
+        ? [5, 12, 7]
+        : [8, 6, 10],
+    [11, 6, 14],
+    [9, 17, 12],
+  );
+  const winner = labels[values.indexOf(Math.max(...values))];
 
-  const school = test ? "Year 7 team" : "Science teacher";
-  const address = test ? "year7@school.example" : "science@school.example";
+  const school = example(
+    test ? "Year 7 team" : "Science teacher",
+    "Drama teacher",
+    "Maths group",
+  );
+  const address = example(
+    test ? "year7@school.example" : "science@school.example",
+    "drama@school.example",
+    "maths@school.example",
+  );
+  const report = example("Report.docx", "Drama Notes.docx", "Maths Notes.docx");
+  const deck = example("Clubs.pptx", "Choices.pptx", "Activities.pptx");
+  const permission = example(
+    test ? "Can view" : "Can edit",
+    "Can edit",
+    "Can view",
+  );
   const make = (
     title,
     body,
@@ -14572,6 +14636,7 @@ function workshopSteps(app, test, integrated = false) {
     const focus = Object.keys(actions)[0];
     const task = {
       kind: "skill",
+      variant,
       app,
       title,
       body,
@@ -14614,6 +14679,11 @@ function workshopSteps(app, test, integrated = false) {
     results.push(task);
   };
   const pick = (title, body, tip, html, choices, correct) => {
+    // Keep the answer order stable on reload, and change it on a retry.
+    if (variant && app !== "cloud") {
+      const offset = variant === 2 && choices.length > 2 ? 2 : 1;
+      choices = choices.slice(offset).concat(choices.slice(0, offset));
+    }
     make(
       title,
       body,
@@ -14624,36 +14694,42 @@ function workshopSteps(app, test, integrated = false) {
       correct,
     );
   };
-  const sumOk = (w) =>
-    ["=sum(b2:b4)", "=b2+b3+b4", "=sum(b2,b3,b4)"].includes(
-      studyText(w.B5).replaceAll(" ", ""),
-    );
-  const dataOk = (w) => values.every((v, j) => Number(w["B" + (j + 2)]) === v);
   if (app === "excel") {
+    const cells = [2, 3, 4].map((n) => "B" + (n + variant)),
+      total = "B" + (5 + variant);
+    const formula = `=SUM(${cells[0]}:${cells[2]})`;
+    const sums = [
+      formula,
+      "=" + cells.join("+"),
+      "=SUM(" + cells.join(",") + ")",
+    ].map((s) => s.toLowerCase());
+    const sumOk = (w) => sums.includes(studyText(w[total]).replaceAll(" ", ""));
+    const dataOk = (w) => values.every((v, j) => Number(w[cells[j]]) === v);
+    const data = Object.fromEntries(cells.map((c, j) => [c, values[j]]));
     const table = (
       stage,
     ) => `<div class="wsRibbon"><b>Home</b>${wsButton("save", icon("Save", 16) + " Save")}${wsButton("sum", "∑ AutoSum")}${wsButton("chart", icon("Table2", 16) + " Bar chart")}</div>
-     <div class="formula"><span id="cellRef">B2</span> <i>fx</i> <span id="cellContent"></span></div>
+     <div class="formula"><span id="cellRef">${cells[0]}</span> <i>fx</i> <span id="cellContent"></span></div>
      <div class="wsData"><table><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody>
-     ${["Club", "Art", "Music", "Sport", "Total"].map((n, j) => `<tr><th>${j + 1}</th><td>${n}</td><td>${j ? wsField("B" + (j + 1), "Cell B" + (j + 1), j < 4 && integrated && !test ? [7, 99, 16][j - 1] : "", 'maxlength="40"') : "Votes"}</td><td></td><td></td></tr>`).join("")}
-     ${Array.from({ length: stage === 2 ? 1 : 4 }, (_, k) => `<tr><th>${6 + k}</th><td></td><td></td><td></td><td></td></tr>`).join("")}</tbody></table>
-     <div class="surveyNotes"><b>Survey notes</b><p>Art · ${values[0]}<br>Music · ${values[1]}<br>Sport · ${values[2]}</p>${stage > 0 ? `<p id="sumValue"></p>` : ""}</div></div>
+     ${["Club", ...labels, "Total"].map((n, j) => `<tr><th>${j + 1 + variant}</th><td>${n}</td><td>${j ? wsField("B" + (j + 1 + variant), "Cell B" + (j + 1 + variant), j < 4 && integrated && !test ? [values[0], 99, values[2]][j - 1] : "", 'maxlength="40"') : "Votes"}</td><td></td><td></td></tr>`).join("")}
+     ${Array.from({ length: stage === 2 ? 1 : 4 }, (_, k) => `<tr><th>${6 + k + variant}</th><td></td><td></td><td></td><td></td></tr>`).join("")}</tbody></table>
+     <div class="surveyNotes"><b>Survey notes</b><p>${labels.map((l, j) => l + " · " + values[j]).join("<br>")}</p>${stage > 0 ? `<p id="sumValue"></p>` : ""}</div></div>
      ${stage === 2 ? '<div class="wsChartHere"></div>' : ""}<div class="wsTab">Sheet1</div>${wsCommands(wsButton(stage === 1 ? "apply" : stage === 2 ? "keep" : "save", ["Save values", "Apply formula", "Save chart"][stage], true))}`;
     make(
       "Enter the votes",
-      "Use the survey notes to put the correct numbers in <b>B2, B3 and B4</b>. Save the workbook.",
+      `Use the survey notes to put the correct numbers in <b>${cells[0]}, ${cells[1]} and ${cells[2]}</b>. Save the workbook.`,
       "Type one number per cell. Press Enter to move down. Choose Save values.",
       () => table(0),
-      { B2: values[0], B3: values[1], B4: values[2] },
+      data,
       "save",
       dataOk,
     );
     make(
       "Calculate a total",
-      "Use a formula in <b>B5</b> to total the votes above. Apply the formula.",
-      "Enter =SUM(B2:B4) in B5, or use AutoSum, then choose Apply formula.",
+      `Use a formula in <b>${total}</b> to total the votes above. Apply the formula.`,
+      `Enter ${formula} in ${total}, or use AutoSum, then choose Apply formula.`,
       () => table(1),
-      { B5: "=SUM(B2:B4)" },
+      { [total]: formula },
       "apply",
       (w) => dataOk(w) && sumOk(w),
     );
@@ -14669,18 +14745,35 @@ function workshopSteps(app, test, integrated = false) {
         w.values = values;
       },
     );
+    results.forEach((task, index) =>
+      Object.assign(task, {
+        cells,
+        total,
+        formula,
+        prepare(pc) {
+          for (let j = 2; j <= 7; j++) delete pc.work["B" + j];
+          delete pc.work.chart;
+          if (index > 0) Object.assign(pc.work, data);
+          if (index === 2) pc.work[total] = formula;
+        },
+      }),
+    );
     results[2].beforeDemo = async ({ click }) =>
       click('[data-do="chart"]', "Insert a chart for the three clubs.", (el) =>
         el.click(),
       );
   }
   if (app === "slides") {
-    const name = test ? "Club survey" : "Student clubs";
+    const name = example(
+      test ? "Club survey" : "Student clubs",
+      "Club choices",
+      "Weekly activities",
+    );
     const screen = (
       n,
     ) => `<div class="wsRibbon"><b>Home</b>${wsButton("newSlide", icon("Plus", 16) + " New slide")}${wsButton("play", icon("Play", 16) + " Slide Show")}</div>
     <div class="wsDeck"><div><b>1</b><div class="thumb">${esc(r.work.title || "Title")}</div>${n ? '<b>2</b><div class="thumb">Results</div>' : ""}</div>
-    <div class="slide">${n === 0 ? wsField("title", "Slide title", "", "placeholder='Click to add title' maxlength='45'") : `<h3>Club votes</h3>${chartHTML(values)}${wsField("finding", "Main finding", "", "placeholder='Click to add a finding' maxlength='90'")}`}</div></div>
+    <div class="slide">${n === 0 ? wsField("title", "Slide title", "", "placeholder='Click to add title' maxlength='45'") : `<h3>Club votes</h3>${chartHTML(values, variant)}${wsField("finding", "Main finding", "", "placeholder='Click to add a finding' maxlength='90'")}`}</div></div>
     ${wsCommands(wsButton(n ? "play" : "newSlide", n ? "Present slides" : "Add a slide", true))}`;
     make(
       "Build a presentation",
@@ -14714,19 +14807,42 @@ function workshopSteps(app, test, integrated = false) {
     make(
       "Check your work",
       "Review your results slide, then finish the presentation.",
-      "Choose End show to save both slides as Clubs.pptx.",
+      `Choose End show to save both slides as ${deck}.`,
       () =>
-        `<div class="slide present"><h3>${esc(r.work.title)}</h3>${chartHTML(values)}<p>${esc(r.work.finding)}</p></div>${wsCommands(wsButton("end", "End show", true))}`,
+        `<div class="slide present"><h3>${esc(r.work.title)}</h3>${chartHTML(values, variant)}<p>${esc(r.work.finding)}</p></div>${wsCommands(wsButton("end", "End show", true))}`,
       {},
       "end",
       finding,
-      (w) => (w.deck = "Clubs.pptx"),
+      (w) => (w.deck = deck),
+    );
+    results.forEach(
+      (task, index) =>
+        (task.prepare = (pc) => {
+          pc.work.values = values;
+          if (index) pc.work.title = name;
+          if (index === 2)
+            pc.work.finding =
+              winner + " won with " + Math.max(...values) + " votes";
+        }),
     );
   }
   if (app === "research") {
-    const topic = test ? "coral" : "volcanoes";
-    const source = test ? "Reef Institute" : "Earth Museum";
-    const fact = test ? "Corals are animals." : "Volcanoes can form islands.";
+    const topic = example(
+      test ? "coral" : "volcanoes",
+      "glaciers",
+      "rainforests",
+    );
+    const source = example(
+      test ? "Reef Institute" : "Earth Museum",
+      "Polar Museum",
+      "Forest Institute",
+    );
+    const year = example("2025", "2024", "2023");
+    const fact = example(
+      test ? "Corals are animals." : "Volcanoes can form islands.",
+      "Glaciers flow slowly downhill.",
+      "Rainforests have several layers.",
+    );
     const search = `<h3>School search</h3><p>Find a reliable source about ${topic}.</p>`;
     make(
       "Search the web",
@@ -14736,11 +14852,14 @@ function workshopSteps(app, test, integrated = false) {
         `<section class="wsSheet">${search}${wsField("query", "Search terms", "", "type=search maxlength=90")}${wsCommands(wsButton("search", "Search", true))}</section>`,
       { query: topic },
       "search",
-      (w) => studyText(w.query).includes(test ? "coral" : "volcano"),
+      (w) =>
+        studyText(w.query).includes(
+          example(test ? "coral" : "volcano", "glacier", "rainforest"),
+        ),
     );
     const candidates = [
       ["blog", "My homework answers · anonymous forum · 2015"],
-      ["institute", source + " · Research team · Updated 2025"],
+      ["institute", source + " · Research team · Updated " + year],
       ["ad", "Sponsored · Buy a model today"],
     ];
     pick(
@@ -14754,28 +14873,30 @@ function workshopSteps(app, test, integrated = false) {
     make(
       "Credit the author",
       "Add the organisation’s name and the publication year to your reference.",
-      "Type " + source + " (2025) in the reference box, then save.",
+      "Type " + source + " (" + year + ") in the reference box, then save.",
       () =>
-        `<section class="wsSheet"><h3>${source}</h3><p>Research team · 2025</p><p>${fact}</p><b>My reference</b>${wsField("cite", "Author and year", "", "maxlength=100")}${wsCommands(wsButton("cite", "Save reference", true))}</section>`,
-      { cite: source + " (2025)" },
+        `<section class="wsSheet"><h3>${source}</h3><p>Research team · ${year}</p><p>${fact}</p><b>My reference</b>${wsField("cite", "Author and year", "", "maxlength=100")}${wsCommands(wsButton("cite", "Save reference", true))}</section>`,
+      { cite: source + " (" + year + ")" },
       "cite",
       (w) =>
         studyText(w.cite).includes(source.toLowerCase()) &&
-        w.cite.includes("2025"),
+        w.cite.includes(year),
     );
   }
   if (app === "email") {
-    const subject = integrated
-      ? "Club results"
-      : test
-        ? "Project update"
-        : "Science draft";
-    const file = integrated ? "Clubs.pptx" : "Report.docx";
+    const subject = example(
+      integrated ? "Club results" : test ? "Project update" : "Science draft",
+      integrated ? "Club choices" : "Drama project",
+      integrated ? "Activity results" : "Maths project",
+    );
+    const file = integrated ? deck : report;
+    const files = ["Choose a file", "Draft.txt", file, "Photo.jpg"];
+    if (variant) files.splice(1, 0, integrated ? "Clubs.pptx" : "Report.docx");
     make(
       "Send a school email",
       `Email <b>${address}</b> with subject <b>${subject}</b>. Include a greeting and a clear sentence (at least six words). Attach <b>${file}</b>.`,
       "Enter the address and subject. Start with Hello or Dear. Choose the right file before sending.",
-      () => `<div class="wsRibbon">${wsButton("send", icon("Mail", 16) + " Send", true)}${icon("Paperclip", 16)} Attach <select id="ws-attach" data-field="attach" aria-label="Attachment">${["Choose a file", "Draft.txt", r.work.deck === "Clubs.pptx" ? "Clubs.pptx" : "Report.docx", "Photo.jpg"].map((v) => `<option ${v === r.work.attach ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+      () => `<div class="wsRibbon">${wsButton("send", icon("Mail", 16) + " Send", true)}${icon("Paperclip", 16)} Attach <select id="ws-attach" data-field="attach" aria-label="Attachment">${files.map((v) => `<option ${v === r.work.attach ? "selected" : ""}>${v}</option>`).join("")}</select></div>
     <div class="wsMail"><label>To ${wsField("to", "To", "", "maxlength=64")}</label><label>Subject ${wsField("subject", "Subject", "", "maxlength=60")}</label>
     <textarea id="ws-body" aria-label="Message" data-field="body" maxlength="460" placeholder="Write a message using practice details only">${esc(r.work.body || "")}</textarea><small>Practice email · No message will be sent outside the simulator.</small></div>`,
       {
@@ -14801,16 +14922,21 @@ function workshopSteps(app, test, integrated = false) {
   if (app === "share") {
     make(
       "Choose who can edit",
-      `Share <b>Report.docx</b> with the <b>${school}</b> only. Give them permission to <b>${test ? "view" : "edit"}</b>.`,
+      `Share <b>${report}</b> with the <b>${school}</b> only. Give them permission to <b>${permission.slice(4)}</b>.`,
       "Select the named recipient, then set Can " +
-        (test ? "view" : "edit") +
+        permission.slice(4) +
         " and click Share.",
       () =>
-        `<section class="wsSheet"><h3>Share “Report.docx”</h3><p>Only people you choose can use this link.</p>${[
+        `<section class="wsSheet"><h3>Share “${report}”</h3><p>Only people you choose can use this link.</p>${[
           [
             "recipient",
             "People",
-            ["Anyone with the link", "Year 7 team", "Science teacher"],
+            [
+              "Anyone with the link",
+              "Year 7 team",
+              "Science teacher",
+              ...(variant ? [school] : []),
+            ],
           ],
           [
             "permission",
@@ -14823,11 +14949,9 @@ function workshopSteps(app, test, integrated = false) {
               `<label>${t}<select id="ws-${k}" aria-label="${t}" data-field="${k}">${opts.map((v) => `<option ${r.work[k] === v ? "selected" : ""}>${v}</option>`).join("")}</select></label>`,
           )
           .join("")}${wsCommands(wsButton("share", "Share", true))}</section>`,
-      { recipient: school, permission: test ? "Can view" : "Can edit" },
+      { recipient: school, permission },
       "share",
-      (w) =>
-        w.recipient === school &&
-        w.permission === (test ? "Can view" : "Can edit"),
+      (w) => w.recipient === school && w.permission === permission,
     );
   }
   if (app === "cloud") {
@@ -14836,13 +14960,21 @@ function workshopSteps(app, test, integrated = false) {
       ["ready", "Up to date · Safe to switch devices"],
       ["error", "Sync failed · Check the connection"],
     ];
+    const status = example(test ? "ready" : "wait", "wait", "error");
+    const symbol = {
+      ready: icon("CheckCircle2", 20, "#06804c"),
+      wait: icon("RefreshCw", 20, "#2672bf"),
+      error: icon("TriangleAlert", 20, "#bf371b"),
+    }[status];
     pick(
       "Check OneDrive",
       "Read the status of your cloud copy. Choose the correct next action.",
-      "Circular arrows mean syncing. A green tick means your work is up to date.",
-      `<h3>My files</h3><p>${img("winWord")} ${test ? sample[2] : sample[0]} &nbsp; ${test ? icon("CheckCircle2", 20, "#06804c") : icon("RefreshCw", 20, "#2672bf")}</p>`,
+      status === "error"
+        ? "A warning symbol means sync failed. Check your connection before switching devices."
+        : "Circular arrows mean syncing. A green tick means your work is up to date.",
+      `<h3>My files</h3><p>${img("winWord")} ${example(test ? sample[2] : sample[0], sample[0], sample[7])} &nbsp; ${symbol}</p>`,
       options,
-      test ? "ready" : "wait",
+      status,
     );
   }
   if (app === "safety")
@@ -14850,17 +14982,33 @@ function workshopSteps(app, test, integrated = false) {
       "Protect your account",
       "A message asks for your private sign-in details. Respond safely.",
       "A teacher or technician should never ask for your password or security code.",
-      `<h3>${test ? "Urgent account check" : "Message from a classmate"}</h3><p>${test ? "Send me your six-digit sign-in code to keep your account active." : "Can I borrow your password to finish a project?"}</p>`,
-      test
-        ? [
-            ["send", "Send the code"],
-            ["safe", "Report the request to school IT"],
-            ["post", "Post the code in class chat"],
-          ]
-        : [
-            ["safe", "Refuse and tell a trusted adult"],
-            ["send", "Send my password privately"],
-          ],
+      example(
+        `<h3>${test ? "Urgent account check" : "Message from a classmate"}</h3><p>${test ? "Send me your six-digit sign-in code to keep your account active." : "Can I borrow your password to finish a project?"}</p>`,
+        "<h3>Group project</h3><p>A friend wants your password to upload the group slides from your account.</p>",
+        "<h3>Unexpected sign-in</h3><p>A message asks you to approve a sign-in you didn’t start.</p>",
+      ),
+      example(
+        test
+          ? [
+              ["send", "Send the code"],
+              ["safe", "Report the request to school IT"],
+              ["post", "Post the code in class chat"],
+            ]
+          : [
+              ["safe", "Refuse and tell a trusted adult"],
+              ["send", "Send my password privately"],
+            ],
+        [
+          ["send", "Share it for a minute"],
+          ["safe", "Keep it private and share the slides instead"],
+          ["post", "Write the password in the slides"],
+        ],
+        [
+          ["send", "Approve the sign-in"],
+          ["safe", "Deny it and tell school IT"],
+          ["post", "Send a screenshot of the code"],
+        ],
+      ),
       "safe",
     );
   if (app === "phishing")
@@ -14868,7 +15016,11 @@ function workshopSteps(app, test, integrated = false) {
       "Inspect the sender",
       "Check this message and take the safest action.",
       "The sender is outside school. Use Report phishing. Never follow suspicious links.",
-      `<h3>${test ? "Your school storage will close" : "Free games for students"}</h3><p>From &lt;support@school-prizes.example&gt;</p><p>${test ? "Sign in immediately to keep all your files." : "Download a free app and disable security checks."}</p>`,
+      example(
+        `<h3>${test ? "Your school storage will close" : "Free games for students"}</h3><p>From &lt;support@school-prizes.example&gt;</p><p>${test ? "Sign in immediately to keep all your files." : "Download a free app and disable security checks."}</p>`,
+        "<h3>School trip refund</h3><p>From &lt;refunds@quick-prize.example&gt;</p><p>Follow this link and enter your school password to get your refund today.</p>",
+        "<h3>New timetable</h3><p>From &lt;admin@free-rewards.example&gt;</p><p>Open this link and type your sign-in code to see your classes.</p>",
+      ),
       [
         ["open", "Open link"],
         ["forward", "Forward to class"],
@@ -14881,20 +15033,53 @@ function workshopSteps(app, test, integrated = false) {
       "Responsible AI",
       "Choose a safe way to use an AI assistant on a class project.",
       "Follow school rules, protect personal details and verify claims with a source.",
-      `<h3>Project instructions</h3><p>Ideas are allowed. Write your own work, check evidence and declare AI help.</p>`,
+      example(
+        "<h3>Project instructions</h3><p>Ideas are allowed. Write your own work, check evidence and declare AI help.</p>",
+        "<h3>Class survey</h3><p>You may use AI for ideas. Your survey includes pupils’ names and contact details.</p>",
+        "<h3>History report</h3><p>An AI assistant suggests a date with no source. Your teacher requires evidence and a note about AI use.</p>",
+      ),
       [
-        ["paste", "Upload my class list for ideas"],
-        ["safe", "Ask for ideas without names, check sources and declare help"],
-        ["copy", "Submit a generated report as my own"],
+        [
+          "paste",
+          example(
+            "Upload my class list for ideas",
+            "Paste the survey with names",
+            "Use the date without checking",
+          ),
+        ],
+        [
+          "safe",
+          example(
+            "Ask for ideas without names, check sources and declare help",
+            "Use made-up data and declare the help",
+            "Verify the date in a reliable source and declare AI help",
+          ),
+        ],
+        [
+          "copy",
+          example(
+            "Submit a generated report as my own",
+            "Upload contact details only",
+            "List the AI response as proof",
+          ),
+        ],
       ],
       "safe",
     );
   if (app === "offline")
     pick(
       "Investigate an error",
-      "The portal won’t open. Check the error and choose a safe first action.",
+      example(
+        "The portal won’t open. Check the error and choose a safe first action.",
+        "Your class page won’t load. What should you check first?",
+        "OneDrive has stopped syncing. Choose a safe first action.",
+      ),
       "Check the Wi-Fi connection before restarting or making changes.",
-      "<h3>You’re not connected</h3><p>ERR_INTERNET_DISCONNECTED</p>",
+      example(
+        "<h3>You’re not connected</h3><p>ERR_INTERNET_DISCONNECTED</p>",
+        "<h3>Class page offline</h3><p>No internet access</p>",
+        "<h3>Sync paused</h3><p>Connect to a network to continue.</p>",
+      ),
       [
         ["delete", "Delete the document"],
         ["network", "Check the network connection"],
@@ -14903,26 +15088,36 @@ function workshopSteps(app, test, integrated = false) {
       "network",
     );
   if (app === "verify") {
+    const site = example("School portal", "Library catalogue", "Class page");
+    const issue = example(
+      "your class is missing",
+      "your loans are missing",
+      "your homework is missing",
+    );
     make(
       "Verify the fix",
-      "Check that the school portal now loads.",
+      `Check that the ${site.toLowerCase()} now loads.`,
       "Choose Refresh to check the connection again.",
       () =>
-        `<section class="wsSheet"><h3>School portal</h3><p>Connection restored. Try loading the page again.</p>${wsCommands(wsButton("retry", icon("RotateCw", 16) + " Refresh", true))}</section>`,
+        `<section class="wsSheet"><h3>${site}</h3><p>Connection restored. Try loading the page again.</p>${wsCommands(variant ? wsButton("reset", "Clear all data") : "", wsButton("retry", icon("RotateCw", 16) + " Refresh", true))}</section>`,
       {},
       "retry",
       () => r.connected,
     );
     pick(
       "Ask for help",
-      "The page loads, but your class is missing. Choose the most useful message to IT.",
+      `The page loads, but ${issue}. Choose the most useful message to IT.`,
       "Say what happened, what you checked and what you need. Keep private details out.",
-      "<h3>School portal · Connected</h3><p>No classes found.</p>",
+      `<h3>${site} · Connected</h3><p>${example("No classes found.", "No library loans found.", "No homework found.")}</p>`,
       [
         ["vague", "It doesn’t work. Fix it."],
         [
           "clear",
-          "My classes are missing. I reconnected to Wi-Fi and refreshed. Can you check enrolment?",
+          example(
+            "My classes are missing. I reconnected to Wi-Fi and refreshed. Can you check enrolment?",
+            "My loans are missing. I reconnected and refreshed the catalogue. Can you check my account?",
+            "My homework is missing. I reconnected and refreshed the class page. Can you check access?",
+          ),
         ],
         ["pass", "Here is my password so you can try it."],
       ],
@@ -14935,8 +15130,13 @@ function workshopOpen(step) {
   const app = step.app,
     [name, art, colour] = appNames[app],
     box = $("#studio");
+  const filename = ["Clubs", "Choices", "Activities"][step.variant || 0];
   const doc =
-    app === "excel" ? "Clubs.xlsx · " : app === "slides" ? "Clubs.pptx · " : "";
+    app === "excel"
+      ? filename + ".xlsx · "
+      : app === "slides"
+        ? filename + ".pptx · "
+        : "";
   $(studioTask).innerHTML = appBadge(app);
   $(studioTask).setAttribute("aria-label", name);
   box.style.setProperty("--tint", colour);
@@ -14952,14 +15152,14 @@ function workshopOpen(step) {
       $("#cellRef").textContent = el.dataset.field;
       $("#cellContent").textContent = el.value;
     }
-    const vals = [w.B2, w.B3, w.B4].map(Number);
+    const vals = step.cells.map((c) => Number(w[c]));
     if ($("#sumValue"))
       $("#sumValue").textContent =
-        /^=/.test(w.B5 || "") && step.valid({ ...w, chart: true })
+        /^=/.test(w[step.total] || "") && step.valid({ ...w, chart: true })
           ? "Total votes · " + vals.reduce((a, b) => a + b, 0)
-          : "Enter a valid total formula in B5.";
+          : `Enter a valid total formula in ${step.total}.`;
     if ($(".wsChartHere") && w.chart)
-      $(".wsChartHere").innerHTML = chartHTML(vals);
+      $(".wsChartHere").innerHTML = chartHTML(vals, step.variant);
   };
   const inputs = Array.from(box.querySelectorAll("[data-field]"));
   for (const el of inputs) {
@@ -14989,8 +15189,8 @@ function workshopOpen(step) {
     b.onclick = () => {
       const action = b.dataset.do;
       if (action === "sum") {
-        const f = $("#ws-B5");
-        f.value = "=SUM(B2:B4)";
+        const f = $("#ws-" + step.total);
+        f.value = step.formula;
         f.oninput();
         f.focus();
         return;
@@ -15170,8 +15370,9 @@ const unlocked = (i) =>
     courseIds(trackOf(i)).slice(0, -1).every(passedSkill));
 const nextSkill = () => catalogue.findIndex((_, i) => !passedSkill(i));
 const goal = (s, objective) => ({ ...s, objective });
-function networkTasks(test, fix = false) {
-  const target = test ? 40 : 60;
+function networkTasks(test, fix = false, variant = 0) {
+  const target = [test ? 40 : 60, 65, 25][variant];
+  const wifi = ["Campus Wi-Fi", "Library Wi-Fi", "Lab Wi-Fi"][variant];
   const pick = async ({ click }, selector, text) =>
     click(selector, text, (el) => el.click());
   return [
@@ -15179,9 +15380,10 @@ function networkTasks(test, fix = false) {
       title: fix ? "Restore the connection" : "Join school Wi-Fi",
       kind: "skill",
       network: true,
-      body: "Connect to <b>Campus Wi-Fi</b>. Public hotspots can expose your work.",
-      objective: "Connect this PC to Campus Wi-Fi.",
-      tip: "Click the Wi-Fi and speaker area on the taskbar. Open Wi-Fi, choose Campus Wi-Fi and connect.",
+      wifi,
+      body: `Connect to <b>${wifi}</b>. Public hotspots can expose your work.`,
+      objective: `Connect this PC to ${wifi}.`,
+      tip: `Click the Wi-Fi and speaker area on the taskbar. Open Wi-Fi, choose ${wifi} and connect.`,
       where: () => r.loc,
       focus: () =>
         $("#connectWifi")
@@ -15195,7 +15397,7 @@ function networkTasks(test, fix = false) {
       async show(d) {
         await pick(d, "#tray", "Open Quick Settings.");
         await pick(d, "#wifiList", "See the available networks.");
-        await pick(d, "#chooseCampus", "Use the school network.");
+        await pick(d, "#chooseCampus", "Choose " + wifi + ".");
         await pick(d, "#connectWifi", "Connect to the approved network.");
       },
     },
@@ -15230,9 +15432,12 @@ function networkTasks(test, fix = false) {
   ];
 }
 function networkPanel(f) {
-  f.innerHTML = `<b>Quick Settings</b><button id="wifiList">${icon("Wifi")} ${r.connected ? "Campus Wi-Fi · Connected" : "Wi-Fi · Not connected"} ${icon("ChevronRight")}</button><label for="volume">Practice volume · <span id="loudness">${r.loudness}%</span></label><div class="rowflex">${icon("Volume2")}<input id="volume" type="range" value="${r.loudness}"></div>`;
+  const wifi = current().wifi || "Campus Wi-Fi";
+  f.innerHTML = `<b>Quick Settings</b><button id="wifiList">${icon("Wifi")} ${r.connected ? wifi + " · Connected" : "Wi-Fi · Not connected"} ${icon("ChevronRight")}</button><label for="volume">Practice volume · <span id="loudness">${r.loudness}%</span></label><div class="rowflex">${icon("Volume2")}<input id="volume" type="range" value="${r.loudness}"></div>`;
   $("#wifiList").onclick = () => {
-    f.innerHTML = `<button onclick="quickSettings(true)">${icon("ArrowLeft")} Wi-Fi</button><button id="chooseCampus">${icon("Wifi")} Campus Wi-Fi · Secured</button><div id="campusChoice"></div><button id="choosePublic">${icon("Wifi")} Free public Wi-Fi · Open</button>`;
+    f.innerHTML = `<button onclick="quickSettings(true)">${icon("ArrowLeft")} Wi-Fi</button><button id="chooseCampus">${icon("Wifi")} ${wifi} · Secured</button><div id="campusChoice"></div><button id="choosePublic">${icon("Wifi")} Free public Wi-Fi · Open</button>`;
+    if (current().wifi && r.variant)
+      f.insertBefore($("#choosePublic"), $("#chooseCampus"));
     $("#choosePublic").onclick = () =>
       correction(
         "Check the network",
@@ -15255,8 +15460,11 @@ function networkPanel(f) {
   };
   $("#volume").onchange = report;
 }
-function wordTasks(test) {
-  const title = test ? "Reef survey" : "Science report";
+function wordTasks(
+  test,
+  title = test ? "Reef survey" : "Science report",
+  filename = "Volcanoes.docx",
+) {
   const returnToWord = () => {
     if (pc.word?.id !== 0) openWord(0, true);
     else {
@@ -15310,7 +15518,7 @@ function wordTasks(test) {
     {
       ...base,
       title: "Save your document",
-      body: "Save the formatted title in <b>Volcanoes.docx</b>.",
+      body: `Save the formatted title in <b>${filename}</b>.`,
       tip: "Click the floppy disk at the top of Word or press Ctrl + S.",
       focus: "#saveDoc",
       ok: () =>
@@ -15630,22 +15838,30 @@ function requestSkillHelp() {
   save();
 }
 function taskHelpNote() {
-  if (r.helpStep === r.step) return "You’ll try this task again on your own.";
+  if (r.helpStep === r.step)
+    return "You’ll try a new example of this task on your own.";
   if (r.review.total) return "Complete this task without help to tick it off.";
-  return "If you use help, you’ll try this task again at the end.";
+  return "If you use help, you’ll try a new example at the end.";
 }
 function openTaskCheck() {
   const { i, k, mode } = activity;
   const review = r.review;
   // Keep the original intact in case the student needs another demonstration.
   progressBook().runs[k] = { ...structuredClone(review.pending[0]), review };
-  academy.launch(i, mode);
+  academy.launch(i, mode, false, true);
+}
+function restartTaskCheck() {
+  if (r.helpStep === r.step) r.review.pending[0].alternate = r.variant === 1;
+  openTaskCheck();
 }
 function completeTaskCheck() {
   const { pending } = r.review;
   const task = pending.shift();
   const helped = r.helpStep === r.step;
-  if (helped) pending.push(task);
+  if (helped) {
+    task.alternate = r.variant === 1;
+    pending.push(task);
+  }
   if (!pending.length) {
     activity.finished = true;
     return academy.finish();
@@ -15667,6 +15883,7 @@ function pathwayLesson() {
     win.hidden = true;
     raiseApp(null);
   }
+  s.setup?.();
   if (s.app) workshopOpen(s);
   else if ($("#studio").firstChild) minimiseApp("studio", true);
   if (s.word) {
@@ -15684,7 +15901,7 @@ function pathwayLesson() {
     showApp("office");
   }
   rememberTaskStart();
-  const body = mode === "learn" ? s.body : s.objective || s.body;
+  const body = mode === "learn" && !r.variant ? s.body : s.objective || s.body;
   const checking = !!r.review?.total;
   const total = checking ? r.review.total : steps.length;
   const position = checking ? total - r.review.pending.length : r.step;
@@ -15693,7 +15910,7 @@ function pathwayLesson() {
     `<div id="hero">${byteArt}<div><label>${label}</label><h1>${catalogue[i][0]}</h1></div></div>
  <div class="between">${checking ? "Quick check" : "Task"} ${position + 1} of ${total}<span class="points">${icon("Zap", 15)} 100 XP</span></div>
  <div id="progress">${Array.from({ length: total }, (_, j) => '<i class="' + (j <= position ? "on" : "") + '"></i>').join("")}</div>
- ${checking ? `<div class="checkIntro">${icon("RotateCcw", 16)} Your turn</div>` : ""}
+ ${checking ? `<div class="checkIntro">${icon("RotateCcw", 16)} Your turn${r.variant ? " · New example" : ""}</div>` : ""}
  <h2>${s.title}</h2><p>${body}</p>`;
   $("footer").innerHTML = diag
     ? `<button onclick="academy.skipDiagnostic()">${icon("BookOpen")} Practise later</button><button class="reset" onclick="restart()">${icon("RotateCcw")} Retry</button>`
@@ -15747,6 +15964,343 @@ function advancePathway() {
   pathwayLesson();
   render();
   success("Correct!");
+}
+</script>
+    <script>// A check uses a working copy of the original checkpoint. Set up its example
+// once, then rebuild only the instructions and validators when resuming.
+function installCheck(run, steps, fresh) {
+  if (!run.review?.total) return;
+  if (fresh) run.variant = run.review.pending[0].alternate ? 2 : 1;
+  if (!run.variant) return; // Finish a check already open in an older version.
+  const task = checkExample(run, steps);
+  if (fresh) {
+    // Selections, search terms and clipboard contents may refer to the old goal.
+    // Use Explorer's normal name sort so the same row need not be the answer.
+    run.explorer = {
+      sel: [],
+      clip: null,
+      query: "",
+      sort: 0,
+      grid: false,
+      reverse: run.variant === 2,
+    };
+    task.prepare?.(run);
+  }
+  steps[run.step] = task;
+}
+function checkExample(run, steps) {
+  const { i, step: n, variant } = run;
+  const original = steps[n],
+    second = variant === 2;
+  const pick = (a, b) => (second ? b : a);
+  if (original.app) {
+    const { app } = original;
+    const index = steps.slice(0, n).filter((s) => s.app === app).length;
+    return workshopSteps(app, i !== 19, [17, 19].includes(i), variant)[index];
+  }
+  if (original.network)
+    return networkTasks(true, i === 16, variant)[i === 16 ? 0 : n];
+  if (original.kind === "boot") return windowCheck(n, second);
+  if (original.kind === "assignment") return assignmentCheck(original, second);
+  if (original.method === "Recycle Bin") {
+    const id = pick(1, 3);
+    return {
+      ...move(
+        [id],
+        "down",
+        "Downloads",
+        "Recycle Bin",
+        `Restore ${sample[id]} from the Recycle Bin.`,
+      ),
+      title: "Restore a lost file",
+      body: `Restore <b>${sample[id]}</b> to Downloads. Leave the other file in the Recycle Bin.`,
+      where: "bin",
+      focus: at(id),
+      prepare(pc) {
+        Object.assign(
+          pc.files.find((f) => f.id === id),
+          { p: "bin", prev: "down" },
+        );
+      },
+    };
+  }
+  if (original.word) {
+    const title = pick("Weather journal", "Ocean wildlife"),
+      filename = pick("Weather.docx", "Oceans.docx");
+    return {
+      ...wordTasks(true, title, filename)[n],
+      prepare(pc) {
+        Object.assign(
+          pc.files.find((f) => f.id === 0),
+          {
+            name: filename,
+            content: second
+              ? "How do sea animals live?"
+              : "How do clouds form?",
+          },
+        );
+        if (n)
+          pc.wordDraft = {
+            text: title,
+            rich: n === 2 ? `<b>${title}</b>` : title,
+            dirty: true,
+          };
+      },
+    };
+  }
+  const pair = pick([0, 7], [3, 8]);
+  const savedFolder = (pc, label) =>
+    pc.files.find(
+      (f) =>
+        f.dir && f.p === "docs" && f.name.toLowerCase() === label.toLowerCase(),
+    );
+  const folderTask = (name, where = "docs", path = "Documents") =>
+    make(where, path, name);
+  const copy = (ids, where, label) =>
+    move(
+      ids,
+      where,
+      label,
+      "Toolbar",
+      `Copy the selected files and paste into ${label}.`,
+      true,
+    );
+  const moveTo = (ids, where, label) =>
+    move(
+      ids,
+      where,
+      label,
+      "Cut and paste",
+      `Cut the files, open ${label} and paste.`,
+    );
+  switch (i) {
+    case 1:
+      return second ? visit("desktop", "Desktop") : visit("docs", "Documents");
+    case 2:
+      if (n === 0)
+        return goal(
+          {
+            ...selectTask(pair, false),
+            tip: `Select ${sample[pair[0]]}, then hold Ctrl and click ${sample[pair[1]]}.`,
+          },
+          `Select only ${pair.map((id) => sample[id]).join(" and ")} together.`,
+        );
+      return {
+        ...copy(pair, pick("docs", "cloud"), pick("Documents", "OneDrive")),
+        prepare(pc) {
+          pc.loc = "down";
+          pc.explorer.sel = pair;
+        },
+      };
+    case 3: {
+      const subject = pick("History", "Geography"),
+        filename = pick("Castle Report.docx", "River Report.docx");
+      if (!n) return folderTask(pick("School Projects", "Class Work"));
+      if (n === 1)
+        return folderTask(subject, schoolFolder, "Documents → Year 7");
+      if (n === 2) {
+        const target = pick("Lava Report.docx", "Volcano Survey.docx");
+        return goal(
+          renameTask(0, target, "Keep the file extension."),
+          `Rename ${sample[0]} to ${target} in Downloads.`,
+        );
+      }
+      return {
+        ...moveTo(
+          [2],
+          () => folder(schoolFolder(), subject),
+          `Documents → Year 7 → ${subject}`,
+        ),
+        body: `Move <b>${filename}</b> into <b>Documents → Year 7 → ${subject}</b>.`,
+        prepare(pc) {
+          pc.files.find((f) => f.id === 2).name = filename;
+          const year = savedFolder(pc, "Year 7");
+          pc.files.find((f) => f.dir && f.p === year.id).name = subject;
+        },
+      };
+    }
+    case 4: {
+      const id = pick(0, 7);
+      if (!n) return copy([id], "cloud", "OneDrive");
+      const saved = () =>
+        r.files.find((f) => f.source === id && f.p === "cloud").id;
+      return {
+        ...original,
+        body: `Open OneDrive and select your copy of <b>${sample[id]}</b>.`,
+        prepare(pc) {
+          pc.files.push({
+            id: pc.next++,
+            name: sample[id],
+            source: id,
+            p: "cloud",
+          });
+        },
+        focus: () => (r.loc === "cloud" ? at(saved()) : side("cloud")),
+        ok: () =>
+          pc.active === "win" &&
+          r.loc === "cloud" &&
+          sel.length === 1 &&
+          sel[0] === saved(),
+        async show({ navigate, mark }) {
+          showApp("win");
+          await navigate("cloud");
+          await mark([saved()]);
+        },
+      };
+    }
+    case 5: {
+      const worksheet = pick("Leaves.pdf", "Seeds.pdf");
+      if (!n)
+        return {
+          ...download,
+          worksheet,
+          body: `Download <b>${worksheet}</b> from the school portal in Edge. Select it in Downloads.`,
+          tip: `Choose ${worksheet}, then Show in folder.`,
+        };
+      const dest = pick("Desktop", "OneDrive");
+      return {
+        ...moveTo([9], pick("desktop", "cloud"), dest),
+        body: `Move <b>${worksheet}</b> into <b>${dest}</b>.`,
+        prepare(pc) {
+          pc.files.find((f) => f.id === 9).name = worksheet;
+        },
+      };
+    }
+    case 8: {
+      const folderName = pick("Fieldwork", "Research");
+      if (!n) return folderTask(folderName);
+      if (n === 1)
+        return {
+          ...moveTo(
+            [pick(3, 0)],
+            () => folder("docs", folderName),
+            `Documents → ${folderName}`,
+          ),
+          prepare(pc) {
+            savedFolder(pc, "Geography").name = folderName;
+          },
+        };
+      return copy([pick(2, 7)], "cloud", "OneDrive");
+    }
+    case 9: {
+      const id = pick(0, 2),
+        term = pick("vol", "book");
+      if (!n)
+        return {
+          ...original,
+          id,
+          term,
+          title: "Find the document",
+          body: `Use Search Downloads to find and select <b>${sample[id]}</b>.`,
+          tip: `Type ${term} in Search Downloads, then click ${sample[id]}.`,
+          ok: () =>
+            r.loc === "down" &&
+            !!query.trim() &&
+            visible().some((f) => f.id === id) &&
+            sel.length === 1 &&
+            sel[0] === id,
+        };
+      if (n === 1)
+        return second
+          ? move([id], "desktop", "Desktop")
+          : move([id], "docs", "Documents");
+      return moveTo(
+        pick([1, 7], [2, 8]),
+        pick("desktop", "cloud"),
+        pick("Desktop", "OneDrive"),
+      );
+    }
+    case 18: {
+      const names = pick(
+        ["Biology", "Geometry", "Creative Writing"],
+        ["Physics", "Statistics", "Literature"],
+      );
+      if (n < 3) return folderTask(names[n]);
+      if (n === 6) return copy([pick(3, 6)], "cloud", "OneDrive");
+      const j = n - 3,
+        folderName = names[j];
+      return {
+        ...moveTo(
+          [j, j + 3, j + 6],
+          () => folder("docs", folderName),
+          `Documents → ${folderName}`,
+        ),
+        prepare(pc) {
+          savedFolder(pc, subjects[j]).name = folderName;
+        },
+      };
+    }
+  }
+  throw new Error("Missing quick check for " + i + "/" + n);
+}
+
+function windowCheck(index, second) {
+  const id = second ? "office" : "browser",
+    label = second ? "Word" : "Microsoft Edge";
+  const task = second ? wordTask : edgeTask,
+    minimise = `#${id} [title="Minimise"]`;
+  const title = ["Open ", "Minimise ", "Bring back "][index] + label;
+  const focus = () => (index === 1 && pc.active === id ? minimise : task);
+  return {
+    kind: "skill",
+    windowTask: true,
+    title,
+    body: title + (index === 1 ? " without closing it." : "."),
+    tip:
+      index === 1
+        ? `Use the minus sign at the top right of ${label}.`
+        : `Click ${label} on the taskbar.`,
+    where: () => r.loc,
+    focus,
+    setup() {
+      if (index) taskApp(id);
+      if (index === 2) minimiseApp(id);
+    },
+    ok: () =>
+      index === 1
+        ? !!$("#" + id).firstChild && $("#" + id).hidden
+        : pc.active === id && !$("#" + id).hidden,
+    async show({ click }) {
+      if (index === 1 && pc.active !== id)
+        await click(task, "Return to " + label + ".", () => taskApp(id));
+      await click(focus(), title + ".", (el) => el.click());
+    },
+  };
+}
+function assignmentCheck(original, second) {
+  const template = second ? "Dive Log.docx" : "Ocean Notes.docx";
+  const report = second ? "Lagoon Survey" : "Ocean Report";
+  const observation = second ? "Starfish" : "Seahorse";
+  const index = original.phase;
+  const body = [
+    `Download <b>${template}</b> from the school portal in Edge.`,
+    `Open <b>${template}</b> from Downloads.`,
+    `Save a Word copy called <b>${report}</b> in OneDrive.`,
+    `Record <b>${observation}</b> as the observation and save the change.`,
+    `Publish a PDF called <b>${report}.pdf</b> in OneDrive. Keep your Word document.`,
+    `Attach <b>${report}.pdf</b> to your assignment in Edge.`,
+    `Submit the draft with <b>${report}.pdf</b> attached.`,
+    `Check which file and status the receipt confirms.`,
+  ][index];
+  return {
+    ...original,
+    body,
+    objective: body,
+    template,
+    report,
+    observation: index === 3 ? observation : undefined,
+    tip: original.tip
+      .replaceAll("Field Notes.docx", template)
+      .replaceAll("Reef Report", report),
+    prepare(pc) {
+      const f = (id) => pc.files.find((item) => item.id === id);
+      if (f(90)) f(90).name = template;
+      if (f(91) && index !== 4) f(91).name = report + ".docx";
+      if (f(92)) f(92).name = report + ".pdf";
+      if (index === 5)
+        pc.files.push({ id: pc.next++, p: "cloud", name: "Reef Report.pdf" });
+    },
+  };
 }
 </script>
     <script>// Dashboard and progression. File Rescue remains an optional, separate trail.
@@ -15906,7 +16460,7 @@ const academy = (() => {
     const b = progressBook();
     return `<div class="acTabs">${tracks.map((name, j) => `<button aria-pressed="${track === j}" onclick="academy.home('skills',${j})">${icon(badge(j), 17)}${name}</button>`).join("")}</div>
     <div class="acRow acIntro"><div><h2>${tracks[track]} · ${count(track)} / ${courseIds(track).length}</h2>
-    <p>${track && !certified(track - 1) ? "Earn " + tracks[track - 1] + " to unlock these skills." : track === 2 ? "Optional challenges for confident students. Your certificates are already secure." : "Choose a skill to start. If you use Hint or Show me, you’ll try just that task on your own at the end."}</p></div>
+    <p>${track && !certified(track - 1) ? "Earn " + tracks[track - 1] + " to unlock these skills." : track === 2 ? "Optional challenges for confident students. Your certificates are already secure." : "Choose a skill to start. If you use help, you’ll try just that task with a new example at the end."}</p></div>
     ${track === 0 && b.diagnostic.index < 6 ? button(b.diagnostic.started ? "Resume diagnostic" : "5-minute diagnostic", "academy.diagnostic()", "Target", "acWhite") : certified(track) && track < 2 ? button("Certificate", "academy.certificate(" + track + ")", "Medal", "acWhite") : ""}</div>
     <div class="acModules">${courseIds(track)
       .map(
@@ -15962,7 +16516,7 @@ const academy = (() => {
    <button class="primary" id="beginCheck" onclick="academy.launch(${d.index},'diagnostic')">${d.started ? "Continue" : "Start skills check"} ${icon("ArrowRight")}</button>`,
     );
   }
-  function launch(i, mode, reset = false) {
+  function launch(i, mode, reset = false, freshCheck = false) {
     if (!unlocked(i) || !catalogue[i]) return;
     const b = progressBook(),
       k = i + mode;
@@ -15974,6 +16528,7 @@ const academy = (() => {
     if (reset && mode === "test") delete b.runs[i + "learn"];
     if (reset || !b.runs[k] || b.runs[k].step >= steps.length)
       b.runs[k] = { ...freshPC(i), i, mode };
+    installCheck(b.runs[k], steps, freshCheck);
     b.last = k;
     save();
 
@@ -16051,7 +16606,7 @@ const academy = (() => {
     if (r.review?.total)
       return modal(
         "Restart this task?",
-        `<p>Your other tasks are safe. You’ll start this check again.</p><button class="primary" onclick="openTaskCheck()">Restart task</button>`,
+        `<p>Your other tasks are safe. You’ll start this check again.</p><button class="primary" onclick="restartTaskCheck()">Restart task</button>`,
       );
     modal(
       "Restart this skill?",
@@ -16061,7 +16616,7 @@ const academy = (() => {
   function help() {
     modal(
       "How Ctrl Academy works",
-      `<p>Start with the optional skills check or choose a skill. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. At the end, you’ll try just those tasks again without help.</p><p class="note">Pass nine Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
+      `<p>Start with the optional skills check or choose a skill. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. At the end, show what you can do with a new example for each task where you used help.</p><p class="note">Pass nine Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
     );
   }
   function basics() {
@@ -16509,6 +17064,11 @@ const practice = (() => {
           !run.work ||
           typeof run.work !== "object" ||
           run.step >= courseSteps(run.i, run.mode).length
+        )
+          reject();
+        if (
+          run.variant != null &&
+          (!run.review?.total || ![1, 2].includes(run.variant))
         )
           reject();
         if (!run.review) continue;

@@ -84,11 +84,12 @@ const { chromium } = require("playwright"),
     assert.equal(await snapshot(), before);
     await click("#tray");
     await p.fill("#volume", "40");
-    const checkVolumeOnly = async () => {
+    const checkVolumeOnly = async (target = 65) => {
       await p.waitForFunction(() => r.review?.total === 1);
       await checkTask();
       assert.match(await p.innerText("#lesson"), /Quick check 1 of 1/);
       assert.match(await p.innerText("#lesson"), /Set the volume/);
+      assert.ok((await p.innerText("#lesson")).includes(target + "%"));
       assert.deepEqual(
         await p.evaluate(() => [
           r.step,
@@ -108,17 +109,21 @@ const { chromium } = require("playwright"),
     assert.match(await p.innerText(".acFeature"), /1 check left/);
     await click(".acFeature .acPrimary");
     await checkVolumeOnly();
-    // More help adds no duplicate and does not repeat the Wi-Fi task.
-    await click("footer button:first-of-type");
+    // Repeating the original answer cannot pass the new example.
     await click("#tray");
     await p.fill("#volume", "40");
-    await checkVolumeOnly();
+    assert.equal(await p.evaluate(() => r.helpStep), undefined);
+    assert.equal(await p.evaluate(() => current().ok()), false);
+    await click("footer button:first-of-type");
+    await click("#tray");
+    await p.fill("#volume", "65");
+    await checkVolumeOnly(25);
     await click("footer .reset");
     assert.match(await p.innerText("dialog"), /Restart this task/);
     await click("dialog .primary");
-    await checkVolumeOnly();
+    await checkVolumeOnly(25);
     await click("#tray");
-    await p.fill("#volume", "40");
+    await p.fill("#volume", "25");
     await p.waitForSelector("dialog[open]");
     assert.equal(await p.evaluate(() => courseCount()), 1);
     assert.match(await p.innerText("dialog"), /100 XP/);

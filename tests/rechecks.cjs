@@ -16,9 +16,16 @@ const { chromium } = require("playwright"),
   try {
     const click = (s) => p.locator(s).first().click();
     const hint = () => click("footer button:first-of-type");
-    const exportPDF = async () => {
-      for (const s of ["#wordFile", "#exportPDF", "#createPDF", "#confirmSave"])
-        await click(s);
+    const exportPDF = async (name) => {
+      for (const s of ["#wordFile", "#exportPDF", "#createPDF"]) await click(s);
+      if (name) {
+        assert.ok((await p.innerText("#lesson")).includes(name + ".pdf"));
+        await p.fill("#saveName", "Reef Report.pdf");
+        await click("#confirmSave");
+        assert.match(await p.innerText(".pickError"), new RegExp(name));
+        await p.fill("#saveName", name + ".pdf");
+      }
+      await click("#confirmSave");
     };
     const pending = async (...steps) => {
       await p.waitForFunction(
@@ -65,7 +72,10 @@ const { chromium } = require("playwright"),
 
     // Help on the first check moves it behind the other task.
     await hint();
-    await exportPDF();
+    await exportPDF("Ocean Report");
+    await pending(6, 4);
+    assert.equal(await p.evaluate(() => name(92)), "Ocean Report.pdf");
+    await click(".sheet .attached + button:not(#handIn)");
     await pending(6, 4);
     assert.equal(await p.evaluate(() => r.attachment), 92);
     await click("#handIn");
@@ -74,7 +84,7 @@ const { chromium } = require("playwright"),
     await click(".acFeature .acPrimary");
     await pending(4);
     assert.equal(await p.innerText("#observation"), "Turtle near the reef");
-    await exportPDF();
+    await exportPDF("Lagoon Survey");
     await p.waitForSelector("dialog[open]");
     assert.ok(await p.evaluate(() => passedSkill(6)));
     assert.equal(await p.evaluate(() => pathwayXP(state)), 125);

@@ -402,7 +402,7 @@ function demoPlayer(session) {
       }
       await click(
         at(90),
-        "Open Field Notes.docx.",
+        `Open ${resourceName(90)}.`,
         () => go(90),
         "",
         "Double-click",
@@ -449,7 +449,7 @@ function demoPlayer(session) {
           await show("Select the old observation first.", ["Ctrl", "A"]);
         await fill("#observation", observationTarget());
       }
-      return tap("#saveDoc", "Save your changes to Reef Report.");
+      return tap("#saveDoc", `Save your changes to ${name(91)}.`);
     }
     if (i === 2 || i === 4) {
       const pdf = i === 4;
@@ -477,9 +477,14 @@ function demoPlayer(session) {
             el.dispatchEvent(new Event("change"));
           },
         );
-      if (!/^reef report(\.docx|\.pdf)?$/i.test($("#saveName").value.trim())) {
+      if (
+        $("#saveName")
+          .value.trim()
+          .replace(/\.(docx|pdf)$/i, "")
+          .toLowerCase() !== reportName().toLowerCase()
+      ) {
         await show("Select the name, leaving the extension.", [], 650);
-        await fill("#saveName", "Reef Report", "." + ext);
+        await fill("#saveName", reportName(), "." + ext);
       }
       await tap(
         "#confirmSave",
@@ -504,7 +509,7 @@ function demoPlayer(session) {
           });
       }
       if (pc.picker.selected !== 92)
-        await tap('[data-upload="92"]', "Select Reef Report.pdf.");
+        await tap('[data-upload="92"]', `Select ${reportName()}.pdf.`);
       return tap("#confirmOpen", "Click Open to attach the PDF.");
     }
     if (i === 6) return tap("#handIn", "Check the attachment, then submit.");
@@ -574,7 +579,7 @@ function demoPlayer(session) {
     if (s.kind === "download") {
       if (!file(9)) {
         await showPortal();
-        await tap("#getCells", "Download Cells.pdf.");
+        await tap("#getCells", `Download ${resourceName(9)}.`);
       }
       if (pc.active === "browser") await revealDownload(9);
       else {
@@ -583,7 +588,7 @@ function demoPlayer(session) {
         await clearFilter();
         await mark([9]);
       }
-      await aim(at(9), "Cells.pdf is selected in Downloads.");
+      await aim(at(9), `${resourceName(9)} is selected in Downloads.`);
       return;
     }
     await explorer();
@@ -624,8 +629,8 @@ function demoPlayer(session) {
         return typeText(s.wanted.split(".")[0]);
       case "search":
         await click(".search input", "Click Search Downloads.", () => {});
-        await typeText("rain", true);
-        return mark([6]);
+        await typeText(s.term || "rain", true);
+        return mark([s.id ?? 6]);
       case "select":
         const plan = selectionPlan(s);
         return mark(plan.ids, plan.range);
