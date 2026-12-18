@@ -3193,101 +3193,1122 @@ body:not(.playing) #expandCoach,
   }
 }
 </style>
-  <div id="loading">
-    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzAgMTMwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icCIgeDI9Ii4zIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2I3YTRmZiIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM4OTY0ZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0YTI2Y2IiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InciIGN4PSIuMzgiIGN5PSIuMjQiIHI9Ii43OCI+PHN0b3Agc3RvcC1jb2xvcj0id2hpdGUiLz48c3RvcCBvZmZzZXQ9Ii42NSIgc3RvcC1jb2xvcj0iI2Y2ZjZmZiIvPjxzdG9wIG9mZnNldD0iLjg4IiBzdG9wLWNvbG9yPSIjZGJkY2ZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYWJhM2ViIi8+PC9yYWRpYWxHcmFkaWVudD4KPC9kZWZzPgo8ZWxsaXBzZSBjeD0iNjQiIGN5PSIxMTgiIHJ4PSIyOCIgcnk9IjQiIGZpbGw9IiM2ODQ4ZDQiIG9wYWNpdHk9Ii4xNyIvPgo8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtOCA2NSA2NSkiPgo8cGF0aCBkPSJNNjUgMzZWMTgiIHN0cm9rZT0iIzY2NDRkNCIgc3Ryb2tlLXdpZHRoPSI1Ii8+PGNpcmNsZSBjeD0iNjUiIGN5PSIxNSIgcj0iNyIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB4PSIxMyIgeT0iNDMiIHdpZHRoPSIxMDMiIGhlaWdodD0iMzIiIHJ4PSIxNCIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB4PSI0MSIgeT0iNzEiIHdpZHRoPSI0NyIgaGVpZ2h0PSI0MSIgcng9IjIwIiBmaWxsPSJ1cmwoI3cpIi8+CjxwYXRoIGQ9Ik01NiA5MWw4IDYgMTAtOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNzY1MWVkIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cmVjdCB4PSIyMiIgeT0iMjYiIHdpZHRoPSI4NSIgaGVpZ2h0PSI1NyIgcng9IjI2IiBmaWxsPSJ1cmwoI3cpIi8+CjxyZWN0IHg9IjMxIiB5PSIzNSIgd2lkdGg9IjY3IiBoZWlnaHQ9IjM5IiByeD0iMTgiIGZpbGw9IiMyMTFlNGIiLz4KPHBhdGggZD0iTTQ4IDQ5djhtMzItOHY4bS0yMSAzcTUgNyAxMSAwIiBzdHJva2U9IiM2ZGZhZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CjxlbGxpcHNlIGN4PSIzMiIgY3k9IjkyIiByeD0iOCIgcnk9IjE0IiB0cmFuc2Zvcm09InJvdGF0ZSgzMiAzMiA5MikiIGZpbGw9InVybCgjdykiLz48ZWxsaXBzZSBjeD0iMTAxIiBjeT0iODciIHJ4PSI5IiByeT0iMTUiIHRyYW5zZm9ybT0icm90YXRlKDUwIDEwMSA4NykiIGZpbGw9InVybCgjdykiLz48L2c+CjxwYXRoIGZpbGw9IiNmZmJhMjciIGQ9Ik0xNyAxM3ExIDEwIDEwIDExLTkgMi0xMCAxMS0yLTktMTAtMTEgOC0xIDEwLTExTTExMiA4M3EyIDggOCA5LTYgMS04IDktMi04LTgtOSA2LTEgOC05Ii8+CjxwYXRoIGZpbGw9IiM4NTU1ZmYiIGQ9Ik0xMDkgNXExIDExIDEwIDEyLTkgMS0xMCAxMi0yLTExLTExLTEyIDktMSAxMS0xMiIvPgo8L3N2Zz4K" width="132" alt="" />
-    <h2>Starting Operation File Rescue…</h2>
-    <progress></progress>
-  </div>
-  <header>
-    <strong
-      ><span class="logo" data-icon="CornerDownLeft"></span>Ctrl Academy</strong
-    ><button onclick="missions()" data-icon="Map">Mission map</button
-    ><button onclick="shortcuts()" data-icon="Keyboard">Shortcuts</button>
-    <button onclick="shop()" id="shopLink">
-      <svg
-        width="19"
-        height="19"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-      >
-        <path d="M4 7h16l1 14H3zM8 10V6a4 4 0 018 0v4" />
-      </svg>
-      Shop
-    </button>
-    <div class="space"></div>
-    <button
-      id="expandCoach"
-      title="Toggle detailed coaching"
-      data-icon="PanelRightOpen"
-      onclick="toggleCoach()"
-    ></button>
-    <button id="locker" onclick="locker()" title="Agent locker"></button
-    ><button id="wallet" title="Rewards shop" onclick="shop()"></button>
-    <button id="sound" onclick="toggleSound()"></button><b id="score"></b
-    ><button title="Help" onclick="help()" data-icon="CircleHelp"></button
-    ><button
-      title="Full screen"
-      onclick="fullscreen()"
-      data-icon="Maximize"
-    ></button>
-  </header>
-  <div id="storage" role="alert" hidden>
-    Saving is unavailable. Keep this tab open to retain your progress.
-  </div>
-  <div id="map"></div>
-  <div id="awardPage" hidden></div>
-  <main hidden>
-    <section id="desktop">
-      <div id="icons"></div>
-      <div id="win"></div>
-      <div id="office" hidden></div>
-      <div id="taskbar">
-        <div id="tasks"></div>
-        <div id="tray"></div>
-      </div>
-      <div id="cue" role="alert" hidden></div>
-      <div id="flyout" hidden></div>
-      <div id="success" role="status" hidden></div>
-      <div id="menu" hidden></div>
-    </section>
-    <aside>
-      <div id="lesson"></div>
-      <section id="playback" hidden>
-        <label>Demonstration</label>
-        <h2 id="demoTitle"></h2>
-        <div id="instruction" aria-live="polite"></div>
-        <div id="keycaps"></div>
-        <div id="keyboard" aria-hidden="true"></div>
-        <button class="primary" onclick="stopDemo()">Let me try</button>
-        <button onclick="togglePause()" id="pauseDemo">Pause</button>
+  <style>#ctrl-door {
+  font:
+    500 14px/1.48 Inter,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--stroke);
+  border-radius: 21px;
+  overflow: hidden;
+  container-type: inline-size;
+  isolation: isolate;
+}
+#ctrl-door * {
+  box-sizing: border-box;
+}
+#ctrl-door :is(h1, h2, p) {
+  margin: 0;
+  color: inherit;
+}
+#ctrl-door h1 {
+  font-size: 2em;
+  line-height: 1.15;
+  letter-spacing: -1.35px;
+  font-weight: 840;
+}
+#ctrl-door h2 {
+  font-size: 1.45em;
+  line-height: 1.3;
+  font-weight: 810;
+  letter-spacing: -0.7px;
+}
+#ctrl-door p {
+  color: var(--mut);
+  line-height: 1.55;
+}
+#ctrl-door :is(button, input, select) {
+  font: inherit;
+  color: inherit;
+}
+#ctrl-door button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 43px;
+  background: none;
+  border: 0;
+  border-radius: 11px;
+  padding: 9px 12px;
+  font-weight: 720;
+  color: var(--link);
+  transition:
+    transform 0.16s,
+    background 0.16s;
+}
+#ctrl-door button:hover {
+  background: var(--tint);
+  transform: translateY(-1px);
+}
+#ctrl-door button:active {
+  transform: translateY(2px);
+}
+#ctrl-door button svg {
+  flex: none;
+}
+#ctrl-door button.primary {
+  background: #6742e8;
+  box-shadow: 0 4px #4322ae;
+  color: white;
+  padding: 12px 16px;
+  margin-bottom: 4px;
+  font-weight: 770;
+}
+#ctrl-door button.primary:hover {
+  background: #5832d5;
+}
+#ctrl-door .outline {
+  border: 1.5px solid var(--stroke);
+  box-shadow: 0 2px var(--stroke);
+  padding: 11px 12px;
+}
+#ctrl-door .link {
+  font-size: 0.93em;
+  padding: 6px;
+}
+#ctrl-door .stack {
+  display: grid;
+  gap: 14px;
+}
+#ctrl-door .row,
+#ctrl-door .between {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+#ctrl-door .between {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#ctrl-door .brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  letter-spacing: -0.9px;
+  font-size: 20px;
+  font-weight: 830;
+  white-space: nowrap;
+}
+#ctrl-door .brand b {
+  display: grid;
+  place-items: center;
+  height: 35px;
+  width: 35px;
+  border-radius: 10px;
+  background: linear-gradient(150deg, #9b83ff, #6032df);
+  box-shadow: 0 3px #4926b5;
+  color: white;
+}
+#ctrl-door .entry {
+  display: grid;
+  grid-template-columns: 0.96fr 1.04fr;
+  min-height: 558px;
+}
+#ctrl-door .cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: white;
+  padding: 32px 4cqw 27px;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 43% 80%, #8756ff, transparent 57%),
+    linear-gradient(155deg, #342096, #6333dd 65%, #32158f);
+}
+#ctrl-door .cover:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(#ffffff32 1px, transparent 1.4px) 0 0/21px 21px;
+  mask-image: linear-gradient(125deg, transparent 5%, black 75%);
+}
+#ctrl-door .cover .brand b {
+  background: #ffffff22;
+  box-shadow: 0 3px #21117470;
+  border: 1px solid #ffffff48;
+}
+#ctrl-door .cover h1 {
+  font-size: clamp(37px, 5cqw, 55px);
+  line-height: 1.02;
+  letter-spacing: -2.4px;
+  margin: 10px 0 15px;
+  font-weight: 890;
+}
+#ctrl-door .cover p {
+  max-width: 325px;
+  color: #f4efff;
+}
+#ctrl-door .label {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  font-weight: 830;
+  text-transform: uppercase;
+  color: var(--link);
+}
+#ctrl-door .cover .label {
+  color: #d3cbff;
+  margin-top: 38px;
+}
+#ctrl-door .art {
+  position: relative;
+  min-height: 210px;
+  flex: 1;
+  margin: 0 -15px;
+}
+#ctrl-door .art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#ctrl-door .bot {
+  position: absolute;
+  width: min(58%, 216px);
+  left: 15%;
+  top: 48%;
+  translate: 0 -50%;
+  rotate: -3deg;
+  filter: drop-shadow(0 14px 11px #25006850);
+}
+#ctrl-door .glitch {
+  position: absolute;
+  width: 22%;
+  right: 4%;
+  top: 24%;
+  rotate: 13deg;
+}
+#ctrl-door .chip {
+  color: #fff;
+  font-size: 0.88em;
+  letter-spacing: 0.1px;
+}
+#ctrl-door .chip svg {
+  color: #98ffe2;
+}
+#ctrl-door .right {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 4.5cqw;
+}
+#ctrl-door .form {
+  width: 100%;
+  max-width: 380px;
+}
+#ctrl-door .form h1 {
+  margin: 5px 0 8px;
+}
+#ctrl-door .field {
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+  border: 2px solid var(--stroke);
+  border-radius: 12px;
+  padding: 0 5px 0 13px;
+  color: var(--mut);
+  gap: 8px;
+}
+#ctrl-door .field:focus-within {
+  border-color: #6742e8;
+}
+#ctrl-door .field input {
+  padding: 13px 0;
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  letter-spacing: 0.4px;
+  font-weight: 620;
+  border: 0;
+}
+#ctrl-door .field button {
+  padding: 7px;
+  color: var(--mut);
+}
+#ctrl-door .field input::placeholder {
+  font-size: 14px;
+  font-weight: 470;
+}
+#ctrl-door label {
+  font-weight: 710;
+  display: block;
+}
+#ctrl-door .or {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-size: 0.87em;
+  color: var(--mut);
+}
+#ctrl-door .or:before,
+#ctrl-door .or:after {
+  content: "";
+  height: 1px;
+  background: var(--stroke);
+  flex: 1;
+}
+#ctrl-door .tip {
+  background: var(--tint);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.92em;
+}
+#ctrl-door .tip b {
+  display: block;
+}
+#ctrl-door small {
+  font-size: 0.875em;
+  color: var(--mut);
+  font-weight: 510;
+  line-height: 1.5;
+}
+#ctrl-door .err {
+  font-size: 0.94em;
+  color: var(--pink);
+  font-weight: 620;
+}
+#ctrl-door .err:empty {
+  display: none;
+}
+#ctrl-door .secret {
+  text-align: center;
+  border: 2px dashed color-mix(in srgb, var(--link) 50%, var(--paper));
+  padding: 18px 5px;
+  background: var(--tint);
+  color: var(--link);
+  font-weight: 850;
+  font-size: clamp(18px, 2.8cqw, 25px);
+  border-radius: 15px;
+  letter-spacing: -0.4px;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+#ctrl-door .confirm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-size: 0.95em;
+}
+#ctrl-door input {
+  accent-color: #6742e8;
+}
+#ctrl-door .confirm input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+#ctrl-door .top {
+  padding: 14px 4%;
+  border-bottom: 1px solid var(--stroke);
+}
+#ctrl-door .shell {
+  padding: 23px 4% 28px;
+  background: var(--tint);
+  min-height: 480px;
+}
+#ctrl-door .portrait {
+  display: grid;
+  place-items: center;
+  width: 57px;
+  height: 57px;
+  border-radius: 50%;
+  background: var(--tint);
+  font-size: 30px;
+  border: 1px solid var(--stroke);
+}
+#ctrl-door .pref {
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  margin-top: 20px;
+}
+#ctrl-door .panel {
+  padding: 22px;
+  background: var(--paper);
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+}
+#ctrl-door .shell > .panel {
+  margin-top: 16px;
+}
+#ctrl-door .classTools button.primary {
+  flex: 0 1 auto;
+}
+#ctrl-door .pref .option:first-of-type {
+  padding-top: 5px;
+}
+#ctrl-door .pref select {
+  max-width: 115px;
+}
+#syncState:not(.failed) {
+  background: #dbfff2;
+  color: #00604f;
+}
+#ctrl-door .settingTabs {
+  display: flex;
+  gap: 6px;
+  flex-direction: column;
+}
+#ctrl-door .settingTabs button {
+  justify-content: flex-start;
+  padding: 12px 14px;
+  text-align: left;
+  color: var(--mut);
+}
+#ctrl-door .settingTabs .chosen {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--link);
+  color: var(--link);
+}
+#ctrl-door .option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--stroke);
+}
+#ctrl-door .option:last-child {
+  border: none;
+  padding-bottom: 0;
+}
+#ctrl-door .option b,
+#ctrl-door .option small {
+  display: block;
+}
+#ctrl-door .option input[type="checkbox"] {
+  appearance: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 16px;
+  background: #9393aa;
+  position: relative;
+  flex: none;
+}
+#ctrl-door .option input[type="checkbox"]:checked {
+  background: #6742e8;
+}
+#ctrl-door .option input[type="checkbox"]:before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  height: 20px;
+  width: 20px;
+  background: white;
+  border-radius: 50%;
+  transition: translate 0.15s;
+}
+#ctrl-door .option input[type="checkbox"]:checked:before {
+  translate: 18px;
+}
+#ctrl-door select {
+  background: var(--paper);
+  border: 1px solid var(--stroke);
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+#ctrl-door input[type="range"] {
+  width: 110px;
+  max-width: 100%;
+}
+#ctrl-door .avatars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+#ctrl-door .avatars button {
+  font-size: 26px;
+  border: 1px solid var(--stroke);
+  background: var(--tint);
+  width: 49px;
+  height: 49px;
+  padding: 0;
+}
+#ctrl-door .avatars button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--link);
+}
+#ctrl-door .ok {
+  color: var(--sea);
+  font-weight: 750;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #ctrl-door .bot {
+    animation: caRise 3.8s ease-in-out infinite;
+  }
+  #ctrl-door .form,
+  #ctrl-door .panel {
+    animation: caArrive 0.24s ease-out;
+  }
+}
+@keyframes caRise {
+  50% {
+    transform: translateY(-9px) rotate(4deg);
+  }
+}
+@keyframes caArrive {
+  from {
+    opacity: 0.25;
+    transform: translateY(5px);
+  }
+}
+@container (max-width:720px) {
+  #ctrl-door .entry {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  #ctrl-door .cover {
+    padding: 19px 6%;
+    min-height: 150px;
+  }
+  #ctrl-door .cover h1 {
+    font-size: 30px;
+    margin: 15px 0 0;
+    letter-spacing: -1.2px;
+  }
+  #ctrl-door .cover .label,
+  #ctrl-door .cover p,
+  #ctrl-door .chip {
+    display: none;
+  }
+  #ctrl-door .art {
+    position: absolute;
+    inset: 6px 2% 0 auto;
+    width: 45%;
+    min-height: 0;
+    margin: 0;
+  }
+  #ctrl-door .art .bot {
+    width: 68%;
+    left: 10%;
+  }
+  #ctrl-door .right {
+    padding: 23px 6%;
+  }
+  #ctrl-door .form {
+    max-width: 460px;
+    gap: 12px;
+  }
+  #ctrl-door .pref {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  #ctrl-door .settingTabs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #ctrl-door .settingTabs button {
+    padding: 8px;
+    font-size: 0.92em;
+  }
+  #ctrl-door .panel {
+    padding: 15px;
+  }
+  #ctrl-door .option {
+    flex-wrap: wrap;
+  }
+  #ctrl-door .option span {
+    flex: 1;
+    min-width: 130px;
+  }
+  #ctrl-door .top {
+    padding: 11px 4%;
+  }
+  #ctrl-door .top button {
+    padding: 7px;
+  }
+  #ctrl-door .brand {
+    font-size: 17px;
+  }
+  #ctrl-door .pc {
+    padding: 14px 5% 73px;
+  }
+  #ctrl-door .shell {
+    min-height: 0;
+  }
+  #ctrl-door .banner {
+    padding: 13px;
+  }
+  #ctrl-door .row {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  #ctrl-door .node {
+    width: 112px;
+    margin-left: -56px;
+  }
+}
+@container (max-width:450px) {
+  #ctrl-door .wider {
+    display: none;
+  }
+  #ctrl-door .brand {
+    gap: 5px;
+  }
+  #ctrl-door .top .row {
+    gap: 3px;
+  }
+  #ctrl-door .tip {
+    padding: 8px 10px;
+    gap: 3px;
+  }
+  #ctrl-door .cover .brand {
+    font-size: 16px;
+  }
+  #ctrl-door .banner h2 {
+    font-size: 1.15em;
+  }
+}
+body.signedOut > :is(header, main, #map, #awardPage, #pointer, #storage),
+#teacherPrint {
+  display: none !important;
+}
+body.signedOut {
+  min-height: 100dvh;
+  background:
+    radial-gradient(circle at 12% 80%, #e5ddff, transparent 34%),
+    radial-gradient(circle at 83% 15%, #dbedff, transparent 35%), #f4f5fc;
+  padding: clamp(14px, 4vw, 60px) 3vw;
+  display: grid;
+  place-items: center;
+}
+#ctrl-door {
+  color-scheme: light;
+  --paper: white;
+  --ink: #201d43;
+  --mut: #615e7a;
+  --stroke: #dedff0;
+  --tint: #f6f6fe;
+  --link: #5b36d6;
+  --sea: #06725e;
+  --pink: #9f2345;
+  width: min(100%, 1050px);
+  box-shadow:
+    0 24px 64px #31247016,
+    0 4px 12px #212a6709;
+}
+#ctrl-door .entry {
+  min-height: 626px;
+}
+#ctrl-door .form {
+  max-width: 390px;
+  gap: 13px;
+}
+#ctrl-door label,
+dialog .teacherForm label {
+  color: #232243;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#ctrl-door p {
+  font-size: 15px;
+}
+#ctrl-door .field input {
+  outline: none;
+}
+#ctrl-door .chip {
+  font-size: 13px;
+}
+#ctrl-door .entry .tip {
+  padding: 12px 16px 7px;
+}
+#ctrl-door .entry .tip .link {
+  padding: 4px 0;
+  min-height: 32px;
+}
+#ctrl-door .option input,
+#ctrl-door select,
+#ctrl-door .confirm input {
+  cursor: pointer;
+}
+#ctrl-door .top {
+  padding: 16px 3%;
+}
+#ctrl-door .shell {
+  padding: 25px 3% 34px;
+}
+#ctrl-door .warning {
+  margin-top: 15px;
+  color: #56440f;
+  font-size: 13px;
+  padding: 11px 15px;
+  border-radius: 10px;
+  background: #fff3cc;
+}
+#ctrl-door .classTools {
+  margin: 20px 0;
+}
+#ctrl-door .classTools select {
+  margin-left: 8px;
+  max-width: 185px;
+}
+#ctrl-door .teacherGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 18px;
+  align-items: start;
+}
+#ctrl-door .teacherGrid .panel {
+  min-width: 0;
+}
+#ctrl-door .teacherGrid p,
+#ctrl-door .fileNote {
+  margin: 10px 0 15px;
+  font-size: 13px;
+}
+#ctrl-door #policy button {
+  display: flex;
+  width: 100%;
+  margin: 14px 0;
+}
+#ctrl-door #policy .option {
+  padding: 13px 0;
+}
+#ctrl-door .pupils {
+  margin: 12px 0;
+  max-height: 425px;
+  overflow: auto;
+}
+#ctrl-door .pupil {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  width: 100%;
+  color: var(--ink);
+  border-bottom: 1px solid var(--stroke);
+  font-size: 14px;
+  padding: 12px 0;
+}
+#ctrl-door .headings {
+  font-size: 12px;
+  font-weight: 750;
+  color: #64617e;
+  background: var(--tint);
+  border-radius: 6px;
+}
+#ctrl-door .ok {
+  color: var(--sea);
+}
+#ctrl-door .err,
+dialog .err {
+  color: #a71a33;
+  font-weight: 600;
+  line-height: 1.5;
+}
+#ctrl-door .err:not(:empty) {
+  margin-bottom: 12px;
+}
+#ctrl-door .secret {
+  overflow-wrap: anywhere;
+}
+#ctrl-door .teacherGrid .outline {
+  font-size: 13px;
+}
+#ctrl-door .panel .stack {
+  min-width: 0;
+}
+#ctrl-door .panel #privateCode {
+  font-size: 20px;
+}
+#ctrl-door .stack p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#ctrl-door .pref .panel {
+  min-width: 0;
+}
+dialog[aria-busy="true"],
+#ctrl-door[aria-busy="true"] {
+  cursor: wait;
+}
+dialog[aria-busy="true"] button,
+#ctrl-door[aria-busy="true"] button {
+  pointer-events: none;
+  opacity: 0.6;
+}
+dialog .outline {
+  border: 1px solid #dad8ec;
+  margin-top: 12px;
+  color: #5e3ad3;
+  width: 100%;
+}
+.teacherForm input,
+#awardName {
+  border: 1px solid #cccce1;
+  border-radius: 9px;
+  padding: 11px;
+  width: 100%;
+  margin: 6px 0 16px;
+}
+.stepReview,
+.cardList > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e4e5ef;
+  padding: 10px 0;
+  font-size: 14px;
+}
+.cardList {
+  max-height: 43dvh;
+  overflow: auto;
+}
+#syncState {
+  padding: 8px;
+  text-align: center;
+  background: #ffe4cd;
+  color: #913815;
+  z-index: 90;
+  position: sticky;
+  top: 0;
+}
+body.lowMotion *,
+body.lowMotion *:before,
+body.lowMotion *:after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+body.bigText
+  :is(
+    #lesson > p,
+    #lesson .speech,
+    #lesson .tip p,
+    #feedback,
+    #cue,
+    #instruction
+  ),
+body.bigText.playing:not(.inLab, .watching, .details) #lesson > p {
+  font-size: 18px !important;
+  line-height: 1.5;
+}
+body.contrast
+  :is(
+    #lesson p,
+    #lesson .speech,
+    #cue div,
+    #feedback,
+    .line > div,
+    nav button,
+    .tip p
+  ) {
+  color: #101020 !important;
+}
+body.contrast :focus-visible {
+  outline: 3px solid #d75500;
+  outline-offset: -2px;
+}
+body.contrast :is(#lesson, .region, .tip, #win, button.primary) {
+  box-shadow: 0 0 0 2px #211753;
+}
+#ctrl-door .top .row {
+  flex-wrap: wrap;
+}
+@media (max-width: 1150px) {
+  header {
+    gap: 5px;
+    padding: 0 10px;
+  }
+  header #locker span {
+    display: none;
+  }
+  header strong {
+    padding-right: 10px;
+  }
+  header button {
+    padding: 6px;
+  }
+}
+@media (max-width: 960px) {
+  header strong {
+    font-size: 0;
+    gap: 0;
+    padding-right: 0;
+    margin-right: 0;
+  }
+  header strong:after {
+    display: none;
+  }
+  header {
+    gap: 2px;
+  }
+  #ctrl-door .teacherGrid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 720px) {
+  #ctrl-door .entry {
+    min-height: 0;
+  }
+  body.signedOut {
+    padding: 10px;
+  }
+  #ctrl-door .cover p {
+    display: none;
+  }
+  #ctrl-door .form {
+    gap: 10px;
+  }
+  #ctrl-door .form h1 {
+    font-size: 25px;
+  }
+  #ctrl-door .art .bot {
+    max-height: 128px;
+  }
+  #ctrl-door .brand {
+    font-size: 17px;
+  }
+  #ctrl-door .classTools button {
+    font-size: 13px;
+  }
+  #ctrl-door .pref .panel,
+  #ctrl-door .teacherGrid .panel {
+    padding: 14px;
+  }
+  #ctrl-door .classTools select {
+    max-width: 145px;
+  }
+  #ctrl-door .teacherGrid h2 {
+    font-size: 19px;
+  }
+  header #shopLink,
+  header #locker {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  header strong {
+    display: none;
+  }
+  header #score {
+    padding: 4px;
+    gap: 2px;
+  }
+  header {
+    padding: 2px;
+    gap: 0;
+  }
+  header button {
+    padding: 5px;
+  }
+  #ctrl-door .entry .field {
+    gap: 4px;
+  }
+  #ctrl-door .label {
+    font-size: 10px;
+  }
+  #ctrl-door .secret {
+    font-size: 17px;
+  }
+  #ctrl-door .pupil {
+    font-size: 12px;
+  }
+  #ctrl-door .headings {
+    font-size: 10px;
+  }
+}
+@media (max-width: 375px) {
+  header [title="Help"] {
+    display: none;
+  }
+}
+@media print {
+  body.printingClass > :not(#teacherPrint),
+  body.printingClass dialog[open] {
+    display: none !important;
+  }
+  body.printingClass {
+    display: block !important;
+    padding: 0;
+    background: white;
+  }
+  body.printingClass #teacherPrint {
+    display: block !important;
+  }
+  body.printingClass #teacherPrint:has(.printCard) {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4mm;
+  }
+  .printCard {
+    break-inside: avoid;
+    border: 1px dashed #83839a;
+    padding: 5mm;
+    font-size: 11pt;
+  }
+  .printCard p {
+    font-size: 10pt;
+    margin: 6px 0;
+  }
+  .printCard h3 {
+    margin-bottom: 6px;
+  }
+  .printCard small {
+    font-size: 8pt;
+    overflow-wrap: anywhere;
+  }
+  body.printingClass dialog::backdrop {
+    display: none;
+  }
+  body.printingClass .paper {
+    text-align: center;
+  }
+}
+
+@media (max-width: 650px) {
+  .rail:has(.saveProgress) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .rail:has(.saveProgress) .dispatch {
+    grid-column: 1/-1;
+    justify-content: center;
+  }
+  .rail:has(.saveProgress) .labLink {
+    width: 100%;
+    justify-content: center;
+  }
+  .rail:has(.saveProgress) .labLink span {
+    margin-right: 0;
+  }
+}
+</style>
+  <body class="signedOut">
+    <div id="ctrl-door" aria-label="Ctrl Academy account"></div>
+    <div id="loading">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzAgMTMwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icCIgeDI9Ii4zIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2I3YTRmZiIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM4OTY0ZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0YTI2Y2IiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InciIGN4PSIuMzgiIGN5PSIuMjQiIHI9Ii43OCI+PHN0b3Agc3RvcC1jb2xvcj0id2hpdGUiLz48c3RvcCBvZmZzZXQ9Ii42NSIgc3RvcC1jb2xvcj0iI2Y2ZjZmZiIvPjxzdG9wIG9mZnNldD0iLjg4IiBzdG9wLWNvbG9yPSIjZGJkY2ZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYWJhM2ViIi8+PC9yYWRpYWxHcmFkaWVudD4KPC9kZWZzPgo8ZWxsaXBzZSBjeD0iNjQiIGN5PSIxMTgiIHJ4PSIyOCIgcnk9IjQiIGZpbGw9IiM2ODQ4ZDQiIG9wYWNpdHk9Ii4xNyIvPgo8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtOCA2NSA2NSkiPgo8cGF0aCBkPSJNNjUgMzZWMTgiIHN0cm9rZT0iIzY2NDRkNCIgc3Ryb2tlLXdpZHRoPSI1Ii8+PGNpcmNsZSBjeD0iNjUiIGN5PSIxNSIgcj0iNyIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB4PSIxMyIgeT0iNDMiIHdpZHRoPSIxMDMiIGhlaWdodD0iMzIiIHJ4PSIxNCIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB4PSI0MSIgeT0iNzEiIHdpZHRoPSI0NyIgaGVpZ2h0PSI0MSIgcng9IjIwIiBmaWxsPSJ1cmwoI3cpIi8+CjxwYXRoIGQ9Ik01NiA5MWw4IDYgMTAtOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNzY1MWVkIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cmVjdCB4PSIyMiIgeT0iMjYiIHdpZHRoPSI4NSIgaGVpZ2h0PSI1NyIgcng9IjI2IiBmaWxsPSJ1cmwoI3cpIi8+CjxyZWN0IHg9IjMxIiB5PSIzNSIgd2lkdGg9IjY3IiBoZWlnaHQ9IjM5IiByeD0iMTgiIGZpbGw9IiMyMTFlNGIiLz4KPHBhdGggZD0iTTQ4IDQ5djhtMzItOHY4bS0yMSAzcTUgNyAxMSAwIiBzdHJva2U9IiM2ZGZhZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CjxlbGxpcHNlIGN4PSIzMiIgY3k9IjkyIiByeD0iOCIgcnk9IjE0IiB0cmFuc2Zvcm09InJvdGF0ZSgzMiAzMiA5MikiIGZpbGw9InVybCgjdykiLz48ZWxsaXBzZSBjeD0iMTAxIiBjeT0iODciIHJ4PSI5IiByeT0iMTUiIHRyYW5zZm9ybT0icm90YXRlKDUwIDEwMSA4NykiIGZpbGw9InVybCgjdykiLz48L2c+CjxwYXRoIGZpbGw9IiNmZmJhMjciIGQ9Ik0xNyAxM3ExIDEwIDEwIDExLTkgMi0xMCAxMS0yLTktMTAtMTEgOC0xIDEwLTExTTExMiA4M3EyIDggOCA5LTYgMS04IDktMi04LTgtOSA2LTEgOC05Ii8+CjxwYXRoIGZpbGw9IiM4NTU1ZmYiIGQ9Ik0xMDkgNXExIDExIDEwIDEyLTkgMS0xMCAxMi0yLTExLTExLTEyIDktMSAxMS0xMiIvPgo8L3N2Zz4K" width="132" alt="" />
+      <h2>Starting Operation File Rescue…</h2>
+      <progress></progress>
+    </div>
+    <header>
+      <strong
+        ><span class="logo" data-icon="CornerDownLeft"></span>Ctrl
+        Academy</strong
+      ><button onclick="missions()" data-icon="Map">Mission map</button
+      ><button onclick="shortcuts()" data-icon="Keyboard">Shortcuts</button>
+      <button onclick="shop()" id="shopLink">
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path d="M4 7h16l1 14H3zM8 10V6a4 4 0 018 0v4" />
+        </svg>
+        Shop
+      </button>
+      <div class="space"></div>
+      <button
+        id="expandCoach"
+        title="Toggle detailed coaching"
+        data-icon="PanelRightOpen"
+        onclick="toggleCoach()"
+      ></button>
+      <button
+        id="account"
+        onclick="school.settings()"
+        title="Settings"
+        aria-label="Settings"
+        data-icon="Settings"
+      ></button>
+      <button
+        id="exitAccount"
+        onclick="school.logout()"
+        title="Log out"
+        aria-label="Log out"
+        data-icon="LogOut"
+      ></button>
+      <button id="locker" onclick="locker()" title="Agent locker"></button
+      ><button id="wallet" title="Rewards shop" onclick="shop()"></button>
+      <button id="sound" onclick="toggleSound()"></button><b id="score"></b
+      ><button title="Help" onclick="help()" data-icon="CircleHelp"></button
+      ><button
+        title="Full screen"
+        onclick="fullscreen()"
+        data-icon="Maximize"
+      ></button>
+    </header>
+    <div id="storage" role="alert" hidden>
+      Saving is unavailable. Keep this tab open to retain your progress.
+    </div>
+    <div id="syncState" role="status" hidden></div>
+    <div id="map"></div>
+    <div id="awardPage" hidden></div>
+    <main hidden>
+      <section id="desktop">
+        <div id="icons"></div>
+        <div id="win"></div>
+        <div id="office" hidden></div>
+        <div id="taskbar">
+          <div id="tasks"></div>
+          <div id="tray"></div>
+        </div>
+        <div id="cue" role="alert" hidden></div>
+        <div id="flyout" hidden></div>
+        <div id="success" role="status" hidden></div>
+        <div id="menu" hidden></div>
       </section>
-      <div id="feedback" aria-live="polite"></div>
-      <footer>
-        <button onclick="hint()" data-icon="Lightbulb">Show hint</button
-        ><button class="primary" onclick="guide()">
-          <span data-icon="MousePointerClick"></span> Show me</button
-        ><button class="reset" onclick="restart()" data-icon="RotateCcw">
-          Restart level
-        </button>
-      </footer>
-    </aside>
-  </main>
-  <div id="pointer" hidden>
-    <svg width="32" height="38" viewBox="0 0 32 38">
-      <path
-        fill="#5228da"
-        stroke="white"
-        stroke-width="2.4"
-        stroke-linejoin="round"
-        d="M2 2 L4 30 L11 23 L18 36 L25 32 L18 20 L30 19 Z"
-      />
-    </svg>
-    <span></span>
-  </div>
-  <dialog></dialog>
-  <script>const icons = {
+      <aside>
+        <div id="lesson"></div>
+        <section id="playback" hidden>
+          <label>Demonstration</label>
+          <h2 id="demoTitle"></h2>
+          <div id="instruction" aria-live="polite"></div>
+          <div id="keycaps"></div>
+          <div id="keyboard" aria-hidden="true"></div>
+          <button class="primary" onclick="stopDemo()">Let me try</button>
+          <button onclick="togglePause()" id="pauseDemo">Pause</button>
+        </section>
+        <div id="feedback" aria-live="polite"></div>
+        <footer>
+          <button onclick="hint()" data-icon="Lightbulb">Show hint</button
+          ><button class="primary" onclick="guide()">
+            <span data-icon="MousePointerClick"></span> Show me</button
+          ><button class="reset" onclick="restart()" data-icon="RotateCcw">
+            Restart level
+          </button>
+        </footer>
+      </aside>
+    </main>
+    <div id="pointer" hidden>
+      <svg width="32" height="38" viewBox="0 0 32 38">
+        <path
+          fill="#5228da"
+          stroke="white"
+          stroke-width="2.4"
+          stroke-linejoin="round"
+          d="M2 2 L4 30 L11 23 L18 36 L25 32 L18 20 L30 19 Z"
+        />
+      </svg>
+      <span></span>
+    </div>
+    <dialog></dialog>
+    <div id="teacherPrint"></div>
+    <script>const icons = {
   CornerDownLeft:
     '<path d="M20 4v7a4 4 0 0 1-4 4H4"/><path d="m9 10-5 5 5 5"/>',
   Map: '<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
@@ -3414,9 +4435,34 @@ body:not(.playing) #expandCoach,
     '<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',
   Volume1:
     '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/>',
+  ShieldCheck:
+    '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  Settings:
+    '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+  LogOut:
+    '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
+  UserRoundPlus:
+    '<path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="M19 16v6"/><path d="M22 19h-6"/>',
+  Eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+  EyeOff:
+    '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+  KeyRound:
+    '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+  Shuffle:
+    '<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/>',
+  Users:
+    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+  UserRound: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  Printer:
+    '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  Save: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>',
+  RefreshCw:
+    '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  UserRoundCheck:
+    '<path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="m16 19 2 2 4-4"/>',
 };
 </script>
-  <script>// The assignment is a virtual document. No device file picker or network submission is used.
+    <script>// The assignment is a virtual document. No device file picker or network submission is used.
 const byteArt = '<img class="byte" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzAgMTMwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icCIgeDI9Ii4zIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2I3YTRmZiIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM4OTY0ZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0YTI2Y2IiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InciIGN4PSIuMzgiIGN5PSIuMjQiIHI9Ii43OCI+PHN0b3Agc3RvcC1jb2xvcj0id2hpdGUiLz48c3RvcCBvZmZzZXQ9Ii42NSIgc3RvcC1jb2xvcj0iI2Y2ZjZmZiIvPjxzdG9wIG9mZnNldD0iLjg4IiBzdG9wLWNvbG9yPSIjZGJkY2ZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYWJhM2ViIi8+PC9yYWRpYWxHcmFkaWVudD4KPC9kZWZzPgo8ZWxsaXBzZSBjeD0iNjQiIGN5PSIxMTgiIHJ4PSIyOCIgcnk9IjQiIGZpbGw9IiM2ODQ4ZDQiIG9wYWNpdHk9Ii4xNyIvPgo8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtOCA2NSA2NSkiPgo8cGF0aCBkPSJNNjUgMzZWMTgiIHN0cm9rZT0iIzY2NDRkNCIgc3Ryb2tlLXdpZHRoPSI1Ii8+PGNpcmNsZSBjeD0iNjUiIGN5PSIxNSIgcj0iNyIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB4PSIxMyIgeT0iNDMiIHdpZHRoPSIxMDMiIGhlaWdodD0iMzIiIHJ4PSIxNCIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB4PSI0MSIgeT0iNzEiIHdpZHRoPSI0NyIgaGVpZ2h0PSI0MSIgcng9IjIwIiBmaWxsPSJ1cmwoI3cpIi8+CjxwYXRoIGQ9Ik01NiA5MWw4IDYgMTAtOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNzY1MWVkIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cmVjdCB4PSIyMiIgeT0iMjYiIHdpZHRoPSI4NSIgaGVpZ2h0PSI1NyIgcng9IjI2IiBmaWxsPSJ1cmwoI3cpIi8+CjxyZWN0IHg9IjMxIiB5PSIzNSIgd2lkdGg9IjY3IiBoZWlnaHQ9IjM5IiByeD0iMTgiIGZpbGw9IiMyMTFlNGIiLz4KPHBhdGggZD0iTTQ4IDQ5djhtMzItOHY4bS0yMSAzcTUgNyAxMSAwIiBzdHJva2U9IiM2ZGZhZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CjxlbGxpcHNlIGN4PSIzMiIgY3k9IjkyIiByeD0iOCIgcnk9IjE0IiB0cmFuc2Zvcm09InJvdGF0ZSgzMiAzMiA5MikiIGZpbGw9InVybCgjdykiLz48ZWxsaXBzZSBjeD0iMTAxIiBjeT0iODciIHJ4PSI5IiByeT0iMTUiIHRyYW5zZm9ybT0icm90YXRlKDUwIDEwMSA4NykiIGZpbGw9InVybCgjdykiLz48L2c+CjxwYXRoIGZpbGw9IiNmZmJhMjciIGQ9Ik0xNyAxM3ExIDEwIDEwIDExLTkgMi0xMCAxMS0yLTktMTAtMTEgOC0xIDEwLTExTTExMiA4M3EyIDggOCA5LTYgMS04IDktMi04LTgtOSA2LTEgOC05Ii8+CjxwYXRoIGZpbGw9IiM4NTU1ZmYiIGQ9Ik0xMDkgNXExIDExIDEwIDEyLTkgMS0xMCAxMi0yLTExLTExLTEyIDktMSAxMS0xMiIvPgo8L3N2Zz4K" alt="Byte">';
 const glitchArt = '<img class="glitch" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTQ4Ij4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9Ii4yIiB5MT0iMCIgeDI9Ii42IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmOTZiOCIvPjxzdG9wIG9mZnNldD0iLjMyIiBzdG9wLWNvbG9yPSIjZmY0MDc3Ii8+PHN0b3Agb2Zmc2V0PSIuOCIgc3RvcC1jb2xvcj0iI2M3MjQ3OCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzcyMTk1NCIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iZCIgeDI9IjAiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjNDMxNDU0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTUwZjM2Ii8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8ZyBmaWxsPSIjZmY1Njg4Ij48cGF0aCBkPSJNNiA1OGgyN3Y2SDZ6TTEyMyA0MmgyNnY1aC0yNnpNMTMyIDgyaDI1djZoLTI1ek0xMyA5MWgyMnY0SDEzek0yNiAxMTZoOXY5aC05ek0xMzQgMjBoOHY4aC04eiIvPjwvZz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoOSA4MCA3MCkiPgo8cGF0aCBmaWxsPSIjN2MxNDQ4IiBkPSJNMjQgNTRMMTYgMTJsNDIgMjRoNDVsNDMtMjQtMTIgNTB2NjVsLTIzLTEwLTE0IDE5LTE4LTE1LTE4IDE1LTE1LTE4LTIzIDEweiIvPgo8cGF0aCBmaWxsPSJ1cmwoI2cpIiBkPSJNMjQgNThMMTYgOGw0MiAyNHEyMi01IDQ1IDBsNDMtMjQtMTIgNTB2NjRsLTIzLTEwLTE0IDE5LTE4LTE1LTE4IDE1LTE1LTE4LTIzIDEweiIvPgo8cGF0aCBmaWxsPSIjZmZiOGM3IiBkPSJNMjIgMThsNyAyNSA2LTEzIDE0IDF6bTExNyAwLTIzIDEzIDE1IDIgMiAxMHoiLz4KPHJlY3QgeD0iMzEiIHk9IjQyIiB3aWR0aD0iOTciIGhlaWdodD0iNjQiIHJ4PSIyMiIgZmlsbD0idXJsKCNkKSIvPgo8cGF0aCBkPSJNNDMgNTZsMjcgMTB2OUg1MmwtOS0xMHptNzIgMC0yNyAxMHY5aDE4bDktMTB6IiBmaWxsPSIjZmZkZjU2Ii8+CjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik01OSA4NGg0MHEtMjAgMjgtNDAgMCIvPjxwYXRoIGQ9Ik02OCA4NGw1IDggNi04IDcgOCA1LTgiIGZpbGw9IiMyODEzMzgiLz4KPHBhdGggZmlsbD0iI2Y3MmU3NCIgZD0iTTE0IDczaDMzdjVIMTR6bTkyIDE4aDM0djRoLTM0eiIvPgo8cGF0aCBmaWxsPSIjZmZkMDU3IiBkPSJNMiAyM2wxNCAxOS05LTEgNSAxMi0xMi0xNyA4IDF6Ii8+CjwvZz48L3N2Zz4K" alt="Glitch">';
 const missionsText = [
@@ -3535,7 +4581,7 @@ function locker() {
     "Agent locker",
     `<p>${rank()} · ${total()} of 9 levels rescued</p>
  <form id="identity"><label>Agent codename</label><input maxlength="18" placeholder="Choose a nickname" value="${esc(state.agent || "")}" autocomplete="off">
- <p class="note">Use a made-up name. It saves in this browser.</p>
+ <p class="note">Use a made-up name. Never enter your real name here.</p>
  <div class="avatars">${["🦊", "🐼", "🐯", "🐸", "🐙", "🦉"].map((x, i) => `<label><input type="radio" name="avatar" value="${x}" ${(state.avatar || "🦊") === x ? "checked" : ""}><span>${x}</span></label>`).join("")}</div>
  <button class="primary">Save agent</button></form>
  <div class="badges">${["Folder Fixer", "Recovery Expert", "Rescue Champion"].map((n, i) => `<div>${icon([0, 1, 2].every((j) => complete(3 * i + j)) ? "Trophy" : "Lock", 18)} ${n}</div>`).join("")}</div>`,
@@ -3550,7 +4596,7 @@ function locker() {
   };
 }
 function celebration() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!motion()) return;
   for (let i = 0; i < 34; i++) {
     const dot = document.createElement("i");
     dot.className = "confetti";
@@ -3926,7 +4972,7 @@ function edgePage(title, html) {
   dialog.classList.add("edgeDialog");
 }
 </script>
-  <script>// Map and feedback share progress with the desktop. Returning to the map never
+    <script>// Map and feedback share progress with the desktop. Returning to the map never
 // resets a run. Only explicit replays start a fresh set of practice files.
 const regions = [
   [
@@ -3954,8 +5000,14 @@ const regions = [
 let mapY = 0,
   lab = false;
 const nextLevel = () => levels.findIndex((_, i) => !complete(i));
-const accessible = (i) => i === nextLevel() || complete(i) || !!state.runs[i];
+const accessible = (i) =>
+  school.allowed(i) && (i === nextLevel() || complete(i) || !!state.runs[i]);
 function enterStop(i) {
+  if (!school.allowed(i))
+    return modal(
+      "Lesson locked",
+      "Your teacher will open this lesson when the class is ready.",
+    );
   if (!accessible(i)) {
     const next = nextLevel();
     tone(false);
@@ -4057,7 +5109,8 @@ function missions(follow = false) {
   <div class="meter">${levels.map((_, i) => '<i class="' + (complete(i) ? "filled" : "") + '"></i>').join("")}</div>
   <div class="intro"><button class="primary" onclick="${end ? "certificate()" : "enterStop(" + currentLevel + ")"}">${end ? "Get certificate" : (state.runs[currentLevel]?.step ? "Continue" : "Start") + " · " + levels[currentLevel][0]} ${icon("ArrowRight")}</button></div></section>
   <button class="labLink" onclick="startLab()">${icon("Monitor", 26)}<span><b>Open lab</b><small>Practise on your own desktop</small></span>${icon("ChevronRight")}</button>
-  <p class="note">Progress saves on this browser and device. Use the same school profile each time.</p>
+  ${school.mapSave()}
+  <p class="note">${school.statusText()}</p>
   </div></div>`;
   const focus = end ? $(".finish") : $("#stop" + currentLevel);
   if (follow || (fresh && (end || currentLevel > 0))) {
@@ -4085,7 +5138,13 @@ const sounds = {
 };
 let audio;
 function chime(event) {
-  if (state.muted || demo) return;
+  if (
+    state.muted ||
+    demo ||
+    school.quiet() ||
+    (event === "wrong" && state.mistakes === false)
+  )
+    return;
   try {
     if (state.volume === 0) return;
     audio ??= new AudioContext();
@@ -4115,7 +5174,8 @@ function chime(event) {
 function tone(good) {
   chime(good ? "step" : "wrong");
 }
-const motion = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motion = () =>
+  !state.reduced && !matchMedia("(prefers-reduced-motion: reduce)").matches;
 function animateIn(el, style = "enter") {
   if (!motion() || !el || demo) return;
   const frames = {
@@ -4180,7 +5240,7 @@ function success(text, partial = false) {
   if (!partial) animateIn($("#lesson"));
 }
 </script>
-  <script>// No file, search, volume or network action here touches the host PC.
+    <script>// No file, search, volume or network action here touches the host PC.
 function startLab(reset = false) {
   if (reset || !state.lab)
     state.lab = {
@@ -4597,7 +5657,7 @@ function fitWindows() {
   }
 }
 </script>
-  <script>const $ = (s) => document.querySelector(s),
+    <script>const $ = (s) => document.querySelector(s),
   win = $("#win"),
   menu = $("#menu"),
   desk = $("#desktop"),
@@ -4661,17 +5721,9 @@ const keys = (s) =>
     .join(" + ") +
   "</div>";
 let state = { m: 0, runs: [], earned: [] };
-try {
-  state = JSON.parse(localStorage.ctrlAcademyWeek) || state;
-} catch {}
 let demo = null;
 const save = () => {
-  if (demo) return;
-  try {
-    localStorage.ctrlAcademyWeek = JSON.stringify(state);
-  } catch {
-    $("#storage").hidden = false;
-  }
+  if (!demo) school.save();
 };
 let r,
   sel = [],
@@ -4697,7 +5749,7 @@ const side = (id) => 'nav [data-id="' + id + '"]';
 const findFolder = (p, n) => folder(resolve(p), n);
 const resolve = (x) => (typeof x === "function" ? x() : x);
 const science = () => folder("down", "Science"),
-  school = () => folder("docs", "Year 7");
+  schoolFolder = () => folder("docs", "Year 7");
 function make(p, location, n) {
   return {
     title: "Create " + n,
@@ -4865,19 +5917,21 @@ const bootSteps = [
   ok: () => r.boot > index,
 }));
 // Earlier players who already used Explorer keep their completed steps and rewards.
-if (!state.pathVersion) {
-  if (state.runs[0] && (state.runs[0].step || state.earned.includes("0-0"))) {
-    state.runs[0].step += bootSteps.length;
-    state.runs[0].boot = bootSteps.length;
-    state.earned = state.earned.map((id) =>
-      id.startsWith("0-")
-        ? "0-" + (Number(id.slice(2)) + bootSteps.length)
-        : id,
-    );
-    state.earned.push(...bootSteps.map((_, i) => "0-" + i));
+function migrateProfile() {
+  if (!state.pathVersion) {
+    if (state.runs[0] && (state.runs[0].step || state.earned.includes("0-0"))) {
+      state.runs[0].step += bootSteps.length;
+      state.runs[0].boot = bootSteps.length;
+      state.earned = state.earned.map((id) =>
+        id.startsWith("0-")
+          ? "0-" + (Number(id.slice(2)) + bootSteps.length)
+          : id,
+      );
+      state.earned.push(...bootSteps.map((_, i) => "0-" + i));
+    }
+    state.pathVersion = 1;
+    save();
   }
-  state.pathVersion = 1;
-  save();
 }
 const levels = [
   [
@@ -4886,8 +5940,8 @@ const levels = [
       ...bootSteps,
       visit("docs", "Documents"),
       make("docs", "Documents", "Year 7"),
-      make(school, "Documents → Year 7", "Science"),
-      make(school, "Documents → Year 7", "English"),
+      make(schoolFolder, "Documents → Year 7", "Science"),
+      make(schoolFolder, "Documents → Year 7", "English"),
     ],
   ],
   [
@@ -5092,6 +6146,7 @@ function lesson() {
   $("#lesson").innerHTML =
     `<div id="hero"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzAgMTMwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icCIgeDI9Ii4zIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2I3YTRmZiIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiM4OTY0ZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0YTI2Y2IiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InciIGN4PSIuMzgiIGN5PSIuMjQiIHI9Ii43OCI+PHN0b3Agc3RvcC1jb2xvcj0id2hpdGUiLz48c3RvcCBvZmZzZXQ9Ii42NSIgc3RvcC1jb2xvcj0iI2Y2ZjZmZiIvPjxzdG9wIG9mZnNldD0iLjg4IiBzdG9wLWNvbG9yPSIjZGJkY2ZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYWJhM2ViIi8+PC9yYWRpYWxHcmFkaWVudD4KPC9kZWZzPgo8ZWxsaXBzZSBjeD0iNjQiIGN5PSIxMTgiIHJ4PSIyOCIgcnk9IjQiIGZpbGw9IiM2ODQ4ZDQiIG9wYWNpdHk9Ii4xNyIvPgo8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtOCA2NSA2NSkiPgo8cGF0aCBkPSJNNjUgMzZWMTgiIHN0cm9rZT0iIzY2NDRkNCIgc3Ryb2tlLXdpZHRoPSI1Ii8+PGNpcmNsZSBjeD0iNjUiIGN5PSIxNSIgcj0iNyIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB4PSIxMyIgeT0iNDMiIHdpZHRoPSIxMDMiIGhlaWdodD0iMzIiIHJ4PSIxNCIgZmlsbD0idXJsKCNwKSIvPgo8cmVjdCB4PSI0MSIgeT0iNzEiIHdpZHRoPSI0NyIgaGVpZ2h0PSI0MSIgcng9IjIwIiBmaWxsPSJ1cmwoI3cpIi8+CjxwYXRoIGQ9Ik01NiA5MWw4IDYgMTAtOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNzY1MWVkIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cmVjdCB4PSIyMiIgeT0iMjYiIHdpZHRoPSI4NSIgaGVpZ2h0PSI1NyIgcng9IjI2IiBmaWxsPSJ1cmwoI3cpIi8+CjxyZWN0IHg9IjMxIiB5PSIzNSIgd2lkdGg9IjY3IiBoZWlnaHQ9IjM5IiByeD0iMTgiIGZpbGw9IiMyMTFlNGIiLz4KPHBhdGggZD0iTTQ4IDQ5djhtMzItOHY4bS0yMSAzcTUgNyAxMSAwIiBzdHJva2U9IiM2ZGZhZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CjxlbGxpcHNlIGN4PSIzMiIgY3k9IjkyIiByeD0iOCIgcnk9IjE0IiB0cmFuc2Zvcm09InJvdGF0ZSgzMiAzMiA5MikiIGZpbGw9InVybCgjdykiLz48ZWxsaXBzZSBjeD0iMTAxIiBjeT0iODciIHJ4PSI5IiByeT0iMTUiIHRyYW5zZm9ybT0icm90YXRlKDUwIDEwMSA4NykiIGZpbGw9InVybCgjdykiLz48L2c+CjxwYXRoIGZpbGw9IiNmZmJhMjciIGQ9Ik0xNyAxM3ExIDEwIDEwIDExLTkgMi0xMCAxMS0yLTktMTAtMTEgOC0xIDEwLTExTTExMiA4M3EyIDggOCA5LTYgMS04IDktMi04LTgtOSA2LTEgOC05Ii8+CjxwYXRoIGZpbGw9IiM4NTU1ZmYiIGQ9Ik0xMDkgNXExIDExIDEwIDEyLTkgMS0xMCAxMi0yLTExLTExLTEyIDktMSAxMS0xMiIvPgo8L3N2Zz4K" alt=""><div><label>Level ${state.m + 1} of 9</label><h1>${title}</h1></div></div><div class="between">Step ${Math.min(r.step + 1, steps.length)} of ${steps.length}<span class="points">${icon("Zap", 15)} 50 XP</span></div><div id="progress">${steps.map((_, i) => '<i class="' + (i <= r.step ? "on" : "") + '"></i>').join("")}</div><h2>${s?.title || "Level complete!"}</h2><p>${s?.body || "Head back to the map to pick your next level."}</p>${s ? '<div class="tip">' + icon("Lightbulb", 20) + " " + "Try this · " + s.method + "<p>" + s.tip + "</p></div>" : ""}`;
   if (s) {
+    school.speak(s);
     const message = missionsText[state.m];
     const isBoss = state.m === 8;
     const percent = Math.floor(
@@ -5187,10 +6242,20 @@ function score() {
   applyGear();
   $("#score").innerHTML = icon("Zap") + state.earned.length * 50 + " XP";
   $("#sound").innerHTML =
-    icon(state.muted ? "VolumeX" : "Volume2") + (state.muted ? "Off" : "On");
-  $("#sound").title = state.muted ? "Enable sound" : "Mute sound";
+    icon(state.muted || school.quiet() ? "VolumeX" : "Volume2") +
+    (state.muted || school.quiet() ? "Off" : "On");
+  $("#sound").title = school.quiet()
+    ? "Class sound is off"
+    : state.muted
+      ? "Enable sound"
+      : "Mute sound";
 }
 function toggleSound() {
+  if (school.quiet())
+    return modal(
+      "Class sound is off",
+      "Your teacher has muted sound for this class.",
+    );
   state.muted = !state.muted;
   save();
   score();
@@ -5284,7 +6349,7 @@ function correction(title, msg, wrong = true) {
     "</button>";
   cue.hidden = false;
   if (wrong) animateIn(cue, "shake");
-  point(s);
+  if (!wrong || state.hints !== false) point(s);
 }
 function hint() {
   const s = current();
@@ -5502,6 +6567,11 @@ function quiz(i = 0) {
 
 function certificate() {
   if (total() !== 9) return;
+  if (!school.canPrint())
+    return modal(
+      "Ready for your teacher check",
+      "<p>Ask your teacher to check your skills and approve your certificate. Your teacher can print it or share an updated class file. Log out, load that file and sign in again to print here.</p>",
+    );
   modal(
     "You earned it!",
     `<form id="award"><p>Enter the name you’d like on your certificate. It stays on this screen and isn’t saved by Ctrl Academy.</p><input required maxlength="48" autocomplete="off" placeholder="Your name" aria-label="Your name"><button class="primary">Preview certificate</button></form>`,
@@ -6510,7 +7580,12 @@ document.onkeydown = (e) => {
     if (e.key === "Escape") stopDemo();
     return;
   }
-  if ($("main").hidden || dialog.open) return;
+  if (
+    document.body.classList.contains("signedOut") ||
+    $("main").hidden ||
+    dialog.open
+  )
+    return;
   if (!$("#flyout").hidden) {
     if (e.key === "Escape") closePanels();
     return;
@@ -6619,7 +7694,6 @@ function clock() {
 initDesktop();
 clock();
 setInterval(clock, 30000);
-missions();
 window.addEventListener("load", () => $("#loading").remove());
 document.addEventListener(
   "pointerdown",
@@ -6629,7 +7703,7 @@ document.addEventListener(
   true,
 );
 </script>
-  <script>// Rehearse on a separate file tree using the same Explorer controls as the learner.
+    <script>// Rehearse on a separate file tree using the same Explorer controls as the learner.
 const pointer = $("#pointer");
 const speedFactor = 1;
 const keyRows = [
@@ -6745,9 +7819,9 @@ async function guide() {
 
 function demoPlayer(session) {
   const signal = session.cancel.signal;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = !motion();
   const wait = async (ms) => {
-    let remaining = ms * speedFactor;
+    let remaining = ms * speedFactor * (state.demoSpeed || 1);
     do {
       signal.throwIfAborted();
       const slice = Math.min(remaining, 40);
@@ -7076,6 +8150,1343 @@ function demoPlayer(session) {
   return { run, show };
 }
 </script>
+    <script>const school = (() => {
+  const brand =
+    '<div class="brand"><b>' +
+    icon("CornerDownLeft", 23) +
+    "</b>Ctrl Academy</div>";
+  const cover =
+    '<div class="cover">' +
+    brand +
+    '<div class="label">Year 7 &nbsp; / &nbsp; Digital skills</div><h1>Operation<br><span style="color:#92ffdf">File Rescue</span></h1><p>Join Byte to rescue lost files, outsmart Glitch and earn your PC skills certificate.</p><div class="art"><svg aria-hidden="true" viewBox="0 0 360 210" preserveAspectRatio="none"><g stroke="#d8cbff" opacity=".33" stroke-width="2.4" fill="none"><path d="M0 51H34L63 80H122 M0 65H25L53 93H85 M224 135H293L324 166H360 M230 151H288L315 178H360"/><circle cx="85" cy="93" r="4"/><circle cx="230" cy="151" r="4"/><path stroke-dasharray="5 7" d="M120 128 Q200 220 262 125 T345 69"/></g><g fill="#ffdd6c"><path d="M60 117l4 11 10 4-10 4-4 11-4-11-10-4 10-4z"/><path d="M240 30l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g></svg>' +
+    byteArt.replace('class="byte"', 'class="bot"') +
+    glitchArt +
+    '</div><div class="chip row">' +
+    icon("ShieldCheck") +
+    "Practice safely on a virtual school PC</div></div>";
+  const root = $("#ctrl-door");
+  const emptyState = () => ({ m: 0, earned: [], runs: [], pathVersion: 1 });
+  let kind = "none",
+    loginCode = "",
+    student = null,
+    keyring,
+    auth,
+    roster,
+    vault,
+    busy = false,
+    dirty = false,
+    writing = null,
+    last = "",
+    rawSave,
+    generation = 0,
+    idleTimer,
+    snapshot,
+    cardList = [],
+    revealed = false;
+  const accountButton = (action, content, cls = "", attrs = "") =>
+    `<button type="button" data-action="${action}" class="${cls}" ${attrs}>${content}</button>`;
+  const B = accountButton;
+  const submit = (title, ic = "ArrowRight") =>
+    `<button type="submit" class="primary">${title} ${icon(ic)}</button>`;
+  const notice = '<div class="err" role="alert"></div>';
+  const errors = {
+    invalid:
+      "Code not found here. Check your two words and digits. Using a new PC? Load your class file or progress file first.",
+    conflict: "Another tab saved a newer version. Sign in again.",
+    data: "This profile could not be opened. Check your file and code.",
+    full: "This class is full.",
+  };
+  function fail(msg) {
+    throw new Error(msg);
+  }
+  const fmt = (i) => "Agent " + String(i).padStart(2, "0");
+  const formPage = (html) => {
+    root.innerHTML =
+      '<div class="entry">' +
+      cover +
+      '<div class="right"><div class="form stack">' +
+      html +
+      "</div></div></div>";
+    window.scrollTo(0, 0);
+  };
+  function displayError(e) {
+    const target = dialog.open ? $("dialog .err") : $("#ctrl-door .err");
+    const message =
+      Object.values(errors).includes(e.message) || e.name === "Friendly"
+        ? e.message
+        : "Could not save or open this profile. Check browser storage and the file you selected.";
+    if (target) target.textContent = message;
+    else showSync(message, true);
+  }
+  function friendly(text) {
+    const e = new Error(text);
+    e.name = "Friendly";
+    throw e;
+  }
+  function login(message = "") {
+    pending = null;
+    loginCode = "";
+    kind = "none";
+    document.body.classList.add("signedOut");
+    root.hidden = false;
+    formPage(`<div><div class="label">Student login</div><h1>Welcome back!</h1><p>Enter your two words and number to pick up where you left off.</p></div>
+  ${message ? '<div class="ok" role="status">' + esc(message) + "</div>" : ""}
+  <form id="studentLogin" class="stack" autocomplete="off">
+  <div><label for="entryCode">Your login code</label><div class="field">${icon("KeyRound", 20)}<input id="entryCode" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="60" required placeholder="Word-Word-1234">${B("eye", icon("Eye"), "", 'aria-label="Show code"')}</div>
+  <div class="between"><small>Spaces or hyphens both work.</small>${B("lost", "Lost your code?", "link")}</div></div>
+  ${notice}${submit("Log in")}</form>
+  <div class="or">Practising on your own?</div>
+  ${B("create", icon("UserRoundPlus") + "Create my code", "outline")}
+  <div class="tip"><div class="row">${icon("Monitor", 20)}<small>Have a class file or saved progress? Load it first. Your work stays in this browser.</small></div>${B("load", icon("FolderOpen") + "Load a file", "link")}</div>
+  <div class="between">${B("teacher", icon("Users") + "Teacher area", "link")}${B("guest", "Guest practice", "link")}</div>`);
+  }
+  function lost() {
+    formPage(
+      `<h1>Lost your code?</h1><p>Check your planner. If your teacher issued your code, ask them privately for a replacement. They can carry over progress you’ve shared.</p><p>Personal codes cannot be recovered. A new code starts a separate profile.</p>${B("login", "Back to login", "primary")}`,
+    );
+  }
+  function showCode(code) {
+    loginCode = code;
+    formPage(`<div><div class="label">Personal profile</div><h1>Meet your code</h1><p>Write this code inside your planner. You’ll need it each time you log in.</p></div>
+  <div class="secret">${esc(code)}</div>
+  ${B("create", icon("Shuffle") + "Try different words", "link")}
+  <div class="tip row">${icon("ShieldCheck", 23)}<span>Keep it private. Anyone with your code can open your profile. Save a progress file in Settings before changing computers.</span></div>
+  <form id="finish" class="stack"><label class="confirm"><input type="checkbox" required id="written">I’ve written down my code.</label>${notice}${submit("Start my journey")}</form>
+  ${B("login", "Back to login", "link")}`);
+  }
+  // Device-only profiles use a slow KDF and authenticated encryption. No raw
+  // login, teacher credential or school bearer token goes into browser storage.
+  const bytes = (n) => crypto.getRandomValues(new Uint8Array(n));
+  const encode = (a) =>
+    btoa(Array.from(a, (b) => String.fromCharCode(b)).join(""));
+  const decode = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const text = new TextEncoder();
+  const normal = (s) => s.toLowerCase().replace(/[ -]/g, "");
+  function deviceCode() {
+    const a =
+      "Brisk Bold Crisp Daisy Daring Deep Fancy Fast Fierce Fresh Fuzzy Giant Great Indigo Jolly Jade Kind Lively Long Lime Loud Merry Mild Orange Pink Polite Proud Rare Rapid Sharp Sandy Smart Small Soft Speedy Spicy Spotty Springy Strong Sweet Teal Wavy Warm Windy Wise Zippy Blue Green Magic Silent Happy Tiny Purple Silver Bright Cosmic Red Gold Sunny Brave Mighty Lucky Misty Swift Star Moon Quick Shiny Aqua Velvet Marble Honey Copper Coral Frosty Wild Calm Snowy Lunar Royal Cloud Sky Sailor Stone Solar Ocean Winter Spring Autumn Summer Bouncy Iron Amber Neon Gentle Clever Ruby Olive Apple Lemon Cherry Mint Mango Peach Pearl Plum Shadow Thunder Crystal Forest River Rocky Violet Light Rainbow Comet".split(
+        " ",
+      );
+    const b =
+      "Acorn Ant Arctic Arrow Atlas Beach Beetle Bloom Blossom Bolt Boulder Bridge Bunny Castle Cedar Chilli Chip Clover Cloud Coast Crab Crown Dawn Delta Dolphin Dove Drum Dune Elm Fish Flame Flower Gecko Goose Hawk Gull Jet Kiwi Lantern Lark Lizard Lotus Lynx Macaw Meteor Nova Oasis Orbit Parrot Peak Piano Pixel Pond Prism Reef Sailfish Scout Seed Skate Snow Spark Sprout Squid Sun Surf Toad Tree Willow Wind Wing Zebra Otter Eagle Horse Lion Tiger Panda Fox Owl Robin Sail Boat Planet Star Rabbit Mouse Badger Deer Wolf Berry Falcon Frog Finch Mountain Island Bear Swan Koala Shark Duck Pebble River Pine Maple Rocket Wave Dragon Puffin Moose Turtle Bird Leaf Cave Garden Meadow Orchid Daisy Lake Hill Elk Kite Stone Shell Bee Reed Storm Cricket Whale Trout Ray Seal Pup Jaguar Camel Ridge Oak Nest Moon Wren Brook".split(
+        " ",
+      );
+    const pick = (n) => {
+      const sample = new Uint32Array(1);
+      do {
+        crypto.getRandomValues(sample);
+      } while (sample[0] >= 2 ** 32 - (2 ** 32 % n));
+      return sample[0] % n;
+    };
+    return (
+      a[pick(a.length)] + "-" + b[pick(b.length)] + "-" + (1000 + pick(9000))
+    );
+  }
+  async function deviceKey(code, teacher = false) {
+    if (!crypto.subtle)
+      friendly("Open the secure GitHub Pages site, or use guest practice.");
+    const raw = await crypto.subtle.importKey(
+      "raw",
+      text.encode(teacher ? code : normal(code)),
+      "PBKDF2",
+      false,
+      ["deriveBits"],
+    );
+    const bits = new Uint8Array(
+      await crypto.subtle.deriveBits(
+        {
+          name: "PBKDF2",
+          salt: text.encode(
+            "CtrlAcademy/v1/" + (teacher ? "educator" : "student"),
+          ),
+          iterations: 600000,
+          hash: "SHA-256",
+        },
+        raw,
+        256,
+      ),
+    );
+    const derive = async (domain) =>
+      new Uint8Array(
+        await crypto.subtle.digest(
+          "SHA-256",
+          new Uint8Array([domain, ...bits]),
+        ),
+      );
+    return {
+      id: (teacher ? "ctrlTeacher." : "ctrlDevice.") + encode(await derive(0)),
+      ticket: encode(await derive(1)),
+      key: await rawKey(encode(await derive(2))),
+    };
+  }
+  async function signIn(code, create = false) {
+    if (create && !loginCode) friendly("Choose a code first.");
+    if (!/^[a-z]+[ -]*[a-z]+[ -]*[0-9]{4}$/i.test(code.trim()))
+      fail(errors.invalid);
+    student = null;
+    keyring = await deviceKey(code);
+    snapshot = localStorage.getItem(keyring.id);
+    const ticket = await ticketFor(keyring);
+    if (create) {
+      if (snapshot || ticket)
+        friendly("That code is taken. Choose different words.");
+      await localWrite(JSON.stringify(emptyState()));
+    }
+    loginCode = code.trim();
+    if (!snapshot && !ticket) fail(errors.invalid);
+    const saved = snapshot ? await unseal(keyring.key, snapshot) : null;
+    if (saved?.seat && !ticket)
+      friendly(
+        "This class code has changed. Ask your teacher for the latest class file.",
+      );
+    student = ticket || null;
+    if (student && saved && saved.seat !== student.id) fail(errors.invalid);
+    const profile = saved?.state || emptyState();
+    validateState(profile);
+    if (student) {
+      student.steps.forEach((count, i) => {
+        for (let j = 0; j < count; j++)
+          if (!profile.earned.includes(i + "-" + j))
+            profile.earned.push(i + "-" + j);
+      });
+      await localWrite(JSON.stringify(profile));
+    }
+    begin("device", profile);
+  }
+  function guest() {
+    let data;
+    try {
+      data = JSON.parse(localStorage.ctrlAcademyWeek);
+    } catch {}
+    begin("guest", data || emptyState());
+  }
+  function begin(mode, profile) {
+    validateState(profile);
+    kind = mode;
+    state = profile;
+    last = JSON.stringify(state);
+    root.hidden = true;
+    root.replaceChildren();
+    document.body.classList.remove("signedOut");
+    migrateProfile();
+    preferences();
+    missions();
+
+    activity();
+  }
+  function validateState(s) {
+    const reject = () => fail(errors.data);
+    if (
+      !s ||
+      typeof s !== "object" ||
+      (s.volume != null &&
+        (!Number.isInteger(s.volume) || s.volume < 0 || s.volume > 100))
+    )
+      reject();
+    if (s.demoSpeed != null && ![1, 1.55, 0.65].includes(s.demoSpeed)) reject();
+    for (const name of ["spent", "bonus"])
+      if (s[name] != null && !Number.isSafeInteger(s[name])) reject();
+    for (const name of ["chests", "owned", "traps"])
+      if (s[name] != null && !Array.isArray(s[name])) reject();
+    if (
+      !Array.isArray(s.earned) ||
+      !Array.isArray(s.runs) ||
+      !Number.isInteger(s.m) ||
+      s.m < 0 ||
+      s.m >= levels.length
+    )
+      reject();
+    if (
+      s.earned.length > levelSizes.reduce((a, b) => a + b, 0) ||
+      s.earned.some(
+        (id) => typeof id !== "string" || !/^\d-\d{1,2}$/.test(id),
+      ) ||
+      s.runs.length > levels.length
+    )
+      reject();
+    for (const [i, run] of [...s.runs, s.lab].entries()) {
+      if (!run) continue;
+      if (
+        !Array.isArray(run.files) ||
+        !Number.isInteger(run.step) ||
+        !Number.isSafeInteger(run.next)
+      )
+        reject();
+      if (
+        run.step < 0 ||
+        run.step > (levelSizes[i] || 0) ||
+        run.files.length > 5000
+      )
+        reject();
+      for (const k of ["phase", "boot", "attachment"])
+        if (run[k] != null && !Number.isSafeInteger(run[k])) reject();
+      const ids = new Set(run.files.map((f) => f.id));
+      const location = (id) =>
+        (typeof id === "string" && Object.hasOwn(places, id)) || ids.has(id);
+      if (!location(run.loc)) reject();
+      const parents = new Map();
+      for (const f of run.files) {
+        if (
+          !Number.isSafeInteger(f.id) ||
+          !location(f.p) ||
+          typeof f.name !== "string" ||
+          f.name.length > 2048
+        )
+          reject();
+        parents.set(f.id, f.p);
+      }
+      for (const id of ids) {
+        let depth = 0;
+        for (let p = id; parents.has(p); p = parents.get(p))
+          if (++depth > ids.size) reject();
+      }
+    }
+  }
+  const quiet = () => !!student?.muted;
+  const allowed = (i) => !student || i < student.unlocked * 3;
+  const canPrint = () => !student || student.approved;
+  function mapSave() {
+    return kind === "device"
+      ? '<button class="labLink saveProgress" onclick="school.progress()">' +
+          icon("Download", 23) +
+          "<span><b>Save progress file</b><small>" +
+          (student
+            ? "Hand in to your teacher"
+            : "Take your progress to another PC") +
+          "</small></span>" +
+          icon("ArrowRight") +
+          "</button>"
+      : "";
+  }
+  function statusText() {
+    if (student)
+      return (
+        fmt(student.seat) +
+        " · " +
+        esc(student.room) +
+        "<br>Keep your code private. Log out when you finish."
+      );
+    if (kind === "device")
+      return "Device-only profile · Return to this browser on this computer.";
+    return "Guest practice · This progress is shared by anyone using this browser profile.";
+  }
+  function showSync(text, error = false) {
+    const bar = $("#syncState");
+    bar.hidden = false;
+    bar.className = error ? "failed" : "";
+    bar.textContent = text;
+    if (!error)
+      setTimeout(() => {
+        if (bar.textContent === text) bar.hidden = true;
+      }, 2200);
+  }
+  function save() {
+    if (kind === "guest") {
+      try {
+        localStorage.ctrlAcademyWeek = JSON.stringify(state);
+      } catch {
+        $("#storage").hidden = false;
+      }
+      return;
+    }
+    if (kind !== "device") return;
+    const serial = JSON.stringify(state);
+    if (serial === last && !dirty) return;
+    rawSave = serial;
+    dirty = true;
+    clearTimeout(generation);
+    generation = setTimeout(flush, 220);
+  }
+  async function flush() {
+    if (writing) return writing;
+    writing = (async () => {
+      while (dirty) {
+        const serial = rawSave;
+        if (kind === "device") await localWrite(serial);
+        last = serial;
+        dirty = rawSave !== serial;
+        $("#syncState").hidden = true;
+      }
+      return true;
+    })()
+      .catch((e) => {
+        showSync(
+          "Unsaved progress. " +
+            (Object.values(errors).includes(e.message)
+              ? e.message
+              : "Check browser storage and retry in Settings."),
+          true,
+        );
+        return false;
+      })
+      .finally(() => (writing = null));
+    return writing;
+  }
+  window.addEventListener("beforeunload", (e) => {
+    if (dirty) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) location.reload();
+  });
+  function endSession() {
+    clearTimeout(generation);
+    dirty = false;
+    loginCode = "";
+    auth = student = keyring = null;
+    location.reload();
+  }
+  async function logout(force = false) {
+    if (!force && dirty && !(await flush())) {
+      modal(
+        "Progress has not saved",
+        '<p>Retry before leaving, or sign out now and lose the last unsaved changes.</p><button class="primary" onclick="dialog.close();school.logout()">Retry</button><button onclick="school.logout(true)">Log out without saving</button>',
+      );
+      return;
+    }
+    endSession();
+  }
+  function activity() {
+    clearTimeout(idleTimer);
+    if (kind === "teacher" || kind === "device")
+      idleTimer = setTimeout(() => logout(true), 20 * 60 * 1000);
+  }
+  for (const e of ["pointerdown", "keydown", "input"])
+    document.addEventListener(e, activity);
+  const avatars = ["🦊", "🐼", "🐯", "🐸", "🐙", "🦉"];
+  function preferences() {
+    document.body.classList.toggle("lowMotion", !!state.reduced);
+    document.body.classList.toggle("bigText", !!state.large);
+    document.body.classList.toggle("contrast", !!state.contrast);
+  }
+  function top(title, back = "back") {
+    return (
+      '<div class="top between">' +
+      brand +
+      '<div class="row">' +
+      (back ? B(back, icon("ArrowLeft") + "Back", "link") : "") +
+      B("logout", icon("LogOut") + "Log out", "link") +
+      '</div></div><div class="shell"><div class="between"><h1>' +
+      title +
+      '</h1><span role="status" id="update" class="ok"></span></div>'
+    );
+  }
+  function settings(tab = 0) {
+    if (kind === "none" || demo) return;
+    window.speechSynthesis?.cancel();
+    revealed = false;
+    document.body.classList.add("signedOut");
+    root.hidden = false;
+    const option = (key, title, sub, invert = false) =>
+      `<label class="option"><span><b>${title}</b><small>${sub}</small></span><input type="checkbox" data-pref="${key}" ${invert ? "data-invert" : ""} ${Boolean(state[key]) !== invert ? "checked" : ""}></label>`;
+    const pages = [
+      `<div class="stack"><p>Choose an avatar and a made-up nickname. Leave out your real name.</p><div class="avatars">${avatars.map((a, i) => B("avatar" + i, a, "", `aria-pressed="${a === (state.avatar || avatars[0])}" aria-label="${["Fox", "Panda", "Tiger", "Frog", "Octopus", "Owl"][i]}"`)).join("")}</div><label>Nickname<div class="field"><input id="nick" maxlength="18" autocomplete="off" value="${esc(state.agent || "")}" placeholder="Optional"></div></label>
+    <div class="tip">${rank()} · ${total()}/9 missions · ${state.earned.length * 50} XP</div>${B("shop", icon("Star") + "Customise in the shop", "outline")}</div>`,
+      (quiet()
+        ? '<p class="tip">Sound is currently muted by your teacher.</p>'
+        : "") +
+        option(
+          "muted",
+          "Sound effects",
+          "Play chimes for actions and rewards.",
+          true,
+        ) +
+        `<label class="option"><span>Volume <b id="loud">${state.volume ?? 70}%</b></span><input id="profileVolume" type="range" min="0" max="100" value="${state.volume ?? 70}"></label>` +
+        option(
+          "noErrors",
+          "Mistake sounds",
+          "Visual corrections always stay on.",
+          true,
+        ) +
+        B("test", "Test sound", "link"),
+      option(
+        "large",
+        "Larger text",
+        "Increase the size of Byte’s instructions.",
+      ) +
+        option(
+          "contrast",
+          "High contrast",
+          "Make task text and focus outlines clearer.",
+        ) +
+        option(
+          "reduced",
+          "Reduce motion",
+          "Reduce extra animation and confetti.",
+        ) +
+        option(
+          "noHints",
+          "Automatic hints",
+          "Highlight the correct control after a mistake.",
+          true,
+        ) +
+        option(
+          "read",
+          "Read instructions aloud",
+          "Use an installed, local English voice.",
+        ) +
+        `<label class="option"><span>Show me speed</span><select id="speed">${[
+          [1.55, "Slow"],
+          [1, "Normal"],
+          [0.65, "Fast"],
+        ]
+          .map(
+            ([v, label]) =>
+              `<option value="${v}" ${v === (state.demoSpeed || 1) ? "selected" : ""}>${label}</option>`,
+          )
+          .join("")}</select></label>`,
+      '<div class="stack"><p>' +
+        statusText() +
+        "</p>" +
+        (kind === "guest"
+          ? "<p>Guest practice has no login code.</p>"
+          : '<p>Only show your code when nobody else can see your screen.</p><div id="privateCode" class="secret">•••• – •••• – ••••</div>' +
+            B("reveal", "Show my code", "outline") +
+            "<small>Profiles log out after 20 minutes of inactivity.</small>") +
+        (dirty ? B("retry", "Retry save", "outline") : "") +
+        B("logout", icon("LogOut") + "Log out", "primary") +
+        "</div>",
+    ];
+    const labels = ["My agent", "Sound", "Learning", "My code"];
+    root.innerHTML =
+      top("Agent settings") +
+      '<div class="pref"><div class="settingTabs">' +
+      labels
+        .map((l, i) =>
+          B(
+            "tab" + i,
+            icon(["UserRound", "Volume2", "BookOpen", "KeyRound"][i]) + l,
+            i === tab ? "chosen" : "",
+          ),
+        )
+        .join("") +
+      '</div><div class="panel"><h2 style="margin-bottom:14px">' +
+      labels[tab] +
+      "</h2>" +
+      (kind === "device" && (tab === 0 || tab === 3)
+        ? B("export", icon("Download") + "Save progress file", "primary") +
+          '<p class="fileNote">Use it to move to another PC. Your teacher can read the class progress summary for their own students.</p>'
+        : "") +
+      pages[tab] +
+      notice +
+      "</div></div></div>";
+    window.scrollTo(0, 0);
+  }
+  function back() {
+    root.hidden = true;
+    root.replaceChildren();
+    revealed = false;
+    document.body.classList.remove("signedOut");
+    score();
+    if (!$("#map").hidden) missions();
+    if (!$("#awardPage").hidden) window.scrollTo(0, 0);
+  }
+  function speak(s) {
+    if (
+      !state.read ||
+      state.muted ||
+      quiet() ||
+      demo ||
+      !s ||
+      !window.speechSynthesis
+    )
+      return false;
+    const voice = speechSynthesis
+      .getVoices()
+      .find((v) => v.localService && v.lang.startsWith("en"));
+    if (!voice) return false;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(
+      s.title + ". " + s.body.replace(/<[^>]+>/g, ""),
+    );
+    u.voice = voice;
+    u.volume = (state.volume ?? 70) / 100;
+    speechSynthesis.speak(u);
+    return true;
+  }
+  root.addEventListener("input", (e) => {
+    const el = e.target,
+      k = el.dataset.pref;
+    if (k) {
+      state[k] = el.hasAttribute("data-invert") ? !el.checked : el.checked;
+    } else if (el.id === "profileVolume") {
+      state.volume = Number(el.value);
+      $("#loud").textContent = state.volume + "%";
+    } else if (el.id === "speed") state.demoSpeed = Number(el.value);
+    else if (el.id === "nick") state.agent = el.value;
+    else return;
+    state.hints = !state.noHints;
+    state.mistakes = !state.noErrors;
+    preferences();
+    save();
+    $("#update").textContent = "✓ Updated";
+    if (
+      k === "read" &&
+      state.read &&
+      !speak({ title: "Byte", body: "Sound check" })
+    )
+      $("#update").textContent =
+        "No local English voice available or sound muted.";
+    if (state.muted || !state.read) window.speechSynthesis?.cancel();
+  });
+  const levelSizes = levels.map((v) => v[1].length);
+  const lessonSize = (lesson) =>
+    levelSizes.slice(3 * lesson, 3 * lesson + 3).reduce((a, b) => a + b, 0);
+  function activeClass() {
+    return roster.rooms.find((c) => c.id === roster.room);
+  }
+  function progressOf(person) {
+    return person.steps.filter((n, i) => n === levelSizes[i]).length;
+  }
+  function monitor() {
+    const cls = activeClass();
+
+    root.innerHTML =
+      top("Teacher dashboard", "") +
+      '<div class="warning">This register stays in this browser. Back it up privately after each lesson.</div>' +
+      '<div class="between classTools">' +
+      (cls
+        ? `<label>Class <select id="classPicker">${roster.rooms.map((c) => `<option value="${esc(c.id)}" ${cls === c ? "selected" : ""}>${esc(c.title)}</option>`).join("")}</select></label>${B("refresh", icon("RefreshCw") + "Refresh", "outline")}`
+        : "") +
+      B("newClass", icon("Plus") + "New class", "primary") +
+      B("backup", "Back up dashboard", "outline") +
+      "</div>" +
+      notice +
+      (cls
+        ? `<div class="teacherGrid"><div class="panel">
+    <div class="between"><h2>Class access</h2>${B("batch", icon("UserRoundPlus") + "Generate codes", "outline")}</div>
+    <p>Give each student a private code. Share one class file through your school platform. Students select <b>Load a file</b> before their first login.</p>
+    ${B("pack", icon("Download") + "Save class file", "outline")}
+    <form id="policy">
+    <label class="option"><span>Mute class sounds</span><input type="checkbox" id="quiet" ${cls.muted ? "checked" : ""}></label>
+    <label class="option"><span>Open through</span><select id="limit">${[1, 2, 3].map((i) => `<option value="${i}" ${cls.unlocked === i ? "selected" : ""}>Lesson ${i}</option>`).join("")}</select></label>
+    ${submit("Save class settings", "Check")}<small>Changes apply on next login here. Share a new class file for other PCs.</small></form></div>
+    <div class="panel"><div class="between"><h2>Progress</h2><b>${roster.roster.filter((p) => progressOf(p) === 9).length}/${roster.roster.length} finished</b></div>
+    ${B("collect", icon("FolderOpen") + "Import progress files", "outline")}<p>Collect files using <b>Save progress file</b> on the student map. Select an agent below to review steps, replace a code or approve a certificate.</p>
+    <div class="pupils"><div class="pupil headings"><span>Agent</span><span>Lesson 1</span><span>Lesson 2</span><span>Lesson 3</span></div>
+    ${
+      roster.roster
+        .map((s, i) =>
+          B(
+            "person" + i,
+            "<b>" +
+              String(s.seat).padStart(2, "0") +
+              (s.approved ? " ✓" : "") +
+              "</b>" +
+              [0, 1, 2]
+                .map((n) => {
+                  let total = s.steps
+                      .slice(n * 3, n * 3 + 3)
+                      .reduce((a, b) => a + b, 0),
+                    max = lessonSize(n);
+                  return (
+                    '<span class="' +
+                    (total === max ? "ok" : "") +
+                    '">' +
+                    total +
+                    "/" +
+                    max +
+                    "</span>"
+                  );
+                })
+                .join(""),
+            "pupil",
+          ),
+        )
+        .join("") || "<p>No students yet. Generate login cards to begin.</p>"
+    }</div>
+    <small>Counts show completed practice steps. Check independent work before approving a certificate.</small></div></div>`
+        : '<div class="panel"><h2>Create your first class</h2><p>Select <b>New class</b> and enter the number of students. Print a private login card for each student, then share the class file. Keep your list of agent numbers and names separately.</p></div>') +
+      "</div>";
+    window.scrollTo(0, 0);
+  }
+  let targetAgent;
+  function detail(i) {
+    targetAgent = i;
+    const s = roster.roster[i];
+    modal(
+      fmt(s.seat),
+      `<p>${progressOf(s)}/9 missions · ${s.steps.reduce((a, b) => a + b, 0) * 50} XP</p>
+  ${levels.map(([title], j) => `<div class="stepReview"><span>${title}</span><b>${s.steps[j]}/${levelSizes[j]}</b></div>`).join("")}
+  <div class="err" role="alert"></div>
+  ${B("reset", "Replace lost code", "outline")}${s.approved ? B("printAward", "Print certificate", "primary") : progressOf(s) === 9 ? B("approve", "Verify independent skills", "primary") : ""}`,
+    );
+  }
+  function printCards() {
+    const list = cardList
+      .map(
+        (c) =>
+          `<div class="printCard"><b>Ctrl Academy · ${esc(activeClass().title)}</b><p>${fmt(c.seat)} · Keep this private</p><h3>${esc(c.code)}</h3><small>${esc(location.origin + location.pathname)}</small></div>`,
+      )
+      .join("");
+    printSheet(list);
+  }
+  function printSheet(html) {
+    const box = $("#teacherPrint");
+    box.innerHTML = html;
+    document.body.classList.add("printingClass");
+    window.print();
+  }
+  window.addEventListener("afterprint", () => {
+    document.body.classList.remove("printingClass");
+    $("#teacherPrint").replaceChildren();
+  });
+  function printAward() {
+    modal(
+      "Print certificate",
+      `<form id="teacherAward"><p>Name for this print only. It is never sent to the server.</p><input required maxlength="48" id="awardName" placeholder="Student name" autocomplete="off">${submit("Print", "Printer")}</form>`,
+    );
+  }
+  function cardDialog() {
+    modal(
+      "Private login cards",
+      `<p>Print now. Closing this window removes the readable codes. Keep the agent numbers on your own register.</p>
+
+  <div class="cardList">${cardList.map((c) => "<div>" + fmt(c.seat) + "<b>" + esc(c.code) + "</b></div>").join("")}</div>
+  ${B("printCards", icon("Printer") + "Print cards", "primary")}${B("discard", "I’ve saved the codes", "outline")}`,
+    );
+  }
+  async function manage(action, fields = {}) {
+    const payload = { room: roster?.room, ...fields };
+    const result = await localClass(action, payload);
+    roster = result;
+    cardList = result.cards;
+    delete result.cards;
+    dialog.close();
+    monitor();
+    if (cardList.length) cardDialog();
+    else if (action === "approve") detail(targetAgent);
+    else if (action === "policy")
+      $("#update").textContent = "✓ Class settings updated";
+  }
+  function batch(create = false) {
+    modal(
+      create ? "New class" : "Add students",
+      `<form class="teacherForm" id="${create ? "newClassForm" : "batchForm"}">${create ? '<label>Class name<input required maxlength="50" placeholder="7A · Computing" id="className"></label>' : ""}
+    <label>Number of individual codes<input required type="number" min="${create ? 0 : 1}" max="40" id="qty" value="${create ? 30 : 1}"></label>
+    <p>Up to 40 per batch and 100 per class. ${create ? "Use zero to add pupils later." : ""}</p>${notice}${submit("Continue")}</form>`,
+    );
+  }
+  // A class package has one sealed ticket per student. A separate key for
+  // progress reports lets a teacher review counts without opening a pupil's PC.
+  const roomPrefix = "caRoom.",
+    reportPrefix = "caReport.",
+    fileFormat = "ctrl-academy-1";
+  function rawKey(base64) {
+    return crypto.subtle.importKey("raw", decode(base64), "AES-GCM", false, [
+      "encrypt",
+      "decrypt",
+    ]);
+  }
+  async function seal(key, value) {
+    const iv = bytes(12);
+    const encrypted = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv },
+      key,
+      text.encode(JSON.stringify(value)),
+    );
+    return encode(iv) + encode(new Uint8Array(encrypted));
+  }
+  async function unseal(key, value) {
+    try {
+      const data = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: decode(value.slice(0, 16)) },
+        key,
+        decode(value.slice(16)),
+      );
+      return JSON.parse(new TextDecoder().decode(data));
+    } catch {
+      fail(errors.invalid);
+    }
+  }
+  const validId = (v) => typeof v === "string" && /^[0-9a-f-]{36}$/.test(v);
+  const validSecret = (v) =>
+    typeof v === "string" && /^[A-Za-z0-9+/]{43}=$/.test(v);
+  const validLookup = (v) =>
+    typeof v === "string" &&
+    v.startsWith("ctrlDevice.") &&
+    validSecret(v.slice(11));
+  const validSteps = (v) =>
+    Array.isArray(v) &&
+    v.length === levelSizes.length &&
+    v.every((n, i) => Number.isInteger(n) && n >= 0 && n <= levelSizes[i]);
+  function validateTicket(t) {
+    if (
+      !t ||
+      !validId(t.id) ||
+      !validId(t.roomId) ||
+      !validSecret(t.secret) ||
+      !validSteps(t.steps) ||
+      !Number.isInteger(t.seat) ||
+      t.seat < 1 ||
+      t.seat > 100 ||
+      typeof t.room !== "string" ||
+      t.room.length > 50 ||
+      ![1, 2, 3].includes(t.unlocked) ||
+      typeof t.muted !== "boolean" ||
+      typeof t.approved !== "boolean" ||
+      !Number.isSafeInteger(t.revision) ||
+      t.revision < 1
+    )
+      fail(errors.data);
+  }
+  function validateRegister(v) {
+    if (!Array.isArray(v?.rooms) || !Array.isArray(v.students))
+      fail(errors.data);
+    const rooms = new Map(v.rooms.map((c) => [c.id, c]));
+    for (const c of v.rooms) {
+      if (
+        !validId(c.id) ||
+        typeof c.title !== "string" ||
+        c.title.length > 50 ||
+        ![1, 2, 3].includes(c.unlocked) ||
+        !Number.isSafeInteger(c.revision) ||
+        c.revision < 1 ||
+        typeof c.muted !== "boolean"
+      )
+        fail(errors.data);
+    }
+    for (const p of v.students) {
+      const room = rooms.get(p.room);
+      if (!room || !validSecret(p.ticket) || !validLookup(p.lookup))
+        fail(errors.data);
+      validateTicket({
+        ...p,
+        roomId: room.id,
+        room: room.title,
+        unlocked: room.unlocked,
+        muted: room.muted,
+        revision: room.revision,
+      });
+    }
+  }
+  function storedClass(id) {
+    return JSON.parse(localStorage.getItem(roomPrefix + id) || "null");
+  }
+  function knownTicket(key) {
+    for (const slot of Object.keys(localStorage).filter((v) =>
+      v.startsWith(roomPrefix),
+    )) {
+      const room = JSON.parse(localStorage.getItem(slot));
+      if (room?.tickets?.[key.id]) return room.tickets[key.id];
+    }
+  }
+  async function ticketFor(key) {
+    const sealed = knownTicket(key);
+    if (!sealed) return null;
+    const ticket = await unseal(await rawKey(key.ticket), sealed);
+    validateTicket(ticket);
+    return ticket;
+  }
+  const countSteps = (profile) =>
+    levelSizes.map(
+      (n, i) =>
+        Array.from({ length: n }, (_, j) =>
+          profile.earned.includes(i + "-" + j),
+        ).filter(Boolean).length,
+    );
+  async function localWrite(serial) {
+    const profile = JSON.parse(serial);
+    const next = await seal(keyring.key, {
+      state: profile,
+      seat: student?.id || null,
+    });
+    let report;
+    if (student)
+      report = await seal(await rawKey(student.secret), {
+        id: student.id,
+        steps: countSteps(profile),
+      });
+    if (localStorage.getItem(keyring.id) !== snapshot) fail(errors.conflict);
+    if (report) localStorage.setItem(reportPrefix + student.id, report);
+    localStorage.setItem(keyring.id, next);
+    snapshot = next;
+  }
+  function download(name, packet) {
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify({ format: fileFormat, ...packet })], {
+        type: "application/json",
+      }),
+    );
+    const a = document.createElement("a");
+    a.download = "Ctrl-" + name + ".json";
+    a.href = url;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  async function exportProgress() {
+    if (!(await flush()))
+      friendly("Check browser storage and retry saving first.");
+    if (localStorage.getItem(keyring.id) !== snapshot) fail(errors.conflict);
+    download(student ? "Agent-" + student.seat : "Progress", {
+      type: "progress",
+      encrypted: snapshot,
+      report: student ? localStorage.getItem(reportPrefix + student.id) : null,
+      id: student?.id,
+      ticket: student ? knownTicket(keyring) : null,
+    });
+    if ($("#update")) $("#update").textContent = "Progress file ready";
+    else showSync("Progress file ready");
+  }
+  function teacherLogin(create = false) {
+    formPage(`<div class="label">Teacher area · Device only</div><h1>${create ? "Create a register" : "Teacher login"}</h1>
+    <p>${create ? "Choose a unique passphrase of at least 14 characters. Keep it safe. It cannot be recovered." : "Enter the passphrase for your private register on this computer. Other teachers’ registers and personal profiles stay separate."}</p>
+    <form id="${create ? "registerTeacher" : "teacherLogin"}" class="stack">
+    <label>Teacher passphrase<div class="field"><input type="password" id="teacherPass" required minlength="14" maxlength="200" autocomplete="${create ? "new-password" : "current-password"}"></div></label>
+    ${create ? '<label>Confirm passphrase<div class="field"><input id="confirmPass" type="password" required autocomplete="new-password"></div></label>' : ""}
+    ${notice}${submit(create ? "Create dashboard" : "Open dashboard")}</form>
+    ${B(create ? "teacher" : "register", create ? "Use existing register" : "Create my teacher dashboard", "outline")}
+    <div class="between">${B("login", "Student login", "link")}${B("restore", "Restore backup", "link")}</div>`);
+  }
+  async function openTeacher(create, backup) {
+    const pass = $("#teacherPass").value;
+    if (pass.trim().length < 14)
+      friendly("Use a passphrase of 14 characters or more.");
+    if (create && pass !== $("#confirmPass").value)
+      friendly("The passphrases do not match.");
+    auth = await deviceKey(pass, true);
+    auth.snapshot = localStorage.getItem(auth.id);
+    if (create && auth.snapshot)
+      friendly("This passphrase is already used here. Log in instead.");
+    if (!create && !backup && !auth.snapshot)
+      friendly("Check the passphrase or restore your backup on this computer.");
+    try {
+      vault = create
+        ? { rooms: [], students: [] }
+        : await unseal(auth.key, backup?.encrypted || auth.snapshot);
+    } catch {
+      friendly("Cannot unlock this register. Check your passphrase.");
+    }
+    validateRegister(vault);
+    if (
+      backup &&
+      auth.snapshot &&
+      !confirm("Replace this register on this PC with the selected backup?")
+    )
+      return;
+    kind = "teacher";
+    activity();
+    await manage(create || backup ? "initial" : "refresh");
+  }
+  function ensureSingleTab() {
+    if (localStorage.getItem(auth.id) !== auth.snapshot)
+      friendly("The register changed in another tab. Log out and reopen it.");
+  }
+  async function saveRegister() {
+    const serial = await seal(auth.key, vault);
+    ensureSingleTab();
+    localStorage.setItem(auth.id, serial);
+    auth.snapshot = serial;
+  }
+  async function classPacket(room) {
+    const tickets = {};
+    for (const s of vault.students.filter((s) => s.room === room.id)) {
+      tickets[s.lookup] = await seal(await rawKey(s.ticket), {
+        id: s.id,
+        seat: s.seat,
+        secret: s.secret,
+        room: room.title,
+        roomId: room.id,
+        muted: room.muted,
+        unlocked: room.unlocked,
+        approved: s.approved,
+        steps: s.steps,
+        revision: room.revision,
+      });
+    }
+    return { type: "class", roomId: room.id, revision: room.revision, tickets };
+  }
+  async function mergeReport(person, cipher) {
+    const data = await unseal(await rawKey(person.secret), cipher);
+    if (data.id !== person.id || !validSteps(data.steps)) fail(errors.data);
+    person.steps = person.steps.map((v, i) => Math.max(v, data.steps[i]));
+  }
+  async function issue(room, seat, progress) {
+    let code, key;
+    do {
+      code = deviceCode();
+      key = await deviceKey(code);
+    } while (
+      vault.students.some((p) => p.lookup === key.id) ||
+      localStorage.getItem(key.id) ||
+      knownTicket(key)
+    );
+    const person = {
+      seat,
+      id: crypto.randomUUID(),
+      room: room.id,
+      lookup: key.id,
+      ticket: key.ticket,
+      secret: encode(bytes(32)),
+      approved: progress?.approved || false,
+      steps: progress?.steps || levelSizes.map(() => 0),
+    };
+    return { person, code };
+  }
+  async function localClass(action, payload) {
+    ensureSingleTab();
+    let cls = vault.rooms.find((c) => c.id === payload.room) || vault.rooms[0],
+      cards = [];
+    if (action === "create") {
+      cls = {
+        id: crypto.randomUUID(),
+        title: payload.title,
+        unlocked: 3,
+        muted: false,
+        revision: 0,
+      };
+      vault.rooms.push(cls);
+    }
+    if (cls) {
+      let students = vault.students.filter((s) => s.room === cls.id);
+      for (const s of students) {
+        const report = localStorage.getItem(reportPrefix + s.id);
+        if (report)
+          try {
+            await mergeReport(s, report);
+          } catch {}
+      }
+      if (action === "policy") {
+        cls.unlocked = payload.unlocked;
+        cls.muted = payload.muted;
+      }
+      if (action === "batch" || action === "create") {
+        if (
+          !Number.isInteger(payload.count) ||
+          payload.count < 0 ||
+          payload.count > 40 ||
+          students.length + payload.count > 100
+        )
+          fail(errors.full);
+        for (let i = 0; i < payload.count; i++) {
+          const el = $("dialog .err");
+          if (el)
+            el.textContent =
+              "Preparing code " + (i + 1) + " of " + payload.count + "…";
+          const seat = students.length + 1,
+            { person, code } = await issue(cls, seat);
+          students.push(person);
+          vault.students.push(person);
+          cards.push({ seat, code });
+        }
+      }
+      const target = students.find((s) => s.id === payload.id);
+      if (action === "reset") {
+        const { person, code } = await issue(cls, target.seat, target);
+        Object.assign(target, person);
+        cards.push({ seat: target.seat, code });
+      }
+      if (action === "approve" && progressOf(target) === 9)
+        target.approved = true;
+      if (["create", "batch", "reset", "policy", "approve"].includes(action))
+        cls.revision++;
+    }
+    await saveRegister();
+    for (const room of action === "initial" ? vault.rooms : cls ? [cls] : []) {
+      const pack = await classPacket(room);
+      localStorage.setItem(roomPrefix + room.id, JSON.stringify(pack));
+    }
+    return {
+      rooms: vault.rooms,
+      room: cls?.id,
+      roster: vault.students.filter((p) => p.room === cls?.id),
+      cards,
+    };
+  }
+  let pending;
+  async function loadFile(f) {
+    if (!f || f.size > 4000000) friendly("Choose a smaller Ctrl Academy file.");
+    let packet;
+    try {
+      packet = JSON.parse(await f.text());
+    } catch {
+      fail(errors.data);
+    }
+    if (packet?.format !== fileFormat)
+      friendly("Choose a Ctrl Academy JSON file.");
+    return packet;
+  }
+  function chooseFile(type) {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json";
+    input.multiple = type === "collect";
+    input.onchange = () =>
+      task(async () => {
+        if (type === "collect") {
+          let ok = 0;
+          for (const f of input.files) {
+            try {
+              const p = await loadFile(f);
+              const s = roster.roster.find((v) => v.id === p.id);
+              if (p.type !== "progress" || !s) continue;
+              await mergeReport(s, p.report);
+              ok++;
+            } catch {}
+          }
+          await manage("refresh");
+          $("#update").textContent =
+            ok +
+            " of " +
+            input.files.length +
+            " imported. " +
+            (ok < input.files.length ? "Check class and file type." : "");
+          return;
+        }
+        const data = await loadFile(input.files[0]);
+        if (type === "restore" && data.type !== "teacher")
+          friendly("Select a private teacher backup.");
+        if (type === "load" && data.type === "class") {
+          if (
+            !validId(data.roomId) ||
+            !Number.isSafeInteger(data.revision) ||
+            data.revision < 1 ||
+            !data.tickets ||
+            typeof data.tickets !== "object" ||
+            Array.isArray(data.tickets)
+          )
+            fail(errors.data);
+          const entries = Object.entries(data.tickets);
+          if (
+            entries.length > 100 ||
+            entries.some(
+              ([k, v]) =>
+                !validLookup(k) || typeof v !== "string" || v.length > 4096,
+            )
+          )
+            fail(errors.data);
+          const previous = storedClass(data.roomId);
+          if (previous && previous.revision > data.revision)
+            friendly("A newer class file is already loaded.");
+          localStorage.setItem(
+            roomPrefix + data.roomId,
+            JSON.stringify({ tickets: data.tickets, revision: data.revision }),
+          );
+          login("Class loaded. Enter your private code.");
+          $("#entryCode").focus();
+          return;
+        }
+        if (type === "load" && data.type !== "progress")
+          friendly("Choose a class or progress file.");
+        pending = data;
+        const teacher = data.type === "teacher";
+        formPage(`<h1>Restore ${teacher ? "register" : "progress"}</h1><p>Unlock this file using your original ${teacher ? "passphrase" : "login code"}.</p>
+    <form id="restoreFile" class="stack"><label>${teacher ? "Passphrase" : "Login code"}<div class="field"><input type="password" id="${teacher ? "teacherPass" : "entryCode"}" required autocomplete="off"></div></label>${notice}${submit("Restore")}</form>${B("login", "Cancel", "link")}`);
+      });
+    input.click();
+  }
+  async function restoreStudent() {
+    const code = $("#entryCode").value.trim(),
+      key = await deviceKey(code);
+    const saved = await unseal(key.key, pending.encrypted);
+    validateState(saved.state);
+    if (
+      localStorage.getItem(key.id) &&
+      !confirm(
+        "Replace the saved progress for this code in this browser with your file?",
+      )
+    )
+      return;
+    if (saved.seat) {
+      const t = await unseal(await rawKey(key.ticket), pending.ticket);
+      validateTicket(t);
+      if (t.id !== saved.seat) fail(errors.data);
+      const pack = storedClass(t.roomId) || {
+        type: "class",
+        roomId: t.roomId,
+        revision: 0,
+        tickets: {},
+      };
+      if (pack.revision > t.revision && !pack.tickets[key.id])
+        friendly("Ask your teacher for the replacement code.");
+      if (!pack.tickets[key.id] || pack.revision < t.revision)
+        pack.tickets[key.id] = pending.ticket;
+      localStorage.setItem(roomPrefix + t.roomId, JSON.stringify(pack));
+    }
+    localStorage.setItem(key.id, pending.encrypted);
+    pending = null;
+    await signIn(code);
+  }
+  function confirmAction(action) {
+    const approve = action === "approve";
+    modal(
+      approve ? "Approve certificate?" : "Replace code?",
+      `<p>${approve ? "Confirm the student can independently organise, save and submit schoolwork. You can print here or distribute the updated class file to enable pupil printing." : "A new code keeps recorded step credit. The old one stops working here. Other computers must load the updated class file. Unshared work and practice files stay on the original PC."}</p>${notice}${B(approve ? "verify" : "replace", approve ? "Approve" : "Replace and show code", "primary")}`,
+    );
+  }
+  async function task(work) {
+    if (busy) return;
+    busy = true;
+    const box = dialog.open ? dialog : root;
+    const warn = box.querySelector(".err");
+    if (warn) warn.textContent = "";
+    box.setAttribute("aria-busy", "true");
+    try {
+      await work();
+    } catch (e) {
+      displayError(e);
+    } finally {
+      busy = false;
+      box.removeAttribute("aria-busy");
+    }
+  }
+  function clickAccount(ev) {
+    const el = ev.target.closest("[data-action]");
+    if (!el) return;
+    const a = el.dataset.action;
+    task(async () => {
+      if (a === "eye") {
+        const f = $("#entryCode"),
+          visible = f.type === "text";
+        f.type = visible ? "password" : "text";
+        el.innerHTML = icon(visible ? "Eye" : "EyeOff");
+        el.setAttribute("aria-label", visible ? "Show code" : "Hide code");
+      } else if (a === "login") login();
+      else if (a === "lost") lost();
+      else if (a === "create") showCode(deviceCode());
+      else if (a === "guest") guest();
+      else if (a === "teacher" || a === "register")
+        teacherLogin(a === "register");
+      else if (a === "logout") await logout();
+      else if (a === "back") back();
+      else if (a === "shop") {
+        back();
+        shop();
+      } else if (a === "reveal") {
+        revealed = !revealed;
+        $("#privateCode").textContent = revealed
+          ? loginCode
+          : "•••• – •••• – ••••";
+        el.textContent = revealed ? "Hide my code" : "Show my code";
+      } else if (a === "retry") {
+        if (await flush()) settings(3);
+      } else if (a === "test") {
+        tone(true);
+        $("#update").textContent =
+          state.muted || quiet() || state.volume === 0
+            ? "Sound is off"
+            : "Playing a success chime";
+      } else if (a.startsWith("avatar")) {
+        state.avatar = avatars[+a.slice(6)];
+        save();
+        settings(0);
+      } else if (a.startsWith("tab")) settings(+a.slice(3));
+      else if (a === "newClass" || a === "batch") batch(a === "newClass");
+      else if (a.startsWith("person")) detail(+a.slice(6));
+      else if (a === "refresh") {
+        await manage("refresh");
+        $("#update").textContent = "✓ Register updated";
+      } else if (a === "reset" || a === "approve") confirmAction(a);
+      else if (a === "replace" || a === "verify")
+        await manage(a === "replace" ? "reset" : "approve", {
+          id: roster.roster[targetAgent].id,
+        });
+      else if (a === "printCards") printCards();
+      else if (a === "discard") {
+        cardList = [];
+        dialog.close();
+      } else if (a === "printAward") printAward();
+      else if (a === "pack") {
+        const room = activeClass();
+        download(
+          "Class-" + room.title.replace(/[^a-z0-9]/gi, "-"),
+          await classPacket(room),
+        );
+      } else if (a === "backup") {
+        ensureSingleTab();
+        download("Private-register", {
+          type: "teacher",
+          encrypted: auth.snapshot,
+        });
+      } else if (a === "export") await exportProgress();
+      else if (["load", "collect", "restore"].includes(a)) chooseFile(a);
+    });
+  }
+  function submitAccount(e) {
+    const id = e.target.id;
+    if (
+      ![
+        "studentLogin",
+        "finish",
+        "registerTeacher",
+        "teacherLogin",
+        "policy",
+        "teacherAward",
+        "newClassForm",
+        "batchForm",
+        "restoreFile",
+      ].includes(id)
+    )
+      return;
+    e.preventDefault();
+    task(async () => {
+      if (id === "studentLogin") await signIn($("#entryCode").value.trim());
+      else if (id === "finish") await signIn(loginCode, true);
+      else if (id === "teacherLogin" || id === "registerTeacher")
+        await openTeacher(id === "registerTeacher");
+      else if (id === "policy")
+        await manage("policy", {
+          unlocked: +$("#limit").value,
+          muted: $("#quiet").checked,
+        });
+      else if (id === "restoreFile") {
+        if (pending.type === "teacher") await openTeacher(false, pending);
+        else await restoreStudent();
+      } else if (id === "teacherAward") {
+        const name = $("#awardName").value.trim();
+        if (!name) return;
+        printSheet(
+          `<section class="paper"><label>Ctrl Academy · Year 7</label>${icon("Trophy", 54, "#b77c1e")}<h1>Certificate of PC competency</h1><p>Awarded to</p><h2>${esc(name)}</h2><p>For independently organising files, saving work and submitting an assignment.</p><strong>${new Date().toLocaleDateString("en-GB", { dateStyle: "long" })}</strong></section>`,
+        );
+        $("#awardName").value = "";
+      } else {
+        const title = $("#className")?.value.trim();
+        if (id === "newClassForm" && !title)
+          friendly("Give your class a name.");
+        await manage(id === "newClassForm" ? "create" : "batch", {
+          title,
+          count: +$("#qty").value,
+        });
+      }
+    });
+  }
+  root.addEventListener("change", (e) => {
+    if (e.target.id === "classPicker")
+      task(() => manage("refresh", { room: e.target.value }));
+  });
+  dialog.addEventListener("cancel", (e) => {
+    if (busy && kind === "teacher") e.preventDefault();
+  });
+  dialog.addEventListener("close", () => {
+    if (!dialog.open && kind === "teacher") {
+      cardList = [];
+      dialog.replaceChildren();
+    }
+  });
+  for (const el of [root, dialog]) {
+    el.addEventListener("click", clickAccount);
+    el.addEventListener("submit", submitAccount);
+  }
+  login();
+  return {
+    save,
+    allowed,
+    canPrint,
+    quiet,
+    settings,
+    logout,
+    statusText,
+    speak,
+    mapSave,
+    progress: () => task(exportProgress),
+  };
+})();
+</script>
+  </body>
 </html>
 <!--
 Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)

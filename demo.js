@@ -114,9 +114,9 @@ async function guide() {
 
 function demoPlayer(session) {
   const signal = session.cancel.signal;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = !motion();
   const wait = async (ms) => {
-    let remaining = ms * speedFactor;
+    let remaining = ms * speedFactor * (state.demoSpeed || 1);
     do {
       signal.throwIfAborted();
       const slice = Math.min(remaining, 40);

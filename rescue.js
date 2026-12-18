@@ -117,7 +117,7 @@ function locker() {
     "Agent locker",
     `<p>${rank()} · ${total()} of 9 levels rescued</p>
  <form id="identity"><label>Agent codename</label><input maxlength="18" placeholder="Choose a nickname" value="${esc(state.agent || "")}" autocomplete="off">
- <p class="note">Use a made-up name. It saves in this browser.</p>
+ <p class="note">Use a made-up name. Never enter your real name here.</p>
  <div class="avatars">${["🦊", "🐼", "🐯", "🐸", "🐙", "🦉"].map((x, i) => `<label><input type="radio" name="avatar" value="${x}" ${(state.avatar || "🦊") === x ? "checked" : ""}><span>${x}</span></label>`).join("")}</div>
  <button class="primary">Save agent</button></form>
  <div class="badges">${["Folder Fixer", "Recovery Expert", "Rescue Champion"].map((n, i) => `<div>${icon([0, 1, 2].every((j) => complete(3 * i + j)) ? "Trophy" : "Lock", 18)} ${n}</div>`).join("")}</div>`,
@@ -132,7 +132,7 @@ function locker() {
   };
 }
 function celebration() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!motion()) return;
   for (let i = 0; i < 34; i++) {
     const dot = document.createElement("i");
     dot.className = "confetti";

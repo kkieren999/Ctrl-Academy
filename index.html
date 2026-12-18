@@ -6,104 +6,126 @@
   /><title>Operation File Rescue • Ctrl Academy</title
   ><link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="journey.css" />
-  <div id="loading">
-    <img src="assets/bot.svg" width="132" alt="" />
-    <h2>Starting Operation File Rescue…</h2>
-    <progress></progress>
-  </div>
-  <header>
-    <strong
-      ><span class="logo" data-icon="CornerDownLeft"></span>Ctrl Academy</strong
-    ><button onclick="missions()" data-icon="Map">Mission map</button
-    ><button onclick="shortcuts()" data-icon="Keyboard">Shortcuts</button>
-    <button onclick="shop()" id="shopLink">
-      <svg
-        width="19"
-        height="19"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-      >
-        <path d="M4 7h16l1 14H3zM8 10V6a4 4 0 018 0v4" />
-      </svg>
-      Shop
-    </button>
-    <div class="space"></div>
-    <button
-      id="expandCoach"
-      title="Toggle detailed coaching"
-      data-icon="PanelRightOpen"
-      onclick="toggleCoach()"
-    ></button>
-    <button id="locker" onclick="locker()" title="Agent locker"></button
-    ><button id="wallet" title="Rewards shop" onclick="shop()"></button>
-    <button id="sound" onclick="toggleSound()"></button><b id="score"></b
-    ><button title="Help" onclick="help()" data-icon="CircleHelp"></button
-    ><button
-      title="Full screen"
-      onclick="fullscreen()"
-      data-icon="Maximize"
-    ></button>
-  </header>
-  <div id="storage" role="alert" hidden>
-    Saving is unavailable. Keep this tab open to retain your progress.
-  </div>
-  <div id="map"></div>
-  <div id="awardPage" hidden></div>
-  <main hidden>
-    <section id="desktop">
-      <div id="icons"></div>
-      <div id="win"></div>
-      <div id="office" hidden></div>
-      <div id="taskbar">
-        <div id="tasks"></div>
-        <div id="tray"></div>
-      </div>
-      <div id="cue" role="alert" hidden></div>
-      <div id="flyout" hidden></div>
-      <div id="success" role="status" hidden></div>
-      <div id="menu" hidden></div>
-    </section>
-    <aside>
-      <div id="lesson"></div>
-      <section id="playback" hidden>
-        <label>Demonstration</label>
-        <h2 id="demoTitle"></h2>
-        <div id="instruction" aria-live="polite"></div>
-        <div id="keycaps"></div>
-        <div id="keyboard" aria-hidden="true"></div>
-        <button class="primary" onclick="stopDemo()">Let me try</button>
-        <button onclick="togglePause()" id="pauseDemo">Pause</button>
+  <link rel="stylesheet" href="accounts.css?v=profiles1" />
+  <body class="signedOut">
+    <div id="ctrl-door" aria-label="Ctrl Academy account"></div>
+    <div id="loading">
+      <img src="assets/bot.svg" width="132" alt="" />
+      <h2>Starting Operation File Rescue…</h2>
+      <progress></progress>
+    </div>
+    <header>
+      <strong
+        ><span class="logo" data-icon="CornerDownLeft"></span>Ctrl
+        Academy</strong
+      ><button onclick="missions()" data-icon="Map">Mission map</button
+      ><button onclick="shortcuts()" data-icon="Keyboard">Shortcuts</button>
+      <button onclick="shop()" id="shopLink">
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path d="M4 7h16l1 14H3zM8 10V6a4 4 0 018 0v4" />
+        </svg>
+        Shop
+      </button>
+      <div class="space"></div>
+      <button
+        id="expandCoach"
+        title="Toggle detailed coaching"
+        data-icon="PanelRightOpen"
+        onclick="toggleCoach()"
+      ></button>
+      <button
+        id="account"
+        onclick="school.settings()"
+        title="Settings"
+        aria-label="Settings"
+        data-icon="Settings"
+      ></button>
+      <button
+        id="exitAccount"
+        onclick="school.logout()"
+        title="Log out"
+        aria-label="Log out"
+        data-icon="LogOut"
+      ></button>
+      <button id="locker" onclick="locker()" title="Agent locker"></button
+      ><button id="wallet" title="Rewards shop" onclick="shop()"></button>
+      <button id="sound" onclick="toggleSound()"></button><b id="score"></b
+      ><button title="Help" onclick="help()" data-icon="CircleHelp"></button
+      ><button
+        title="Full screen"
+        onclick="fullscreen()"
+        data-icon="Maximize"
+      ></button>
+    </header>
+    <div id="storage" role="alert" hidden>
+      Saving is unavailable. Keep this tab open to retain your progress.
+    </div>
+    <div id="syncState" role="status" hidden></div>
+    <div id="map"></div>
+    <div id="awardPage" hidden></div>
+    <main hidden>
+      <section id="desktop">
+        <div id="icons"></div>
+        <div id="win"></div>
+        <div id="office" hidden></div>
+        <div id="taskbar">
+          <div id="tasks"></div>
+          <div id="tray"></div>
+        </div>
+        <div id="cue" role="alert" hidden></div>
+        <div id="flyout" hidden></div>
+        <div id="success" role="status" hidden></div>
+        <div id="menu" hidden></div>
       </section>
-      <div id="feedback" aria-live="polite"></div>
-      <footer>
-        <button onclick="hint()" data-icon="Lightbulb">Show hint</button
-        ><button class="primary" onclick="guide()">
-          <span data-icon="MousePointerClick"></span> Show me</button
-        ><button class="reset" onclick="restart()" data-icon="RotateCcw">
-          Restart level
-        </button>
-      </footer>
-    </aside>
-  </main>
-  <div id="pointer" hidden>
-    <svg width="32" height="38" viewBox="0 0 32 38">
-      <path
-        fill="#5228da"
-        stroke="white"
-        stroke-width="2.4"
-        stroke-linejoin="round"
-        d="M2 2 L4 30 L11 23 L18 36 L25 32 L18 20 L30 19 Z"
-      />
-    </svg>
-    <span></span>
-  </div>
-  <dialog></dialog>
-  <script src="icons.js"></script>
-  <script src="rescue.js"></script>
-  <script src="journey.js"></script>
-  <script src="desktop.js"></script>
-  <script src="app.js"></script>
-  <script src="demo.js"></script>
+      <aside>
+        <div id="lesson"></div>
+        <section id="playback" hidden>
+          <label>Demonstration</label>
+          <h2 id="demoTitle"></h2>
+          <div id="instruction" aria-live="polite"></div>
+          <div id="keycaps"></div>
+          <div id="keyboard" aria-hidden="true"></div>
+          <button class="primary" onclick="stopDemo()">Let me try</button>
+          <button onclick="togglePause()" id="pauseDemo">Pause</button>
+        </section>
+        <div id="feedback" aria-live="polite"></div>
+        <footer>
+          <button onclick="hint()" data-icon="Lightbulb">Show hint</button
+          ><button class="primary" onclick="guide()">
+            <span data-icon="MousePointerClick"></span> Show me</button
+          ><button class="reset" onclick="restart()" data-icon="RotateCcw">
+            Restart level
+          </button>
+        </footer>
+      </aside>
+    </main>
+    <div id="pointer" hidden>
+      <svg width="32" height="38" viewBox="0 0 32 38">
+        <path
+          fill="#5228da"
+          stroke="white"
+          stroke-width="2.4"
+          stroke-linejoin="round"
+          d="M2 2 L4 30 L11 23 L18 36 L25 32 L18 20 L30 19 Z"
+        />
+      </svg>
+      <span></span>
+    </div>
+    <dialog></dialog>
+    <div id="teacherPrint"></div>
+    <script src="icons.js?v=profiles1"></script>
+    <script src="rescue.js?v=profiles1"></script>
+    <script src="journey.js?v=profiles1"></script>
+    <script src="desktop.js?v=profiles1"></script>
+    <script src="app.js?v=profiles1"></script>
+    <script src="demo.js?v=profiles1"></script>
+    <script src="accounts.js?v=profiles1"></script>
+  </body>
 </html>

@@ -62,17 +62,9 @@ const keys = (s) =>
     .join(" + ") +
   "</div>";
 let state = { m: 0, runs: [], earned: [] };
-try {
-  state = JSON.parse(localStorage.ctrlAcademyWeek) || state;
-} catch {}
 let demo = null;
 const save = () => {
-  if (demo) return;
-  try {
-    localStorage.ctrlAcademyWeek = JSON.stringify(state);
-  } catch {
-    $("#storage").hidden = false;
-  }
+  if (!demo) school.save();
 };
 let r,
   sel = [],
@@ -98,7 +90,7 @@ const side = (id) => 'nav [data-id="' + id + '"]';
 const findFolder = (p, n) => folder(resolve(p), n);
 const resolve = (x) => (typeof x === "function" ? x() : x);
 const science = () => folder("down", "Science"),
-  school = () => folder("docs", "Year 7");
+  schoolFolder = () => folder("docs", "Year 7");
 function make(p, location, n) {
   return {
     title: "Create " + n,
@@ -266,19 +258,21 @@ const bootSteps = [
   ok: () => r.boot > index,
 }));
 // Earlier players who already used Explorer keep their completed steps and rewards.
-if (!state.pathVersion) {
-  if (state.runs[0] && (state.runs[0].step || state.earned.includes("0-0"))) {
-    state.runs[0].step += bootSteps.length;
-    state.runs[0].boot = bootSteps.length;
-    state.earned = state.earned.map((id) =>
-      id.startsWith("0-")
-        ? "0-" + (Number(id.slice(2)) + bootSteps.length)
-        : id,
-    );
-    state.earned.push(...bootSteps.map((_, i) => "0-" + i));
+function migrateProfile() {
+  if (!state.pathVersion) {
+    if (state.runs[0] && (state.runs[0].step || state.earned.includes("0-0"))) {
+      state.runs[0].step += bootSteps.length;
+      state.runs[0].boot = bootSteps.length;
+      state.earned = state.earned.map((id) =>
+        id.startsWith("0-")
+          ? "0-" + (Number(id.slice(2)) + bootSteps.length)
+          : id,
+      );
+      state.earned.push(...bootSteps.map((_, i) => "0-" + i));
+    }
+    state.pathVersion = 1;
+    save();
   }
-  state.pathVersion = 1;
-  save();
 }
 const levels = [
   [
@@ -287,8 +281,8 @@ const levels = [
       ...bootSteps,
       visit("docs", "Documents"),
       make("docs", "Documents", "Year 7"),
-      make(school, "Documents → Year 7", "Science"),
-      make(school, "Documents → Year 7", "English"),
+      make(schoolFolder, "Documents → Year 7", "Science"),
+      make(schoolFolder, "Documents → Year 7", "English"),
     ],
   ],
   [
@@ -493,6 +487,7 @@ function lesson() {
   $("#lesson").innerHTML =
     `<div id="hero"><img src="assets/bot.svg" alt=""><div><label>Level ${state.m + 1} of 9</label><h1>${title}</h1></div></div><div class="between">Step ${Math.min(r.step + 1, steps.length)} of ${steps.length}<span class="points">${icon("Zap", 15)} 50 XP</span></div><div id="progress">${steps.map((_, i) => '<i class="' + (i <= r.step ? "on" : "") + '"></i>').join("")}</div><h2>${s?.title || "Level complete!"}</h2><p>${s?.body || "Head back to the map to pick your next level."}</p>${s ? '<div class="tip">' + icon("Lightbulb", 20) + " " + "Try this · " + s.method + "<p>" + s.tip + "</p></div>" : ""}`;
   if (s) {
+    school.speak(s);
     const message = missionsText[state.m];
     const isBoss = state.m === 8;
     const percent = Math.floor(
@@ -588,10 +583,20 @@ function score() {
   applyGear();
   $("#score").innerHTML = icon("Zap") + state.earned.length * 50 + " XP";
   $("#sound").innerHTML =
-    icon(state.muted ? "VolumeX" : "Volume2") + (state.muted ? "Off" : "On");
-  $("#sound").title = state.muted ? "Enable sound" : "Mute sound";
+    icon(state.muted || school.quiet() ? "VolumeX" : "Volume2") +
+    (state.muted || school.quiet() ? "Off" : "On");
+  $("#sound").title = school.quiet()
+    ? "Class sound is off"
+    : state.muted
+      ? "Enable sound"
+      : "Mute sound";
 }
 function toggleSound() {
+  if (school.quiet())
+    return modal(
+      "Class sound is off",
+      "Your teacher has muted sound for this class.",
+    );
   state.muted = !state.muted;
   save();
   score();
@@ -685,7 +690,7 @@ function correction(title, msg, wrong = true) {
     "</button>";
   cue.hidden = false;
   if (wrong) animateIn(cue, "shake");
-  point(s);
+  if (!wrong || state.hints !== false) point(s);
 }
 function hint() {
   const s = current();
@@ -903,6 +908,11 @@ function quiz(i = 0) {
 
 function certificate() {
   if (total() !== 9) return;
+  if (!school.canPrint())
+    return modal(
+      "Ready for your teacher check",
+      "<p>Ask your teacher to check your skills and approve your certificate. Your teacher can print it or share an updated class file. Log out, load that file and sign in again to print here.</p>",
+    );
   modal(
     "You earned it!",
     `<form id="award"><p>Enter the name you’d like on your certificate. It stays on this screen and isn’t saved by Ctrl Academy.</p><input required maxlength="48" autocomplete="off" placeholder="Your name" aria-label="Your name"><button class="primary">Preview certificate</button></form>`,
@@ -1911,7 +1921,12 @@ document.onkeydown = (e) => {
     if (e.key === "Escape") stopDemo();
     return;
   }
-  if ($("main").hidden || dialog.open) return;
+  if (
+    document.body.classList.contains("signedOut") ||
+    $("main").hidden ||
+    dialog.open
+  )
+    return;
   if (!$("#flyout").hidden) {
     if (e.key === "Escape") closePanels();
     return;
@@ -2020,7 +2035,6 @@ function clock() {
 initDesktop();
 clock();
 setInterval(clock, 30000);
-missions();
 window.addEventListener("load", () => $("#loading").remove());
 document.addEventListener(
   "pointerdown",

@@ -14,6 +14,7 @@ const assert = require("node:assert/strict");
     const click = (s) => page.locator(s).click(),
       key = (s) => page.keyboard.press(s);
     await page.goto(process.env.URL || "http://localhost:3000/");
+    await page.click('[data-action="guest"]');
     await page.locator("#stop0").waitFor();
     const stops = await page
       .locator(".node")
@@ -51,6 +52,7 @@ const assert = require("node:assert/strict");
     await page.fill("textarea", "A virtual note.");
     await key("Control+s");
     await page.reload();
+    await page.click('[data-action="guest"]');
     await click(".labLink");
     await page.dblclick('.files [data-id="101"]');
     assert.equal(await page.inputValue("textarea"), "A virtual note.");
@@ -63,6 +65,7 @@ const assert = require("node:assert/strict");
     await click("[title=Minimise]");
     await click("#sound");
     await page.reload();
+    await page.click('[data-action="guest"]');
     assert.equal(await page.getAttribute("#sound", "title"), "Enable sound");
     await click("#stop0");
     assert(await page.isHidden("#win"));
@@ -77,6 +80,7 @@ const assert = require("node:assert/strict");
       });
     });
     await page.reload();
+    await page.click('[data-action="guest"]');
     await page.locator(".node.done").waitFor();
     assert(await page.isVisible("#stop1.active"));
     assert.equal(await page.innerText("#score"), "350 XP");

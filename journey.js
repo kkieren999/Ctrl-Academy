@@ -26,8 +26,14 @@ const regions = [
 let mapY = 0,
   lab = false;
 const nextLevel = () => levels.findIndex((_, i) => !complete(i));
-const accessible = (i) => i === nextLevel() || complete(i) || !!state.runs[i];
+const accessible = (i) =>
+  school.allowed(i) && (i === nextLevel() || complete(i) || !!state.runs[i]);
 function enterStop(i) {
+  if (!school.allowed(i))
+    return modal(
+      "Lesson locked",
+      "Your teacher will open this lesson when the class is ready.",
+    );
   if (!accessible(i)) {
     const next = nextLevel();
     tone(false);
@@ -129,7 +135,8 @@ function missions(follow = false) {
   <div class="meter">${levels.map((_, i) => '<i class="' + (complete(i) ? "filled" : "") + '"></i>').join("")}</div>
   <div class="intro"><button class="primary" onclick="${end ? "certificate()" : "enterStop(" + currentLevel + ")"}">${end ? "Get certificate" : (state.runs[currentLevel]?.step ? "Continue" : "Start") + " · " + levels[currentLevel][0]} ${icon("ArrowRight")}</button></div></section>
   <button class="labLink" onclick="startLab()">${icon("Monitor", 26)}<span><b>Open lab</b><small>Practise on your own desktop</small></span>${icon("ChevronRight")}</button>
-  <p class="note">Progress saves on this browser and device. Use the same school profile each time.</p>
+  ${school.mapSave()}
+  <p class="note">${school.statusText()}</p>
   </div></div>`;
   const focus = end ? $(".finish") : $("#stop" + currentLevel);
   if (follow || (fresh && (end || currentLevel > 0))) {
@@ -157,7 +164,13 @@ const sounds = {
 };
 let audio;
 function chime(event) {
-  if (state.muted || demo) return;
+  if (
+    state.muted ||
+    demo ||
+    school.quiet() ||
+    (event === "wrong" && state.mistakes === false)
+  )
+    return;
   try {
     if (state.volume === 0) return;
     audio ??= new AudioContext();
@@ -187,7 +200,8 @@ function chime(event) {
 function tone(good) {
   chime(good ? "step" : "wrong");
 }
-const motion = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motion = () =>
+  !state.reduced && !matchMedia("(prefers-reduced-motion: reduce)").matches;
 function animateIn(el, style = "enter") {
   if (!motion() || !el || demo) return;
   const frames = {

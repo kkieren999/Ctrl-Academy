@@ -10,6 +10,7 @@ const assert = require("node:assert/strict");
     p.on("pageerror", (err) => errors.push(err.message));
     p.setDefaultTimeout(2300);
     await p.goto(process.env.URL || "http://localhost:3000/");
+    await p.click('[data-action="guest"]');
     const click = (s) => p.locator(s).click(),
       key = (k) => p.keyboard.press(k),
       type = async (t) => {
