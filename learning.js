@@ -668,6 +668,7 @@ const explorerTask = '#tasks [title="File Explorer"]',
   wordTask = '#tasks [title="Word documents"]',
   edgeTask = '#tasks [title="Microsoft Edge"]';
 function nextAction(s) {
+  if (s.multi) return workspaceHint(s);
   if (s.kind === "skill")
     return {
       target: typeof s.focus === "function" ? s.focus() : s.focus,

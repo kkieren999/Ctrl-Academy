@@ -81,6 +81,7 @@ function raiseApp(id) {
   updateTasks();
 }
 function showApp(id) {
+  if (current()?.multi && !pc.layout.building && !demo && wm.follow(id)) return;
   closePanels();
   const w = $("#" + id),
     wasHidden = w.hidden;
@@ -89,7 +90,11 @@ function showApp(id) {
   fitWindows();
   if (wasHidden) windowMotion(w);
   if (id === "office") scheduleWordSave();
-  if (current()?.windowTask || current()?.multi) report();
+  if (current()?.multi) {
+    if (wasHidden && !demo && !pc.layout.building && !pc.layout.closedWindow)
+      clearMultiMessage();
+    wm.changed();
+  } else if (current()?.windowTask) report();
   // On a pointer launch, the taskbar must not keep Enter and Space.
   if (document.activeElement.closest("#tasks")) document.activeElement.blur();
 }
@@ -112,16 +117,18 @@ function minimiseApp(id, close = false) {
   );
   if (pc.active === "win") report();
   if (pc.active === "office") scheduleWordSave();
-  if (current()?.windowTask || current()?.multi) report();
+  if (current()?.multi) windowFeedback(id, close);
+  else if (current()?.windowTask) report();
 }
 function taskApp(id) {
+  if (wm.follow(id)) return;
   if (id === "studio" && !$("#studio").firstChild && current()?.app)
     return workshopOpen(current());
   if (id === pc.active && !$("#" + id).hidden) return minimiseApp(id);
   if (id === "browser" && !$("#browser").firstChild) return portal();
   if (id === "office" && !$("#office").firstChild) {
     wordApp();
-    if (phase() === 1 && !demo)
+    if (phase() === 1 && !demo && !current()?.multi)
       correction(
         "Find the worksheet",
         `Click File Explorer, open Downloads and double-click ${resourceName(90)}.`,
@@ -172,6 +179,7 @@ function closeApp(id) {
   }
   if (id === "notepad") pc.note = null;
   if (id === "browser" || id === "edgeOther") web.closeWindow(id);
+  for (const desktop of pc.layout.desks) delete desktop[id];
   minimiseApp(id, true);
 }
 function unsaved(id, next) {

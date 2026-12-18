@@ -18,11 +18,11 @@ async function complete(p, course) {
     await p.mouse.move(...destination(...start, d), { steps: 12 });
     await p.mouse.up();
   };
-  const keys = async () => {
+  const keys = async (...chords) => {
     await click("#multiKeys");
-    await p.waitForSelector("#virtualKeys");
-    while (await p.isVisible("#virtualKeys"))
-      await click("#virtualKeys button:enabled");
+    await p.waitForSelector("#virtualKeys.keyBoardGrid");
+    for (const k of chords) await click(`#virtualKeys [data-code="${k}"]`);
+    await p.waitForSelector("#virtualKeys", { state: "hidden" });
   };
   const menu = async (k, label) => {
     await p.locator(tab(k)).click({ button: "right" });
@@ -35,7 +35,7 @@ async function complete(p, course) {
     await menu(b, "Add to " + label);
   };
   const layout = async (index, slot, windows) => {
-    await p.hover("#browser [title=Maximise]");
+    await p.hover("#browser .sysControls button:nth-child(2)");
     await click(`[data-layout="${index}"][data-slot="${slot}"]`);
     for (const name of windows) await click(`#wmPopup [data-window="${name}"]`);
   };
@@ -56,6 +56,7 @@ async function complete(p, course) {
       await drag("#browser [data-edge=se]", (x, y) => [x - 80, y - 60]);
       await task("new");
       await click("#browser .webPlus");
+      await click('#browser [data-link="forest"]');
       await task("moveTab");
       await drag(tab("reef"), (x, y, d) => [d.x + 32, y]);
       await task("closeTab");
@@ -63,10 +64,14 @@ async function complete(p, course) {
       await task("detach");
       await drag(tab("reef"), (x, y) => [x + 70, y + 145]);
       await task("research");
-      await click(edge);
+      await p
+        .locator("#edgeOther [data-page=reef] .webSelect")
+        .click({ button: "right" });
+      await click('#menu [title="Move to other window"]');
       await task("notes");
       await click(word);
       await task("pair");
+      await click(edge);
       await layout(0, "left", ["office"]);
       await task("divider");
       await drag("#wmDivider", (x, y) => [x - 70, y]);
@@ -74,22 +79,29 @@ async function complete(p, course) {
       await copy();
       await task("saveNotes");
       await p.keyboard.press("Control+s");
+      await click("#office .sysControls .exit");
+      await click("#browser .sysControls .exit");
     } else if (course === 9) {
       await task("lost");
       await click(edge);
       await task("switch");
-      await keys();
+      await keys("Alt", "Tab");
       await task("cycle");
-      await keys();
+      await click(edge);
+      await keys("Ctrl", "Tab");
       await task("recover");
       await menu("ocean", "Reopen closed tab");
       await task("pin");
-      await menu("reef", "Pin tab");
+      await menu("library", "Pin tab");
+      await click(tab("reef"));
+      await click(tab("library"));
       await task("group");
       await group("reef", "ocean", "Science");
       await task("compare");
+      await click(tab("reef"));
       await click("#browser .webSplit");
       await click('#menu [title="Oceans"]');
+      await click("[data-answer='1']");
       await task("plain");
       await click(".webCopy");
       await click("#observation");
@@ -99,7 +111,7 @@ async function complete(p, course) {
       await click('#tasks [title="Task view"]');
       await click("#wmNewDesk");
       await task("return");
-      await keys();
+      await keys("Win", "Ctrl", "←");
       await task("display");
       await drag("#browser .webHandle", (x, y, d) => [
         d.x + d.width - 60,
@@ -108,16 +120,18 @@ async function complete(p, course) {
       await task("three");
       await layout(2, "left", ["office", "win"]);
       await task("four");
-      await layout(3, "tl", ["office", "win", "notepad"]);
+      await layout(3, "tl", ["notepad"]);
+      await click("[data-answer='0']");
       await task("groups");
       await group("forest", "river", "Geography");
       await task("history");
       await click("#observation");
-      await keys();
+      await keys("Win", "V");
       await click('[data-clip="1"]');
       await task("keyboard");
-      await keys();
-      await keys();
+      await keys("Alt", "Tab");
+      await p.waitForFunction(() => pc.active === "browser");
+      await keys("Ctrl", "Tab");
       await task("workspace");
       await drag("#browser .webHandle", (x, y, d) => [d.x + 4, d.y + 180]);
       await click('[data-window="office"]');

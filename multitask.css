@@ -647,3 +647,508 @@
     padding: 4px;
   }
 }
+
+/* The white task panel stays outside the simulated Windows desktop. */
+#missionCheck:not(:empty),
+#landmarkList {
+  padding: 10px 12px;
+  background: #f3f6ff;
+  border: 1px solid #d9e2fa;
+  border-radius: 12px;
+  margin: 10px 0;
+  font-size: 14px;
+  color: #293954;
+  line-height: 1.5;
+}
+#missionCheck > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 0;
+}
+.emptyTick {
+  width: 14px;
+  height: 14px;
+  margin: 1px;
+  border: 1.5px solid #8193ae;
+  border-radius: 50%;
+}
+#missionCheck .done {
+  color: #006c55;
+  font-weight: 650;
+}
+.missionChoices,
+.boardFooter,
+#landmarkList:not([hidden]) {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.missionChoices {
+  margin-top: 6px;
+}
+#lesson .missionChoices button,
+#lesson [data-landmark],
+#feedback button,
+.boardFooter button {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 9px;
+  color: #3242a0;
+  background: white;
+  border: 1px solid #c4cce9;
+  border-radius: 8px;
+}
+#lesson .missionChoices button:hover,
+#lesson [data-landmark]:hover,
+#feedback button:hover,
+.boardFooter button:hover {
+  background: #e6ebff;
+}
+#landmarkList p {
+  font-size: 13px;
+  margin: 2px 0;
+}
+#feedback.byteAdvice:not(:empty) {
+  border: 1px solid #f1d294;
+  border-left: 4px solid #e08a18;
+  border-radius: 9px;
+  background: #fff8e7;
+  color: #673905;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  min-height: fit-content;
+}
+#feedback.byteAdvice b {
+  color: #874800;
+  margin-right: 4px;
+}
+#feedback button {
+  display: block;
+  margin: 6px 0 0;
+}
+.coachFlash {
+  outline: 3px solid #ea9220 !important;
+  outline-offset: -3px;
+}
+#desktop .wmGrip:is(:hover, .glow) {
+  background: #196cdb50;
+  border-radius: 4px;
+}
+#desktop .wmGrip[data-edge="se"].glow {
+  box-shadow: 0 0 0 6px #8064ff88;
+}
+#desktop .webTop .webGroup {
+  background: var(--topic);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 2px 6px;
+}
+#desktop .webGrouped {
+  box-shadow: inset 0 -3px var(--topic);
+}
+.tabColours {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 3px;
+}
+#desktop button[data-tint] {
+  min-width: 0;
+  width: 23px;
+  height: 23px;
+  border: 2px solid white;
+  border-radius: 50%;
+  padding: 0;
+}
+#desktop button[data-tint][aria-pressed="true"] {
+  outline: 2px solid #334467;
+}
+.webFact.richSource {
+  font-size: 17px;
+  color: #a52a55;
+  font-weight: bold;
+}
+#desktop .wmOverview {
+  overflow: auto;
+  padding: 15px;
+  gap: 14px;
+  backdrop-filter: blur(26px);
+}
+#desktop .wmOverview .deskItem {
+  position: relative;
+}
+#desktop .wmOverview button[data-desktop] {
+  height: auto;
+  min-height: 106px;
+  max-width: 166px;
+  padding: 9px;
+  overflow-wrap: anywhere;
+}
+#desktop .wmOverview .deskItem > div {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-top: 5px;
+}
+#desktop .wmOverview .deskItem > div button {
+  height: 25px;
+  min-height: 25px;
+  min-width: 35px;
+  padding: 3px;
+  border-radius: 5px;
+}
+#desktop .deskItem input {
+  width: 145px;
+  border: 1px solid #0673c0;
+  padding: 6px;
+  border-radius: 5px;
+}
+#desktop .wmOverview .dropHere {
+  outline: 3px solid #0078d4;
+}
+#desktop #deskName {
+  position: absolute;
+  bottom: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 7px;
+  box-shadow: 0 3px 18px #00234738;
+  background: #eff5ff;
+  color: #132537;
+  padding: 9px 18px;
+}
+.miniDesk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: 126px;
+  min-height: 60px;
+  background: linear-gradient(
+    125deg,
+    #ccdffa,
+    #538aed 45%,
+    #1642ae 70%,
+    #7cc7ff
+  );
+  border-radius: 5px;
+}
+.miniDesk img {
+  padding: 2px;
+  background: #fff;
+  border-radius: 4px;
+}
+#desktop .wmSwitcher {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 14px;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 94%;
+  max-height: 75%;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#desktop .wmSwitcher button[aria-pressed="true"] {
+  outline: 3px solid #0078d4;
+}
+#desktop .wmBox button[data-window] {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  gap: 3px;
+  width: 154px;
+  max-width: 100%;
+  height: auto;
+  padding: 8px;
+}
+#desktop .wmBox .miniHeading {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 5px;
+}
+#desktop .miniHeading img,
+#desktop .miniHeading svg {
+  width: 17px;
+  height: 17px;
+}
+#desktop .miniHeading span {
+  overflow: hidden;
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+.miniWindow {
+  display: block;
+  width: 100%;
+  height: 56px;
+  background: #f2f4f7;
+  border-top: 7px solid #d2e1f5;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.miniWindow span {
+  display: block;
+  margin: 4px auto;
+  background: #fff;
+  width: 72%;
+  height: 50px;
+  text-align: left;
+  font: 7px/1.5 Arial;
+  padding: 3px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.mini-browser,
+.mini-edgeOther {
+  border-color: #087b9a;
+}
+.mini-win span {
+  width: 97%;
+  border-left: 22px solid #edf1f6;
+}
+#desktop .wmBox button[data-window] small {
+  font-size: 11px;
+  color: #455771;
+}
+#desktop .wmAssist {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  overflow: auto;
+  gap: 6px;
+  padding: 8px;
+}
+#desktop .wmAssist:has(button:nth-of-type(2)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: safe center;
+  justify-items: center;
+}
+#desktop .wmAssist :is(b, span):not(button *) {
+  grid-column: 1/-1;
+}
+#desktop .wmAssist:has(button:nth-of-type(2)) .miniWindow {
+  height: 30px;
+}
+#desktop .wmAssist:has(button:nth-of-type(2)) button small {
+  display: none;
+}
+#wmScreens {
+  box-shadow: inset 0 0 0 5px #26344d;
+  border-radius: 6px;
+}
+#wmScreens:after {
+  width: 9px;
+  background: #26344d;
+}
+#wmScreens b {
+  font-size: 13px;
+  padding: 5px 12px;
+}
+#wmScreens b:before {
+  content: "Display ";
+}
+#wmLayer #demoBoard,
+dialog:has(#virtualKeys.keyBoardGrid) {
+  width: min(710px, 96vw);
+  border-radius: 16px;
+  background: #fff;
+  color: #172144;
+  padding: 24px;
+}
+#wmLayer #demoBoard {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(660px, 96%);
+  box-shadow: 0 15px 50px #15275150;
+  text-align: center;
+}
+#demoBoard #openKeys {
+  color: #5136bc;
+  background: #f4f1ff;
+  border: 1px solid #856dff;
+  padding: 9px;
+  margin: auto;
+}
+#virtualKeys.keyBoardGrid {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 12px;
+  background: #e4e9f3;
+  border-radius: 12px;
+}
+#virtualKeys.keyBoardGrid > div {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+#virtualKeys.keyBoardGrid button.boardKey {
+  background: #fff;
+  border: 1px solid #b7c1d5;
+  border-bottom: 3px solid #a5b0c6;
+  border-radius: 7px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 5px;
+  color: #23304a;
+  font:
+    600 14px/1.2 "Segoe UI",
+    sans-serif;
+  flex: 1;
+  transition: background 0.12s;
+}
+#virtualKeys.keyBoardGrid button[data-code="Backspace"],
+#virtualKeys.keyBoardGrid button[data-code="Shift"],
+#virtualKeys.keyBoardGrid button[data-code="Enter"] {
+  flex: 2;
+}
+#virtualKeys.keyBoardGrid button[data-code="Space"] {
+  flex: 5;
+}
+#virtualKeys.keyBoardGrid button.boardKey:hover,
+#virtualKeys.keyBoardGrid button.boardKey.suggested {
+  background: #e7e1ff;
+  border-color: #7157eb;
+}
+#virtualKeys.keyBoardGrid button.boardKey[aria-pressed="true"] {
+  background: #563bc9;
+  color: white;
+  border-color: #38268c;
+}
+#practiceStatus {
+  min-height: 25px;
+}
+.boardFooter {
+  justify-content: space-between;
+  margin-top: 14px;
+}
+@media (max-height: 720px) {
+  #desktop .wmAssist {
+    gap: 4px;
+    padding: 5px;
+  }
+  #desktop .wmAssist > span {
+    display: none;
+  }
+  .multiWarning {
+    font-size: 12px;
+  }
+  #missionCheck:not(:empty) {
+    margin: 5px 0;
+    padding: 6px 9px;
+  }
+}
+@media (max-width: 700px) {
+  #virtualKeys.keyBoardGrid button.boardKey {
+    font-size: 10px;
+    padding: 2px;
+    overflow: hidden;
+  }
+  #virtualKeys.keyBoardGrid > div {
+    gap: 1px;
+  }
+}
+
+@media (max-height: 740px) {
+  body.inCourse aside:has(.multiTools) #hero {
+    margin: 0 0 6px;
+  }
+  body.inCourse aside:has(.multiTools) #lesson > h2 {
+    margin: 10px 0 6px;
+    font-size: 21px;
+  }
+  body.inCourse aside:has(.multiTools) #lesson > p {
+    font-size: 15px;
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+  body.inCourse aside:has(.multiTools) footer {
+    padding-top: 6px;
+    gap: 7px;
+  }
+  body.inCourse aside:has(.multiTools) .helpNote {
+    font-size: 12px;
+  }
+  body.inCourse aside:has(.multiTools) .multiTools {
+    margin-top: 8px;
+  }
+}
+body.inCourse aside:has(.multiTools) .multiTools {
+  flex-wrap: wrap;
+}
+#desktop .wmAssist .miniWindow {
+  flex-shrink: 0;
+}
+#desktop .wmBox.wmAssist > button {
+  min-height: 0;
+}
+#desktop .wmBox.wmAssist > button > span {
+  flex-shrink: 0;
+}
+
+#desktop .wmBox .miniWindow {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  width: 100%;
+  height: clamp(60px, 10vh, 104px);
+  background: #d6e2f0;
+  border: 0;
+}
+#desktop .wmBox.wmAssist:has(button:nth-of-type(2)) .miniWindow {
+  height: clamp(52px, 9vh, 78px);
+}
+#desktop .wmBox button[data-window] {
+  width: min(198px, 100%);
+}
+#desktop .wmBox.wmSwitcher button[data-window] {
+  width: 170px;
+}
+#desktop .wmBox .miniHeading span {
+  min-width: 0;
+}
+#desktop .wmBox.wmAssist:has(button:nth-of-type(3)) .miniWindow {
+  height: 45px;
+}
+#desktop .wmBox.wmAssist:has(button:nth-of-type(2)) button {
+  align-items: flex-start;
+}
+#desktop .wmBox.wmAssist:has(button:nth-of-type(2)) small {
+  display: block;
+}
+#desktop .wmBox.wmAssist:has(button:nth-of-type(3)) small {
+  display: none;
+}
+@media (max-height: 690px) {
+  #desktop .wmBox.wmAssist:has(button:nth-of-type(3)) .miniWindow {
+    height: 37px;
+  }
+}
+#desktop .webTop .webGroup {
+  max-width: 100px;
+}
+#desktop .webTop .edgeStrip {
+  scrollbar-width: thin;
+}
+#desktop .webTop .edgeTab {
+  min-width: 100px;
+}
+#desktop .webTop .edgeTab.webPinned {
+  min-width: 36px;
+}
+#desktop .webTop .edgeTab.edgeSelected:not(.webPinned) {
+  min-width: 112px;
+}

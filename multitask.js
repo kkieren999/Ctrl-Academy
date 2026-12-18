@@ -70,6 +70,9 @@ function multiStep(id, v = 0) {
     visible(app) && $("#" + app).dataset.snap === slot;
   const paired = () => atSlot("browser", side) && atSlot("office", opposite);
   const hasFact = () => pc.word?.id === 80 && pc.word.text.trim() === fact;
+  const kept = (...pages) => pages.every((key) => !!tab(key));
+  const transferred = () => !!pc.layout.pasted && hasFact();
+  const saved = () => pc.layout.saved && file(80)?.content?.trim() === fact;
   const named = (key, group) =>
     tab(key)?.group?.toLowerCase() === group.toLowerCase();
   const pick = (options) => options[v];
@@ -83,17 +86,20 @@ function multiStep(id, v = 0) {
   const actions = {
     tab: [
       "What’s a tab?",
-      `Edge is an <b>app</b>. Its window holds several pages. Each page has a <b>tab</b> at the top. Switch to <b>${target}</b>.`,
+      `Edge is an <b>app</b>. Its window holds several pages. Each page has a <b>tab</b> at the top. Switch to <b>${target}</b>. Keep all three pages open.`,
       `Click the ${target} tab at the top of Edge.`,
       focusTab,
-      () => web.currentPage("browser") === a && active("browser"),
+      () =>
+        web.currentPage("browser") === a &&
+        active("browser") &&
+        kept(a, b, other),
     ],
     maximise: [
       "Fill the desktop",
       `Maximise the ${app} window so it fills your practice desktop.`,
       "Click the square at the top right, or double-click an empty part of the title bar.",
       `#${titleControl} [title="Maximise"]`,
-      full,
+      () => visible(titleControl) && full(),
     ],
     restore: [
       "Restore down",
@@ -106,30 +112,26 @@ function multiStep(id, v = 0) {
     resize: [
       "Make your own window size",
       `Make the ${app} window a little smaller by dragging an edge or corner.`,
-      "Drag the bottom right corner towards the middle of the window, then release it.",
+      "Point at the bottom right corner until you see a two-headed arrow. Hold the left button, drag inwards, then let go.",
       `#${titleControl} [data-edge="se"]`,
       () =>
         pc.layout.resized === titleControl &&
-        ($("#" + titleControl).offsetWidth < pc.layout.startW - 12 ||
-          $("#" + titleControl).offsetHeight < pc.layout.startH - 12),
+        ($("#" + titleControl).offsetWidth < pc.layout.startW - 2 ||
+          $("#" + titleControl).offsetHeight < pc.layout.startH - 2),
     ],
     new: [
       "Make room for another page",
-      `Open a <b>new tab</b> in Edge. Keep ${target} open.`,
-      "Click the + beside the tabs. A new tab opens in the same window.",
+      `Open a <b>new tab</b> in Edge. Open <b>${third}</b> there. Keep your original tabs.`,
+      `Click + beside the tabs, then choose ${third} on the new page.`,
       "#browser .webPlus",
-      () => !!tab("new") && !!tab(a),
+      () => kept(a, b, other, c) && pc.layout.added && active("browser"),
     ],
     moveTab: [
       "Rearrange your tabs",
-      `Move the <b>${target}</b> tab to the ${v === 1 ? "end" : "start"} of the row. Keep all three tabs open.`,
-      "Hold the tab name, drag it along the row past the other tabs, then let go.",
+      `Move the <b>${target}</b> tab to the ${v === 1 ? "end" : "start"} of the row. Keep your other tabs open.`,
+      "Point at the tab name. Hold the left button down, slide along the row past the other tabs, then release.",
       focusTab,
-      () =>
-        pc.tabs.length === 3 &&
-        !!tab(b) &&
-        !!tab(other) &&
-        web.page(pc.tabs.at(v === 1 ? -1 : 0)) === a,
+      () => kept(b, other, c) && web.page(pc.tabs.at(v === 1 ? -1 : 0)) === a,
     ],
     closeTab: [
       "Close just one tab",
@@ -147,11 +149,14 @@ function multiStep(id, v = 0) {
         !!tab(b) && web.currentPage("edgeOther") === a && visible("edgeOther"),
     ],
     research: [
-      "Research and record",
-      `You need a fact about <b>${target}</b>. Open Microsoft Edge from the taskbar to see the library article.`,
-      "Click the blue and green swirl at the bottom. The school page will open.",
-      taskBar("browser"),
-      () => active("browser") && web.currentPage("browser") === a,
+      "Bring your research together",
+      `You now have two Edge windows. Move <b>${target}</b> back into the window with <b>${second}</b>.`,
+      `Right-click the ${target} tab in its own window and choose Move to other window. You can also drag it back to the first tab row.`,
+      `#edgeOther [data-page="${a}"] .webSelect`,
+      () =>
+        active("browser") &&
+        kept(a, b) &&
+        !pc.side.tabs.some((t) => web.page(t) === a),
     ],
     notes: [
       "Open your notes",
@@ -162,7 +167,7 @@ function multiStep(id, v = 0) {
     ],
     pair: [
       "Work side by side",
-      `Snap <b>Edge on the ${side}</b> and <b>Word on the ${opposite}</b>. Both windows should fill the desktop together.`,
+      `Snap <b>Edge on the ${side}</b> and <b>Word on the ${opposite}</b>. Word is open. Fill the desktop with both windows, without overlap.`,
       pairTip,
       () =>
         $(".wmAssist [data-window=office]")
@@ -177,64 +182,70 @@ function multiStep(id, v = 0) {
       "Make <b>Word wider than Edge</b>. Keep both windows side by side.",
       `Drag the line between the windows towards the ${side} until Word has more room.`,
       "#wmDivider",
-      () =>
-        paired() && $("#office").offsetWidth > $("#browser").offsetWidth + 30,
+      () => paired() && $("#office").offsetWidth > $("#browser").offsetWidth,
     ],
     transfer: [
       "Collect a fact",
       `Copy the <b>key fact</b> from ${target} into your empty Word document.`,
       "Choose Copy fact or select the sentence and press Ctrl + C. Click the Word page, then press Ctrl + V.",
       () => (pc.text === fact ? "#observation" : "#browser .webCopy"),
-      () => pc.layout.copied === fact && hasFact(),
+      transferred,
     ],
     saveNotes: [
       "Keep your research",
-      `Save the fact in <b>${noteName}</b>.`,
+      `Save the fact in <b>${noteName}</b>, then close Word and Edge.`,
       "Click the small floppy disk at the top of Word, or use Ctrl + S.",
       "#saveDoc",
-      () => !!pc.layout.saved && file(80)?.content?.trim() === fact,
+      () => saved() && !pc.word && !pc.tabs.length && !pc.side.tabs.length,
     ],
     lost: [
       "Find a hidden window",
-      `Your ${app} window is minimised. Bring it back without opening a new file.`,
+      `Your ${app} window is minimised. It’s hidden, but still running. Bring it back with one click on the taskbar.`,
       "A small line under an app on the taskbar means it’s running. Select its icon.",
       taskBar(titleControl),
-      () => active(titleControl),
+      () => active(titleControl) && !!tab(a) && pc.word?.id === 80,
     ],
     switch: [
       "Switch apps",
-      `Switch from ${app} to ${app === "Word" ? "Edge" : "Word"} without closing either app. Try the on-screen Alt + Tab keys.`,
+      `Switch from ${app} to ${app === "Word" ? "Edge" : "Word"} without hiding or closing either window. Try Alt + Tab with On-screen keys.`,
       "Choose On-screen keys to try Alt + Tab, or click the other app on the taskbar.",
       taskBar(app === "Word" ? "browser" : "office"),
       () =>
         active(app === "Word" ? "browser" : "office") &&
+        visible(titleControl) &&
         !!tab(a) &&
         pc.word?.id === 80,
     ],
     cycle: [
       "Switch tabs in one window",
-      `Switch to <b>${target}</b> without closing any tabs. Try the on-screen ${keys === "Next tab" ? "Ctrl + Tab" : "Ctrl + Shift + Tab"}.`,
+      `In Edge, switch to <b>${target}</b> without closing any tabs. Try the on-screen ${keys === "Next tab" ? "Ctrl + Tab" : "Ctrl + Shift + Tab"}.`,
       "Use On-screen keys to move through tabs, or click the tab title.",
       focusTab,
-      () => pc.tabs.length === 3 && web.currentPage("browser") === a,
+      () =>
+        active("browser") &&
+        kept(a, b, other) &&
+        web.currentPage("browser") === a,
     ],
     recover: [
       "Recover a closed tab",
       `You closed <b>${target}</b> by mistake. Reopen the closed tab.`,
-      "Right-click a tab and choose Reopen closed tab, or use the on-screen Ctrl + Shift + T.",
-      "#browser .webActions",
+      "Right-click an open tab and choose Reopen closed tab, or use the on-screen Ctrl + Shift + T.",
+      "#browser .edgeTab .webSelect",
       () => pc.layout.reopened === a && !!tab(a),
     ],
     pin: [
       "Keep a useful page handy",
-      `Pin <b>${target}</b> in Edge so it stays at the start of the tab row.`,
-      "Right-click the tab and choose Pin tab. A pinned tab becomes a small icon.",
-      focusTab,
-      () => !!tab(a)?.pin,
+      `Pin <b>${extra}</b> for easy access. Visit ${target}, then return to the pinned page.`,
+      `Right-click ${extra} and choose Pin tab. Then open ${target} and come back using the small pinned icon.`,
+      sourceTab(other),
+      () =>
+        !!tab(other)?.pin &&
+        pc.layout.visited &&
+        web.currentPage("browser") === other,
     ],
     group: [
       "Group related tabs",
-      `Put <b>${target}</b> and <b>${second}</b> in one tab group called <b>${groupTitle}</b>. Leave ${extra} out.`,
+      `Put <b>${target}</b> and <b>${second}</b> in one tab group called <b>${groupTitle}</b>. Leave ${extra} out of the group.`,
       groupTip,
       () => (named(a, groupTitle) ? sourceTab(b) : focusTab),
       () =>
@@ -245,13 +256,13 @@ function multiStep(id, v = 0) {
     ],
     compare: [
       "Compare two pages",
-      `Show <b>${target}</b> and <b>${second}</b> side by side <b>inside one Edge window</b>.`,
+      `Show <b>${target}</b> and <b>${second}</b> side by side <b>inside one Edge window</b>. Read the facts to answer a question.`,
       `Open ${target}, click the Split screen icon next to the address bar, then choose ${second}.`,
       "#browser .webSplit",
       () =>
         [web.currentPage("browser"), web.page(pc.tabs[pc.split])]
           .sort()
-          .join() === [a, b].sort().join(),
+          .join() === [a, b].sort().join() && pc.layout.answered,
     ],
     plain: [
       "Keep the document style",
@@ -259,16 +270,14 @@ function multiStep(id, v = 0) {
       "Choose Copy fact. In Word press Ctrl + Shift + V or right-click the page and choose Paste as plain text.",
       () => (pc.text === fact ? "#observation" : "#browser .webCopy"),
       () =>
-        pc.layout.copied === fact &&
-        hasFact() &&
-        !/<(b|strong|span|font|i|em)\b/i.test(pc.word.rich),
+        transferred() && !/<(b|strong|span|font|i|em)\b/i.test(pc.word.rich),
     ],
     desktop: [
       "Another desktop",
-      `Start a clean workspace for ${subject}. Create a new <b>virtual desktop</b>.`,
+      `Create a <b>virtual desktop</b> for ${subject}. It’s another workspace on the same PC, with the same files.`,
       "Choose Task view beside Search on the taskbar. Click New desktop.",
       '#tasks [title="Task view"]',
-      () => pc.layout.desk === v + 1,
+      () => pc.layout.created && pc.layout.desk === v + 1,
     ],
     return: [
       "Return to your work",
@@ -282,11 +291,13 @@ function multiStep(id, v = 0) {
       `Move ${app} to <b>display ${v === 1 ? 1 : 2}</b>. The two numbered halves represent two monitors.`,
       `Drag the ${app} title bar across the middle, or use the on-screen Win + Shift + arrow keys.`,
       `#${titleControl} .sysTop .space`,
-      () => atSlot(titleControl, v === 1 ? "left" : "right"),
+      () =>
+        visible(titleControl) &&
+        pc.layout.monitors?.[titleControl] === (v === 1 ? 1 : 2),
     ],
     three: [
       "Arrange three windows",
-      `Put ${app} on the left half. Put the other two windows in the top and bottom right corners.`,
+      `Put ${app} on the left half. Put ${v === 1 ? "Edge" : "Word"} and File Explorer in the two right corners.`,
       "Hover over maximise, pick the large left box in the three-window layout, then choose both suggested apps.",
       `#${titleControl} [title=Maximise]`,
       () =>
@@ -297,10 +308,11 @@ function multiStep(id, v = 0) {
     ],
     four: [
       "Use four corners",
-      `Snap ${app} to the <b>${v === 1 ? "bottom left" : v === 2 ? "top right" : "top left"}</b> corner. Fill the other corners with the other three windows.`,
+      `Snap ${app} to the <b>${v === 1 ? "bottom left" : v === 2 ? "top right" : "top left"}</b> corner. Fill the other corners with ${v === 1 ? "Edge" : "Word"}, File Explorer and Notepad. Read the checklist.`,
       "Choose a corner in the four-part Snap Layout, then pick a different window for each remaining space.",
       `#${titleControl} [title=Maximise]`,
       () =>
+        pc.layout.answered &&
         atSlot(titleControl, pick(["tl", "bl", "tr"])) &&
         ["tl", "tr", "bl", "br"].every((s) =>
           ["win", "browser", "office", "notepad"].some((k) => atSlot(k, s)),
@@ -322,12 +334,12 @@ function multiStep(id, v = 0) {
       `Your last copy replaced a fact. Find the entry about <b>${target}</b> in clipboard history and paste it into Word.`,
       "Click the document. Use the on-screen Win + V, then choose the fact that matches the article.",
       "#observation",
-      () => pc.layout.historyUsed && hasFact(),
+      () => pc.layout.restored === fact && hasFact(),
     ],
     keyboard: [
-      "Keyboard-only round",
-      `Leave the mouse off the desktop. Switch to Edge with <b>Alt + Tab</b>, then reach <b>${target}</b> with <b>${keys === "Next tab" ? "Ctrl + Tab" : "Ctrl + Shift + Tab"}</b>. Use the on-screen keys below.`,
-      "Use On-screen keys twice. First switch apps, then switch tabs.",
+      "Shortcut challenge",
+      `Use <b>On-screen keys</b> to switch from Word to Edge. Then use them again to move to the ${v === 1 ? "previous" : "next"} tab, <b>${target}</b>.`,
+      `Use Alt + Tab for apps, then ${v === 1 ? "Ctrl + Shift + Tab" : "Ctrl + Tab"} for tabs.`,
       "#multiKeys",
       () =>
         pc.layout.viaKeys.includes("Switch app") &&
@@ -349,23 +361,7 @@ function multiStep(id, v = 0) {
               : !hasFact()
                 ? "#observation"
                 : "#saveDoc",
-      () =>
-        visible("browser") &&
-        visible("office") &&
-        $("#office").offsetWidth + $("#browser").offsetWidth <=
-          desk.clientWidth + 4 &&
-        Math.min(
-          $("#office").getBoundingClientRect().right,
-          $("#browser").getBoundingClientRect().right,
-        ) <=
-          Math.max(
-            $("#office").getBoundingClientRect().left,
-            $("#browser").getBoundingClientRect().left,
-          ) +
-            4 &&
-        pc.layout.copied === fact &&
-        pc.layout.saved &&
-        file(80)?.content?.trim() === fact,
+      () => usableWorkspace() && transferred() && saved(),
     ],
   };
   const [title, objective, tip, focus, ok] = actions[id];
@@ -377,6 +373,10 @@ function multiStep(id, v = 0) {
     c,
     d,
     other,
+    extra,
+    third,
+    target,
+    second,
     side,
     opposite,
     keys,
@@ -436,7 +436,10 @@ function multiStep(id, v = 0) {
 // a different exercise replaces the desktop. Recheck if the student edits it.
 function showWorkspaceResult(step) {
   const captions = {
-    new: "The new tab is in the same window.",
+    new: "Your new page is open in the same window.",
+    lost: "There it is. Click once to bring a hidden window back.",
+    notes: "Your notes are open. Edge is still running behind Word.",
+    cycle: "You switched tabs. Next, practise recovering a closed page.",
     detach: "You now have two separate Edge windows.",
     display: "The app is on the other display.",
     desktop: "A new desktop gives you a clean workspace.",
@@ -455,18 +458,85 @@ function showWorkspaceResult(step) {
   if (!label) return false;
   if (step.showing) return true;
   step.showing = true;
+  clearMultiMessage();
   $("#feedback").textContent = "✓ " + label;
   setTimeout(() => {
     step.showing = false;
     if (!activity || current() !== step || demo) return;
     if (step.ok()) advance();
-    else $("#feedback").textContent = "";
+    else if ($("#feedback").textContent.startsWith("✓"))
+      $("#feedback").textContent = "";
   }, 1100);
   return true;
 }
 function multiFeedback(step, action) {
   const { id, a, b, c, d, other, side, groupTitle, secondGroup } = step.scene;
   const has = (key) => pc.tabs.some((tab) => web.page(tab) === key);
+  if (["closed", "selected"].includes(action) && missingPage(step)) return;
+  if (
+    action === "selected" &&
+    id === "cycle" &&
+    web.currentPage("browser") === a
+  )
+    return;
+  if (id === "pin" && pc.tabs.some((t) => web.page(t) === other && t.pin))
+    return;
+  if (
+    id === "pin" &&
+    action === "reorder" &&
+    pc.tabs.some((t) => t.pin && web.page(t) !== other)
+  )
+    return multiMessage(
+      "That’s a different page. Right-click the small icon to unpin it. Pin " +
+        web.title(other) +
+        " instead.",
+      ".webPinned",
+    );
+  if (id === "research" && action === "detach")
+    return multiMessage(
+      "Put " +
+        web.title(a) +
+        " back with " +
+        web.title(b) +
+        " in the original window.",
+    );
+  if (
+    id === "pair" &&
+    action === "snap" &&
+    ["tl", "tr", "bl", "br"].includes($("#" + pc.active)?.dataset.snap)
+  )
+    return multiMessage(
+      "That fills a corner. Choose a layout for two windows so both fill the desktop.",
+    );
+  if (id === "display" && action === "snap")
+    return multiMessage(
+      "That snaps inside one monitor. Move the window across the middle or choose Win + Shift + an arrow on the practice keyboard.",
+    );
+  if (id === "divider" && action === "divider")
+    return multiMessage(
+      "Slide the divider towards Edge until Word is wider.",
+      "#wmDivider",
+    );
+  if (id === "resize" && action === "resize")
+    return multiMessage(
+      "Try dragging towards the middle to make the window smaller.",
+      "#" + step.scene.titleControl + " [data-edge=se]",
+    );
+  if (action === "grouped" && ["group", "groups"].includes(id)) {
+    const label = id === "group" ? groupTitle : secondGroup;
+    const pair = id === "group" ? [a, b] : [c, d];
+    const typo = pc.tabs.find(
+      (t) =>
+        pair.includes(web.page(t)) &&
+        t.group &&
+        t.group.toLowerCase() !== label.toLowerCase(),
+    );
+    if (typo)
+      return multiMessage(
+        "Right-click the group label to rename it " + label + ".",
+        ".webGroup",
+      );
+  }
   const messages = {
     selected: ["tab", "cycle"].includes(id)
       ? "That’s another page. Look for the " + web.title(a) + " tab."
@@ -523,31 +593,40 @@ function multiFeedback(step, action) {
   }
   if (messages[action]) multiMessage(messages[action]);
 }
-function multiMessage(msg) {
-  if (demo) return;
-  $("#feedback").textContent = msg;
-  tone(false);
-  animateIn($("#feedback"), "shake");
-}
 function multiControls(s) {
   const keys = s.keyGoal;
+  clearMultiMessage();
   $("#lesson").insertAdjacentHTML(
     "beforeend",
-    `<div class="multiTools">
+    `<div id="missionCheck"></div><div class="multiTools">
+ ${s.multi === "tab" ? '<button id="landmarks">Explore the desktop</button>' : ""}
  ${keys ? `<button id="multiKeys">${icon("Keyboard", 16)} On-screen keys</button>` : ""}
- <button id="multiRetry">${icon("RotateCcw", 15)} Reset task</button></div>
+ <button id="multiRetry">${icon("RotateCcw", 15)} Reset this task</button></div><div id="landmarkList" hidden></div>
  ${keys ? '<small class="multiWarning">Use on-screen keys for shortcuts that could switch real apps or tabs.</small>' : ""}`,
   );
+  if ($("#landmarks")) $("#landmarks").onclick = landmarks;
   $("#multiRetry").onclick = () => {
+    clearMultiMessage();
     clearCue();
     dismissPC(false);
-    delete r.work.resume;
+    // Replay the starting arrangement for this task, including the learner's earlier tabs.
+    const start = r.review?.start?.work?.resume;
+    r.work.resume =
+      start?.id === s.multi && start.v === s.scene.v
+        ? structuredClone(start)
+        : null;
     s.setup();
     render();
+    updateMission(s);
     $("#feedback").textContent = "Task reset. Your other work is safe.";
   };
   if (keys)
     $("#multiKeys").onclick = () => {
+      if (s.multi === "cycle" && pc.active !== "browser")
+        return multiMessage(
+          "Choose Edge on the taskbar first, then switch tabs.",
+          '#tasks [title="Microsoft Edge"]',
+        );
       const index = practiceOptions().findIndex(
         ([action]) => action === s.keyGoal,
       );
@@ -581,19 +660,14 @@ function prepareMulti(info, watch = false) {
       ? r.work.resume
       : null;
   const match = (...ids) => ids.includes(id);
+  const chain = Object.values(multiCourses).find((list) => list.includes(id));
   const carry =
     !watch &&
+    !resume &&
     !r.review?.total &&
-    {
-      restore: "maximise",
-      resize: "restore",
-      notes: "research",
-      pair: "notes",
-      divider: "pair",
-      transfer: "divider",
-      saveNotes: "transfer",
-    }[id] === pc.layout.scene &&
-    pc.layout.scene;
+    chain.indexOf(id) > 0 &&
+    chain[chain.indexOf(id) - 1] === pc.layout.scene;
+  wm.dismiss();
   if (!carry) {
     resetPC();
     resetWindows();
@@ -606,6 +680,18 @@ function prepareMulti(info, watch = false) {
   l.building = true;
   l.scene = id;
   l.saved = false;
+  for (const key of [
+    "answered",
+    "visited",
+    "added",
+    "pasted",
+    "restored",
+    "reopened",
+    "created",
+    "resized",
+  ])
+    delete l[key];
+  if (id === "keyboard") l.viaKeys = [];
   if (match("notes", "research")) {
     if (!file(80)) r.files.push({ id: 80, p: "docs", content: "" });
     file(80).name = noteName;
@@ -637,81 +723,74 @@ function prepareMulti(info, watch = false) {
     wm.place("browser", side);
     wm.place("office", opposite);
   };
+  const checklist = () => {
+    const lines = [
+      ["Research", "First draft", "Review"],
+      ["Outline", "Edit", "Submit"],
+      ["Plan", "Write", "Proofread"],
+    ][v];
+    let f = file(81);
+    if (!f) {
+      f = { id: 81, name: "Checklist.txt", p: "docs" };
+      r.files.push(f);
+    }
+    f.content = lines.join("\n");
+    openNote(81);
+  };
+  const showExplorer = () => {
+    win.dataset.closed = "no";
+    win.hidden = false;
+    raiseApp("win");
+  };
+  const ensureEdge = (pages, index = 0) => {
+    if (!pc.tabs.length) return onEdge(pages, index);
+    for (const key of pages)
+      if (!pc.tabs.some((t) => web.page(t) === key))
+        pc.tabs.push(web.make(key));
+    pc.index = pc.tabs.findIndex((t) => web.page(t) === pages[index]);
+    delete pc.split;
+    renderEdge();
+    showApp("browser");
+  };
+  const trio = v === 1 ? [a, b, other] : [b, a, other];
+  const startIndex = v === 1 ? 1 : 0;
   if (!carry) {
-    if (match("tab", "cycle", "keyboard"))
-      onEdge(v === 1 ? [a, b, other] : [b, a, other], v === 1 ? 1 : 0);
+    if (match("tab", "new", "cycle", "lost", "switch", "keyboard"))
+      onEdge(trio, startIndex);
     if (match("maximise", "restore", "resize")) {
       if (titleControl === "office") notes();
-      else onEdge([a, b]);
+      else onEdge([a, b, other]);
       if (id === "restore") wm.place(titleControl, "max");
     }
-    if (id === "new") onEdge([a]);
-    if (match("moveTab", "pin", "group", "compare"))
-      onEdge(
-        v === 1 ? [a, other, b] : [other, b, a],
-        id === "compare" ? (v === 1 ? 0 : 2) : 1,
-      );
-    if (id === "closeTab") onEdge([a, other, b], 1);
-    if (id === "detach") onEdge([a, b]);
-    if (
-      match(
-        "notes",
-        "pair",
-        "workspace",
-        "switch",
-        "lost",
-        "display",
-        "three",
-        "four",
-      )
-    ) {
-      if (match("three", "four")) {
-        win.hidden = false;
-        win.dataset.closed = "no";
-        raiseApp("win");
-      }
-      if (id === "four") {
-        if (!file(81))
-          r.files.push({
-            id: 81,
-            name: "Checklist.txt",
-            p: "docs",
-            content: "Research\nFirst draft\nReview",
-          });
-        openNote(81);
-      }
+    if (id === "moveTab")
+      onEdge(v === 1 ? [a, other, b, c] : [other, b, a, c], 3);
+    if (id === "closeTab") onEdge([a, other, b, c], 1);
+    if (id === "detach") onEdge([a, b, c]);
+    if (id === "research") {
+      onEdge([b, c]);
+      pc.side.tabs = [web.make(a)];
+      web.render("edgeOther");
+      showApp("edgeOther");
+    }
+    if (id === "notes") onEdge([a, b]);
+    if (match("lost", "switch")) {
+      notes();
+      raiseApp(titleControl);
+      if (id === "lost") minimiseApp(titleControl);
+    }
+    if (id === "pair") {
       onEdge([a]);
-      if (id !== "notes") {
-        notes();
-        raiseApp(titleControl);
-        if (id === "lost") minimiseApp(titleControl);
-        if (id === "display") {
-          l.dual = true;
-          wm.place(titleControl, v === 1 ? "right" : "left");
-          minimiseApp(titleControl === "office" ? "browser" : "office");
-        }
-      }
+      notes();
+      raiseApp("browser");
     }
     if (match("divider", "transfer", "saveNotes", "plain", "history")) pair();
     if (id === "recover") {
       onEdge([b, other]);
       pc.closedTabs.push({ tab: web.make(a), index: 1 });
     }
-    if (id === "groups") {
-      onEdge([a, b, c, d], 2);
-      pc.tabs.slice(0, 2).forEach((t) => (t.group = groupTitle));
-      renderEdge();
-    }
-    if (id === "history") {
-      l.clips = [web.pages[b][2], fact, web.pages[c][2]];
-      if (v === 1) l.clips.reverse();
-      if (v === 2) l.clips.push(l.clips.splice(1, 1)[0]);
-      pc.text = l.clips[0];
-      pc.ribbonCopy = true;
-    }
-    if (id === "keyboard") notes();
+    if (match("pin", "group", "compare")) onEdge([other, b, a], 2);
     if (match("desktop", "return")) {
-      onEdge([a]);
+      onEdge([a, b]);
       l.desks = Array.from({ length: v + 1 }, () => ({}));
       l.desk = v;
       if (id === "return") {
@@ -721,20 +800,89 @@ function prepareMulti(info, watch = false) {
         minimiseApp("browser");
       }
     }
-    if (match("transfer", "plain", "workspace", "history", "saveNotes")) {
-      const value = id === "saveNotes" ? fact : resume?.text || "";
-      if (value) {
-        $("#observation").textContent = value;
-        wordChanged();
+    if (match("display", "three", "four", "workspace")) {
+      if (match("three", "four")) showExplorer();
+      onEdge([a]);
+      notes();
+      raiseApp(titleControl);
+    }
+    if (id === "groups") {
+      onEdge([a, b, c, d], 2);
+      pc.tabs.slice(0, 2).forEach((t) => (t.group = groupTitle));
+      renderEdge();
+    }
+    if (id === "keyboard") notes();
+    if (id === "saveNotes") {
+      $("#observation").textContent = fact;
+      wordChanged();
+    }
+  } else {
+    // Preserve the actual tab objects, document and window geometry while the
+    // activity continues. Only stage a change the next challenge describes.
+    if (id === "recover") {
+      const index = pc.tabs.findIndex((t) => web.page(t) === a);
+      web.select("browser", index, true);
+    }
+    if (id === "plain") {
+      // The two sources stay in the group. Exit split view before adding Word.
+      delete pc.split;
+      pc.index = pc.tabs.findIndex((t) => web.page(t) === a);
+      if (pc.word?.id !== 80) notes();
+      l.ratio = 0.5;
+      wm.place("browser", side);
+      wm.place("office", opposite);
+      renderEdge();
+    }
+    if (id === "three") {
+      delete l.dual;
+      delete l.monitors;
+      delete desk.dataset.dual;
+      $("#wmScreens")?.remove();
+      wm.unplace($("#browser"));
+      wm.unplace($("#office"));
+      showExplorer();
+      showApp("office");
+      showApp("browser");
+    }
+    if (id === "groups") {
+      ensureEdge([a, b, c, d], 2);
+      pc.tabs.forEach((t) => {
+        if ([a, b].includes(web.page(t))) t.group = groupTitle;
+      });
+      renderEdge();
+    }
+    if (id === "history") {
+      ensureEdge([a, b]);
+      l.ratio = 0.5;
+      if (pc.word?.id !== 80) notes();
+      wm.place("browser", side);
+      wm.place("office", opposite);
+    }
+    if (id === "keyboard") {
+      // Start just before the required tab, retaining both subject groups.
+      const pos = pc.tabs.findIndex((t) => web.page(t) === a);
+      pc.index = (pos + pc.tabs.length - 1) % pc.tabs.length;
+      renderEdge();
+      showApp("browser");
+      showApp("office");
+    }
+    if (id === "workspace") {
+      wm.unplace($("#office"));
+      wm.unplace($("#browser"));
+      // Keep the earlier research saved in its own file for this new assignment.
+      if (pc.word?.text) {
+        const past = {
+          ...file(80),
+          id: r.next++,
+          name: "Clipboard research.docx",
+          content: pc.word.text,
+          rich: pc.word.rich,
+        };
+        r.files.push(past);
       }
-      if (resume?.copied) {
-        pc.text = l.copied = fact;
-        pc.ribbonCopy = true;
-      }
-      if (id === "workspace" && resume?.paired) {
-        wm.place("browser", side);
-        wm.place("office", opposite);
-      }
+      notes();
+      ensureEdge([a, b]);
+      delete l.copied;
     }
   }
   if (id === "resize") {
@@ -742,57 +890,33 @@ function prepareMulti(info, watch = false) {
     l.startW = el.offsetWidth;
     l.startH = el.offsetHeight;
   }
-  if (id === "pair") raiseApp("browser");
-  if (id === "divider" && (!$("#wmDivider") || Math.abs(l.ratio - 0.5) > 0.01))
-    pair();
-  if (match("group", "groups", "compare", "moveTab", "cycle"))
+  if (id === "display") {
+    if (!pc.word) notes();
+    l.dual = true;
+    l.monitors = { [titleControl]: v === 1 ? 2 : 1 };
+    wm.place(titleControl, v === 1 ? "right" : "left");
+    minimiseApp(titleControl === "browser" ? "office" : "browser");
+  }
+  if (id === "four") {
+    checklist();
+    raiseApp(titleControl);
+  }
+  if (id === "history") {
+    l.clips = [web.pages[b][2], fact, web.pages[c][2]];
+    if (v === 1) l.clips.reverse();
+    if (v === 2) l.clips.push(l.clips.splice(1, 1)[0]);
+    pc.text = l.clips[0];
+    pc.ribbonCopy = true;
+  }
+  if (
+    id === "moveTab" ||
+    (!carry && match("cycle", "group", "compare")) ||
+    id === "groups"
+  )
     wm.place("browser", "max");
-
-  if (match("group", "groups") && resume?.groups) {
-    for (const t of pc.tabs)
-      t.group = String(resume.groups[web.page(t)] || "").slice(0, 22);
-    renderEdge();
-  }
-  if (match("three", "four", "pair") && Array.isArray(resume?.slots)) {
-    for (const [app, slot] of resume.slots.filter(Array.isArray))
-      if (
-        ["win", "browser", "office", "notepad"].includes(app) &&
-        ["left", "right", "tl", "tr", "bl", "br"].includes(slot)
-      )
-        wm.place(app, slot);
-  }
-  if (id === "keyboard" && resume?.switched) {
-    l.viaKeys = ["Switch app"];
-    showApp("browser");
-  }
+  if (resume) restoreWorkspace(resume);
   l.building = false;
   updateTasks();
-}
-function rememberMulti() {
-  const s = current();
-  if (
-    !s?.multi ||
-    demo ||
-    pc?.layout?.building ||
-    s.multi !== pc?.layout?.scene
-  )
-    return;
-  const id = s.multi,
-    slots = appWindows()
-      .filter((el) => el.dataset.snap && !el.hidden)
-      .map((el) => [el.id, el.dataset.snap]);
-  r.work.resume = {
-    id,
-    v: r.variant || 0,
-    copied: !!pc.layout.copied,
-    paired: slots.length === 2,
-    switched: pc.layout.viaKeys.includes("Switch app"),
-    slots,
-    groups: Object.fromEntries(
-      pc.tabs.map((t) => [web.page(t), t.group || ""]),
-    ),
-    text: pc.word?.id === 80 ? pc.word.text : "",
-  };
 }
 
 async function showMulti(info, { click, aim, drag, show, wait }) {
@@ -816,14 +940,16 @@ async function showMulti(info, { click, aim, drag, show, wait }) {
   const tab = (k) => `#browser [data-page="${k}"] .webSelect`;
   const task = (k) => `#tasks [title="${pcApps[k]}"]`;
   async function shortcut(name) {
-    const command = wm.commands().find(([s]) => s === name);
-    await show(
-      "Use the on-screen shortcut for " + name.toLowerCase() + ".",
-      command[1],
-      1500,
+    return demonstrateKeys(
+      wm.commands().find(([s]) => s === name),
+      { click, show, wait },
     );
-    wm.invoke(command);
-    await wait(460);
+  }
+  async function answer() {
+    const [q, choices, i] = missionQuestion(info);
+    await show(q, [], 1250);
+    await show("Choose “" + choices[i] + "” in the task panel.", [], 1250);
+    answerMission(current(), i);
   }
   async function context(k, label) {
     await click(
@@ -898,7 +1024,11 @@ async function showMulti(info, { click, aim, drag, show, wait }) {
         "Drag the corner inwards to shrink the window.",
       );
     case "new":
-      return tap("#browser .webPlus", "Add a tab in this window.");
+      await tap("#browser .webPlus", "Add a tab in this window.");
+      return tap(
+        `#browser [data-link="${c}"]`,
+        "Choose " + web.title(c) + " in the new tab.",
+      );
     case "moveTab":
       return drag(
         tab(a),
@@ -920,7 +1050,27 @@ async function showMulti(info, { click, aim, drag, show, wait }) {
         "Drag down, away from the tab row. Release to make a new window.",
       );
     case "research":
-      return tap(task("browser"), "Open Edge from the taskbar.");
+      await click(
+        `#edgeOther [data-page="${a}"] .webSelect`,
+        "Right-click the tab in its separate window.",
+        (el) => {
+          const r = el.getBoundingClientRect();
+          el.dispatchEvent(
+            new MouseEvent("contextmenu", {
+              bubbles: true,
+              cancelable: true,
+              clientX: r.x,
+              clientY: r.bottom,
+            }),
+          );
+        },
+        "",
+        "Right-click",
+      );
+      return tap(
+        '#menu [title="Move to other window"]',
+        "Put both articles in one window again.",
+      );
     case "notes":
       return tap(task("office"), "Click the Word icon to open your notes.");
     case "pair":
@@ -938,7 +1088,12 @@ async function showMulti(info, { click, aim, drag, show, wait }) {
     case "transfer":
       return transfer();
     case "saveNotes":
-      return tap("#saveDoc", "Save your work in the open document.");
+      await tap("#saveDoc", "Save your work in the open document.");
+      await tap(
+        "#office .sysControls .exit",
+        "Close Word now that your document is safe.",
+      );
+      return tap("#browser .sysControls .exit", "Close Edge with the large ×.");
     case "lost":
       return tap(task(titleControl), "Click the app with a line underneath.");
     case "switch":
@@ -948,7 +1103,9 @@ async function showMulti(info, { click, aim, drag, show, wait }) {
     case "recover":
       return shortcut("Reopen closed tab");
     case "pin":
-      return context(a, "Pin tab");
+      await context(other, "Pin tab");
+      await tap(tab(a), "Visit your research page.");
+      return tap(tab(other), "Use the small pinned icon to return.");
     case "group":
     case "groups": {
       const label = id === "group" ? groupTitle : secondGroup;
@@ -964,10 +1121,11 @@ async function showMulti(info, { click, aim, drag, show, wait }) {
     }
     case "compare":
       await tap("#browser .webSplit", "Split the current tab.");
-      return tap(
+      await tap(
         `#menu [title="${web.title(b)}"]`,
         "Choose the page to compare.",
       );
+      return answer();
     case "desktop":
     case "return":
       await tap('#tasks [title="Task view"]', "Open Task view.");
@@ -983,7 +1141,7 @@ async function showMulti(info, { click, aim, drag, show, wait }) {
       );
     case "three":
     case "four":
-      return position(
+      await position(
         titleControl,
         id === "three" ? "left" : ["tl", "bl", "tr"][v],
         id === "three" ? 2 : 3,
@@ -993,6 +1151,8 @@ async function showMulti(info, { click, aim, drag, show, wait }) {
           ...(id === "four" ? ["notepad"] : []),
         ],
       );
+      if (id === "four") await answer();
+      return;
     case "history":
       await click("#observation", "Click where the text should go.", () => {});
       await shortcut("Clipboard history");

@@ -581,7 +581,7 @@ function wordMenu() {
       [edit("copy"), "Copy", "Copy", "Ctrl+C", !selected],
       [edit("paste"), "ClipboardPaste", "Paste", "Ctrl+V", !pc.text],
       [
-        edit("paste"),
+        edit("plainPaste"),
         "Clipboard",
         "Paste as plain text",
         "Ctrl+Shift+V",

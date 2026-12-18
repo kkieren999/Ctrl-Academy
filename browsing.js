@@ -118,12 +118,27 @@ const web = (() => {
     const m = model(id),
       t = m.tabs[m.index];
     if (!t || newTab) {
+      if (key === "new" && id === "browser") pc.layout.added = true;
       m.index = m.tabs.length;
       m.tabs.push(make(key));
       delete m.split;
     } else if (page(t) !== key) t.history.splice(++t.pos, Infinity, key);
     update(id);
     showApp(id);
+    if (
+      !demo &&
+      !pc.layout.building &&
+      current()?.multi === "new" &&
+      key !== "new" &&
+      key !== current().scene.c
+    ) {
+      multiMessage(
+        "Choose " +
+          current().scene.third +
+          " on the new tab. Click Back to see the page choices again.",
+        "#browser [title=Back]",
+      );
+    }
   }
   function travel(id, n) {
     const t = model(id).tabs[model(id).index];
@@ -139,6 +154,11 @@ const web = (() => {
   }
   function closeWindow(id) {
     const m = model(id);
+    if (id === "browser" && m.tabs.length && current()?.multi)
+      pc.layout.closedWindow = structuredClone({
+        tabs: m.tabs,
+        index: m.index,
+      });
     m.tabs.forEach(remember);
     m.tabs = [];
     m.index = 0;
@@ -152,6 +172,7 @@ const web = (() => {
     m.tabs.splice(m.index, 0, entry.tab);
     delete m.split;
     pc.layout.reopened = page(entry.tab);
+    if (!demo && current()?.multi) clearMultiMessage();
     update(id);
     showApp(id);
   }
@@ -165,6 +186,12 @@ const web = (() => {
     } else {
       if (m.index !== i) delete m.split;
       m.index = i;
+      if (
+        current()?.multi === "pin" &&
+        page(m.tabs[i]) === current().scene.a &&
+        m.tabs.some((t) => t.pin && page(t) === current().scene.other)
+      )
+        pc.layout.visited = true;
     }
     update(id);
     wm.changed(close ? "closed" : "selected");
@@ -211,6 +238,9 @@ const web = (() => {
   function group(id, i, label) {
     const m = model(id),
       t = m.tabs[i];
+    t.folded = false;
+    if (!label) delete t.colour;
+    else if (m.tabs.some((x) => x.group === label)) t.colour = colour(m, label);
     t.group = label.trim().slice(0, 22);
     t.pin = false;
     const target = m.tabs.findLastIndex(
@@ -221,17 +251,100 @@ const web = (() => {
     else update(id);
     wm.changed("grouped");
   }
-  function groupDialog(id, i) {
+  const palette = [
+    "#1764a9",
+    "#137857",
+    "#7844b5",
+    "#ae3c45",
+    "#945000",
+    "#475569",
+  ];
+  const colour = (m, name) => {
+    const custom = m.tabs.find((t) => t.group === name)?.colour;
+    return palette.includes(custom)
+      ? custom
+      : palette[
+          [...new Set(m.tabs.map((t) => t.group).filter(Boolean))].indexOf(
+            name,
+          ) % palette.length
+        ];
+  };
+  function groupMenu(id, i) {
+    const m = model(id),
+      label = m.tabs[i]?.group;
+    return [
+      [() => groupDialog(id, i, true), "PenLine", "Rename or change colour"],
+      [
+        () => {
+          open(id, "new", true);
+          group(id, m.index, label);
+        },
+        "Plus",
+        "New tab in group",
+      ],
+      [
+        () => {
+          for (const t of m.tabs)
+            if (t.group === label) {
+              t.group = "";
+              t.folded = false;
+              delete t.colour;
+            }
+          update(id);
+          wm.changed("grouped");
+        },
+        "FolderClosed",
+        "Ungroup",
+      ],
+      [
+        () => {
+          const indices = m.tabs
+            .map((t, n) => (t.group === label ? n : -1))
+            .filter((n) => n >= 0);
+          for (const n of indices.reverse()) select(id, n, true);
+        },
+        "X",
+        "Close group",
+      ],
+    ];
+  }
+  function groupDialog(id, i, editing = false) {
+    const m = model(id),
+      old = editing ? m.tabs[i].group : "";
+    let chosen = editing
+      ? colour(m, old)
+      : palette[
+          new Set(m.tabs.map((t) => t.group).filter(Boolean)).size %
+            palette.length
+        ];
     systemDialog(
-      "New tab group",
-      `<div class="sysMessage"><label>Group name <input id="groupName" maxlength="22" autocomplete="off" placeholder="Subject"></label></div><div class="sysFoot"><button class="sysPrimary" id="createGroup">Create group</button><button onclick="dismissPC()">Cancel</button></div>`,
+      editing ? "Edit tab group" : "New tab group",
+      `<div class="sysMessage"><label>Group name <input id="groupName" maxlength="22" autocomplete="off" placeholder="Subject" value="${esc(old)}"></label><div class="tabColours">${palette.map((color, n) => `<button data-tint="${color}" aria-label="${["Blue", "Green", "Purple", "Red", "Orange", "Grey"][n]}" style="background:${color}" aria-pressed="${chosen === color}"></button>`).join("")}</div></div><div class="sysFoot"><button class="sysPrimary" id="createGroup">${editing ? "Save" : "Create group"}</button><button onclick="dismissPC()">Cancel</button></div>`,
       { kind: "sysPrompt", art: img("edge"), focus: "#groupName" },
     );
+    for (const item of document.querySelectorAll("[data-tint]"))
+      item.onclick = () => {
+        chosen = item.dataset.tint;
+        for (const b of document.querySelectorAll("[data-tint]"))
+          b.setAttribute("aria-pressed", b === item);
+      };
     $("#createGroup").onclick = () => {
       const v = $("#groupName").value.trim();
       if (!v) return $("#groupName").focus();
       dismissPC();
-      group(id, i, v);
+      if (editing) {
+        for (const t of m.tabs)
+          if (t.group === old) {
+            t.group = v;
+            t.colour = chosen;
+            t.folded = false;
+          }
+        update(id);
+        wm.changed("grouped");
+      } else {
+        m.tabs[i].colour = chosen;
+        group(id, i, v);
+      }
     };
     $("#groupName").onkeydown = (e) => {
       if (e.key === "Enter") {
@@ -315,6 +428,8 @@ const web = (() => {
   }
   function menu(e) {
     const id = e.target.closest(".pcWindow").id;
+    const chip = e.target.closest(".webGroup");
+    if (chip) return groupMenu(id, +chip.dataset.group);
     const tab = e.target.closest(".edgeTab");
     if (tab) return tabMenu(id, +tab.dataset.tab);
     if (e.target.closest(".sysTop")) return tabMenu(id, model(id).index);
@@ -340,8 +455,23 @@ const web = (() => {
     pc.ribbonCopy = true;
     wm.remember(pc.text);
     pc.layout.copied = pc.text;
+    pc.layout.webStyle = current()?.multi === "plain";
+    if (current()?.multi && !demo) clearMultiMessage();
     if (!demo) success("Copied to the practice clipboard");
     wm.changed();
+    const s = current();
+    if (
+      ["transfer", "workspace", "plain"].includes(s?.multi) &&
+      pc.text &&
+      !s.scene.fact.includes(pc.text)
+    ) {
+      multiMessage(
+        "That came from another part of the page. Look for the key fact on " +
+          s.scene.target +
+          ".",
+        "#browser .webQuote",
+      );
+    }
   }
   function selection() {
     const sel = window.getSelection();
@@ -360,10 +490,8 @@ const web = (() => {
     if (!ed) return;
     if (!pc.text) return warn("Copy some practice text first.");
     ed.focus();
-    if (demo) {
-      ed.textContent = pc.text;
-      wordChanged();
-    } else wordCommand("paste");
+    if (current()?.multi && pc.word?.id === 80) return insertResearch(true);
+    wordCommand("paste");
     wm.changed();
   }
   function commands(id) {
@@ -391,7 +519,7 @@ const web = (() => {
    <div class="webBanner">${icon("GraduationCap", 22)} <b>School library</b> <span>${topic}</span></div>
    <article><small>YEAR 7 &nbsp; / &nbsp; ${short.toUpperCase()}</small>
     <h2>${heading}</h2><p>${detail}</p>
-    <div class="webQuote"><b>Key fact</b><div class="webFact">${fact}</div><button class="webCopy" title="Copy fact">${icon("Copy", 15)} Copy fact</button></div>
+    <div class="webQuote"><b>Key fact</b><div class="webFact ${current()?.multi === "plain" ? "richSource" : ""}">${fact}</div><button class="webCopy" title="Copy fact">${icon("Copy", 15)} Copy fact</button></div>
     </article></div>`;
   }
   function body(key, t, i, id) {
@@ -490,12 +618,12 @@ const web = (() => {
           g = tab.group;
         const label =
           g && m.tabs[n - 1]?.group !== g
-            ? `<button class="webGroup" data-group="${n}" title="${esc(g)}">${esc(g)}</button>`
+            ? `<button class="webGroup" style="--topic:${colour(m, g)}" data-group="${n}" title="${esc(g)}">${esc(g)}</button>`
             : "";
         const active = n === m.index || n === m.split;
         return (
           label +
-          `<div class="edgeTab ${active ? "edgeSelected" : ""} ${tab.pin ? "webPinned" : ""} ${g ? "webGrouped" : ""}" data-tab="${n}" data-page="${typeof k === "number" ? "pdf" : k}" ${tab.folded && !active ? "hidden" : ""}>
+          `<div style="--topic:${g ? colour(m, g) : "transparent"}" class="edgeTab ${active ? "edgeSelected" : ""} ${tab.pin ? "webPinned" : ""} ${g ? "webGrouped" : ""}" data-tab="${n}" data-page="${typeof k === "number" ? "pdf" : esc(k)}" ${tab.folded && !active ? "hidden" : ""}>
      <button class="webSelect" title="${esc(title(k))}" aria-pressed="${active}">${favicon(k)}<span>${esc(title(k))}</span></button>
      ${tab.pin ? "" : `<button title="Close tab" class="webClose">${icon("X", 13)}</button>`}</div>`
         );

@@ -278,6 +278,10 @@ function wordChanged() {
   d.rich = safeDocument({ rich: ed.innerHTML });
   d.dirty = true;
   if (current()?.multi && d.id === 80) {
+    if (!pc.layout.building) {
+      pc.layout.saved = false;
+      reviewDocument("edit");
+    }
     save();
     report();
   }
@@ -516,6 +520,7 @@ function wordCommand(cmd) {
     if (cmd === "cut") document.execCommand("delete");
     return;
   }
+  if (cmd === "plainPaste") return web.paste();
   if (cmd === "paste" && !pc.text)
     return pcPrompt(
       "Paste",
@@ -524,6 +529,8 @@ function wordCommand(cmd) {
       0,
       img("winWord"),
     );
+  if (cmd === "paste" && current()?.multi && pc.word?.id === 80)
+    return insertResearch();
   if (cmd === "paste" || Object.hasOwn(insert, cmd))
     document.execCommand(
       "insertText",
@@ -672,6 +679,7 @@ function saveReport(after) {
   d.dirty = false;
   if (current()?.multi && d.id === 80) {
     pc.layout.saved = true;
+    reviewDocument("save");
     report();
   }
   if (current()?.word && d.id === 0) {
@@ -683,7 +691,11 @@ function saveReport(after) {
   if (!lab && d.id === 91 && phase() === 3) {
     r.draft = d.text;
     progressAssignment();
-  } else success("Saved · " + f.name);
+  } else if (
+    !current()?.multi ||
+    !$("#feedback").classList.contains("byteAdvice")
+  )
+    success("Saved · " + f.name);
   if (typeof after === "function") after();
 }
 function wordKeys(e) {

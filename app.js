@@ -807,6 +807,7 @@ function report() {
   if (demo) return;
   const s = current();
   if (!s) return;
+  if (s.multi && !pc.layout.building) updateMission(s);
   if (s.ok()) {
     if (s.multi && showWorkspaceResult(s)) return;
     queueMicrotask(() => {
@@ -984,6 +985,7 @@ function practiceKeys(option = 0) {
   const task = practiceOptions()[option];
   if (!task) return;
   const [action, sequence, run] = task;
+  if (current()?.multi) return openPracticeBoard(action, sequence, run);
   modal(
     action + " · On-screen practice",
     '<p class="keyNotice">Use your mouse here. Do not press these keys on your keyboard. Your browser may run a different command.</p><p id="practiceStatus" aria-live="polite"></p><div id="virtualKeys"></div>',

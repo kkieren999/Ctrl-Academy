@@ -7217,6 +7217,511 @@ dialog .note {
     padding: 4px;
   }
 }
+
+/* The white task panel stays outside the simulated Windows desktop. */
+#missionCheck:not(:empty),
+#landmarkList {
+  padding: 10px 12px;
+  background: #f3f6ff;
+  border: 1px solid #d9e2fa;
+  border-radius: 12px;
+  margin: 10px 0;
+  font-size: 14px;
+  color: #293954;
+  line-height: 1.5;
+}
+#missionCheck > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 0;
+}
+.emptyTick {
+  width: 14px;
+  height: 14px;
+  margin: 1px;
+  border: 1.5px solid #8193ae;
+  border-radius: 50%;
+}
+#missionCheck .done {
+  color: #006c55;
+  font-weight: 650;
+}
+.missionChoices,
+.boardFooter,
+#landmarkList:not([hidden]) {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.missionChoices {
+  margin-top: 6px;
+}
+#lesson .missionChoices button,
+#lesson [data-landmark],
+#feedback button,
+.boardFooter button {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 9px;
+  color: #3242a0;
+  background: white;
+  border: 1px solid #c4cce9;
+  border-radius: 8px;
+}
+#lesson .missionChoices button:hover,
+#lesson [data-landmark]:hover,
+#feedback button:hover,
+.boardFooter button:hover {
+  background: #e6ebff;
+}
+#landmarkList p {
+  font-size: 13px;
+  margin: 2px 0;
+}
+#feedback.byteAdvice:not(:empty) {
+  border: 1px solid #f1d294;
+  border-left: 4px solid #e08a18;
+  border-radius: 9px;
+  background: #fff8e7;
+  color: #673905;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  min-height: fit-content;
+}
+#feedback.byteAdvice b {
+  color: #874800;
+  margin-right: 4px;
+}
+#feedback button {
+  display: block;
+  margin: 6px 0 0;
+}
+.coachFlash {
+  outline: 3px solid #ea9220 !important;
+  outline-offset: -3px;
+}
+#desktop .wmGrip:is(:hover, .glow) {
+  background: #196cdb50;
+  border-radius: 4px;
+}
+#desktop .wmGrip[data-edge="se"].glow {
+  box-shadow: 0 0 0 6px #8064ff88;
+}
+#desktop .webTop .webGroup {
+  background: var(--topic);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 2px 6px;
+}
+#desktop .webGrouped {
+  box-shadow: inset 0 -3px var(--topic);
+}
+.tabColours {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 3px;
+}
+#desktop button[data-tint] {
+  min-width: 0;
+  width: 23px;
+  height: 23px;
+  border: 2px solid white;
+  border-radius: 50%;
+  padding: 0;
+}
+#desktop button[data-tint][aria-pressed="true"] {
+  outline: 2px solid #334467;
+}
+.webFact.richSource {
+  font-size: 17px;
+  color: #a52a55;
+  font-weight: bold;
+}
+#desktop .wmOverview {
+  overflow: auto;
+  padding: 15px;
+  gap: 14px;
+  backdrop-filter: blur(26px);
+}
+#desktop .wmOverview .deskItem {
+  position: relative;
+}
+#desktop .wmOverview button[data-desktop] {
+  height: auto;
+  min-height: 106px;
+  max-width: 166px;
+  padding: 9px;
+  overflow-wrap: anywhere;
+}
+#desktop .wmOverview .deskItem > div {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-top: 5px;
+}
+#desktop .wmOverview .deskItem > div button {
+  height: 25px;
+  min-height: 25px;
+  min-width: 35px;
+  padding: 3px;
+  border-radius: 5px;
+}
+#desktop .deskItem input {
+  width: 145px;
+  border: 1px solid #0673c0;
+  padding: 6px;
+  border-radius: 5px;
+}
+#desktop .wmOverview .dropHere {
+  outline: 3px solid #0078d4;
+}
+#desktop #deskName {
+  position: absolute;
+  bottom: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 7px;
+  box-shadow: 0 3px 18px #00234738;
+  background: #eff5ff;
+  color: #132537;
+  padding: 9px 18px;
+}
+.miniDesk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: 126px;
+  min-height: 60px;
+  background: linear-gradient(
+    125deg,
+    #ccdffa,
+    #538aed 45%,
+    #1642ae 70%,
+    #7cc7ff
+  );
+  border-radius: 5px;
+}
+.miniDesk img {
+  padding: 2px;
+  background: #fff;
+  border-radius: 4px;
+}
+#desktop .wmSwitcher {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 14px;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 94%;
+  max-height: 75%;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#desktop .wmSwitcher button[aria-pressed="true"] {
+  outline: 3px solid #0078d4;
+}
+#desktop .wmBox button[data-window] {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  gap: 3px;
+  width: 154px;
+  max-width: 100%;
+  height: auto;
+  padding: 8px;
+}
+#desktop .wmBox .miniHeading {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 5px;
+}
+#desktop .miniHeading img,
+#desktop .miniHeading svg {
+  width: 17px;
+  height: 17px;
+}
+#desktop .miniHeading span {
+  overflow: hidden;
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+.miniWindow {
+  display: block;
+  width: 100%;
+  height: 56px;
+  background: #f2f4f7;
+  border-top: 7px solid #d2e1f5;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.miniWindow span {
+  display: block;
+  margin: 4px auto;
+  background: #fff;
+  width: 72%;
+  height: 50px;
+  text-align: left;
+  font: 7px/1.5 Arial;
+  padding: 3px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.mini-browser,
+.mini-edgeOther {
+  border-color: #087b9a;
+}
+.mini-win span {
+  width: 97%;
+  border-left: 22px solid #edf1f6;
+}
+#desktop .wmBox button[data-window] small {
+  font-size: 11px;
+  color: #455771;
+}
+#desktop .wmAssist {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  overflow: auto;
+  gap: 6px;
+  padding: 8px;
+}
+#desktop .wmAssist:has(button:nth-of-type(2)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: safe center;
+  justify-items: center;
+}
+#desktop .wmAssist :is(b, span):not(button *) {
+  grid-column: 1/-1;
+}
+#desktop .wmAssist:has(button:nth-of-type(2)) .miniWindow {
+  height: 30px;
+}
+#desktop .wmAssist:has(button:nth-of-type(2)) button small {
+  display: none;
+}
+#wmScreens {
+  box-shadow: inset 0 0 0 5px #26344d;
+  border-radius: 6px;
+}
+#wmScreens:after {
+  width: 9px;
+  background: #26344d;
+}
+#wmScreens b {
+  font-size: 13px;
+  padding: 5px 12px;
+}
+#wmScreens b:before {
+  content: "Display ";
+}
+#wmLayer #demoBoard,
+dialog:has(#virtualKeys.keyBoardGrid) {
+  width: min(710px, 96vw);
+  border-radius: 16px;
+  background: #fff;
+  color: #172144;
+  padding: 24px;
+}
+#wmLayer #demoBoard {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(660px, 96%);
+  box-shadow: 0 15px 50px #15275150;
+  text-align: center;
+}
+#demoBoard #openKeys {
+  color: #5136bc;
+  background: #f4f1ff;
+  border: 1px solid #856dff;
+  padding: 9px;
+  margin: auto;
+}
+#virtualKeys.keyBoardGrid {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 12px;
+  background: #e4e9f3;
+  border-radius: 12px;
+}
+#virtualKeys.keyBoardGrid > div {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+#virtualKeys.keyBoardGrid button.boardKey {
+  background: #fff;
+  border: 1px solid #b7c1d5;
+  border-bottom: 3px solid #a5b0c6;
+  border-radius: 7px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 5px;
+  color: #23304a;
+  font:
+    600 14px/1.2 "Segoe UI",
+    sans-serif;
+  flex: 1;
+  transition: background 0.12s;
+}
+#virtualKeys.keyBoardGrid button[data-code="Backspace"],
+#virtualKeys.keyBoardGrid button[data-code="Shift"],
+#virtualKeys.keyBoardGrid button[data-code="Enter"] {
+  flex: 2;
+}
+#virtualKeys.keyBoardGrid button[data-code="Space"] {
+  flex: 5;
+}
+#virtualKeys.keyBoardGrid button.boardKey:hover,
+#virtualKeys.keyBoardGrid button.boardKey.suggested {
+  background: #e7e1ff;
+  border-color: #7157eb;
+}
+#virtualKeys.keyBoardGrid button.boardKey[aria-pressed="true"] {
+  background: #563bc9;
+  color: white;
+  border-color: #38268c;
+}
+#practiceStatus {
+  min-height: 25px;
+}
+.boardFooter {
+  justify-content: space-between;
+  margin-top: 14px;
+}
+@media (max-height: 720px) {
+  #desktop .wmAssist {
+    gap: 4px;
+    padding: 5px;
+  }
+  #desktop .wmAssist > span {
+    display: none;
+  }
+  .multiWarning {
+    font-size: 12px;
+  }
+  #missionCheck:not(:empty) {
+    margin: 5px 0;
+    padding: 6px 9px;
+  }
+}
+@media (max-width: 700px) {
+  #virtualKeys.keyBoardGrid button.boardKey {
+    font-size: 10px;
+    padding: 2px;
+    overflow: hidden;
+  }
+  #virtualKeys.keyBoardGrid > div {
+    gap: 1px;
+  }
+}
+
+@media (max-height: 740px) {
+  body.inCourse aside:has(.multiTools) #hero {
+    margin: 0 0 6px;
+  }
+  body.inCourse aside:has(.multiTools) #lesson > h2 {
+    margin: 10px 0 6px;
+    font-size: 21px;
+  }
+  body.inCourse aside:has(.multiTools) #lesson > p {
+    font-size: 15px;
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+  body.inCourse aside:has(.multiTools) footer {
+    padding-top: 6px;
+    gap: 7px;
+  }
+  body.inCourse aside:has(.multiTools) .helpNote {
+    font-size: 12px;
+  }
+  body.inCourse aside:has(.multiTools) .multiTools {
+    margin-top: 8px;
+  }
+}
+body.inCourse aside:has(.multiTools) .multiTools {
+  flex-wrap: wrap;
+}
+#desktop .wmAssist .miniWindow {
+  flex-shrink: 0;
+}
+#desktop .wmBox.wmAssist > button {
+  min-height: 0;
+}
+#desktop .wmBox.wmAssist > button > span {
+  flex-shrink: 0;
+}
+
+#desktop .wmBox .miniWindow {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  width: 100%;
+  height: clamp(60px, 10vh, 104px);
+  background: #d6e2f0;
+  border: 0;
+}
+#desktop .wmBox.wmAssist:has(button:nth-of-type(2)) .miniWindow {
+  height: clamp(52px, 9vh, 78px);
+}
+#desktop .wmBox button[data-window] {
+  width: min(198px, 100%);
+}
+#desktop .wmBox.wmSwitcher button[data-window] {
+  width: 170px;
+}
+#desktop .wmBox .miniHeading span {
+  min-width: 0;
+}
+#desktop .wmBox.wmAssist:has(button:nth-of-type(3)) .miniWindow {
+  height: 45px;
+}
+#desktop .wmBox.wmAssist:has(button:nth-of-type(2)) button {
+  align-items: flex-start;
+}
+#desktop .wmBox.wmAssist:has(button:nth-of-type(2)) small {
+  display: block;
+}
+#desktop .wmBox.wmAssist:has(button:nth-of-type(3)) small {
+  display: none;
+}
+@media (max-height: 690px) {
+  #desktop .wmBox.wmAssist:has(button:nth-of-type(3)) .miniWindow {
+    height: 37px;
+  }
+}
+#desktop .webTop .webGroup {
+  max-width: 100px;
+}
+#desktop .webTop .edgeStrip {
+  scrollbar-width: thin;
+}
+#desktop .webTop .edgeTab {
+  min-width: 100px;
+}
+#desktop .webTop .edgeTab.webPinned {
+  min-width: 36px;
+}
+#desktop .webTop .edgeTab.edgeSelected:not(.webPinned) {
+  min-width: 112px;
+}
 </style>
   <body>
     <div id="hub" hidden></div>
@@ -8652,6 +9157,7 @@ function raiseApp(id) {
   updateTasks();
 }
 function showApp(id) {
+  if (current()?.multi && !pc.layout.building && !demo && wm.follow(id)) return;
   closePanels();
   const w = $("#" + id),
     wasHidden = w.hidden;
@@ -8660,7 +9166,11 @@ function showApp(id) {
   fitWindows();
   if (wasHidden) windowMotion(w);
   if (id === "office") scheduleWordSave();
-  if (current()?.windowTask || current()?.multi) report();
+  if (current()?.multi) {
+    if (wasHidden && !demo && !pc.layout.building && !pc.layout.closedWindow)
+      clearMultiMessage();
+    wm.changed();
+  } else if (current()?.windowTask) report();
   // On a pointer launch, the taskbar must not keep Enter and Space.
   if (document.activeElement.closest("#tasks")) document.activeElement.blur();
 }
@@ -8683,16 +9193,18 @@ function minimiseApp(id, close = false) {
   );
   if (pc.active === "win") report();
   if (pc.active === "office") scheduleWordSave();
-  if (current()?.windowTask || current()?.multi) report();
+  if (current()?.multi) windowFeedback(id, close);
+  else if (current()?.windowTask) report();
 }
 function taskApp(id) {
+  if (wm.follow(id)) return;
   if (id === "studio" && !$("#studio").firstChild && current()?.app)
     return workshopOpen(current());
   if (id === pc.active && !$("#" + id).hidden) return minimiseApp(id);
   if (id === "browser" && !$("#browser").firstChild) return portal();
   if (id === "office" && !$("#office").firstChild) {
     wordApp();
-    if (phase() === 1 && !demo)
+    if (phase() === 1 && !demo && !current()?.multi)
       correction(
         "Find the worksheet",
         `Click File Explorer, open Downloads and double-click ${resourceName(90)}.`,
@@ -8743,6 +9255,7 @@ function closeApp(id) {
   }
   if (id === "notepad") pc.note = null;
   if (id === "browser" || id === "edgeOther") web.closeWindow(id);
+  for (const desktop of pc.layout.desks) delete desktop[id];
   minimiseApp(id, true);
 }
 function unsaved(id, next) {
@@ -10082,6 +10595,10 @@ function wordChanged() {
   d.rich = safeDocument({ rich: ed.innerHTML });
   d.dirty = true;
   if (current()?.multi && d.id === 80) {
+    if (!pc.layout.building) {
+      pc.layout.saved = false;
+      reviewDocument("edit");
+    }
     save();
     report();
   }
@@ -10320,6 +10837,7 @@ function wordCommand(cmd) {
     if (cmd === "cut") document.execCommand("delete");
     return;
   }
+  if (cmd === "plainPaste") return web.paste();
   if (cmd === "paste" && !pc.text)
     return pcPrompt(
       "Paste",
@@ -10328,6 +10846,8 @@ function wordCommand(cmd) {
       0,
       img("winWord"),
     );
+  if (cmd === "paste" && current()?.multi && pc.word?.id === 80)
+    return insertResearch();
   if (cmd === "paste" || Object.hasOwn(insert, cmd))
     document.execCommand(
       "insertText",
@@ -10476,6 +10996,7 @@ function saveReport(after) {
   d.dirty = false;
   if (current()?.multi && d.id === 80) {
     pc.layout.saved = true;
+    reviewDocument("save");
     report();
   }
   if (current()?.word && d.id === 0) {
@@ -10487,7 +11008,11 @@ function saveReport(after) {
   if (!lab && d.id === 91 && phase() === 3) {
     r.draft = d.text;
     progressAssignment();
-  } else success("Saved · " + f.name);
+  } else if (
+    !current()?.multi ||
+    !$("#feedback").classList.contains("byteAdvice")
+  )
+    success("Saved · " + f.name);
   if (typeof after === "function") after();
 }
 function wordKeys(e) {
@@ -11344,6 +11869,7 @@ function report() {
   if (demo) return;
   const s = current();
   if (!s) return;
+  if (s.multi && !pc.layout.building) updateMission(s);
   if (s.ok()) {
     if (s.multi && showWorkspaceResult(s)) return;
     queueMicrotask(() => {
@@ -11521,6 +12047,7 @@ function practiceKeys(option = 0) {
   const task = practiceOptions()[option];
   if (!task) return;
   const [action, sequence, run] = task;
+  if (current()?.multi) return openPracticeBoard(action, sequence, run);
   modal(
     action + " · On-screen practice",
     '<p class="keyNotice">Use your mouse here. Do not press these keys on your keyboard. Your browser may run a different command.</p><p id="practiceStatus" aria-live="polite"></p><div id="virtualKeys"></div>',
@@ -13591,6 +14118,7 @@ const explorerTask = '#tasks [title="File Explorer"]',
   wordTask = '#tasks [title="Word documents"]',
   edgeTask = '#tasks [title="Microsoft Edge"]';
 function nextAction(s) {
+  if (s.multi) return workspaceHint(s);
   if (s.kind === "skill")
     return {
       target: typeof s.focus === "function" ? s.focus() : s.focus,
@@ -15428,7 +15956,7 @@ function wordMenu() {
       [edit("copy"), "Copy", "Copy", "Ctrl+C", !selected],
       [edit("paste"), "ClipboardPaste", "Paste", "Ctrl+V", !pc.text],
       [
-        edit("paste"),
+        edit("plainPaste"),
         "Clipboard",
         "Paste as plain text",
         "Ctrl+Shift+V",
@@ -16575,8 +17103,10 @@ const wm = (() => {
   }
   function changed(action) {
     if (!current()?.multi || pc.layout.building || demo) return;
-    save();
     const step = current();
+    if (typeof action === "string") clearMultiMessage();
+    updateMission(step);
+    save();
     if (step.ok()) report();
     else if (typeof action === "string") multiFeedback(step, action);
     refreshCoach();
@@ -16643,6 +17173,9 @@ const wm = (() => {
     node.className = "wmBox " + type;
     node.innerHTML = body;
     layer.append(node);
+    if (node.querySelector(".miniWindow"))
+      queueMicrotask(() => thumbnails(node));
+    animateIn(node, "fade");
     return node;
   }
   function layoutsFor(id) {
@@ -16684,27 +17217,125 @@ const wm = (() => {
       btn.onclick = () => snap(id, btn.dataset.slot, +btn.dataset.layout);
     }
   }
+
+  // A scaled, inert copy keeps the same contents as the running app. The
+  // shadow root isolates duplicate IDs and prevents focus or menu handlers.
+  let previewCSS;
+  function thumbnails(p) {
+    if (
+      !p.isConnected ||
+      !window.CSSStyleSheet ||
+      !CSSStyleSheet.prototype.replaceSync ||
+      !("adoptedStyleSheets" in ShadowRoot.prototype)
+    )
+      return;
+    if (!previewCSS) {
+      previewCSS = new CSSStyleSheet();
+      for (const sheet of document.styleSheets) {
+        try {
+          for (const rule of sheet.cssRules) {
+            if (
+              rule.type === CSSRule.STYLE_RULE ||
+              rule.type === CSSRule.MEDIA_RULE ||
+              rule.constructor.name === "CSSContainerRule"
+            )
+              previewCSS.insertRule(rule.cssText, previewCSS.cssRules.length);
+          }
+        } catch {} // Fall back to the labelled tile for inaccessible styles.
+      }
+    }
+    for (const host of p.querySelectorAll(".miniWindow")) {
+      const id = host.closest("[data-window]").dataset.window;
+      if (!["win", "browser", "edgeOther", "office", "notepad"].includes(id))
+        continue;
+      const el = $("#" + id);
+      if (!el?.firstChild || !host.clientWidth || !host.clientHeight) continue;
+      const copy = el.cloneNode(true);
+      copy.hidden = false;
+      copy.classList.remove("max", "glow");
+      for (const node of copy.querySelectorAll(".wmGrip,.webDragging,.glow"))
+        node.classList.remove("glow", "webDragging");
+      for (const n of [copy, ...copy.querySelectorAll("*")]) {
+        for (const attr of n.getAttributeNames())
+          if (attr.startsWith("on") || attr === "autofocus")
+            n.removeAttribute(attr);
+      }
+      const w = el.clientWidth || 680,
+        h = el.clientHeight || 445;
+      const scale = Math.min(host.clientWidth / w, host.clientHeight / h);
+      const frame = document.createElement("div");
+      frame.id = "desktop";
+      frame.inert = true;
+      Object.assign(frame.style, {
+        width: w + "px",
+        height: h + "px",
+        position: "absolute",
+        left: "50%",
+        top: "50%",
+        transform: `translate(-50%,-50%) scale(${scale})`,
+      });
+      Object.assign(copy.style, {
+        left: "0px",
+        top: "0px",
+        width: "100%",
+        height: "100%",
+        maxHeight: "100%",
+        minHeight: "0",
+        minWidth: "0",
+        pointerEvents: "none",
+      });
+      frame.append(copy);
+      const shadow = host.attachShadow({ mode: "closed" });
+      shadow.adoptedStyleSheets = [previewCSS];
+      shadow.append(frame);
+    }
+  }
+
   function cards(list) {
     return list
-      .map(
-        (el) =>
-          `<button data-window="${el.id}">${art(el.id)}<span>${appTitle(el.id)}</span></button>`,
-      )
+      .map((el) => {
+        const id = el.id,
+          edge = id === "browser" || id === "edgeOther";
+        const title = edge
+          ? web.title(web.currentPage(id))
+          : id === "office"
+            ? file(pc.word?.id)?.name
+            : id === "notepad"
+              ? file(pc.note?.id)?.name
+              : name(r.loc);
+        const sample = edge
+          ? el.querySelector("article h2")?.textContent
+          : id === "office"
+            ? pc.word?.text
+            : id === "notepad"
+              ? el.querySelector("textarea")?.value
+              : el.querySelector(".files")?.innerText;
+        return `<button data-window="${id}" title="${esc(appTitle(id))}"><span class="miniHeading">${art(id)}<span>${esc(title || appTitle(id))}</span></span><span aria-hidden="true" class="miniWindow mini-${id}"><span>${esc((sample || "").slice(0, 45))}</span></span><small>${appTitle(id)}</small></button>`;
+      })
       .join("");
   }
   function snap(id, slot, index, used = []) {
     dismiss();
     if (!id) return;
+    if (pc.layout.dual)
+      return snapInsideDisplay(
+        id,
+        ["right", "tr", "br", "narrow"].includes(slot) ? "right" : "left",
+      );
     if (!used.length) pc.layout.ratio = 0.5;
     place(id, slot);
     chime("tap");
+    animateIn($("#" + id), "fade");
     const order = layouts[index] || layouts.find((set) => set.includes(slot));
     const occupied = shown().filter((el) => order?.includes(el.dataset.snap));
     const free = order?.find(
       (s) => !occupied.some((el) => el.dataset.snap === s),
     );
     const rest = open().filter(
-      (el) => !occupied.includes(el) && !used.includes(el.id),
+      (el) =>
+        owner(el.id) === pc.layout.desk &&
+        !occupied.includes(el) &&
+        !used.includes(el.id),
     );
     if (free && rest.length && !pc.layout.dual) {
       const p = panel(
@@ -16714,6 +17345,14 @@ const wm = (() => {
       Object.assign(p.style, coords(free));
       for (const b of p.querySelectorAll("button"))
         b.onclick = () => snap(b.dataset.window, free, index, [...used, id]);
+    }
+    // The asymmetric Windows preset is still a resizable pair.
+    if (!free && order?.includes("wide")) {
+      pc.layout.ratio = 2 / 3;
+      for (const el of occupied)
+        el.dataset.snap = el.dataset.snap === "wide" ? "left" : "right";
+      $("#wmDivider")?.remove();
+      sync();
     }
     changed("snap");
   }
@@ -16748,13 +17387,13 @@ const wm = (() => {
           split,
           (t) =>
             adjust((t.clientX - desk.getBoundingClientRect().left) / size().x),
-          changed,
+          () => changed("divider"),
         );
       split.onkeydown = (e) => {
         if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
         e.preventDefault();
         adjust(pc.layout.ratio + (e.key === "ArrowLeft" ? -0.05 : 0.05));
-        changed();
+        changed("divider");
       };
       layer.append(split);
     }
@@ -16833,7 +17472,9 @@ const wm = (() => {
         () => {
           if (!dragged) return;
           dismiss();
-          if (slot) snap(el.id, slot, slot.length === 2 ? 3 : undefined);
+          if (slot && pc.layout.dual)
+            moveDisplay(el.id, slot === "left" ? 1 : 2);
+          else if (slot) snap(el.id, slot, slot.length === 2 ? 3 : undefined);
           else {
             sync();
             changed();
@@ -16882,10 +17523,10 @@ const wm = (() => {
           () => {
             if (
               Math.abs(el.offsetWidth - w) + Math.abs(el.offsetHeight - h) >
-              15
+              0
             )
               pc.layout.resized = el.id;
-            changed();
+            changed("resize");
           },
         );
       };
@@ -16930,59 +17571,198 @@ const wm = (() => {
     await wait(480);
   }
 
-  function switchDesk(n) {
+  function owner(id) {
     const l = pc.layout;
-    if (n < 0 || n > 5) return;
-    const here = l.desks[l.desk];
-    for (const el of open()) {
-      if (
-        l.desks.some((other, i) => i !== l.desk && Object.hasOwn(other, el.id))
-      )
-        continue;
-      here[el.id] = !el.hidden;
-    }
-    if (n === l.desks.length) l.desks.push({});
+    const i = l.desks.findIndex((d) => Object.hasOwn(d, id));
+    return i < 0 ? l.desk : i;
+  }
+  function follow(id) {
+    const l = pc?.layout;
+    if (!l || l.building || l.desks.length < 2 || owner(id) === l.desk)
+      return false;
+    switchDesk(owner(id));
+    showApp(id);
+    return true;
+  }
+  function captureDesk() {
+    const l = pc.layout;
+    for (const el of open())
+      if (owner(el.id) === l.desk) l.desks[l.desk][el.id] = !el.hidden;
+  }
+  function displayDesk(n) {
+    const l = pc.layout;
     l.desk = n;
     dismiss();
     for (const el of open()) el.hidden = !l.desks[n][el.id];
     raiseApp(shown().at(-1)?.id || null);
-    changed();
+    if (l.desks.length > 1) {
+      $("#deskName")?.remove();
+      const label = document.createElement("span");
+      label.id = "deskName";
+      label.textContent = deskName(n);
+      layer.append(label);
+      setTimeout(() => label.remove(), 1800);
+    }
+    changed("desktop");
+  }
+  function switchDesk(n) {
+    const l = pc.layout;
+    if (n < 0 || n > 5 || n > l.desks.length) return;
+    captureDesk();
+    if (n === l.desks.length) {
+      l.desks.push({});
+      l.created = true;
+    }
+    displayDesk(n);
+  }
+  function deskName(n) {
+    return pc.layout.desks[n].name || "Desktop " + (n + 1);
+  }
+  function changeDesk(n, op) {
+    const l = pc.layout;
+    if (op === "rename") {
+      const btn = $(`.wmDesks [data-desktop="${n}"]`);
+      const input = document.createElement("input");
+      input.value = deskName(n);
+      input.maxLength = 24;
+      input.setAttribute("aria-label", "Desktop name");
+      btn.replaceWith(input);
+      input.focus();
+      input.select();
+      input.onkeydown = (e) => {
+        e.stopPropagation();
+        if (e.key === "Escape") {
+          e.preventDefault();
+          taskView();
+        }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          input.blur();
+        }
+      };
+      input.onblur = () => {
+        if (!input.isConnected) return;
+        l.desks[n].name = input.value.trim().slice(0, 24);
+        changed();
+        taskView();
+      };
+      return;
+    }
+    if (l.desks.length <= 1) return;
+    captureDesk();
+    const gone = l.desks.splice(n, 1)[0];
+    delete gone.name;
+    Object.assign(l.desks[Math.max(0, n - 1)], gone);
+    displayDesk(Math.max(0, l.desk - (l.desk >= n ? 1 : 0)));
+    taskView();
   }
   function taskView() {
     const l = pc.layout;
+    captureDesk();
+    const available = open().filter((el) => owner(el.id) === l.desk);
     const p = panel(
       "wmOverview",
-      `<h3>Task view</h3><div>${cards(open().filter((el) => !l.desks.some((d, i) => i !== l.desk && Object.hasOwn(d, el.id)))) || "No open windows on this desktop."}</div>
-     <div class="wmDesks">${l.desks.map((_, i) => `<button data-desktop="${i}" aria-pressed="${i === l.desk}">${icon("Monitor", 25)} Desktop ${i + 1}</button>`).join("")}
-     ${l.desks.length < 6 ? `<button id="wmNewDesk">${icon("Plus", 25)} New desktop</button>` : ""}</div>`,
+      `<h3>Task view · ${esc(deskName(l.desk))}</h3>
+    <div class="taskThumbs">${cards(available) || "No open windows on this desktop."}</div>
+    <div class="wmDesks">${l.desks
+      .map(
+        (_, i) => `<div class="deskItem">
+      <button data-desktop="${i}" aria-pressed="${i === l.desk}"><span class="miniDesk">${open()
+        .filter((el) => owner(el.id) === i)
+        .map((el) => art(el.id))
+        .join("")}</span>${esc(deskName(i))}</button>
+      <div><button data-rename="${i}" title="Rename desktop">${icon("PenLine", 14)}</button>${l.desks.length > 1 ? `<button data-remove="${i}" title="Close desktop">${icon("X", 14)}</button>` : ""}</div></div>`,
+      )
+      .join("")}
+     ${l.desks.length < 6 ? `<button id="wmNewDesk">${icon("Plus", 25)} New desktop</button>` : ""}</div>
+     <small>Drag a window onto another desktop to move it.</small>`,
     );
-    p.querySelectorAll("[data-desktop]").forEach(
-      (b) => (b.onclick = () => switchDesk(+b.dataset.desktop)),
-    );
-    p.querySelectorAll("[data-window]").forEach(
-      (b) =>
-        (b.onclick = () => {
-          dismiss();
-          showApp(b.dataset.window);
-        }),
-    );
+    for (const b of p.querySelectorAll("[data-desktop]")) {
+      const n = +b.dataset.desktop;
+      b.onclick = () => switchDesk(n);
+      b.ondragover = (e) => {
+        e.preventDefault();
+        b.classList.add("dropHere");
+      };
+      b.ondragleave = () => b.classList.remove("dropHere");
+      b.ondrop = (e) => {
+        e.preventDefault();
+        const id = e.dataTransfer.getData("application/x-ctrl-window");
+        if (n === l.desk || !available.some((el) => el.id === id)) return;
+        delete l.desks[l.desk][id];
+        l.desks[n][id] = true;
+        displayDesk(l.desk);
+        taskView();
+      };
+    }
+    for (const b of p.querySelectorAll("[data-rename]"))
+      b.onclick = () => changeDesk(+b.dataset.rename, "rename");
+    for (const b of p.querySelectorAll("[data-remove]"))
+      b.onclick = () => changeDesk(+b.dataset.remove, "close");
+    for (const b of p.querySelectorAll("[data-window]")) {
+      b.draggable = true;
+      b.ondragstart = (e) =>
+        e.dataTransfer.setData("application/x-ctrl-window", b.dataset.window);
+      b.onclick = () => {
+        dismiss();
+        showApp(b.dataset.window);
+      };
+    }
     if ($("#wmNewDesk"))
       $("#wmNewDesk").onclick = () => switchDesk(l.desks.length);
+    refreshCoach();
   }
   function otherApp() {
-    const list = pc.stack.filter(
-      (id) =>
-        open().includes($("#" + id)) &&
-        !pc.layout.desks.some(
-          (d, i) => i !== pc.layout.desk && Object.hasOwn(d, id),
-        ),
-    );
-    const id = list.reverse().find((id) => id !== pc.active);
-    if (id) {
-      showApp(id);
-      changed();
+    const list = pc.stack
+      .slice()
+      .reverse()
+      .filter(
+        (id) => open().includes($("#" + id)) && owner(id) === pc.layout.desk,
+      );
+    const id = list.find((id) => id !== pc.active);
+    if (!id) return;
+    const activate = (k) => {
+      if (
+        current()?.multi === "keyboard" &&
+        k === "browser" &&
+        !pc.layout.viaKeys.includes("Switch app")
+      )
+        pc.layout.viaKeys.push("Switch app");
+      showApp(k);
+    };
+    if (demo) {
+      activate(id);
+      return;
     }
+    const p = panel("wmSwitcher", cards(list.map((k) => $("#" + k))));
+    const choose = (k) => {
+      if (!p.isConnected) return;
+      dismiss();
+      activate(k);
+    };
+    for (const button of p.querySelectorAll("[data-window]")) {
+      button.setAttribute("aria-pressed", button.dataset.window === id);
+      button.onclick = () => choose(button.dataset.window);
+    }
+    setTimeout(() => choose(id), motion() ? 900 : 500);
   }
+  function moveDisplay(id, n) {
+    const l = pc.layout;
+    if (!l.dual) return;
+    l.monitors[id] = n;
+    place(id, n === 1 ? "left" : "right");
+    changed("moved");
+  }
+  function snapInsideDisplay(id, slot) {
+    const l = pc.layout,
+      n = l.monitors[id] || 1;
+    place(id, slot);
+    const el = $("#" + id);
+    el.style.width = "25%";
+    el.style.left = (n - 1) * 50 + (slot === "left" ? 0 : 25) + "%";
+    changed("snap");
+  }
+
   function remember(text) {
     if (!text || !pc?.layout || current()?.app === "password") return;
     pc.layout.clips = [
@@ -16991,6 +17771,7 @@ const wm = (() => {
     ].slice(0, 8);
   }
   function clipboard() {
+    if (current()?.multi && pc.active === "office") keepResearchRange();
     const p = panel(
       "wmClipboard",
       `<b>Clipboard history</b>${pc.layout.clips.map((text, i) => `<button data-clip="${i}">${esc(text.slice(0, 160))}</button>`).join("") || "<p>Copy some practice text first.</p>"}`,
@@ -17002,8 +17783,9 @@ const wm = (() => {
           pc.ribbonCopy = true;
           dismiss();
           if (pc.active === "office" && $("#observation")) {
-            pc.layout.historyUsed = true;
-            web.paste();
+            if (current()?.multi && pc.word?.id === 80)
+              insertResearch(true, true);
+            else web.paste();
           } else if (pc.active === "notepad") {
             const area = $("#notepad textarea");
             area?.focus();
@@ -17061,7 +17843,7 @@ const wm = (() => {
         list.push([
           "Move to " + dir + " display",
           ["Win", "Shift", k],
-          () => snap(id, dir),
+          () => moveDisplay(id, dir === "left" ? 1 : 2),
         ]);
     if (["browser", "edgeOther"].includes(id)) list.push(...web.commands(id));
     if (id === "office" && pc.word)
@@ -17081,13 +17863,21 @@ const wm = (() => {
     if (current()?.multi === "keyboard") {
       if (name === "Switch app" && pc.active !== "office") {
         multiMessage(
-          "Select Reset task. Start in Word and use the on-screen keys to switch to Edge.",
+          "Click Word on the taskbar first, then use On-screen keys to switch to Edge.",
         );
         return;
       }
-      pc.layout.viaKeys.push(name);
+      if (name !== "Switch app" && pc.active !== "browser")
+        return multiMessage("Bring Edge forward before switching tabs.");
+      if (name === "Switch app") return run();
     }
     run();
+    if (
+      current()?.multi === "keyboard" &&
+      web.currentPage("browser") === current().scene.a &&
+      !pc.layout.viaKeys.includes(name)
+    )
+      pc.layout.viaKeys.push(name);
     changed();
   }
   function options(tasks) {
@@ -17177,6 +17967,8 @@ const wm = (() => {
     track,
     demonstrateDrag,
     taskView,
+    follow,
+    owner,
     remember,
     clipboard,
     options,
@@ -17307,12 +18099,27 @@ const web = (() => {
     const m = model(id),
       t = m.tabs[m.index];
     if (!t || newTab) {
+      if (key === "new" && id === "browser") pc.layout.added = true;
       m.index = m.tabs.length;
       m.tabs.push(make(key));
       delete m.split;
     } else if (page(t) !== key) t.history.splice(++t.pos, Infinity, key);
     update(id);
     showApp(id);
+    if (
+      !demo &&
+      !pc.layout.building &&
+      current()?.multi === "new" &&
+      key !== "new" &&
+      key !== current().scene.c
+    ) {
+      multiMessage(
+        "Choose " +
+          current().scene.third +
+          " on the new tab. Click Back to see the page choices again.",
+        "#browser [title=Back]",
+      );
+    }
   }
   function travel(id, n) {
     const t = model(id).tabs[model(id).index];
@@ -17328,6 +18135,11 @@ const web = (() => {
   }
   function closeWindow(id) {
     const m = model(id);
+    if (id === "browser" && m.tabs.length && current()?.multi)
+      pc.layout.closedWindow = structuredClone({
+        tabs: m.tabs,
+        index: m.index,
+      });
     m.tabs.forEach(remember);
     m.tabs = [];
     m.index = 0;
@@ -17341,6 +18153,7 @@ const web = (() => {
     m.tabs.splice(m.index, 0, entry.tab);
     delete m.split;
     pc.layout.reopened = page(entry.tab);
+    if (!demo && current()?.multi) clearMultiMessage();
     update(id);
     showApp(id);
   }
@@ -17354,6 +18167,12 @@ const web = (() => {
     } else {
       if (m.index !== i) delete m.split;
       m.index = i;
+      if (
+        current()?.multi === "pin" &&
+        page(m.tabs[i]) === current().scene.a &&
+        m.tabs.some((t) => t.pin && page(t) === current().scene.other)
+      )
+        pc.layout.visited = true;
     }
     update(id);
     wm.changed(close ? "closed" : "selected");
@@ -17400,6 +18219,9 @@ const web = (() => {
   function group(id, i, label) {
     const m = model(id),
       t = m.tabs[i];
+    t.folded = false;
+    if (!label) delete t.colour;
+    else if (m.tabs.some((x) => x.group === label)) t.colour = colour(m, label);
     t.group = label.trim().slice(0, 22);
     t.pin = false;
     const target = m.tabs.findLastIndex(
@@ -17410,17 +18232,100 @@ const web = (() => {
     else update(id);
     wm.changed("grouped");
   }
-  function groupDialog(id, i) {
+  const palette = [
+    "#1764a9",
+    "#137857",
+    "#7844b5",
+    "#ae3c45",
+    "#945000",
+    "#475569",
+  ];
+  const colour = (m, name) => {
+    const custom = m.tabs.find((t) => t.group === name)?.colour;
+    return palette.includes(custom)
+      ? custom
+      : palette[
+          [...new Set(m.tabs.map((t) => t.group).filter(Boolean))].indexOf(
+            name,
+          ) % palette.length
+        ];
+  };
+  function groupMenu(id, i) {
+    const m = model(id),
+      label = m.tabs[i]?.group;
+    return [
+      [() => groupDialog(id, i, true), "PenLine", "Rename or change colour"],
+      [
+        () => {
+          open(id, "new", true);
+          group(id, m.index, label);
+        },
+        "Plus",
+        "New tab in group",
+      ],
+      [
+        () => {
+          for (const t of m.tabs)
+            if (t.group === label) {
+              t.group = "";
+              t.folded = false;
+              delete t.colour;
+            }
+          update(id);
+          wm.changed("grouped");
+        },
+        "FolderClosed",
+        "Ungroup",
+      ],
+      [
+        () => {
+          const indices = m.tabs
+            .map((t, n) => (t.group === label ? n : -1))
+            .filter((n) => n >= 0);
+          for (const n of indices.reverse()) select(id, n, true);
+        },
+        "X",
+        "Close group",
+      ],
+    ];
+  }
+  function groupDialog(id, i, editing = false) {
+    const m = model(id),
+      old = editing ? m.tabs[i].group : "";
+    let chosen = editing
+      ? colour(m, old)
+      : palette[
+          new Set(m.tabs.map((t) => t.group).filter(Boolean)).size %
+            palette.length
+        ];
     systemDialog(
-      "New tab group",
-      `<div class="sysMessage"><label>Group name <input id="groupName" maxlength="22" autocomplete="off" placeholder="Subject"></label></div><div class="sysFoot"><button class="sysPrimary" id="createGroup">Create group</button><button onclick="dismissPC()">Cancel</button></div>`,
+      editing ? "Edit tab group" : "New tab group",
+      `<div class="sysMessage"><label>Group name <input id="groupName" maxlength="22" autocomplete="off" placeholder="Subject" value="${esc(old)}"></label><div class="tabColours">${palette.map((color, n) => `<button data-tint="${color}" aria-label="${["Blue", "Green", "Purple", "Red", "Orange", "Grey"][n]}" style="background:${color}" aria-pressed="${chosen === color}"></button>`).join("")}</div></div><div class="sysFoot"><button class="sysPrimary" id="createGroup">${editing ? "Save" : "Create group"}</button><button onclick="dismissPC()">Cancel</button></div>`,
       { kind: "sysPrompt", art: img("edge"), focus: "#groupName" },
     );
+    for (const item of document.querySelectorAll("[data-tint]"))
+      item.onclick = () => {
+        chosen = item.dataset.tint;
+        for (const b of document.querySelectorAll("[data-tint]"))
+          b.setAttribute("aria-pressed", b === item);
+      };
     $("#createGroup").onclick = () => {
       const v = $("#groupName").value.trim();
       if (!v) return $("#groupName").focus();
       dismissPC();
-      group(id, i, v);
+      if (editing) {
+        for (const t of m.tabs)
+          if (t.group === old) {
+            t.group = v;
+            t.colour = chosen;
+            t.folded = false;
+          }
+        update(id);
+        wm.changed("grouped");
+      } else {
+        m.tabs[i].colour = chosen;
+        group(id, i, v);
+      }
     };
     $("#groupName").onkeydown = (e) => {
       if (e.key === "Enter") {
@@ -17504,6 +18409,8 @@ const web = (() => {
   }
   function menu(e) {
     const id = e.target.closest(".pcWindow").id;
+    const chip = e.target.closest(".webGroup");
+    if (chip) return groupMenu(id, +chip.dataset.group);
     const tab = e.target.closest(".edgeTab");
     if (tab) return tabMenu(id, +tab.dataset.tab);
     if (e.target.closest(".sysTop")) return tabMenu(id, model(id).index);
@@ -17529,8 +18436,23 @@ const web = (() => {
     pc.ribbonCopy = true;
     wm.remember(pc.text);
     pc.layout.copied = pc.text;
+    pc.layout.webStyle = current()?.multi === "plain";
+    if (current()?.multi && !demo) clearMultiMessage();
     if (!demo) success("Copied to the practice clipboard");
     wm.changed();
+    const s = current();
+    if (
+      ["transfer", "workspace", "plain"].includes(s?.multi) &&
+      pc.text &&
+      !s.scene.fact.includes(pc.text)
+    ) {
+      multiMessage(
+        "That came from another part of the page. Look for the key fact on " +
+          s.scene.target +
+          ".",
+        "#browser .webQuote",
+      );
+    }
   }
   function selection() {
     const sel = window.getSelection();
@@ -17549,10 +18471,8 @@ const web = (() => {
     if (!ed) return;
     if (!pc.text) return warn("Copy some practice text first.");
     ed.focus();
-    if (demo) {
-      ed.textContent = pc.text;
-      wordChanged();
-    } else wordCommand("paste");
+    if (current()?.multi && pc.word?.id === 80) return insertResearch(true);
+    wordCommand("paste");
     wm.changed();
   }
   function commands(id) {
@@ -17580,7 +18500,7 @@ const web = (() => {
    <div class="webBanner">${icon("GraduationCap", 22)} <b>School library</b> <span>${topic}</span></div>
    <article><small>YEAR 7 &nbsp; / &nbsp; ${short.toUpperCase()}</small>
     <h2>${heading}</h2><p>${detail}</p>
-    <div class="webQuote"><b>Key fact</b><div class="webFact">${fact}</div><button class="webCopy" title="Copy fact">${icon("Copy", 15)} Copy fact</button></div>
+    <div class="webQuote"><b>Key fact</b><div class="webFact ${current()?.multi === "plain" ? "richSource" : ""}">${fact}</div><button class="webCopy" title="Copy fact">${icon("Copy", 15)} Copy fact</button></div>
     </article></div>`;
   }
   function body(key, t, i, id) {
@@ -17679,12 +18599,12 @@ const web = (() => {
           g = tab.group;
         const label =
           g && m.tabs[n - 1]?.group !== g
-            ? `<button class="webGroup" data-group="${n}" title="${esc(g)}">${esc(g)}</button>`
+            ? `<button class="webGroup" style="--topic:${colour(m, g)}" data-group="${n}" title="${esc(g)}">${esc(g)}</button>`
             : "";
         const active = n === m.index || n === m.split;
         return (
           label +
-          `<div class="edgeTab ${active ? "edgeSelected" : ""} ${tab.pin ? "webPinned" : ""} ${g ? "webGrouped" : ""}" data-tab="${n}" data-page="${typeof k === "number" ? "pdf" : k}" ${tab.folded && !active ? "hidden" : ""}>
+          `<div style="--topic:${g ? colour(m, g) : "transparent"}" class="edgeTab ${active ? "edgeSelected" : ""} ${tab.pin ? "webPinned" : ""} ${g ? "webGrouped" : ""}" data-tab="${n}" data-page="${typeof k === "number" ? "pdf" : esc(k)}" ${tab.folded && !active ? "hidden" : ""}>
      <button class="webSelect" title="${esc(title(k))}" aria-pressed="${active}">${favicon(k)}<span>${esc(title(k))}</span></button>
      ${tab.pin ? "" : `<button title="Close tab" class="webClose">${icon("X", 13)}</button>`}</div>`
         );
@@ -17811,6 +18731,951 @@ const web = (() => {
   };
 })();
 </script>
+    <script>// Only the classroom PC is serialised. No browser or system clipboard access.
+function rememberMulti() {
+  const s = current(),
+    l = pc?.layout;
+  if (
+    !s?.multi ||
+    demo ||
+    l?.building ||
+    l?.scene !== s.multi ||
+    activity?.finished
+  )
+    return;
+  const windows = {};
+  for (const el of appWindows()) {
+    if (el === win ? el.dataset.closed === "yes" : !el.firstChild) continue;
+    const { left, top, width, height } = el.style;
+    windows[el.id] = {
+      hidden: el.hidden,
+      snap: el.dataset.snap,
+      max: el.classList.contains("max"),
+      left,
+      top,
+      width,
+      height,
+    };
+  }
+  const {
+    tabs,
+    index,
+    split,
+    webRatio,
+    side,
+    closedTabs,
+    stack,
+    active,
+    text,
+    ribbonCopy,
+    word,
+  } = pc;
+  r.work.resume = structuredClone({
+    id: s.multi,
+    v: s.scene.v,
+    version: 2,
+    windows,
+    layout: l,
+    tabs,
+    index,
+    split,
+    webRatio,
+    side,
+    closedTabs,
+    stack,
+    active,
+    text,
+    ribbonCopy,
+    savedDocument: file(80),
+    checklist: pc.note?.id === 81 ? pc.note : null,
+    word:
+      word?.id === 80
+        ? { text: word.text, rich: word.rich, dirty: word.dirty }
+        : null,
+  });
+}
+function restoreWorkspace(data) {
+  const l = pc.layout;
+  if (data.version !== 2) {
+    // Old saves only recorded a yes/no flag for Copy. Never infer the answer.
+    if (data.text && $("#observation")) {
+      $("#observation").textContent = data.text;
+      wordChanged();
+    }
+    if (data.groups)
+      for (const t of pc.tabs) t.group = data.groups[web.page(t)] || "";
+    if (pc.tabs.length) renderEdge();
+    return;
+  }
+  const saved = structuredClone(data);
+  Object.assign(l, saved.layout, { building: true });
+  if (saved.savedDocument && file(80))
+    Object.assign(file(80), saved.savedDocument);
+  for (const key of [
+    "tabs",
+    "index",
+    "split",
+    "webRatio",
+    "side",
+    "closedTabs",
+    "text",
+    "ribbonCopy",
+  ])
+    pc[key] = saved[key];
+  for (const id of ["browser", "edgeOther"]) {
+    if (web.model(id).tabs.length) web.render(id);
+    else $("#" + id).replaceChildren();
+  }
+  if (saved.word) {
+    if (pc.word?.id !== 80) openWord(80, true);
+    Object.assign(pc.word, saved.word, { rich: safeDocument(saved.word) });
+    wordReturn();
+  } else if (!saved.windows.office) {
+    pc.word = null;
+    $("#office").replaceChildren();
+  }
+  if (saved.windows.notepad && !$("#notepad").firstChild && file(81))
+    openNote(81);
+  if (saved.checklist && pc.note?.id === 81) {
+    Object.assign(pc.note, saved.checklist);
+    $("#notepad textarea").value = pc.note.text;
+  }
+  win.dataset.closed = saved.windows.win ? "no" : "yes";
+  for (const el of appWindows()) {
+    const rec = saved.windows[el.id];
+    wm.unplace(el);
+    if (!rec) {
+      el.hidden = true;
+      continue;
+    }
+    if (rec.snap || rec.max) wm.place(el.id, rec.max ? "max" : rec.snap);
+    if (!rec.snap || l.dual)
+      for (const k of ["left", "top", "width", "height"])
+        el.style[k] = rec[k] || "";
+    el.hidden = rec.hidden;
+  }
+  pc.stack = saved.stack;
+  pc.active = saved.active;
+  $("#wmDivider")?.remove();
+  fitWindows();
+}
+function usableWorkspace() {
+  const edge = $("#browser"),
+    word = $("#office");
+  if (edge.hidden || word.hidden || !edge.firstChild || !word.firstChild)
+    return false;
+  const a = edge.getBoundingClientRect(),
+    b = word.getBoundingClientRect();
+  return (
+    [a, b].every((rect) => rect.width >= 200 && rect.height >= 185) &&
+    (a.right <= b.left + 4 ||
+      b.right <= a.left + 4 ||
+      a.bottom <= b.top + 4 ||
+      b.bottom <= a.top + 4)
+  );
+}
+function readyQuestion(s) {
+  const { id, a, b, v, titleControl } = s.scene;
+  if (id === "compare") {
+    const panes = [web.currentPage("browser"), web.page(pc.tabs[pc.split])];
+    return !$("#browser").hidden && panes.includes(a) && panes.includes(b);
+  }
+  if (id === "four") {
+    const slots = ["win", "office", "browser", "notepad"].map((id) =>
+      $("#" + id).hidden ? null : $("#" + id).dataset.snap,
+    );
+    return (
+      $("#" + titleControl).dataset.snap === ["tl", "bl", "tr"][v] &&
+      ["tl", "tr", "bl", "br"].every((x) => slots.includes(x))
+    );
+  }
+  return false;
+}
+function missionQuestion({ id, v }) {
+  return (
+    id === "compare"
+      ? [
+          ["Which ocean is the largest?", ["Atlantic", "Pacific", "Indian"], 1],
+          [
+            "Which river is Australia’s longest?",
+            ["Murray", "Brisbane", "Yarra"],
+            0,
+          ],
+          [
+            "What does the Moon reflect?",
+            ["Earth’s heat", "Ocean waves", "Light from the Sun"],
+            2,
+          ],
+        ]
+      : [
+          [
+            "Which item is second in Checklist.txt?",
+            ["First draft", "Research", "Review"],
+            0,
+          ],
+          [
+            "What comes after Edit in Checklist.txt?",
+            ["Plan", "Outline", "Submit"],
+            2,
+          ],
+          ["What comes before Proofread?", ["Plan", "Write", "Submit"], 1],
+        ]
+  )[v];
+}
+function answerMission(step, index) {
+  if (!readyQuestion(step)) return;
+  if (index !== missionQuestion(step.scene)[2])
+    return multiMessage(
+      step.multi === "compare"
+        ? `Read the key fact on ${web.title(step.scene.b)} and try again.`
+        : "Read Checklist.txt again. Look at the order of the lines.",
+    );
+  pc.layout.answered = true;
+  wm.changed();
+}
+function updateMission(s = current()) {
+  if (!s?.multi || demo || pc.layout.building || pc.layout.scene !== s.multi)
+    return;
+  const host = $("#missionCheck");
+  if (!host) return;
+  const { id, a, b, other, c, target, extra, third, fact, v } = s.scene,
+    l = pc.layout;
+  const has = (k) => pc.tabs.find((t) => web.page(t) === k);
+  let body = "";
+  if (id === "moveTab" && $("#browser").classList.contains("max"))
+    body = "Edge is enlarged so you can see the tab row.";
+  const ticks = (items) =>
+    items
+      .map(
+        ([done, label]) =>
+          `<span class="${done ? "done" : ""}">${done ? icon("CheckCircle2", 16) : '<i class="emptyTick"></i>'}${label}</span>`,
+      )
+      .join("");
+  if (id === "pair" && pc.active === "office" && !$("#office").dataset.snap)
+    body = "Your notes are open. Edge is behind Word.";
+  if (id === "switch" && $("#" + s.scene.titleControl).hidden)
+    body = "Restore the hidden window so both apps stay visible.";
+  if (id === "cycle" && pc.active !== "browser")
+    body = "Bring Edge forward using the taskbar first.";
+  if (id === "new" && has("new"))
+    body = `Choose <strong>${third}</strong> in your new tab.`;
+  if (id === "pin" && has(other)?.pin) {
+    if (web.currentPage("browser") === a) l.visited = true;
+    body = l.visited
+      ? `Now return to the pinned <b>${extra}</b> icon.`
+      : `Pinned. Visit <b>${target}</b> next.`;
+  }
+  if (id === "saveNotes" && l.saved && file(80)?.content?.trim() === fact)
+    body = ticks([
+      [true, "Research saved"],
+      [!pc.word, "Close Word"],
+      [!pc.tabs.length && !pc.side.tabs.length, "Close Edge"],
+    ]);
+  if (id === "workspace")
+    body = ticks([
+      [usableWorkspace(), "Arrange the two windows"],
+      [l.pasted && pc.word?.text.trim() === fact, "Paste the key fact"],
+      [l.saved && file(80)?.content?.trim() === fact, "Save the document"],
+    ]);
+  if (id === "keyboard")
+    body = ticks([
+      [l.viaKeys.includes("Switch app"), "Switch to Edge"],
+      [l.viaKeys.includes(s.scene.keys), "Switch tabs"],
+    ]);
+  if (readyQuestion(s)) {
+    const [question, choices] = missionQuestion(s.scene);
+    body = `<strong>${question}</strong><div class="missionChoices">${choices.map((opt, i) => `<button data-answer="${i}">${opt}</button>`).join("")}</div>`;
+  }
+  if (host.innerHTML !== body) {
+    host.innerHTML = body;
+    for (const x of host.querySelectorAll("[data-answer]"))
+      x.onclick = () => answerMission(s, +x.dataset.answer);
+  }
+}
+function workspaceHint(step) {
+  const {
+    id,
+    a,
+    b,
+    c,
+    d,
+    third,
+    other,
+    titleControl,
+    fact,
+    groupTitle,
+    secondGroup,
+    target,
+    side,
+    opposite,
+  } = step.scene;
+  const l = pc.layout;
+  const hint = (target, text) => ({ target, text });
+  const task = (id) => `#tasks [title="${pcApps[id]}"]`;
+  const tab = (k) => `#browser [data-page="${k}"] .webSelect`;
+  const has = (k) => pc.tabs.find((t) => web.page(t) === k);
+  const done = (key) => l.viaKeys.includes(key);
+  if (readyQuestion(step))
+    return hint(
+      "#missionCheck",
+      id === "four"
+        ? "Read the list in Notepad, then choose an answer."
+        : "Read the two key facts. Choose your answer in the side panel.",
+    );
+  if (l.closedWindow && $("#restoreTabs"))
+    return hint(
+      "#restoreTabs",
+      "Restore your tabs first, then try this step again.",
+    );
+  if (
+    id === "keyboard" &&
+    pc.active !== (done("Switch app") ? "browser" : "office")
+  ) {
+    const k = done("Switch app") ? "browser" : "office";
+    return hint(
+      task(k),
+      "Click " + wm.appTitle(k) + " on the taskbar to continue.",
+    );
+  }
+  if (id === "keyboard")
+    return hint(
+      "#multiKeys",
+      done("Switch app")
+        ? `Choose ${step.scene.v === 1 ? "Ctrl + Shift + Tab" : "Ctrl + Tab"} to move between tabs.`
+        : "Choose Alt + Tab on the practice keyboard to switch apps.",
+    );
+  if (id === "saveNotes" && l.saved && file(80)?.content?.trim() === fact) {
+    const k = pc.word ? "office" : pc.tabs.length ? "browser" : "edgeOther";
+    return $("#" + k).hidden
+      ? hint(
+          task(k),
+          "Bring the window back from the taskbar before closing it.",
+        )
+      : hint(
+          "#" + k + " .sysControls .exit",
+          "Your work is safe. Close the window with the large ×.",
+        );
+  }
+  if (id === "return" || id === "desktop") {
+    if ($(".wmDesks"))
+      return hint(
+        id === "return" ? `[data-desktop="${step.scene.v}"]` : "#wmNewDesk",
+        id === "return"
+          ? "Select the desktop with your article."
+          : "Choose New desktop.",
+      );
+  } else if (id === "research" && $("#edgeOther").hidden && pc.side.tabs.length)
+    return hint(
+      task("edgeOther"),
+      "Click the second Edge icon on the taskbar.",
+    );
+  else if (
+    ["maximise", "restore", "resize", "display", "lost"].includes(id) &&
+    $("#" + titleControl).hidden
+  )
+    return hint(
+      task(titleControl),
+      `Click ${wm.appTitle(titleControl)} on the taskbar to bring it back.`,
+    );
+  else if (
+    ["notes", "saveNotes", "history", "switch"].includes(id) &&
+    $("#office").hidden &&
+    titleControl === "browser"
+  )
+    return hint(
+      task("office"),
+      "Click the blue W on the taskbar to bring up Word.",
+    );
+  else if (
+    ![
+      "lost",
+      "switch",
+      "saveNotes",
+      "history",
+      "notes",
+      "display",
+      "restore",
+      "maximise",
+      "resize",
+    ].includes(id) &&
+    $("#browser").hidden
+  )
+    return hint(
+      task("browser"),
+      "Click Edge on the taskbar to bring your article back.",
+    );
+  if (id === "new" && has("new"))
+    return hint(
+      has("new") === pc.tabs[pc.index]
+        ? `#browser [data-link="${c}"]`
+        : tab("new"),
+      `Open ${third} in the new tab.`,
+    );
+  if (id === "pin" && has(other)?.pin)
+    return hint(
+      tab(l.visited ? other : a),
+      l.visited
+        ? "Select the small pinned icon on the left."
+        : `Click ${target}, then return to the pinned tab.`,
+    );
+  if (
+    ["tab", "cycle", "closeTab", "moveTab", "new"].includes(id) &&
+    (!has(a) || !has(b) || (!has(other) && id !== "closeTab"))
+  )
+    return hint(
+      "#restoreTabs",
+      "Choose Restore my tabs to bring the missing pages back.",
+    );
+  if (id === "switch" && $("#" + titleControl).hidden)
+    return hint(
+      task(titleControl),
+      "Bring the hidden window back. Keep it open while switching to the other app.",
+    );
+  if (["pair", "three", "four"].includes(id)) {
+    const assist = $(".wmAssist [data-window]");
+    if (assist)
+      return hint(
+        ".wmAssist [data-window]",
+        "Select a window preview to fill the highlighted space.",
+      );
+    const targets =
+      id === "pair"
+        ? { browser: side, office: opposite }
+        : id === "three"
+          ? { [titleControl]: "left", other: ["tr", "br"] }
+          : {
+              [titleControl]: ["tl", "bl", "tr"][step.scene.v],
+              other: ["tl", "tr", "bl", "br"],
+            };
+    const names =
+      id === "pair"
+        ? ["browser", "office"]
+        : ["browser", "office", "win", ...(id === "four" ? ["notepad"] : [])];
+    const used = names
+      .filter((k) => !$("#" + k).hidden)
+      .map((k) => $("#" + k).dataset.snap);
+    const next =
+      names.find(
+        (k) =>
+          targets[k] &&
+          ($("#" + k).hidden || $("#" + k).dataset.snap !== targets[k]),
+      ) ||
+      names.find(
+        (k) =>
+          !targets[k] &&
+          ($("#" + k).hidden ||
+            !targets.other?.includes($("#" + k).dataset.snap)),
+      );
+    if (next) {
+      const slot =
+        targets[next] || targets.other?.find((slot) => !used.includes(slot));
+      const where =
+        {
+          tl: "top left",
+          tr: "top right",
+          bl: "bottom left",
+          br: "bottom right",
+        }[slot] || slot;
+      const label = wm.appTitle(next);
+      const layout = id === "pair" ? 0 : id === "three" ? 2 : 3;
+      if ($(".wmLayouts"))
+        return hint(
+          `[data-layout="${layout}"][data-slot="${slot}"]`,
+          `Choose the ${where} space for ${label}.`,
+        );
+      if (pc.active !== next)
+        return hint(
+          task(next),
+          `Bring ${label} forward using its taskbar icon. Snap it to the ${where}.`,
+        );
+      return hint(
+        "#" + next + " .sysControls button:nth-child(2)",
+        `Rest your pointer on the square button in ${label}. Choose the ${where} space in the ${layout === 0 ? "two" : layout + 1}-window layout.`,
+      );
+    }
+  }
+  if (id === "group" || id === "groups") {
+    const label = id === "group" ? groupTitle : secondGroup;
+    const want = id === "group" ? [a, b] : [c, d];
+    const ok = (k) => has(k)?.group?.toLowerCase() === label.toLowerCase();
+    const key = want.find((k) => !ok(k));
+    if ($("#groupName"))
+      return hint("#groupName", `Type ${label} and press Enter.`);
+    if (key)
+      return hint(
+        tab(key),
+        `Right-click ${web.title(key)}. ${want.some(ok) ? "Choose Add to " + label + "." : "Choose Add tab to new group. Name it " + label + "."}`,
+      );
+  }
+  if (["plain", "transfer", "workspace"].includes(id)) {
+    if (id === "workspace" && !usableWorkspace())
+      return hint(
+        task("browser"),
+        "Make both windows visible. Snap them into separate parts of the desktop.",
+      );
+    if (pc.text !== fact && !l.pasted) {
+      if (web.currentPage("browser") !== a && has(a))
+        return hint(
+          tab(a),
+          "Return to the " + target + " tab to copy its fact.",
+        );
+      return hint(
+        "#browser .webCopy",
+        `Choose Copy fact in ${target}, or select its whole sentence and press Ctrl + C.`,
+      );
+    }
+    if ($("#office").hidden)
+      return hint(task("office"), "Bring Word back using the taskbar.");
+    if (pc.word?.text.trim() === fact && id === "workspace")
+      return hint("#saveDoc", "Save the document in Word.");
+    return hint(
+      "#observation",
+      `Click the Word page. ${pc.word?.text.trim() ? "Use Ctrl + A to replace the current text. " : ""}Paste with ${id === "plain" ? "Ctrl + Shift + V" : "Ctrl + V"}.`,
+    );
+  }
+  if (id === "compare" && ![a, b].includes(web.currentPage("browser")))
+    return hint(tab(a), `Select ${target} before splitting the page.`);
+  if (id === "compare" && pc.split != null)
+    return hint(
+      "#browser .webSplit",
+      "Click Split screen again to close this split. Then select the two articles.",
+    );
+  if (id === "compare" && web.currentPage("browser") === b)
+    return hint(
+      "#browser .webSplit",
+      "Click Split screen, then choose " + target + ".",
+    );
+  if (id === "cycle" && pc.active !== "browser")
+    return hint(
+      task("browser"),
+      "Choose Edge on the taskbar first. Then switch tabs.",
+    );
+  if (id === "history" && $(".wmClipboard"))
+    return hint(".wmClipboard", "Choose the sentence from " + target + ".");
+  if (id === "history" && $("#observation") === document.activeElement)
+    return hint(
+      "#multiKeys",
+      "Choose Win + V on the practice keyboard and select the matching fact.",
+    );
+  return hint(
+    typeof step.focus === "function" ? step.focus() : step.focus,
+    step.tip,
+  );
+}
+
+function clearMultiMessage() {
+  const host = $("#feedback");
+  host.textContent = "";
+  host.classList.remove("byteAdvice");
+  host.removeAttribute("role");
+  document
+    .querySelectorAll(".coachFlash")
+    .forEach((x) => x.classList.remove("coachFlash"));
+}
+function multiMessage(msg, target, repair) {
+  if (demo || !current()?.multi || pc.layout.building) return;
+  clearMultiMessage();
+  $("#success").hidden = true;
+  const el = $("#feedback");
+  el.classList.add("byteAdvice");
+  el.setAttribute("role", "alert");
+  el.innerHTML = `<b>Byte</b> ${esc(msg)}`;
+  if (repair) {
+    const action = document.createElement("button");
+    action.id = "restoreTabs";
+    action.textContent = "Restore my tabs";
+    action.onclick = repair;
+    el.append(action);
+  }
+  if (target && state.hints !== false) $(target)?.classList.add("coachFlash");
+  tone(false);
+  animateIn(el, "shake");
+  el.scrollIntoView({ block: "nearest" });
+}
+function missingPage(step, closed = false) {
+  const { id, a, b, c, other } = step.scene;
+  const needed = {
+    tab: [a, b, other],
+    new: [a, b, other],
+    moveTab: [a, b, c, other],
+    closeTab: [a, b],
+    detach: [a, b],
+    cycle: [a, b, other],
+    pin: [a, b, other],
+    group: [a, b, other],
+    compare: [a, b],
+    groups: [a, b, c, step.scene.d],
+  }[id];
+  const missing = needed?.filter(
+    (k) => !pc.tabs.some((t) => web.page(t) === k),
+  );
+  if (!missing?.length && !closed) return false;
+  const restore = () => {
+    if (pc.layout.closedWindow) {
+      const copy = pc.layout.closedWindow;
+      pc.tabs = copy.tabs;
+      pc.index = copy.index;
+      delete pc.split;
+      pc.closedTabs.splice(0, copy.tabs.length);
+      delete pc.layout.closedWindow;
+    } else
+      for (const key of missing || []) {
+        const entry = pc.closedTabs.findIndex((t) => web.page(t.tab) === key);
+        if (entry < 0) pc.tabs.push(web.make(key));
+        else {
+          const rec = pc.closedTabs.splice(entry, 1)[0];
+          pc.tabs.splice(rec.index, 0, rec.tab);
+        }
+      }
+    pc.index = Math.min(pc.index, pc.tabs.length - 1);
+    if (!pc.tabs.length) return $("#multiRetry").click();
+    if (["tab", "cycle"].includes(id))
+      pc.index = Math.max(
+        0,
+        pc.tabs.findIndex((t) => web.page(t) === b),
+      );
+    web.render("browser");
+    showApp("browser");
+    clearMultiMessage();
+    wm.changed();
+    success("Your tabs are back");
+  };
+  multiMessage(
+    pc.layout.closedWindow
+      ? "You closed the Edge window. The small × closes just one tab."
+      : `You still need ${web.title(missing?.[0] || a)}. Reopen the closed tab or restore your pages here.`,
+    null,
+    restore,
+  );
+  return true;
+}
+function windowFeedback(id, close) {
+  const s = current();
+  if (demo || !s?.multi || pc.layout.building) return;
+  wm.changed();
+  if (s.ok()) return;
+  if (
+    s.multi === "saveNotes" &&
+    pc.layout.saved &&
+    file(80)?.content?.trim() === s.scene.fact
+  ) {
+    delete pc.layout.closedWindow;
+    save();
+    return;
+  }
+  if (close && id === "browser") return missingPage(s, true);
+  if (
+    ["browser", "office", "edgeOther"].includes(id) &&
+    $("#" + id).hidden &&
+    !(s.multi === "return" || s.multi === "desktop")
+  ) {
+    const title = wm.appTitle(id);
+    multiMessage(
+      `${title} is ${close ? "closed" : "minimised"}. Click its icon on the taskbar to bring it back.`,
+      `#tasks [title="${pcApps[id]}"]`,
+    );
+  }
+}
+function reviewDocument(action) {
+  const s = current();
+  if (!s?.multi || demo || pc.layout.building || pc.word?.id !== 80) return;
+  const { id, fact } = s.scene;
+  if (!["plain", "transfer", "history", "workspace", "saveNotes"].includes(id))
+    return;
+  const text = pc.word.text.trim();
+  clearMultiMessage();
+  if (s.ok()) return;
+  if (!text && action === "save")
+    return multiMessage(
+      "The file was saved empty. Undo or paste the key fact again, then save.",
+      "#observation",
+    );
+  if (!text) return;
+  if (text.indexOf(fact) !== text.lastIndexOf(fact))
+    return multiMessage(
+      "You pasted the fact twice. Press Ctrl + Z once to undo the second paste.",
+      "#observation",
+    );
+  if (id === "history" && (text !== fact || pc.layout.restored !== fact))
+    return multiMessage(
+      "Use an earlier copy. Select the text with Ctrl + A and replace it using Win + V on the practice keyboard.",
+      "#multiKeys",
+    );
+  if (text === fact) {
+    if (id === "plain" && /<(b|strong|span|font|i|em)\b/i.test(pc.word.rich))
+      return multiMessage(
+        "The colour or bold style came with the text. Undo, then paste as plain text with Ctrl + Shift + V.",
+        "#observation",
+      );
+    if (id !== "saveNotes" && !pc.layout.pasted)
+      return multiMessage(
+        "The words match. This task also checks copying and pasting. Copy the fact, select your text and paste over it.",
+        "#observation",
+      );
+    if (id === "workspace" && !usableWorkspace())
+      return multiMessage(
+        "Your fact is here. Arrange the two windows so neither covers the other.",
+      );
+    return;
+  }
+  if (action === "edit") return;
+  const msg =
+    text === fact.slice(0, -1)
+      ? "Add the full stop at the end."
+      : fact.includes(text)
+        ? "Part of the sentence is missing. Copy the whole key fact."
+        : "This doesn’t match the key fact. Select your text with Ctrl + A and replace it with the right sentence.";
+  multiMessage(
+    msg + (action === "save" ? " Then save again." : ""),
+    "#observation",
+  );
+}
+function landmarks() {
+  const cards = [
+    [
+      "App",
+      "#tasks [title='Microsoft Edge']",
+      "Edge is an app. Its icon lives on the taskbar.",
+    ],
+    [
+      "Window",
+      "#browser",
+      "A window holds the app. Drag the title bar to move it.",
+    ],
+    ["Tab", "#browser .edgeTab", "Each tab is a page inside this Edge window."],
+    ["Taskbar", "#taskbar", "Click an app icon to open it or bring it back."],
+    [
+      "Minimise",
+      "#browser .sysControls button:first-child",
+      "Hide a window while it keeps running.",
+    ],
+    [
+      "Size",
+      "#browser .sysControls button:nth-child(2)",
+      "One square fills your desktop. Two squares return to the previous size.",
+    ],
+    [
+      "Close",
+      "#browser .sysControls .exit",
+      "The large × closes the window. Each tab has its own small ×.",
+    ],
+  ];
+  const box = $("#landmarkList");
+  box.hidden = !box.hidden;
+  clearCue();
+  if (box.hidden) return;
+  box.innerHTML =
+    cards
+      .map(([label], i) => `<button data-landmark="${i}">${label}</button>`)
+      .join("") + "<p></p>";
+  box.querySelectorAll("button").forEach(
+    (el, i) =>
+      (el.onclick = () => {
+        clearCue();
+        const [, selector, msg] = cards[i];
+        const node = $(selector);
+        if (node) node.classList.add("glow");
+        box.querySelector("p").textContent = msg;
+        chime("tap");
+      }),
+  );
+}
+
+// Opening the key picker moves focus out of Word. Restore the original
+// selection when the practice shortcut completes, including a Select All.
+function keepResearchRange() {
+  const ed = $("#observation"),
+    selection = getSelection();
+  if (
+    !ed ||
+    !selection.rangeCount ||
+    !ed.contains(selection.anchorNode) ||
+    !ed.contains(selection.focusNode)
+  )
+    return;
+  pc.researchRange = selection.getRangeAt(0).cloneRange();
+}
+document.addEventListener(
+  "pointerdown",
+  (e) => {
+    if (
+      current()?.multi &&
+      pc?.active === "office" &&
+      e.target.closest('#multiKeys, [onclick="shortcuts()"], .wmClipboard')
+    )
+      keepResearchRange();
+  },
+  true,
+);
+function insertResearch(plain = false, history = false) {
+  const ed = $("#observation"),
+    l = pc.layout;
+  if (!ed || !pc.text) return;
+  const step = current(),
+    value = pc.text.slice(0, 6000);
+  const range = pc.researchRange;
+  delete pc.researchRange;
+  const viaBoard = history || (plain && range);
+  ed.focus();
+  if (
+    viaBoard &&
+    range &&
+    ed.contains(range.startContainer) &&
+    ed.contains(range.endContainer)
+  ) {
+    const selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+  l.pasted =
+    !!l.copied &&
+    l.copied === value &&
+    step.scene.fact.includes(value.trim()) &&
+    value.trim().length >= Math.min(8, step.scene.fact.length);
+  if (step.multi === "history") l.restored = history ? value : null;
+  if (demo) {
+    ed.textContent = value;
+    wordChanged();
+  } else if (!plain && l.webStyle && l.copied === value)
+    document.execCommand(
+      "insertHTML",
+      false,
+      `<b><font color="#a52a55">${esc(value)}</font></b>`,
+    );
+  else document.execCommand("insertText", false, value);
+  reviewDocument("paste");
+  save();
+  report();
+}
+function practiceKeyboard() {
+  const rows = [
+    [
+      "Esc",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "0",
+      "F12",
+      "Backspace",
+    ],
+    ["Tab", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+    ["Caps", "A", "S", "D", "F", "G", "H", "J", "K", "L", "Enter"],
+    ["Shift", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "↑"],
+    ["Ctrl", "Win", "Alt", "Space", "←", "↓", "→"],
+  ];
+  return `<div class="keyBoardGrid" id="virtualKeys">${rows.map((row) => `<div>${row.map((k) => `<button class="boardKey" type="button" data-code="${k}" aria-pressed="false">${k}</button>`).join("")}</div>`).join("")}</div>`;
+}
+function openPracticeBoard(action, sequence, run) {
+  const question = current(),
+    guided = r.helpStep === r.step;
+  keepResearchRange();
+  modal(
+    action + " · On-screen keys",
+    `<p class="keyNotice">Click the keys here, one at a time. The purple keys stay held down. Don’t press real shortcuts in your browser.</p><p id="practiceStatus" aria-live="polite"></p>${practiceKeyboard()}<div class="boardFooter"><button id="clearChord">Clear keys</button><button id="keyTip">Hint</button></div>`,
+  );
+  const status = $("#practiceStatus");
+  let held = [],
+    helped = guided;
+  const buttons = Array.from(dialog.querySelectorAll("[data-code]"));
+  function paint() {
+    status.textContent = helped
+      ? "Try " + sequence.join(" + ")
+      : held.length
+        ? held.join(" + ") + " + …"
+        : "Choose a shortcut for “" + action.toLowerCase() + "”.";
+    buttons.forEach((b) => {
+      b.setAttribute("aria-pressed", held.includes(b.dataset.code));
+      b.classList.toggle(
+        "suggested",
+        helped &&
+          sequence.includes(b.dataset.code) &&
+          !held.includes(b.dataset.code),
+      );
+    });
+  }
+  for (const button of buttons)
+    button.onclick = () => {
+      const k = button.dataset.code;
+      if (k === "Esc") return dialog.close();
+      if (["Ctrl", "Win", "Shift", "Alt"].includes(k)) {
+        held = held.includes(k) ? held.filter((v) => v !== k) : [...held, k];
+        chime("tap");
+        return paint();
+      }
+      const goal =
+        sequence.at(-1) === k &&
+        sequence.length === held.length + 1 &&
+        held.every((v) => sequence.includes(v));
+      if (goal) {
+        dialog.close();
+        clearMultiMessage();
+        run();
+      } else {
+        held = [];
+        paint();
+        tone(false);
+        animateIn(status, "shake");
+        status.textContent =
+          "Byte · Try another combination for " +
+          action.toLowerCase() +
+          "." +
+          (helped ? " Use " + sequence.join(" + ") + "." : "");
+      }
+    };
+  $("#clearChord").onclick = () => {
+    held = [];
+    paint();
+  };
+  $("#keyTip").onclick = () => {
+    requestSkillHelp();
+    helped = true;
+    held = [];
+    paint();
+  };
+  paint();
+  if (question.multi === "keyboard")
+    dialog.querySelector("h2").textContent = "Shortcut challenge";
+}
+// Use the same keyboard layout during playback. Keep it inside the simulated
+// desktop, below the animated pointer and away from system key handlers.
+async function demonstrateKeys(command, player) {
+  const [name, sequence] = command;
+  $("#wmLayer").insertAdjacentHTML(
+    "beforeend",
+    `<div id="demoBoard"><button id="openKeys">${icon("Keyboard")} On-screen keys</button><section hidden><strong>${esc(name)}</strong>${practiceKeyboard()}</section></div>`,
+  );
+  const box = $("#demoBoard");
+  try {
+    await player.click(
+      "#openKeys",
+      "Choose On-screen keys beside your task.",
+      () => {
+        $("#openKeys").hidden = true;
+        box.querySelector("section").hidden = false;
+      },
+    );
+    for (const key of sequence) {
+      const selector = `#demoBoard [data-code="${key}"]`;
+      await player.click(
+        selector,
+        "Select " + key + " on the practice keyboard.",
+        (el) => el.setAttribute("aria-pressed", "true"),
+      );
+    }
+    await player.show(name + ".", sequence, 850);
+  } finally {
+    box.remove();
+  }
+  wm.invoke(command);
+  await player.wait(500);
+}
+</script>
     <script>// A checkpoint describes a goal, not a click sequence. Each alternate has
 // its own starting PC so an individual task can be assessed out of order.
 const multiCourses = {
@@ -17883,6 +19748,9 @@ function multiStep(id, v = 0) {
     visible(app) && $("#" + app).dataset.snap === slot;
   const paired = () => atSlot("browser", side) && atSlot("office", opposite);
   const hasFact = () => pc.word?.id === 80 && pc.word.text.trim() === fact;
+  const kept = (...pages) => pages.every((key) => !!tab(key));
+  const transferred = () => !!pc.layout.pasted && hasFact();
+  const saved = () => pc.layout.saved && file(80)?.content?.trim() === fact;
   const named = (key, group) =>
     tab(key)?.group?.toLowerCase() === group.toLowerCase();
   const pick = (options) => options[v];
@@ -17896,17 +19764,20 @@ function multiStep(id, v = 0) {
   const actions = {
     tab: [
       "What’s a tab?",
-      `Edge is an <b>app</b>. Its window holds several pages. Each page has a <b>tab</b> at the top. Switch to <b>${target}</b>.`,
+      `Edge is an <b>app</b>. Its window holds several pages. Each page has a <b>tab</b> at the top. Switch to <b>${target}</b>. Keep all three pages open.`,
       `Click the ${target} tab at the top of Edge.`,
       focusTab,
-      () => web.currentPage("browser") === a && active("browser"),
+      () =>
+        web.currentPage("browser") === a &&
+        active("browser") &&
+        kept(a, b, other),
     ],
     maximise: [
       "Fill the desktop",
       `Maximise the ${app} window so it fills your practice desktop.`,
       "Click the square at the top right, or double-click an empty part of the title bar.",
       `#${titleControl} [title="Maximise"]`,
-      full,
+      () => visible(titleControl) && full(),
     ],
     restore: [
       "Restore down",
@@ -17919,30 +19790,26 @@ function multiStep(id, v = 0) {
     resize: [
       "Make your own window size",
       `Make the ${app} window a little smaller by dragging an edge or corner.`,
-      "Drag the bottom right corner towards the middle of the window, then release it.",
+      "Point at the bottom right corner until you see a two-headed arrow. Hold the left button, drag inwards, then let go.",
       `#${titleControl} [data-edge="se"]`,
       () =>
         pc.layout.resized === titleControl &&
-        ($("#" + titleControl).offsetWidth < pc.layout.startW - 12 ||
-          $("#" + titleControl).offsetHeight < pc.layout.startH - 12),
+        ($("#" + titleControl).offsetWidth < pc.layout.startW - 2 ||
+          $("#" + titleControl).offsetHeight < pc.layout.startH - 2),
     ],
     new: [
       "Make room for another page",
-      `Open a <b>new tab</b> in Edge. Keep ${target} open.`,
-      "Click the + beside the tabs. A new tab opens in the same window.",
+      `Open a <b>new tab</b> in Edge. Open <b>${third}</b> there. Keep your original tabs.`,
+      `Click + beside the tabs, then choose ${third} on the new page.`,
       "#browser .webPlus",
-      () => !!tab("new") && !!tab(a),
+      () => kept(a, b, other, c) && pc.layout.added && active("browser"),
     ],
     moveTab: [
       "Rearrange your tabs",
-      `Move the <b>${target}</b> tab to the ${v === 1 ? "end" : "start"} of the row. Keep all three tabs open.`,
-      "Hold the tab name, drag it along the row past the other tabs, then let go.",
+      `Move the <b>${target}</b> tab to the ${v === 1 ? "end" : "start"} of the row. Keep your other tabs open.`,
+      "Point at the tab name. Hold the left button down, slide along the row past the other tabs, then release.",
       focusTab,
-      () =>
-        pc.tabs.length === 3 &&
-        !!tab(b) &&
-        !!tab(other) &&
-        web.page(pc.tabs.at(v === 1 ? -1 : 0)) === a,
+      () => kept(b, other, c) && web.page(pc.tabs.at(v === 1 ? -1 : 0)) === a,
     ],
     closeTab: [
       "Close just one tab",
@@ -17960,11 +19827,14 @@ function multiStep(id, v = 0) {
         !!tab(b) && web.currentPage("edgeOther") === a && visible("edgeOther"),
     ],
     research: [
-      "Research and record",
-      `You need a fact about <b>${target}</b>. Open Microsoft Edge from the taskbar to see the library article.`,
-      "Click the blue and green swirl at the bottom. The school page will open.",
-      taskBar("browser"),
-      () => active("browser") && web.currentPage("browser") === a,
+      "Bring your research together",
+      `You now have two Edge windows. Move <b>${target}</b> back into the window with <b>${second}</b>.`,
+      `Right-click the ${target} tab in its own window and choose Move to other window. You can also drag it back to the first tab row.`,
+      `#edgeOther [data-page="${a}"] .webSelect`,
+      () =>
+        active("browser") &&
+        kept(a, b) &&
+        !pc.side.tabs.some((t) => web.page(t) === a),
     ],
     notes: [
       "Open your notes",
@@ -17975,7 +19845,7 @@ function multiStep(id, v = 0) {
     ],
     pair: [
       "Work side by side",
-      `Snap <b>Edge on the ${side}</b> and <b>Word on the ${opposite}</b>. Both windows should fill the desktop together.`,
+      `Snap <b>Edge on the ${side}</b> and <b>Word on the ${opposite}</b>. Word is open. Fill the desktop with both windows, without overlap.`,
       pairTip,
       () =>
         $(".wmAssist [data-window=office]")
@@ -17990,64 +19860,70 @@ function multiStep(id, v = 0) {
       "Make <b>Word wider than Edge</b>. Keep both windows side by side.",
       `Drag the line between the windows towards the ${side} until Word has more room.`,
       "#wmDivider",
-      () =>
-        paired() && $("#office").offsetWidth > $("#browser").offsetWidth + 30,
+      () => paired() && $("#office").offsetWidth > $("#browser").offsetWidth,
     ],
     transfer: [
       "Collect a fact",
       `Copy the <b>key fact</b> from ${target} into your empty Word document.`,
       "Choose Copy fact or select the sentence and press Ctrl + C. Click the Word page, then press Ctrl + V.",
       () => (pc.text === fact ? "#observation" : "#browser .webCopy"),
-      () => pc.layout.copied === fact && hasFact(),
+      transferred,
     ],
     saveNotes: [
       "Keep your research",
-      `Save the fact in <b>${noteName}</b>.`,
+      `Save the fact in <b>${noteName}</b>, then close Word and Edge.`,
       "Click the small floppy disk at the top of Word, or use Ctrl + S.",
       "#saveDoc",
-      () => !!pc.layout.saved && file(80)?.content?.trim() === fact,
+      () => saved() && !pc.word && !pc.tabs.length && !pc.side.tabs.length,
     ],
     lost: [
       "Find a hidden window",
-      `Your ${app} window is minimised. Bring it back without opening a new file.`,
+      `Your ${app} window is minimised. It’s hidden, but still running. Bring it back with one click on the taskbar.`,
       "A small line under an app on the taskbar means it’s running. Select its icon.",
       taskBar(titleControl),
-      () => active(titleControl),
+      () => active(titleControl) && !!tab(a) && pc.word?.id === 80,
     ],
     switch: [
       "Switch apps",
-      `Switch from ${app} to ${app === "Word" ? "Edge" : "Word"} without closing either app. Try the on-screen Alt + Tab keys.`,
+      `Switch from ${app} to ${app === "Word" ? "Edge" : "Word"} without hiding or closing either window. Try Alt + Tab with On-screen keys.`,
       "Choose On-screen keys to try Alt + Tab, or click the other app on the taskbar.",
       taskBar(app === "Word" ? "browser" : "office"),
       () =>
         active(app === "Word" ? "browser" : "office") &&
+        visible(titleControl) &&
         !!tab(a) &&
         pc.word?.id === 80,
     ],
     cycle: [
       "Switch tabs in one window",
-      `Switch to <b>${target}</b> without closing any tabs. Try the on-screen ${keys === "Next tab" ? "Ctrl + Tab" : "Ctrl + Shift + Tab"}.`,
+      `In Edge, switch to <b>${target}</b> without closing any tabs. Try the on-screen ${keys === "Next tab" ? "Ctrl + Tab" : "Ctrl + Shift + Tab"}.`,
       "Use On-screen keys to move through tabs, or click the tab title.",
       focusTab,
-      () => pc.tabs.length === 3 && web.currentPage("browser") === a,
+      () =>
+        active("browser") &&
+        kept(a, b, other) &&
+        web.currentPage("browser") === a,
     ],
     recover: [
       "Recover a closed tab",
       `You closed <b>${target}</b> by mistake. Reopen the closed tab.`,
-      "Right-click a tab and choose Reopen closed tab, or use the on-screen Ctrl + Shift + T.",
-      "#browser .webActions",
+      "Right-click an open tab and choose Reopen closed tab, or use the on-screen Ctrl + Shift + T.",
+      "#browser .edgeTab .webSelect",
       () => pc.layout.reopened === a && !!tab(a),
     ],
     pin: [
       "Keep a useful page handy",
-      `Pin <b>${target}</b> in Edge so it stays at the start of the tab row.`,
-      "Right-click the tab and choose Pin tab. A pinned tab becomes a small icon.",
-      focusTab,
-      () => !!tab(a)?.pin,
+      `Pin <b>${extra}</b> for easy access. Visit ${target}, then return to the pinned page.`,
+      `Right-click ${extra} and choose Pin tab. Then open ${target} and come back using the small pinned icon.`,
+      sourceTab(other),
+      () =>
+        !!tab(other)?.pin &&
+        pc.layout.visited &&
+        web.currentPage("browser") === other,
     ],
     group: [
       "Group related tabs",
-      `Put <b>${target}</b> and <b>${second}</b> in one tab group called <b>${groupTitle}</b>. Leave ${extra} out.`,
+      `Put <b>${target}</b> and <b>${second}</b> in one tab group called <b>${groupTitle}</b>. Leave ${extra} out of the group.`,
       groupTip,
       () => (named(a, groupTitle) ? sourceTab(b) : focusTab),
       () =>
@@ -18058,13 +19934,13 @@ function multiStep(id, v = 0) {
     ],
     compare: [
       "Compare two pages",
-      `Show <b>${target}</b> and <b>${second}</b> side by side <b>inside one Edge window</b>.`,
+      `Show <b>${target}</b> and <b>${second}</b> side by side <b>inside one Edge window</b>. Read the facts to answer a question.`,
       `Open ${target}, click the Split screen icon next to the address bar, then choose ${second}.`,
       "#browser .webSplit",
       () =>
         [web.currentPage("browser"), web.page(pc.tabs[pc.split])]
           .sort()
-          .join() === [a, b].sort().join(),
+          .join() === [a, b].sort().join() && pc.layout.answered,
     ],
     plain: [
       "Keep the document style",
@@ -18072,16 +19948,14 @@ function multiStep(id, v = 0) {
       "Choose Copy fact. In Word press Ctrl + Shift + V or right-click the page and choose Paste as plain text.",
       () => (pc.text === fact ? "#observation" : "#browser .webCopy"),
       () =>
-        pc.layout.copied === fact &&
-        hasFact() &&
-        !/<(b|strong|span|font|i|em)\b/i.test(pc.word.rich),
+        transferred() && !/<(b|strong|span|font|i|em)\b/i.test(pc.word.rich),
     ],
     desktop: [
       "Another desktop",
-      `Start a clean workspace for ${subject}. Create a new <b>virtual desktop</b>.`,
+      `Create a <b>virtual desktop</b> for ${subject}. It’s another workspace on the same PC, with the same files.`,
       "Choose Task view beside Search on the taskbar. Click New desktop.",
       '#tasks [title="Task view"]',
-      () => pc.layout.desk === v + 1,
+      () => pc.layout.created && pc.layout.desk === v + 1,
     ],
     return: [
       "Return to your work",
@@ -18095,11 +19969,13 @@ function multiStep(id, v = 0) {
       `Move ${app} to <b>display ${v === 1 ? 1 : 2}</b>. The two numbered halves represent two monitors.`,
       `Drag the ${app} title bar across the middle, or use the on-screen Win + Shift + arrow keys.`,
       `#${titleControl} .sysTop .space`,
-      () => atSlot(titleControl, v === 1 ? "left" : "right"),
+      () =>
+        visible(titleControl) &&
+        pc.layout.monitors?.[titleControl] === (v === 1 ? 1 : 2),
     ],
     three: [
       "Arrange three windows",
-      `Put ${app} on the left half. Put the other two windows in the top and bottom right corners.`,
+      `Put ${app} on the left half. Put ${v === 1 ? "Edge" : "Word"} and File Explorer in the two right corners.`,
       "Hover over maximise, pick the large left box in the three-window layout, then choose both suggested apps.",
       `#${titleControl} [title=Maximise]`,
       () =>
@@ -18110,10 +19986,11 @@ function multiStep(id, v = 0) {
     ],
     four: [
       "Use four corners",
-      `Snap ${app} to the <b>${v === 1 ? "bottom left" : v === 2 ? "top right" : "top left"}</b> corner. Fill the other corners with the other three windows.`,
+      `Snap ${app} to the <b>${v === 1 ? "bottom left" : v === 2 ? "top right" : "top left"}</b> corner. Fill the other corners with ${v === 1 ? "Edge" : "Word"}, File Explorer and Notepad. Read the checklist.`,
       "Choose a corner in the four-part Snap Layout, then pick a different window for each remaining space.",
       `#${titleControl} [title=Maximise]`,
       () =>
+        pc.layout.answered &&
         atSlot(titleControl, pick(["tl", "bl", "tr"])) &&
         ["tl", "tr", "bl", "br"].every((s) =>
           ["win", "browser", "office", "notepad"].some((k) => atSlot(k, s)),
@@ -18135,12 +20012,12 @@ function multiStep(id, v = 0) {
       `Your last copy replaced a fact. Find the entry about <b>${target}</b> in clipboard history and paste it into Word.`,
       "Click the document. Use the on-screen Win + V, then choose the fact that matches the article.",
       "#observation",
-      () => pc.layout.historyUsed && hasFact(),
+      () => pc.layout.restored === fact && hasFact(),
     ],
     keyboard: [
-      "Keyboard-only round",
-      `Leave the mouse off the desktop. Switch to Edge with <b>Alt + Tab</b>, then reach <b>${target}</b> with <b>${keys === "Next tab" ? "Ctrl + Tab" : "Ctrl + Shift + Tab"}</b>. Use the on-screen keys below.`,
-      "Use On-screen keys twice. First switch apps, then switch tabs.",
+      "Shortcut challenge",
+      `Use <b>On-screen keys</b> to switch from Word to Edge. Then use them again to move to the ${v === 1 ? "previous" : "next"} tab, <b>${target}</b>.`,
+      `Use Alt + Tab for apps, then ${v === 1 ? "Ctrl + Shift + Tab" : "Ctrl + Tab"} for tabs.`,
       "#multiKeys",
       () =>
         pc.layout.viaKeys.includes("Switch app") &&
@@ -18162,23 +20039,7 @@ function multiStep(id, v = 0) {
               : !hasFact()
                 ? "#observation"
                 : "#saveDoc",
-      () =>
-        visible("browser") &&
-        visible("office") &&
-        $("#office").offsetWidth + $("#browser").offsetWidth <=
-          desk.clientWidth + 4 &&
-        Math.min(
-          $("#office").getBoundingClientRect().right,
-          $("#browser").getBoundingClientRect().right,
-        ) <=
-          Math.max(
-            $("#office").getBoundingClientRect().left,
-            $("#browser").getBoundingClientRect().left,
-          ) +
-            4 &&
-        pc.layout.copied === fact &&
-        pc.layout.saved &&
-        file(80)?.content?.trim() === fact,
+      () => usableWorkspace() && transferred() && saved(),
     ],
   };
   const [title, objective, tip, focus, ok] = actions[id];
@@ -18190,6 +20051,10 @@ function multiStep(id, v = 0) {
     c,
     d,
     other,
+    extra,
+    third,
+    target,
+    second,
     side,
     opposite,
     keys,
@@ -18249,7 +20114,10 @@ function multiStep(id, v = 0) {
 // a different exercise replaces the desktop. Recheck if the student edits it.
 function showWorkspaceResult(step) {
   const captions = {
-    new: "The new tab is in the same window.",
+    new: "Your new page is open in the same window.",
+    lost: "There it is. Click once to bring a hidden window back.",
+    notes: "Your notes are open. Edge is still running behind Word.",
+    cycle: "You switched tabs. Next, practise recovering a closed page.",
     detach: "You now have two separate Edge windows.",
     display: "The app is on the other display.",
     desktop: "A new desktop gives you a clean workspace.",
@@ -18268,18 +20136,85 @@ function showWorkspaceResult(step) {
   if (!label) return false;
   if (step.showing) return true;
   step.showing = true;
+  clearMultiMessage();
   $("#feedback").textContent = "✓ " + label;
   setTimeout(() => {
     step.showing = false;
     if (!activity || current() !== step || demo) return;
     if (step.ok()) advance();
-    else $("#feedback").textContent = "";
+    else if ($("#feedback").textContent.startsWith("✓"))
+      $("#feedback").textContent = "";
   }, 1100);
   return true;
 }
 function multiFeedback(step, action) {
   const { id, a, b, c, d, other, side, groupTitle, secondGroup } = step.scene;
   const has = (key) => pc.tabs.some((tab) => web.page(tab) === key);
+  if (["closed", "selected"].includes(action) && missingPage(step)) return;
+  if (
+    action === "selected" &&
+    id === "cycle" &&
+    web.currentPage("browser") === a
+  )
+    return;
+  if (id === "pin" && pc.tabs.some((t) => web.page(t) === other && t.pin))
+    return;
+  if (
+    id === "pin" &&
+    action === "reorder" &&
+    pc.tabs.some((t) => t.pin && web.page(t) !== other)
+  )
+    return multiMessage(
+      "That’s a different page. Right-click the small icon to unpin it. Pin " +
+        web.title(other) +
+        " instead.",
+      ".webPinned",
+    );
+  if (id === "research" && action === "detach")
+    return multiMessage(
+      "Put " +
+        web.title(a) +
+        " back with " +
+        web.title(b) +
+        " in the original window.",
+    );
+  if (
+    id === "pair" &&
+    action === "snap" &&
+    ["tl", "tr", "bl", "br"].includes($("#" + pc.active)?.dataset.snap)
+  )
+    return multiMessage(
+      "That fills a corner. Choose a layout for two windows so both fill the desktop.",
+    );
+  if (id === "display" && action === "snap")
+    return multiMessage(
+      "That snaps inside one monitor. Move the window across the middle or choose Win + Shift + an arrow on the practice keyboard.",
+    );
+  if (id === "divider" && action === "divider")
+    return multiMessage(
+      "Slide the divider towards Edge until Word is wider.",
+      "#wmDivider",
+    );
+  if (id === "resize" && action === "resize")
+    return multiMessage(
+      "Try dragging towards the middle to make the window smaller.",
+      "#" + step.scene.titleControl + " [data-edge=se]",
+    );
+  if (action === "grouped" && ["group", "groups"].includes(id)) {
+    const label = id === "group" ? groupTitle : secondGroup;
+    const pair = id === "group" ? [a, b] : [c, d];
+    const typo = pc.tabs.find(
+      (t) =>
+        pair.includes(web.page(t)) &&
+        t.group &&
+        t.group.toLowerCase() !== label.toLowerCase(),
+    );
+    if (typo)
+      return multiMessage(
+        "Right-click the group label to rename it " + label + ".",
+        ".webGroup",
+      );
+  }
   const messages = {
     selected: ["tab", "cycle"].includes(id)
       ? "That’s another page. Look for the " + web.title(a) + " tab."
@@ -18336,31 +20271,40 @@ function multiFeedback(step, action) {
   }
   if (messages[action]) multiMessage(messages[action]);
 }
-function multiMessage(msg) {
-  if (demo) return;
-  $("#feedback").textContent = msg;
-  tone(false);
-  animateIn($("#feedback"), "shake");
-}
 function multiControls(s) {
   const keys = s.keyGoal;
+  clearMultiMessage();
   $("#lesson").insertAdjacentHTML(
     "beforeend",
-    `<div class="multiTools">
+    `<div id="missionCheck"></div><div class="multiTools">
+ ${s.multi === "tab" ? '<button id="landmarks">Explore the desktop</button>' : ""}
  ${keys ? `<button id="multiKeys">${icon("Keyboard", 16)} On-screen keys</button>` : ""}
- <button id="multiRetry">${icon("RotateCcw", 15)} Reset task</button></div>
+ <button id="multiRetry">${icon("RotateCcw", 15)} Reset this task</button></div><div id="landmarkList" hidden></div>
  ${keys ? '<small class="multiWarning">Use on-screen keys for shortcuts that could switch real apps or tabs.</small>' : ""}`,
   );
+  if ($("#landmarks")) $("#landmarks").onclick = landmarks;
   $("#multiRetry").onclick = () => {
+    clearMultiMessage();
     clearCue();
     dismissPC(false);
-    delete r.work.resume;
+    // Replay the starting arrangement for this task, including the learner's earlier tabs.
+    const start = r.review?.start?.work?.resume;
+    r.work.resume =
+      start?.id === s.multi && start.v === s.scene.v
+        ? structuredClone(start)
+        : null;
     s.setup();
     render();
+    updateMission(s);
     $("#feedback").textContent = "Task reset. Your other work is safe.";
   };
   if (keys)
     $("#multiKeys").onclick = () => {
+      if (s.multi === "cycle" && pc.active !== "browser")
+        return multiMessage(
+          "Choose Edge on the taskbar first, then switch tabs.",
+          '#tasks [title="Microsoft Edge"]',
+        );
       const index = practiceOptions().findIndex(
         ([action]) => action === s.keyGoal,
       );
@@ -18394,19 +20338,14 @@ function prepareMulti(info, watch = false) {
       ? r.work.resume
       : null;
   const match = (...ids) => ids.includes(id);
+  const chain = Object.values(multiCourses).find((list) => list.includes(id));
   const carry =
     !watch &&
+    !resume &&
     !r.review?.total &&
-    {
-      restore: "maximise",
-      resize: "restore",
-      notes: "research",
-      pair: "notes",
-      divider: "pair",
-      transfer: "divider",
-      saveNotes: "transfer",
-    }[id] === pc.layout.scene &&
-    pc.layout.scene;
+    chain.indexOf(id) > 0 &&
+    chain[chain.indexOf(id) - 1] === pc.layout.scene;
+  wm.dismiss();
   if (!carry) {
     resetPC();
     resetWindows();
@@ -18419,6 +20358,18 @@ function prepareMulti(info, watch = false) {
   l.building = true;
   l.scene = id;
   l.saved = false;
+  for (const key of [
+    "answered",
+    "visited",
+    "added",
+    "pasted",
+    "restored",
+    "reopened",
+    "created",
+    "resized",
+  ])
+    delete l[key];
+  if (id === "keyboard") l.viaKeys = [];
   if (match("notes", "research")) {
     if (!file(80)) r.files.push({ id: 80, p: "docs", content: "" });
     file(80).name = noteName;
@@ -18450,81 +20401,74 @@ function prepareMulti(info, watch = false) {
     wm.place("browser", side);
     wm.place("office", opposite);
   };
+  const checklist = () => {
+    const lines = [
+      ["Research", "First draft", "Review"],
+      ["Outline", "Edit", "Submit"],
+      ["Plan", "Write", "Proofread"],
+    ][v];
+    let f = file(81);
+    if (!f) {
+      f = { id: 81, name: "Checklist.txt", p: "docs" };
+      r.files.push(f);
+    }
+    f.content = lines.join("\n");
+    openNote(81);
+  };
+  const showExplorer = () => {
+    win.dataset.closed = "no";
+    win.hidden = false;
+    raiseApp("win");
+  };
+  const ensureEdge = (pages, index = 0) => {
+    if (!pc.tabs.length) return onEdge(pages, index);
+    for (const key of pages)
+      if (!pc.tabs.some((t) => web.page(t) === key))
+        pc.tabs.push(web.make(key));
+    pc.index = pc.tabs.findIndex((t) => web.page(t) === pages[index]);
+    delete pc.split;
+    renderEdge();
+    showApp("browser");
+  };
+  const trio = v === 1 ? [a, b, other] : [b, a, other];
+  const startIndex = v === 1 ? 1 : 0;
   if (!carry) {
-    if (match("tab", "cycle", "keyboard"))
-      onEdge(v === 1 ? [a, b, other] : [b, a, other], v === 1 ? 1 : 0);
+    if (match("tab", "new", "cycle", "lost", "switch", "keyboard"))
+      onEdge(trio, startIndex);
     if (match("maximise", "restore", "resize")) {
       if (titleControl === "office") notes();
-      else onEdge([a, b]);
+      else onEdge([a, b, other]);
       if (id === "restore") wm.place(titleControl, "max");
     }
-    if (id === "new") onEdge([a]);
-    if (match("moveTab", "pin", "group", "compare"))
-      onEdge(
-        v === 1 ? [a, other, b] : [other, b, a],
-        id === "compare" ? (v === 1 ? 0 : 2) : 1,
-      );
-    if (id === "closeTab") onEdge([a, other, b], 1);
-    if (id === "detach") onEdge([a, b]);
-    if (
-      match(
-        "notes",
-        "pair",
-        "workspace",
-        "switch",
-        "lost",
-        "display",
-        "three",
-        "four",
-      )
-    ) {
-      if (match("three", "four")) {
-        win.hidden = false;
-        win.dataset.closed = "no";
-        raiseApp("win");
-      }
-      if (id === "four") {
-        if (!file(81))
-          r.files.push({
-            id: 81,
-            name: "Checklist.txt",
-            p: "docs",
-            content: "Research\nFirst draft\nReview",
-          });
-        openNote(81);
-      }
+    if (id === "moveTab")
+      onEdge(v === 1 ? [a, other, b, c] : [other, b, a, c], 3);
+    if (id === "closeTab") onEdge([a, other, b, c], 1);
+    if (id === "detach") onEdge([a, b, c]);
+    if (id === "research") {
+      onEdge([b, c]);
+      pc.side.tabs = [web.make(a)];
+      web.render("edgeOther");
+      showApp("edgeOther");
+    }
+    if (id === "notes") onEdge([a, b]);
+    if (match("lost", "switch")) {
+      notes();
+      raiseApp(titleControl);
+      if (id === "lost") minimiseApp(titleControl);
+    }
+    if (id === "pair") {
       onEdge([a]);
-      if (id !== "notes") {
-        notes();
-        raiseApp(titleControl);
-        if (id === "lost") minimiseApp(titleControl);
-        if (id === "display") {
-          l.dual = true;
-          wm.place(titleControl, v === 1 ? "right" : "left");
-          minimiseApp(titleControl === "office" ? "browser" : "office");
-        }
-      }
+      notes();
+      raiseApp("browser");
     }
     if (match("divider", "transfer", "saveNotes", "plain", "history")) pair();
     if (id === "recover") {
       onEdge([b, other]);
       pc.closedTabs.push({ tab: web.make(a), index: 1 });
     }
-    if (id === "groups") {
-      onEdge([a, b, c, d], 2);
-      pc.tabs.slice(0, 2).forEach((t) => (t.group = groupTitle));
-      renderEdge();
-    }
-    if (id === "history") {
-      l.clips = [web.pages[b][2], fact, web.pages[c][2]];
-      if (v === 1) l.clips.reverse();
-      if (v === 2) l.clips.push(l.clips.splice(1, 1)[0]);
-      pc.text = l.clips[0];
-      pc.ribbonCopy = true;
-    }
-    if (id === "keyboard") notes();
+    if (match("pin", "group", "compare")) onEdge([other, b, a], 2);
     if (match("desktop", "return")) {
-      onEdge([a]);
+      onEdge([a, b]);
       l.desks = Array.from({ length: v + 1 }, () => ({}));
       l.desk = v;
       if (id === "return") {
@@ -18534,20 +20478,89 @@ function prepareMulti(info, watch = false) {
         minimiseApp("browser");
       }
     }
-    if (match("transfer", "plain", "workspace", "history", "saveNotes")) {
-      const value = id === "saveNotes" ? fact : resume?.text || "";
-      if (value) {
-        $("#observation").textContent = value;
-        wordChanged();
+    if (match("display", "three", "four", "workspace")) {
+      if (match("three", "four")) showExplorer();
+      onEdge([a]);
+      notes();
+      raiseApp(titleControl);
+    }
+    if (id === "groups") {
+      onEdge([a, b, c, d], 2);
+      pc.tabs.slice(0, 2).forEach((t) => (t.group = groupTitle));
+      renderEdge();
+    }
+    if (id === "keyboard") notes();
+    if (id === "saveNotes") {
+      $("#observation").textContent = fact;
+      wordChanged();
+    }
+  } else {
+    // Preserve the actual tab objects, document and window geometry while the
+    // activity continues. Only stage a change the next challenge describes.
+    if (id === "recover") {
+      const index = pc.tabs.findIndex((t) => web.page(t) === a);
+      web.select("browser", index, true);
+    }
+    if (id === "plain") {
+      // The two sources stay in the group. Exit split view before adding Word.
+      delete pc.split;
+      pc.index = pc.tabs.findIndex((t) => web.page(t) === a);
+      if (pc.word?.id !== 80) notes();
+      l.ratio = 0.5;
+      wm.place("browser", side);
+      wm.place("office", opposite);
+      renderEdge();
+    }
+    if (id === "three") {
+      delete l.dual;
+      delete l.monitors;
+      delete desk.dataset.dual;
+      $("#wmScreens")?.remove();
+      wm.unplace($("#browser"));
+      wm.unplace($("#office"));
+      showExplorer();
+      showApp("office");
+      showApp("browser");
+    }
+    if (id === "groups") {
+      ensureEdge([a, b, c, d], 2);
+      pc.tabs.forEach((t) => {
+        if ([a, b].includes(web.page(t))) t.group = groupTitle;
+      });
+      renderEdge();
+    }
+    if (id === "history") {
+      ensureEdge([a, b]);
+      l.ratio = 0.5;
+      if (pc.word?.id !== 80) notes();
+      wm.place("browser", side);
+      wm.place("office", opposite);
+    }
+    if (id === "keyboard") {
+      // Start just before the required tab, retaining both subject groups.
+      const pos = pc.tabs.findIndex((t) => web.page(t) === a);
+      pc.index = (pos + pc.tabs.length - 1) % pc.tabs.length;
+      renderEdge();
+      showApp("browser");
+      showApp("office");
+    }
+    if (id === "workspace") {
+      wm.unplace($("#office"));
+      wm.unplace($("#browser"));
+      // Keep the earlier research saved in its own file for this new assignment.
+      if (pc.word?.text) {
+        const past = {
+          ...file(80),
+          id: r.next++,
+          name: "Clipboard research.docx",
+          content: pc.word.text,
+          rich: pc.word.rich,
+        };
+        r.files.push(past);
       }
-      if (resume?.copied) {
-        pc.text = l.copied = fact;
-        pc.ribbonCopy = true;
-      }
-      if (id === "workspace" && resume?.paired) {
-        wm.place("browser", side);
-        wm.place("office", opposite);
-      }
+      notes();
+      ensureEdge([a, b]);
+      delete l.copied;
     }
   }
   if (id === "resize") {
@@ -18555,57 +20568,33 @@ function prepareMulti(info, watch = false) {
     l.startW = el.offsetWidth;
     l.startH = el.offsetHeight;
   }
-  if (id === "pair") raiseApp("browser");
-  if (id === "divider" && (!$("#wmDivider") || Math.abs(l.ratio - 0.5) > 0.01))
-    pair();
-  if (match("group", "groups", "compare", "moveTab", "cycle"))
+  if (id === "display") {
+    if (!pc.word) notes();
+    l.dual = true;
+    l.monitors = { [titleControl]: v === 1 ? 2 : 1 };
+    wm.place(titleControl, v === 1 ? "right" : "left");
+    minimiseApp(titleControl === "browser" ? "office" : "browser");
+  }
+  if (id === "four") {
+    checklist();
+    raiseApp(titleControl);
+  }
+  if (id === "history") {
+    l.clips = [web.pages[b][2], fact, web.pages[c][2]];
+    if (v === 1) l.clips.reverse();
+    if (v === 2) l.clips.push(l.clips.splice(1, 1)[0]);
+    pc.text = l.clips[0];
+    pc.ribbonCopy = true;
+  }
+  if (
+    id === "moveTab" ||
+    (!carry && match("cycle", "group", "compare")) ||
+    id === "groups"
+  )
     wm.place("browser", "max");
-
-  if (match("group", "groups") && resume?.groups) {
-    for (const t of pc.tabs)
-      t.group = String(resume.groups[web.page(t)] || "").slice(0, 22);
-    renderEdge();
-  }
-  if (match("three", "four", "pair") && Array.isArray(resume?.slots)) {
-    for (const [app, slot] of resume.slots.filter(Array.isArray))
-      if (
-        ["win", "browser", "office", "notepad"].includes(app) &&
-        ["left", "right", "tl", "tr", "bl", "br"].includes(slot)
-      )
-        wm.place(app, slot);
-  }
-  if (id === "keyboard" && resume?.switched) {
-    l.viaKeys = ["Switch app"];
-    showApp("browser");
-  }
+  if (resume) restoreWorkspace(resume);
   l.building = false;
   updateTasks();
-}
-function rememberMulti() {
-  const s = current();
-  if (
-    !s?.multi ||
-    demo ||
-    pc?.layout?.building ||
-    s.multi !== pc?.layout?.scene
-  )
-    return;
-  const id = s.multi,
-    slots = appWindows()
-      .filter((el) => el.dataset.snap && !el.hidden)
-      .map((el) => [el.id, el.dataset.snap]);
-  r.work.resume = {
-    id,
-    v: r.variant || 0,
-    copied: !!pc.layout.copied,
-    paired: slots.length === 2,
-    switched: pc.layout.viaKeys.includes("Switch app"),
-    slots,
-    groups: Object.fromEntries(
-      pc.tabs.map((t) => [web.page(t), t.group || ""]),
-    ),
-    text: pc.word?.id === 80 ? pc.word.text : "",
-  };
 }
 
 async function showMulti(info, { click, aim, drag, show, wait }) {
@@ -18629,14 +20618,16 @@ async function showMulti(info, { click, aim, drag, show, wait }) {
   const tab = (k) => `#browser [data-page="${k}"] .webSelect`;
   const task = (k) => `#tasks [title="${pcApps[k]}"]`;
   async function shortcut(name) {
-    const command = wm.commands().find(([s]) => s === name);
-    await show(
-      "Use the on-screen shortcut for " + name.toLowerCase() + ".",
-      command[1],
-      1500,
+    return demonstrateKeys(
+      wm.commands().find(([s]) => s === name),
+      { click, show, wait },
     );
-    wm.invoke(command);
-    await wait(460);
+  }
+  async function answer() {
+    const [q, choices, i] = missionQuestion(info);
+    await show(q, [], 1250);
+    await show("Choose “" + choices[i] + "” in the task panel.", [], 1250);
+    answerMission(current(), i);
   }
   async function context(k, label) {
     await click(
@@ -18711,7 +20702,11 @@ async function showMulti(info, { click, aim, drag, show, wait }) {
         "Drag the corner inwards to shrink the window.",
       );
     case "new":
-      return tap("#browser .webPlus", "Add a tab in this window.");
+      await tap("#browser .webPlus", "Add a tab in this window.");
+      return tap(
+        `#browser [data-link="${c}"]`,
+        "Choose " + web.title(c) + " in the new tab.",
+      );
     case "moveTab":
       return drag(
         tab(a),
@@ -18733,7 +20728,27 @@ async function showMulti(info, { click, aim, drag, show, wait }) {
         "Drag down, away from the tab row. Release to make a new window.",
       );
     case "research":
-      return tap(task("browser"), "Open Edge from the taskbar.");
+      await click(
+        `#edgeOther [data-page="${a}"] .webSelect`,
+        "Right-click the tab in its separate window.",
+        (el) => {
+          const r = el.getBoundingClientRect();
+          el.dispatchEvent(
+            new MouseEvent("contextmenu", {
+              bubbles: true,
+              cancelable: true,
+              clientX: r.x,
+              clientY: r.bottom,
+            }),
+          );
+        },
+        "",
+        "Right-click",
+      );
+      return tap(
+        '#menu [title="Move to other window"]',
+        "Put both articles in one window again.",
+      );
     case "notes":
       return tap(task("office"), "Click the Word icon to open your notes.");
     case "pair":
@@ -18751,7 +20766,12 @@ async function showMulti(info, { click, aim, drag, show, wait }) {
     case "transfer":
       return transfer();
     case "saveNotes":
-      return tap("#saveDoc", "Save your work in the open document.");
+      await tap("#saveDoc", "Save your work in the open document.");
+      await tap(
+        "#office .sysControls .exit",
+        "Close Word now that your document is safe.",
+      );
+      return tap("#browser .sysControls .exit", "Close Edge with the large ×.");
     case "lost":
       return tap(task(titleControl), "Click the app with a line underneath.");
     case "switch":
@@ -18761,7 +20781,9 @@ async function showMulti(info, { click, aim, drag, show, wait }) {
     case "recover":
       return shortcut("Reopen closed tab");
     case "pin":
-      return context(a, "Pin tab");
+      await context(other, "Pin tab");
+      await tap(tab(a), "Visit your research page.");
+      return tap(tab(other), "Use the small pinned icon to return.");
     case "group":
     case "groups": {
       const label = id === "group" ? groupTitle : secondGroup;
@@ -18777,10 +20799,11 @@ async function showMulti(info, { click, aim, drag, show, wait }) {
     }
     case "compare":
       await tap("#browser .webSplit", "Split the current tab.");
-      return tap(
+      await tap(
         `#menu [title="${web.title(b)}"]`,
         "Choose the page to compare.",
       );
+      return answer();
     case "desktop":
     case "return":
       await tap('#tasks [title="Task view"]', "Open Task view.");
@@ -18796,7 +20819,7 @@ async function showMulti(info, { click, aim, drag, show, wait }) {
       );
     case "three":
     case "four":
-      return position(
+      await position(
         titleControl,
         id === "three" ? "left" : ["tl", "bl", "tr"][v],
         id === "three" ? 2 : 3,
@@ -18806,6 +20829,8 @@ async function showMulti(info, { click, aim, drag, show, wait }) {
           ...(id === "four" ? ["notepad"] : []),
         ],
       );
+      if (id === "four") await answer();
+      return;
     case "history":
       await click("#observation", "Click where the text should go.", () => {});
       await shortcut("Clipboard history");
@@ -19564,6 +21589,7 @@ function pathwayLesson() {
       wm.place("office", "right");
     }
   }
+  if (s.multi) rememberMulti();
   rememberTaskStart();
   const body = mode === "learn" && !r.variant ? s.body : s.objective || s.body;
   const checking = !!r.review?.total;
@@ -19578,10 +21604,14 @@ function pathwayLesson() {
  <h2>${s.title}</h2><p>${body}</p>`;
   $("footer").innerHTML = diag
     ? `<button onclick="academy.skipDiagnostic()">${icon("BookOpen")} Practise later</button><button class="reset" onclick="restart()">${icon("RotateCcw")} Retry</button>`
-    : `<small class="helpNote">${taskHelpNote()}</small><button onclick="hint(true)">${icon("Lightbulb")} Hint</button><button class="primary" onclick="guide()">${icon("Play")} Show me</button><button class="reset" onclick="restart()">Restart</button>`;
+    : `<small class="helpNote">${taskHelpNote()}</small><button onclick="hint(true)">${icon("Lightbulb")} Hint</button><button class="primary" onclick="guide()">${icon("Play")} Show me</button><button class="reset" onclick="restart()">${checking ? "Restart this check" : "Restart this skill"}</button>`;
   if (s.multi) multiControls(s);
   $("#feedback").removeAttribute("role");
   $("#feedback").textContent = "";
+  if (s.multi) {
+    updateMission(s);
+    if (pc.layout.closedWindow) missingPage(s, true);
+  }
   $("aside").scrollTop = 0;
   practice.speak({ title: checking ? "Your turn. " + s.title : s.title, body });
   score();

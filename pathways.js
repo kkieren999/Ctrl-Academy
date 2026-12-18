@@ -737,6 +737,7 @@ function pathwayLesson() {
       wm.place("office", "right");
     }
   }
+  if (s.multi) rememberMulti();
   rememberTaskStart();
   const body = mode === "learn" && !r.variant ? s.body : s.objective || s.body;
   const checking = !!r.review?.total;
@@ -751,10 +752,14 @@ function pathwayLesson() {
  <h2>${s.title}</h2><p>${body}</p>`;
   $("footer").innerHTML = diag
     ? `<button onclick="academy.skipDiagnostic()">${icon("BookOpen")} Practise later</button><button class="reset" onclick="restart()">${icon("RotateCcw")} Retry</button>`
-    : `<small class="helpNote">${taskHelpNote()}</small><button onclick="hint(true)">${icon("Lightbulb")} Hint</button><button class="primary" onclick="guide()">${icon("Play")} Show me</button><button class="reset" onclick="restart()">Restart</button>`;
+    : `<small class="helpNote">${taskHelpNote()}</small><button onclick="hint(true)">${icon("Lightbulb")} Hint</button><button class="primary" onclick="guide()">${icon("Play")} Show me</button><button class="reset" onclick="restart()">${checking ? "Restart this check" : "Restart this skill"}</button>`;
   if (s.multi) multiControls(s);
   $("#feedback").removeAttribute("role");
   $("#feedback").textContent = "";
+  if (s.multi) {
+    updateMission(s);
+    if (pc.layout.closedWindow) missingPage(s, true);
+  }
   $("aside").scrollTop = 0;
   practice.speak({ title: checking ? "Your turn. " + s.title : s.title, body });
   score();

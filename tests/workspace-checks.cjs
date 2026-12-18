@@ -110,6 +110,8 @@ const { chromium } = require("playwright");
     await copy();
     await p.waitForFunction(() => current().multi === "saveNotes");
     await click("#saveDoc");
+    await click("#office .sysControls .exit");
+    await click("#browser .sysControls .exit");
     await p.waitForSelector(".checkIntro");
     assert.deepEqual(
       await p.evaluate(() => [

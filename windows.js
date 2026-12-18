@@ -62,8 +62,10 @@ const wm = (() => {
   }
   function changed(action) {
     if (!current()?.multi || pc.layout.building || demo) return;
-    save();
     const step = current();
+    if (typeof action === "string") clearMultiMessage();
+    updateMission(step);
+    save();
     if (step.ok()) report();
     else if (typeof action === "string") multiFeedback(step, action);
     refreshCoach();
@@ -130,6 +132,9 @@ const wm = (() => {
     node.className = "wmBox " + type;
     node.innerHTML = body;
     layer.append(node);
+    if (node.querySelector(".miniWindow"))
+      queueMicrotask(() => thumbnails(node));
+    animateIn(node, "fade");
     return node;
   }
   function layoutsFor(id) {
@@ -171,27 +176,125 @@ const wm = (() => {
       btn.onclick = () => snap(id, btn.dataset.slot, +btn.dataset.layout);
     }
   }
+
+  // A scaled, inert copy keeps the same contents as the running app. The
+  // shadow root isolates duplicate IDs and prevents focus or menu handlers.
+  let previewCSS;
+  function thumbnails(p) {
+    if (
+      !p.isConnected ||
+      !window.CSSStyleSheet ||
+      !CSSStyleSheet.prototype.replaceSync ||
+      !("adoptedStyleSheets" in ShadowRoot.prototype)
+    )
+      return;
+    if (!previewCSS) {
+      previewCSS = new CSSStyleSheet();
+      for (const sheet of document.styleSheets) {
+        try {
+          for (const rule of sheet.cssRules) {
+            if (
+              rule.type === CSSRule.STYLE_RULE ||
+              rule.type === CSSRule.MEDIA_RULE ||
+              rule.constructor.name === "CSSContainerRule"
+            )
+              previewCSS.insertRule(rule.cssText, previewCSS.cssRules.length);
+          }
+        } catch {} // Fall back to the labelled tile for inaccessible styles.
+      }
+    }
+    for (const host of p.querySelectorAll(".miniWindow")) {
+      const id = host.closest("[data-window]").dataset.window;
+      if (!["win", "browser", "edgeOther", "office", "notepad"].includes(id))
+        continue;
+      const el = $("#" + id);
+      if (!el?.firstChild || !host.clientWidth || !host.clientHeight) continue;
+      const copy = el.cloneNode(true);
+      copy.hidden = false;
+      copy.classList.remove("max", "glow");
+      for (const node of copy.querySelectorAll(".wmGrip,.webDragging,.glow"))
+        node.classList.remove("glow", "webDragging");
+      for (const n of [copy, ...copy.querySelectorAll("*")]) {
+        for (const attr of n.getAttributeNames())
+          if (attr.startsWith("on") || attr === "autofocus")
+            n.removeAttribute(attr);
+      }
+      const w = el.clientWidth || 680,
+        h = el.clientHeight || 445;
+      const scale = Math.min(host.clientWidth / w, host.clientHeight / h);
+      const frame = document.createElement("div");
+      frame.id = "desktop";
+      frame.inert = true;
+      Object.assign(frame.style, {
+        width: w + "px",
+        height: h + "px",
+        position: "absolute",
+        left: "50%",
+        top: "50%",
+        transform: `translate(-50%,-50%) scale(${scale})`,
+      });
+      Object.assign(copy.style, {
+        left: "0px",
+        top: "0px",
+        width: "100%",
+        height: "100%",
+        maxHeight: "100%",
+        minHeight: "0",
+        minWidth: "0",
+        pointerEvents: "none",
+      });
+      frame.append(copy);
+      const shadow = host.attachShadow({ mode: "closed" });
+      shadow.adoptedStyleSheets = [previewCSS];
+      shadow.append(frame);
+    }
+  }
+
   function cards(list) {
     return list
-      .map(
-        (el) =>
-          `<button data-window="${el.id}">${art(el.id)}<span>${appTitle(el.id)}</span></button>`,
-      )
+      .map((el) => {
+        const id = el.id,
+          edge = id === "browser" || id === "edgeOther";
+        const title = edge
+          ? web.title(web.currentPage(id))
+          : id === "office"
+            ? file(pc.word?.id)?.name
+            : id === "notepad"
+              ? file(pc.note?.id)?.name
+              : name(r.loc);
+        const sample = edge
+          ? el.querySelector("article h2")?.textContent
+          : id === "office"
+            ? pc.word?.text
+            : id === "notepad"
+              ? el.querySelector("textarea")?.value
+              : el.querySelector(".files")?.innerText;
+        return `<button data-window="${id}" title="${esc(appTitle(id))}"><span class="miniHeading">${art(id)}<span>${esc(title || appTitle(id))}</span></span><span aria-hidden="true" class="miniWindow mini-${id}"><span>${esc((sample || "").slice(0, 45))}</span></span><small>${appTitle(id)}</small></button>`;
+      })
       .join("");
   }
   function snap(id, slot, index, used = []) {
     dismiss();
     if (!id) return;
+    if (pc.layout.dual)
+      return snapInsideDisplay(
+        id,
+        ["right", "tr", "br", "narrow"].includes(slot) ? "right" : "left",
+      );
     if (!used.length) pc.layout.ratio = 0.5;
     place(id, slot);
     chime("tap");
+    animateIn($("#" + id), "fade");
     const order = layouts[index] || layouts.find((set) => set.includes(slot));
     const occupied = shown().filter((el) => order?.includes(el.dataset.snap));
     const free = order?.find(
       (s) => !occupied.some((el) => el.dataset.snap === s),
     );
     const rest = open().filter(
-      (el) => !occupied.includes(el) && !used.includes(el.id),
+      (el) =>
+        owner(el.id) === pc.layout.desk &&
+        !occupied.includes(el) &&
+        !used.includes(el.id),
     );
     if (free && rest.length && !pc.layout.dual) {
       const p = panel(
@@ -201,6 +304,14 @@ const wm = (() => {
       Object.assign(p.style, coords(free));
       for (const b of p.querySelectorAll("button"))
         b.onclick = () => snap(b.dataset.window, free, index, [...used, id]);
+    }
+    // The asymmetric Windows preset is still a resizable pair.
+    if (!free && order?.includes("wide")) {
+      pc.layout.ratio = 2 / 3;
+      for (const el of occupied)
+        el.dataset.snap = el.dataset.snap === "wide" ? "left" : "right";
+      $("#wmDivider")?.remove();
+      sync();
     }
     changed("snap");
   }
@@ -235,13 +346,13 @@ const wm = (() => {
           split,
           (t) =>
             adjust((t.clientX - desk.getBoundingClientRect().left) / size().x),
-          changed,
+          () => changed("divider"),
         );
       split.onkeydown = (e) => {
         if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
         e.preventDefault();
         adjust(pc.layout.ratio + (e.key === "ArrowLeft" ? -0.05 : 0.05));
-        changed();
+        changed("divider");
       };
       layer.append(split);
     }
@@ -320,7 +431,9 @@ const wm = (() => {
         () => {
           if (!dragged) return;
           dismiss();
-          if (slot) snap(el.id, slot, slot.length === 2 ? 3 : undefined);
+          if (slot && pc.layout.dual)
+            moveDisplay(el.id, slot === "left" ? 1 : 2);
+          else if (slot) snap(el.id, slot, slot.length === 2 ? 3 : undefined);
           else {
             sync();
             changed();
@@ -369,10 +482,10 @@ const wm = (() => {
           () => {
             if (
               Math.abs(el.offsetWidth - w) + Math.abs(el.offsetHeight - h) >
-              15
+              0
             )
               pc.layout.resized = el.id;
-            changed();
+            changed("resize");
           },
         );
       };
@@ -417,59 +530,198 @@ const wm = (() => {
     await wait(480);
   }
 
-  function switchDesk(n) {
+  function owner(id) {
     const l = pc.layout;
-    if (n < 0 || n > 5) return;
-    const here = l.desks[l.desk];
-    for (const el of open()) {
-      if (
-        l.desks.some((other, i) => i !== l.desk && Object.hasOwn(other, el.id))
-      )
-        continue;
-      here[el.id] = !el.hidden;
-    }
-    if (n === l.desks.length) l.desks.push({});
+    const i = l.desks.findIndex((d) => Object.hasOwn(d, id));
+    return i < 0 ? l.desk : i;
+  }
+  function follow(id) {
+    const l = pc?.layout;
+    if (!l || l.building || l.desks.length < 2 || owner(id) === l.desk)
+      return false;
+    switchDesk(owner(id));
+    showApp(id);
+    return true;
+  }
+  function captureDesk() {
+    const l = pc.layout;
+    for (const el of open())
+      if (owner(el.id) === l.desk) l.desks[l.desk][el.id] = !el.hidden;
+  }
+  function displayDesk(n) {
+    const l = pc.layout;
     l.desk = n;
     dismiss();
     for (const el of open()) el.hidden = !l.desks[n][el.id];
     raiseApp(shown().at(-1)?.id || null);
-    changed();
+    if (l.desks.length > 1) {
+      $("#deskName")?.remove();
+      const label = document.createElement("span");
+      label.id = "deskName";
+      label.textContent = deskName(n);
+      layer.append(label);
+      setTimeout(() => label.remove(), 1800);
+    }
+    changed("desktop");
+  }
+  function switchDesk(n) {
+    const l = pc.layout;
+    if (n < 0 || n > 5 || n > l.desks.length) return;
+    captureDesk();
+    if (n === l.desks.length) {
+      l.desks.push({});
+      l.created = true;
+    }
+    displayDesk(n);
+  }
+  function deskName(n) {
+    return pc.layout.desks[n].name || "Desktop " + (n + 1);
+  }
+  function changeDesk(n, op) {
+    const l = pc.layout;
+    if (op === "rename") {
+      const btn = $(`.wmDesks [data-desktop="${n}"]`);
+      const input = document.createElement("input");
+      input.value = deskName(n);
+      input.maxLength = 24;
+      input.setAttribute("aria-label", "Desktop name");
+      btn.replaceWith(input);
+      input.focus();
+      input.select();
+      input.onkeydown = (e) => {
+        e.stopPropagation();
+        if (e.key === "Escape") {
+          e.preventDefault();
+          taskView();
+        }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          input.blur();
+        }
+      };
+      input.onblur = () => {
+        if (!input.isConnected) return;
+        l.desks[n].name = input.value.trim().slice(0, 24);
+        changed();
+        taskView();
+      };
+      return;
+    }
+    if (l.desks.length <= 1) return;
+    captureDesk();
+    const gone = l.desks.splice(n, 1)[0];
+    delete gone.name;
+    Object.assign(l.desks[Math.max(0, n - 1)], gone);
+    displayDesk(Math.max(0, l.desk - (l.desk >= n ? 1 : 0)));
+    taskView();
   }
   function taskView() {
     const l = pc.layout;
+    captureDesk();
+    const available = open().filter((el) => owner(el.id) === l.desk);
     const p = panel(
       "wmOverview",
-      `<h3>Task view</h3><div>${cards(open().filter((el) => !l.desks.some((d, i) => i !== l.desk && Object.hasOwn(d, el.id)))) || "No open windows on this desktop."}</div>
-     <div class="wmDesks">${l.desks.map((_, i) => `<button data-desktop="${i}" aria-pressed="${i === l.desk}">${icon("Monitor", 25)} Desktop ${i + 1}</button>`).join("")}
-     ${l.desks.length < 6 ? `<button id="wmNewDesk">${icon("Plus", 25)} New desktop</button>` : ""}</div>`,
+      `<h3>Task view · ${esc(deskName(l.desk))}</h3>
+    <div class="taskThumbs">${cards(available) || "No open windows on this desktop."}</div>
+    <div class="wmDesks">${l.desks
+      .map(
+        (_, i) => `<div class="deskItem">
+      <button data-desktop="${i}" aria-pressed="${i === l.desk}"><span class="miniDesk">${open()
+        .filter((el) => owner(el.id) === i)
+        .map((el) => art(el.id))
+        .join("")}</span>${esc(deskName(i))}</button>
+      <div><button data-rename="${i}" title="Rename desktop">${icon("PenLine", 14)}</button>${l.desks.length > 1 ? `<button data-remove="${i}" title="Close desktop">${icon("X", 14)}</button>` : ""}</div></div>`,
+      )
+      .join("")}
+     ${l.desks.length < 6 ? `<button id="wmNewDesk">${icon("Plus", 25)} New desktop</button>` : ""}</div>
+     <small>Drag a window onto another desktop to move it.</small>`,
     );
-    p.querySelectorAll("[data-desktop]").forEach(
-      (b) => (b.onclick = () => switchDesk(+b.dataset.desktop)),
-    );
-    p.querySelectorAll("[data-window]").forEach(
-      (b) =>
-        (b.onclick = () => {
-          dismiss();
-          showApp(b.dataset.window);
-        }),
-    );
+    for (const b of p.querySelectorAll("[data-desktop]")) {
+      const n = +b.dataset.desktop;
+      b.onclick = () => switchDesk(n);
+      b.ondragover = (e) => {
+        e.preventDefault();
+        b.classList.add("dropHere");
+      };
+      b.ondragleave = () => b.classList.remove("dropHere");
+      b.ondrop = (e) => {
+        e.preventDefault();
+        const id = e.dataTransfer.getData("application/x-ctrl-window");
+        if (n === l.desk || !available.some((el) => el.id === id)) return;
+        delete l.desks[l.desk][id];
+        l.desks[n][id] = true;
+        displayDesk(l.desk);
+        taskView();
+      };
+    }
+    for (const b of p.querySelectorAll("[data-rename]"))
+      b.onclick = () => changeDesk(+b.dataset.rename, "rename");
+    for (const b of p.querySelectorAll("[data-remove]"))
+      b.onclick = () => changeDesk(+b.dataset.remove, "close");
+    for (const b of p.querySelectorAll("[data-window]")) {
+      b.draggable = true;
+      b.ondragstart = (e) =>
+        e.dataTransfer.setData("application/x-ctrl-window", b.dataset.window);
+      b.onclick = () => {
+        dismiss();
+        showApp(b.dataset.window);
+      };
+    }
     if ($("#wmNewDesk"))
       $("#wmNewDesk").onclick = () => switchDesk(l.desks.length);
+    refreshCoach();
   }
   function otherApp() {
-    const list = pc.stack.filter(
-      (id) =>
-        open().includes($("#" + id)) &&
-        !pc.layout.desks.some(
-          (d, i) => i !== pc.layout.desk && Object.hasOwn(d, id),
-        ),
-    );
-    const id = list.reverse().find((id) => id !== pc.active);
-    if (id) {
-      showApp(id);
-      changed();
+    const list = pc.stack
+      .slice()
+      .reverse()
+      .filter(
+        (id) => open().includes($("#" + id)) && owner(id) === pc.layout.desk,
+      );
+    const id = list.find((id) => id !== pc.active);
+    if (!id) return;
+    const activate = (k) => {
+      if (
+        current()?.multi === "keyboard" &&
+        k === "browser" &&
+        !pc.layout.viaKeys.includes("Switch app")
+      )
+        pc.layout.viaKeys.push("Switch app");
+      showApp(k);
+    };
+    if (demo) {
+      activate(id);
+      return;
     }
+    const p = panel("wmSwitcher", cards(list.map((k) => $("#" + k))));
+    const choose = (k) => {
+      if (!p.isConnected) return;
+      dismiss();
+      activate(k);
+    };
+    for (const button of p.querySelectorAll("[data-window]")) {
+      button.setAttribute("aria-pressed", button.dataset.window === id);
+      button.onclick = () => choose(button.dataset.window);
+    }
+    setTimeout(() => choose(id), motion() ? 900 : 500);
   }
+  function moveDisplay(id, n) {
+    const l = pc.layout;
+    if (!l.dual) return;
+    l.monitors[id] = n;
+    place(id, n === 1 ? "left" : "right");
+    changed("moved");
+  }
+  function snapInsideDisplay(id, slot) {
+    const l = pc.layout,
+      n = l.monitors[id] || 1;
+    place(id, slot);
+    const el = $("#" + id);
+    el.style.width = "25%";
+    el.style.left = (n - 1) * 50 + (slot === "left" ? 0 : 25) + "%";
+    changed("snap");
+  }
+
   function remember(text) {
     if (!text || !pc?.layout || current()?.app === "password") return;
     pc.layout.clips = [
@@ -478,6 +730,7 @@ const wm = (() => {
     ].slice(0, 8);
   }
   function clipboard() {
+    if (current()?.multi && pc.active === "office") keepResearchRange();
     const p = panel(
       "wmClipboard",
       `<b>Clipboard history</b>${pc.layout.clips.map((text, i) => `<button data-clip="${i}">${esc(text.slice(0, 160))}</button>`).join("") || "<p>Copy some practice text first.</p>"}`,
@@ -489,8 +742,9 @@ const wm = (() => {
           pc.ribbonCopy = true;
           dismiss();
           if (pc.active === "office" && $("#observation")) {
-            pc.layout.historyUsed = true;
-            web.paste();
+            if (current()?.multi && pc.word?.id === 80)
+              insertResearch(true, true);
+            else web.paste();
           } else if (pc.active === "notepad") {
             const area = $("#notepad textarea");
             area?.focus();
@@ -548,7 +802,7 @@ const wm = (() => {
         list.push([
           "Move to " + dir + " display",
           ["Win", "Shift", k],
-          () => snap(id, dir),
+          () => moveDisplay(id, dir === "left" ? 1 : 2),
         ]);
     if (["browser", "edgeOther"].includes(id)) list.push(...web.commands(id));
     if (id === "office" && pc.word)
@@ -568,13 +822,21 @@ const wm = (() => {
     if (current()?.multi === "keyboard") {
       if (name === "Switch app" && pc.active !== "office") {
         multiMessage(
-          "Select Reset task. Start in Word and use the on-screen keys to switch to Edge.",
+          "Click Word on the taskbar first, then use On-screen keys to switch to Edge.",
         );
         return;
       }
-      pc.layout.viaKeys.push(name);
+      if (name !== "Switch app" && pc.active !== "browser")
+        return multiMessage("Bring Edge forward before switching tabs.");
+      if (name === "Switch app") return run();
     }
     run();
+    if (
+      current()?.multi === "keyboard" &&
+      web.currentPage("browser") === current().scene.a &&
+      !pc.layout.viaKeys.includes(name)
+    )
+      pc.layout.viaKeys.push(name);
     changed();
   }
   function options(tasks) {
@@ -664,6 +926,8 @@ const wm = (() => {
     track,
     demonstrateDrag,
     taskView,
+    follow,
+    owner,
     remember,
     clipboard,
     options,
