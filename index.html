@@ -4,12 +4,11 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>Operation File Rescue • Ctrl Academy</title
-  ><link rel="stylesheet" href="style.css?v=rescue6" />
-  <link rel="stylesheet" href="journey.css?v=rescue6" />
-  <link rel="stylesheet" href="accounts.css?v=rescue6" />
-  <link rel="stylesheet" href="simulator.css?v=rescue6" />
-  <body class="signedOut">
-    <div id="ctrl-door" aria-label="Ctrl Academy account"></div>
+  ><link rel="stylesheet" href="style.css?v=local1" />
+  <link rel="stylesheet" href="journey.css?v=local1" />
+  <link rel="stylesheet" href="settings.css?v=local1" />
+  <link rel="stylesheet" href="simulator.css?v=local1" />
+  <body>
     <div id="loading">
       <img src="assets/bot.svg" width="132" alt="" />
       <h2>Starting Operation File Rescue…</h2>
@@ -43,18 +42,11 @@
         onclick="toggleCoach()"
       ></button>
       <button
-        id="account"
-        onclick="school.settings()"
+        id="settings"
+        onclick="practice.settings()"
         title="Settings"
         aria-label="Settings"
         data-icon="Settings"
-      ></button>
-      <button
-        id="exitAccount"
-        onclick="school.logout()"
-        title="Log out"
-        aria-label="Log out"
-        data-icon="LogOut"
       ></button>
       <button id="locker" onclick="locker()" title="Agent locker"></button
       ><button id="wallet" title="Rewards shop" onclick="shop()"></button>
@@ -68,10 +60,7 @@
         data-icon="Maximize"
       ></button>
     </header>
-    <div id="storage" role="alert" hidden>
-      Saving is unavailable. Keep this tab open to retain your progress.
-    </div>
-    <div id="syncState" role="status" hidden></div>
+    <div id="storage" role="alert" hidden></div>
     <div id="map"></div>
     <div id="awardPage" hidden></div>
     <main hidden>
@@ -128,18 +117,16 @@
       <span></span>
     </div>
     <dialog></dialog>
-    <div id="teacherPrint"></div>
-    <script src="icons.js?v=rescue6"></script>
-    <script src="rescue.js?v=rescue6"></script>
-    <script src="journey.js?v=rescue6"></script>
-    <script src="desktop.js?v=rescue6"></script>
-    <script src="simulator.js?v=rescue6"></script>
-    <script src="word.js?v=rescue6"></script>
-    <script src="app.js?v=rescue6"></script>
-    <script src="learning.js?v=rescue6"></script>
-    <script src="demo.js?v=rescue6"></script>
-    <script src="controls.js?v=rescue6"></script>
-    <script src="sync.js?v=rescue6"></script>
-    <script src="accounts.js?v=rescue6"></script>
+    <script src="icons.js?v=local1"></script>
+    <script src="rescue.js?v=local1"></script>
+    <script src="journey.js?v=local1"></script>
+    <script src="desktop.js?v=local1"></script>
+    <script src="simulator.js?v=local1"></script>
+    <script src="word.js?v=local1"></script>
+    <script src="app.js?v=local1"></script>
+    <script src="learning.js?v=local1"></script>
+    <script src="demo.js?v=local1"></script>
+    <script src="controls.js?v=local1"></script>
+    <script src="practice.js?v=local1"></script>
   </body>
 </html>

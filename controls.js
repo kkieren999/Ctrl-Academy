@@ -256,24 +256,19 @@ function routeShortcut(e) {
 }
 
 // Render only shortcut keys inside the practice desktop. Never echo typed
-// filenames, document text, login codes or certificate names.
+// filenames, document text, or certificate names.
 const keyDisplay = $("#keyDisplay");
 let showKeys = true,
   fadeKeys,
   lastModifier = "",
   interrupted;
 function toggleKeyDisplay(enabled) {
-  showKeys = enabled;
+  state.showKeys = showKeys = enabled;
+  save();
   if (!enabled) keyDisplay.hidden = true;
 }
 function usingSimulator() {
-  return (
-    !!pc &&
-    !$("main").hidden &&
-    !demo &&
-    !dialog.open &&
-    !document.body.classList.contains("signedOut")
-  );
+  return !!pc && !$("main").hidden && !demo && !dialog.open;
 }
 function flashKeys(e, key) {
   if (!showKeys) return;

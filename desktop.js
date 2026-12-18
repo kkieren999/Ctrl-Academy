@@ -350,6 +350,8 @@ function openDesktopIcon(i) {
 }
 function toggleCoach() {
   const expanded = document.body.classList.toggle("details");
+  state.details = expanded;
+  save();
   $("#expandCoach").innerHTML = icon(
     expanded ? "PanelRightClose" : "PanelRightOpen",
   );

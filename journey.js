@@ -27,13 +27,8 @@ let mapY = 0,
   lab = false;
 const nextLevel = () => levels.findIndex((_, i) => !complete(i));
 const accessible = (i) =>
-  school.allowed(i) && (i === nextLevel() || complete(i) || !!state.runs[i]);
+  i === nextLevel() || complete(i) || !!state.runs[i];
 function enterStop(i) {
-  if (!school.allowed(i))
-    return modal(
-      "Lesson locked",
-      "Your teacher will open this lesson when the class is ready.",
-    );
   if (!accessible(i)) {
     const next = nextLevel();
     tone(false);
@@ -143,7 +138,7 @@ function missions(follow = false) {
   ${!end && !state.screenSkill && !state.screenSkipped ? '<p class="note" id="screenTip">Start with Byte’s full screen warm-up · 50 XP</p>' : !end && automaticFullscreen && document.fullscreenEnabled ? '<p class="note" id="screenTip">Missions open in full screen. Press Esc to exit.</p>' : ""}</section>
   <button class="tourLink" onclick="screenWarmup(() => firstSteps())">${icon("MousePointerClick", 26)}<span><b>PC basics</b><small>Full screen, mouse and keyboard</small></span>${icon("ChevronRight")}</button>
   <button class="labLink" onclick="startLab()">${icon("Monitor", 26)}<span><b>Open lab</b><small>Practise on your own desktop</small></span>${icon("ChevronRight")}</button>
-  <p class="note">${school.statusText()}</p>
+  <p class="note" id="saveNote">${practice.statusText()}</p>
   </div></div>`;
   const focus = end ? $(".finish") : $("#stop" + currentLevel);
   if (follow || (fresh && (end || currentLevel > 0))) {
@@ -174,7 +169,6 @@ function chime(event) {
   if (
     state.muted ||
     demo ||
-    school.quiet() ||
     (event === "wrong" && state.mistakes === false)
   )
     return;

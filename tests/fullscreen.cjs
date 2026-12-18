@@ -15,7 +15,6 @@ const assert = require("node:assert/strict");
     const entered = () =>
       p.waitForSelector('#screenToggle[title="Exit full screen"]');
     await p.goto(url, { timeout: 30000 });
-    await p.click("[data-action=guest]");
     assert.equal(await active(), false);
     await p.click("#stop0");
     const stage = (n) =>
@@ -70,12 +69,10 @@ const assert = require("node:assert/strict");
 
     // A fresh visit offers full screen again, including to a returning learner.
     await p.reload();
-    await p.click("[data-action=guest]");
     await p.click("#stop0");
     await entered();
     await score(50);
     await p.reload();
-    await p.click("[data-action=guest]");
     await p.click(".labLink");
     await entered();
 
@@ -90,7 +87,6 @@ const assert = require("node:assert/strict");
       };
     });
     await p.reload();
-    await p.click("[data-action=guest]");
     await p.click("#stop0");
     await p.click("#screenAction");
     await p.click("#useModel");

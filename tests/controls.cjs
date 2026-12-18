@@ -44,7 +44,6 @@ const assert = require("node:assert/strict");
     await p.goto(process.env.URL || "http://localhost:3000/", {
       timeout: 30000,
     });
-    await click("[data-action=guest]");
     await click("#stop0");
     await click("#skipScreen");
     await click("#tourSkip");

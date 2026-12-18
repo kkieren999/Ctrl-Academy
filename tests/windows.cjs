@@ -21,7 +21,6 @@ const { chromium } = require("playwright"),
           .click(),
       ctrl = (key) => p.keyboard.press("Control+" + key);
     await p.goto(process.env.URL || "http://localhost:3000/");
-    await click("[data-action=guest]");
     await click(".labLink");
     await folder("down");
     await open(0);

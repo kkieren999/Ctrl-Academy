@@ -65,7 +65,7 @@ const keys = (s) =>
 let state = { m: 0, runs: [], earned: [] };
 let demo = null;
 const save = () => {
-  if (!demo) school.save();
+  if (!demo) practice.save();
 };
 let r,
   sel = [],
@@ -527,7 +527,7 @@ function lesson() {
   $("#lesson").innerHTML =
     `<div id="hero"><img src="assets/bot.svg" alt=""><div><label>Level ${state.m + 1} of 9</label><h1>${title}</h1></div></div><div class="between">Step ${Math.min(r.step + 1, steps.length)} of ${steps.length}<span class="points">${icon("Zap", 15)} 50 XP</span></div><div id="progress">${steps.map((_, i) => '<i class="' + (i <= r.step ? "on" : "") + '"></i>').join("")}</div><h2>${s?.title || "Level complete!"}</h2><p>${s?.body || "Head back to the map to pick your next level."}</p>${s ? '<div class="tip">' + icon("Lightbulb", 20) + " " + "Try this · " + s.method + "<p>" + s.tip + "</p></div>" : ""}`;
   if (s) {
-    school.speak({ ...s, body: goalText(s) });
+    practice.speak({ ...s, body: goalText(s) });
     const message = missionsText[state.m];
     if (state.m === 5 && s.kind === "assignment" && s.phase >= 3)
       $("#lesson h2").textContent += s.phase === 3 ? " · 1/2" : " · 2/2";
@@ -641,20 +641,11 @@ function score() {
   applyGear();
   $("#score").innerHTML = icon("Zap") + experience(state) + " XP";
   $("#sound").innerHTML =
-    icon(state.muted || school.quiet() ? "VolumeX" : "Volume2") +
-    (state.muted || school.quiet() ? "Off" : "On");
-  $("#sound").title = school.quiet()
-    ? "Class sound is off"
-    : state.muted
-      ? "Enable sound"
-      : "Mute sound";
+    icon(state.muted ? "VolumeX" : "Volume2") +
+    (state.muted ? "Off" : "On");
+  $("#sound").title = state.muted ? "Enable sound" : "Mute sound";
 }
 function toggleSound() {
-  if (school.quiet())
-    return modal(
-      "Class sound is off",
-      "Your teacher has muted sound for this class.",
-    );
   state.muted = !state.muted;
   save();
   score();
@@ -946,11 +937,6 @@ function quiz(i = 0) {
 
 function certificate() {
   if (total() !== 9) return;
-  if (!school.canPrint())
-    return modal(
-      "Ready for your teacher check",
-      "<p>Ask your teacher to check your skills and approve your certificate. Your teacher can print it. To print here after approval, log out and sign in again with your class link or updated class file.</p>",
-    );
   modal(
     "You earned it!",
     `<form id="award"><p>Enter the name you’d like on your certificate. It stays on this screen and isn’t saved by Ctrl Academy.</p><input required maxlength="48" autocomplete="off" placeholder="Your name" aria-label="Your name"><button class="primary">Preview certificate</button></form>`,
@@ -2284,12 +2270,7 @@ document.onkeydown = (e) => {
     if (e.key === "Escape") stopDemo();
     return;
   }
-  if (
-    document.body.classList.contains("signedOut") ||
-    $("main").hidden ||
-    dialog.open
-  )
-    return;
+  if ($("main").hidden || dialog.open) return;
   if (e.defaultPrevented || e.isComposing) return;
   if (!$("#flyout").hidden) {
     if (e.key === "Escape") closePanels();

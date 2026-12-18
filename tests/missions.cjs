@@ -28,39 +28,10 @@ const { chromium } = require("playwright"),
       });
     }
     await p.goto(process.env.URL || "http://localhost:3000/");
-    // Optional full run with a teacher and student sharing a browser.
-    const teacher = process.env.CLASSROOM ? await p.context().newPage() : null;
-    let code;
-    if (teacher) {
-      await teacher.goto(p.url());
-      const pass = require("node:crypto").randomUUID();
-      await teacher.click('[data-action="teacher"]');
-      await teacher.click('[data-action="register"]');
-      await teacher.fill("#teacherPass", pass);
-      await teacher.fill("#confirmPass", pass);
-      await teacher.click("form .primary");
-      await teacher.click('[data-action="newClass"]');
-      await teacher.fill("#className", "Classroom walkthrough");
-      await teacher.fill("#qty", "1");
-      await teacher.click("#newClassForm .primary");
-      code = await teacher.innerText(".cardList b");
-      await teacher.click('[data-action="discard"]');
-    }
-    const login = async () => {
-      if (teacher) {
-        await p.fill("#entryCode", code);
-        await p.click("#studentLogin .primary");
-      } else await p.click('[data-action="guest"]');
+    const restart = async () => {
+      await p.reload();
       await p.waitForSelector("#stop0");
     };
-    const restart = async () => {
-      if (await p.isVisible("dialog")) await p.keyboard.press("Escape");
-      if (teacher)
-        await Promise.all([p.waitForEvent("load"), p.click("#exitAccount")]);
-      else await p.reload();
-      await login();
-    };
-    await login();
     await p.bringToFront();
     p.setDefaultTimeout(6000);
     const click = (s) => p.locator(s).click(),
@@ -364,34 +335,6 @@ const { chromium } = require("playwright"),
     await click("#confirmReceipt");
     await check();
     await next();
-    if (teacher) {
-      assert.match(await p.innerText("dialog"), /teacher check/);
-      await key("Escape");
-      await Promise.all([p.waitForEvent("load"), p.click("#exitAccount")]);
-      await teacher.click('[data-action="refresh"]');
-      await teacher.waitForSelector("#update:not(:empty)");
-      await teacher.click('[data-action="person0"]');
-      assert.match(await teacher.innerText("dialog"), /2350 XP/);
-      await teacher.click('[data-action="approve"]');
-      assert(await teacher.isDisabled('[data-action="verify"]'));
-      for (const box of await teacher.locator("#skillCheck input").all())
-        await box.check();
-      await teacher.click('[data-action="verify"]');
-      await teacher.click('[data-action="printAward"]');
-      await teacher.fill("#awardName", "Sample only");
-      await teacher.evaluate(() => (window.print = () => {}));
-      await teacher.click("#teacherAward .primary");
-      await teacher.emulateMedia({ media: "print" });
-      assert(await teacher.isVisible("#teacherPrint .paper"));
-      if (process.env.TEACHER_PDF)
-        await teacher.pdf({
-          path: process.env.TEACHER_PDF,
-          preferCSSPageSize: true,
-        });
-      await teacher.close();
-      await login();
-      await click(".finish button");
-    }
     await p.fill("#award input", "Test Student");
     await click("#award button");
     assert.equal(await p.textContent(".paper h2"), "Test Student");
