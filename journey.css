@@ -55,7 +55,7 @@ header {
   .playing:not(.watching) .files {
     animation: fade 0.15s ease-in;
   }
-  .playing:not(.watching) #hero img {
+  .playing:not(.watching) #hero > :is(img,.pal) {
     animation: arrive var(--page);
   }
 }
@@ -397,7 +397,7 @@ dialog .choice img {
   .playing:not(.watching, .inLab, .details) #lesson #hero {
     grid-area: 1/1/3/2;
   }
-  .playing:not(.watching, .inLab, .details) #hero img {
+  .playing:not(.watching, .inLab, .details) #hero > :is(img,.pal) {
     width: clamp(50px, 6vw, 78px);
   }
   .playing:not(.watching, .inLab, .details) #hero h1 {

@@ -84,7 +84,10 @@ const url = offline
     assert.equal(await p.locator(".acPassport .acPassed").count(), 1);
     await p.click(".acTools [title='Rewards shop']");
     await p.click('[data-item="mint"]');
-    await p.click("dialog .close");
+    assert.equal(await p.evaluate(() => coins()), 120);
+    await p.click('[data-action="buy"]');
+    await p.click('[data-action="equip"]');
+    await p.click('[data-action="exit"]');
     assert.deepEqual(
       await p.locator("#hub [data-coin-count]").allTextContents(),
       ["70", "70"],

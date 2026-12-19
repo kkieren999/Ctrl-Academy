@@ -14,6 +14,19 @@ The original PNGs live in `assets/mascots/`. Click represents Byte and Bug repre
 
 Run `node tests/playground.cjs` with the development server running to check the dashboard, mascots, saved settings and balances. Rebuild with `python3 build.py` and run `STANDALONE=1 node tests/playground.cjs` to check the offline copy.
 
+## Rewards shop
+
+![Rewards shop with the Orbit wallpaper, category filters and a sample balance](docs/rewards-shop.png)
+
+Open **Rewards** from the dashboard or the coin balance during a task. Every new independently demonstrated skill earns 20 coins. A first practice completion adds 5 coins. The shop uses earned coins only. All lessons, help and certificates remain available without spending coins.
+
+- Preview desktop items, study buddies, accessories, profile decorations and celebrations. Select **Buy** to purchase, then choose when to equip the item. Changing or removing equipment keeps it in **My collection**.
+- The first item on the wishlist becomes a savings goal on Home. **My collection → Themed sets** shows the four items needed for each bonus profile background. Skill and pathway awards unlock automatically, including for returning learners.
+- After buying a desktop item, choose **Apply for me** or **Set it up myself**. In guided setup, right-click the simulated desktop (or use Shift + F10 or the Desktop menu button), then choose **Personalise**. Follow the instructions to change the background, mode, accent colour or pointer. Applying the right item earns 5 coins once per desktop item. The practice desktop also has a **Personalise** command for restoring defaults.
+- These changes stay inside the simulation. Settings for sound and reduced motion apply to previews and celebrations. The same browser save stores purchases, the wishlist and setup bonuses.
+
+Run `node tests/rewards.cjs` with the development server running to exercise purchase, setup, lesson continuity and persistence.
+
 ## Start a self-paced week
 
 1. On **Home**, choose **Try the skills check** or **Start learning**. The optional diagnostic includes the first six Essentials skills. It has no timer. **Practise later** keeps the finished steps of the current skill. Students can continue it from Skills. Both starting routes offer the same optional full-screen warm-up. The Windows check gives credit for the File Explorer tasks. Students continue with tabs and multitasking. The other five checks give credit for the whole skill.

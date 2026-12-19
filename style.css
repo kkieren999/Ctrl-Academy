@@ -108,7 +108,7 @@ aside {
 #hero {
   gap: 12px;
 }
-#hero img {
+#hero > :is(img,.pal) {
   width: 29%;
   margin-left: -6px;
 }
@@ -641,7 +641,7 @@ hr {
   aside {
     padding: 16px 22px 8px;
   }
-  #hero img {
+  #hero > :is(img,.pal) {
     width: 70px;
   }
   .between,
@@ -750,7 +750,7 @@ hr {
     font-size: 12px;
     margin: 0;
   }
-  #hero img {
+  #hero > :is(img,.pal) {
     width: 60px;
   }
   aside {
@@ -1446,86 +1446,11 @@ nav hr {
   border-radius: 10px;
   background: var(--lavender);
 }
-.swatch {
-  width: 100%;
-  height: 52px;
-  border-radius: 6px;
-  background: var(--lavender);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-.swatch .byte {
-  width: 56px;
-}
-.swatch.sky,
-body[data-gear~="sky"] #desktop {
-  background: linear-gradient(
-    150deg,
-    #0d185b 10%,
-    #1545ab 30%,
-    #28c8ab 50%,
-    #82f2c7 53%,
-    #2870af 57%,
-    #382491
-  );
-}
-.swatch.space,
-body[data-gear~="space"] #desktop {
-  background:
-    radial-gradient(white 0.9px, transparent 1px) 0 0/71px 79px,
-    radial-gradient(#fff9 1px, transparent 2px) 0 0/87px 59px,
-    radial-gradient(ellipse at 75% 100%, #c62692, #572497 35%, #181144 75%);
-}
-.swatch.dawn,
-body[data-gear~="dawn"] #desktop {
-  background:
-    radial-gradient(circle at 70% 45%, #ffea9b 12%, transparent 12.4%),
-    linear-gradient(#8560de, #ff8e89 50%, #ffbf93 59%, #734aad 60%, #21195a);
-}
-.swatch.night {
-  background: linear-gradient(120deg, #20232a, #59627e);
-}
-.swatch.laser {
-  background: #6438e6;
-  color: #73ffeb;
-}
-.mint .byte,
-body[data-gear~="mint"] :is(#hero .byte, .acScene .byte) {
-  filter: hue-rotate(-100deg);
-}
-.coral .byte,
-body[data-gear~="coral"] :is(#hero .byte, .acScene .byte) {
-  filter: hue-rotate(95deg);
-}
-.gold .byte,
-body[data-gear~="gold"] :is(#hero .byte, .acScene .byte) {
-  filter: sepia(1) saturate(4);
-}
 body[data-gear~="night"] #win {
   filter: invert(0.9) hue-rotate(180deg);
 }
 body[data-gear~="night"] #win img {
   filter: invert(1) hue-rotate(180deg);
-}
-body[data-gear~="laser"] #desktop :not(input) {
-  cursor:
-    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="30"><path d="M2 2L3 23L8 18L14 28L18 26L12 16L21 15Z" fill="aqua" stroke="indigo" stroke-width="2"/></svg>')
-      2 2,
-    auto;
-}
-.confetti {
-  position: fixed;
-  width: 9px;
-  height: 15px;
-  top: -16px;
-  animation: drop 1.7s ease-in forwards;
-  pointer-events: none;
-}
-@keyframes drop {
-  to {
-    transform: translateY(110vh) rotate(720deg);
-  }
 }
 .sheet h2 {
   font-size: 26px;

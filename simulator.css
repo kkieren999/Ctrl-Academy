@@ -1315,7 +1315,7 @@
     gap: 3px 10px;
     max-height: 145px;
   }
-  .playing:not(.watching, .inLab, .details) #hero img {
+  .playing:not(.watching, .inLab, .details) #hero > :is(img,.pal) {
     width: 46px;
   }
   .playing:not(.watching, .inLab, .details) #lesson > p {

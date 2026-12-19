@@ -912,7 +912,7 @@ function pathwayLesson() {
     milestone ||
     (diag ? "Skills check " + (i + 1) + " / 6" : tracks[trackOf(i)]);
   $("#lesson").innerHTML =
-    `<div id="hero">${skillMascot(i) === "click" ? byteArt : mascot(skillMascot(i))}<div><label>${label}</label><h1>${catalogue[i][0]}</h1></div></div>
+    `<div id="hero">${rewardArt.buddy(skillMascot(i))}<div><label>${label}</label><h1>${catalogue[i][0]}</h1></div></div>
  <div class="between">${checking ? "Quick check" : "Task"} ${position + 1} of ${total}<span class="points">${icon("Zap", 15)} 100 XP per skill</span></div>
  <div id="progress">${Array.from({ length: total }, (_, j) => '<i class="' + (j <= position ? "on" : "") + '"></i>').join("")}</div>
  ${checking ? `<div class="checkIntro">${icon("RotateCcw", 16)} Your turn${r.variant ? " · New example" : ""}</div>` : ""}
@@ -940,7 +940,10 @@ function checkFeedback(title, msg, wrong = true) {
   const s = current();
   const detail = independentFeedback(s, title, msg);
   const attempts = (activity.misses = (activity.misses || 0) + 1);
-  $("#feedback").textContent = detail + (wrong ? " Please try again." : "");
+  $("#feedback").textContent =
+    (wrong && rewardArt.reaction(3) ? rewardArt.reaction(3) + " " : "") +
+    detail +
+    (wrong ? " Please try again." : "");
   if (
     attempts >= 2 &&
     activity.mode !== "diagnostic" &&

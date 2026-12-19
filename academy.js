@@ -179,7 +179,8 @@ const academy = (() => {
     ${check && !d.started ? "" : `<div class="acLabel">${check ? "Skills check" : finished ? "Digital Mastery" : (saved ? "Continue learning" : "Up next") + " · " + tracks[trackOf(i)]}${!finished && !check ? " · " + catalogue[i][2] + " min" : ""}</div>`}
     <h2>${next}</h2>${check && !d.started ? "<strong>Real skills. Virtual missions.</strong>" : ""}
     <p>${body}</p><div class="acActions">${launch}</div>
-    </div><div class="acScene" aria-hidden="true">${mascot(companion, companion === "click" ? "byte" : "")}</div></section>
+    </div><div class="acScene" aria-hidden="true">${rewardArt.buddy(companion)}</div></section>
+    <div id="savingFor"></div>
     <div class="acRow acSection"><h2>Your pathways</h2>
       <button class="acLink" onclick="academy.home('skills')">View all skills ${icon("ArrowRight", 18)}</button></div>
     <div class="acTracks">${tracks.map(pathway).join("")}</div>
@@ -227,7 +228,7 @@ const academy = (() => {
     ${certified(t) && t < 2 ? button("Get certificate", "academy.certificate(" + t + ")", "FileDown") : button(certified(t) ? "Review badge" : "View skills", "academy.home('skills'," + t + ")", "ArrowRight", "acWhite")}</section>`,
       )
       .join("")}</div>
-   <div class="acExtras acPair">${card(mascot("zap"), "Rewards shop", `<span data-coin-count>${coins()}</span> coins to spend`, "shop()")}${card(avatar(state.avatar), "Nickname and avatar", esc(state.agent || "Choose an avatar"), "locker()")}</div>
+   <div class="acExtras acPair">${card(mascot("zap"), "Rewards shop", `<span data-coin-count>${coins()}</span> coins to spend`, "shop()")}${card(rewardArt.profile(), "Nickname and avatar", esc(state.agent || "Choose an avatar"), "locker()")}</div>
    <div class="acIntro"><h2>My skills passport</h2><p>Earn 100 XP for demonstrating every task on your own. If you use help, you earn 25 XP for practice before checking just those tasks. Each reward is paid once.</p></div>
    <div class="acPassport">${tracks
      .map(
@@ -340,7 +341,7 @@ const academy = (() => {
    <p>${d.skips.length ? "Practise next · " + d.skips.map((i) => catalogue[i][0]).join(", ") : "You can move straight to the remaining challenges."}</p>
    <button class="primary" onclick="academy.home('skills',0)">See my pathway</button>`,
     );
-    chime("level");
+    chime(state.gear?.Sound || "level");
   }
   function finish() {
     const { i, k, mode } = activity,
@@ -348,6 +349,9 @@ const academy = (() => {
       t = trackOf(i),
       before = experience(state);
     const was = certified(t);
+    const locked = rewardBook.items.filter(
+      (x) => x.unlock && !rewardBook.owns(x),
+    );
     // The short diagnostic covers only the original Explorer section.
     if (mode === "diagnostic" && i === 1) {
       if (!passedSkill(i) && !b.runs["1test"] && !b.runs["1learn"])
@@ -373,7 +377,7 @@ const academy = (() => {
     delete b.last;
     save();
     score();
-    chime("level");
+    chime(state.gear?.Sound || "level");
     if (mode === "diagnostic") return diagnosticNext(true);
     const xp = experience(state) - before,
       earned = certified(t) && !was;
@@ -382,7 +386,12 @@ const academy = (() => {
     const label = earned ? tracks[t] + " earned!" : "Skill demonstrated!";
     modal(
       label,
-      `<div class="acWon">${earned ? emblem(t) : mascot("zap")}<p><b>${catalogue[i][0]}</b></p>${payout(xp)}${backup}
+      `<div class="acWon">${earned ? emblem(t) : rewardArt.buddy("zap")}<p>${rewardArt.reaction(4)}</p><p><b>${catalogue[i][0]}</b></p>${payout(xp)}${backup}${locked
+        .filter(rewardBook.owns)
+        .map(
+          (x) => `<p class="rpUnlock">${icon("Gift")} Unlocked · ${x.name}</p>`,
+        )
+        .join("")}
    <p>${earned ? (t === 2 ? "All optional challenges completed." : "Your personal certificate is ready.") : "You showed you can do every task on your own."}</p></div>
    ${earned && t < 2 ? '<button class="primary" onclick="academy.certificate(' + t + ')">Get my certificate</button>' : next >= 0 ? '<button class="primary" onclick="academy.choose(' + next + ')">Next · ' + catalogue[next][0] + "</button>" : ""}
    <button class="choice" onclick="academy.home()">Back to Home</button>`,
