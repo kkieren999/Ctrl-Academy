@@ -2,7 +2,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const source=fs.readFileSync(path.join(__dirname,"..","password-forge.js"),"utf8");
 const ctx=vm.createContext({window:{addEventListener(){}},icon:()=>""});
-vm.runInContext(source.replace("return {render,bind,forget,clear};","return {render,bind,forget,clear,fresh,rules,advance,setValue,caps,vaultCode};")+";globalThis.forge=passwordForge;",ctx);
+vm.runInContext(source.replace("return {render,bind,forget,clear};","return {render,bind,forget,clear,fresh,rules,advance,setValue,caps,vaultCode,verifyFinal};")+";globalThis.forge=passwordForge;",ctx);
 const f=ctx.forge;
 for(let i=0;i<100;i++){
   const s=f.fresh();
@@ -31,7 +31,7 @@ for(let i=0;i<100;i++){
   add("rhythm");check(26);s.soundSolved=true;add(s.sound);check(27);add(f.vaultCode(s));check(28);
   assert.equal(s.unlocked,29);assert.ok(s.value.includes("⟦ERR⟧"));
   edit(s.value.replace("⟦ERR⟧","restored"));check(29);assert.equal(s.unlocked,30);
-  add(s.finalCode);assert.equal(s.done,false);s.verified=true;f.advance(s);assert.equal(s.done,true);
+  add(s.finalCode);assert.equal(s.done,false);assert.equal(f.verifyFinal(s,100),false);s.deadline=500;assert.equal(f.verifyFinal(s,500),false);assert.equal(f.verifyFinal(s,100),true);f.advance(s);assert.equal(s.done,true);
   assert.equal(f.rules(s).filter(r=>r.test).length,30);
 }
 console.log("100 randomized full 30-level engine runs passed, including broken earlier rules, colour changes, event gates and final verification.");
