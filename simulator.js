@@ -372,7 +372,7 @@ function properties(id, done = dismissPC) {
     );
   systemDialog(
     title,
-    `<div class="propTabs"><button aria-pressed="true">General</button><button aria-pressed="false">Details</button></div><div class="propGrid">${general}</div><div class="propGrid" hidden>${details}</div><div class="sysFoot">${f.p === "bin" ? '<button id="restoreProp">Restore</button>' : ""}<button class="sysPrimary">OK</button><button id="cancelProp">Cancel</button><button id="applyProp" disabled>Apply</button></div>`,
+    `<div class="propTabs"><button aria-pressed="true">General</button><button aria-pressed="false">Details</button></div><div class="propGrid">${general}</div><div class="propGrid" hidden>${details}</div><div class="sysFoot">${f.p === "bin" ? '<button id="restoreProp" data-file="' + id + '">Restore</button>' : ""}<button class="sysPrimary">OK</button><button id="cancelProp">Cancel</button><button id="applyProp" disabled>Apply</button></div>`,
     { art: glyph(id), kind: "sysProperties", cancel: done },
   );
   if ($("#restoreProp"))
@@ -461,10 +461,35 @@ function preview(id) {
             ).join("") +
             "</div>"
           : "Preview unavailable";
+  // Double-clicking the project currently being edited returns to its
+  // live window, including any unsaved changes made since the last Save.
+  const task = current();
+  if (
+    f.lessonDoc &&
+    task &&
+    ((task.app === "excel" && f.name === task.book) ||
+      (task.app === "slides" && f.name === task.deck))
+  ) {
+    if ($("#studio").dataset.app === task.app && $("#studio").firstChild)
+      return showApp("studio");
+    return workshopOpen(task);
+  }
   if (f.lessonDoc && f.content?.values) {
     const item = f.content,
       values = item.values;
-    page = `<section class="savedPreview"><h2>${esc(item.title || "Club votes")}</h2>
+    if (item.draft) {
+      const rows = values
+        .map(
+          (v, j) =>
+            `<tr><td>${esc(item.labels[j])}</td><td>${esc(String(v))}</td></tr>`,
+        )
+        .join("");
+      page = `<section class="savedPreview"><small>Saved draft · Documents</small>
+        <h2>${esc(item.title || "Club votes")}</h2>
+        ${rows ? "<table>" + rows + "</table>" : ""}
+        <p>${esc(item.formula || item.finding || "")}</p></section>`;
+    } else
+      page = `<section class="savedPreview"><h2>${esc(item.title || "Club votes")}</h2>
       ${item.labels.map((label, j) => `<div><span>${esc(label)}</span><i style="width:${(70 * Number(values[j])) / Math.max(...values)}%"></i>${Number(values[j])}</div>`).join("")}
       <p>${esc(item.finding || "Total votes · " + values.reduce((a, b) => a + b, 0))}</p></section>`;
   }
@@ -686,7 +711,7 @@ function downloadPanel(animate = false) {
     .map((f) => f.id);
   $("#browser").insertAdjacentHTML(
     "beforeend",
-    `<div id="downloadPanel" class="${animate ? "justDownloaded" : ""}"><div><b>Downloads</b><span class="space"></span><button onclick="go('down')" title="Open downloads folder">${icon("FolderOpen")}</button><button onclick="downloadPanel()" title="Close downloads">${icon("X")}</button></div>${items.map((id) => `<div>${glyph(id)}<div><strong>${esc(name(id))}</strong><br><button class="dlLink" onclick="preview(${id})">Open file</button>${animate && id === items[0] ? '<span class="dlDone"> ✓ Downloaded</span>' : ""}</div><span class="space"></span><button data-show="${id}" title="Show in folder" onclick="showDownloaded(${id})">${icon("FolderOpen")} Show in folder</button></div>`).join("") || "<p>No downloads yet</p>"}</div>`,
+    `<div id="downloadPanel" class="${animate ? "justDownloaded" : ""}"><div><b>Downloads</b><span class="space"></span><button onclick="go('down')" title="Open downloads folder">${icon("FolderOpen")}</button><button onclick="downloadPanel()" title="Close downloads">${icon("X")}</button></div>${items.map((id) => `<div>${glyph(id)}<div><strong>${esc(name(id))}</strong><br><button class="dlLink" onclick="preview(${id})">Open file</button>${animate && id === items[0] ? '<span class="dlDone"> ✓ Downloaded</span>' : ""}</div><span class="space"></span><button data-show="${id}" title="Show in folder" onclick="showDownloaded(${id})">${icon("FolderOpen")} Show in folder</button></div>`).join("") || "<p>No downloads yet</p>"}${!lab && items.length ? '<small class="downloadTip">Open file to read or edit it. Choose Show in folder to move or organise it.</small>' : ""}</div>`,
   );
 }
 function showDownloaded(id) {

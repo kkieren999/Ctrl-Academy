@@ -147,8 +147,9 @@ const academy = (() => {
     return `<div class="acGrid"><section class="acFeature"><div class="acCopy">
     <div class="acLabel">${check ? "Getting started" : finished ? "Digital Mastery" : tracks[trackOf(i)]} ${!finished ? " <i></i> " + (check ? "5" : catalogue[i][2]) + " min" : ""}</div>
     <h2>${next}</h2><p>${body}</p><div class="acActions">${launch}</div>
+    ${check ? '<button class="acFirstTime" onclick="academy.basics()">New to a PC? Start here with Byte ' + icon("ArrowRight", 15) + "</button>" : '<small class="acLocal">Saved in this browser profile. Anyone using this profile shares your progress.</small>'}
     </div><img src="assets/course.svg" alt=""></section>
-    <section class="acCard acTracks"><div class="acRow"><h2>Your pathway</h2>${pill(courseCount() + " / " + catalogue.length)}</div>
+    <section class="acCard acTracks"><div class="acRow"><h2>Your pathway</h2>${pill(count(0) + count(1) + " / " + (courseIds(0).length + courseIds(1).length) + " core")}</div>
     ${tracks.map((name, t) => `<button class="acTrack" onclick="academy.home('skills',${t})">${glyphBox(badge(t), t)}<span><b>${name}</b><small>${count(t)} of ${courseIds(t).length} skills · ${t === 2 ? "Optional" : certified(t) ? "Earned" : t === 0 ? "40–55 min" : "85–115 min total"}</small><span class="acMeter"><i style="width:${(100 * count(t)) / courseIds(t).length}%"></i></span></span>${icon(certified(t) ? "CheckCircle2" : "ChevronRight", 17)}</button>`).join("")}
     <button class="acLink" onclick="academy.home('skills')">Explore all skills ${icon("ArrowRight", 16)}</button></section>
     </div>
@@ -361,7 +362,7 @@ const academy = (() => {
       );
     modal(
       "Restart this skill?",
-      `<p>Only the current attempt will restart. You keep your other skills and XP.</p><button class="primary" onclick="academy.launch(${i},'${mode === "diagnostic" ? mode : "test"}',true)">Restart skill</button>`,
+      `<p>Start again from task 1 of this skill. You keep completed skills and XP.</p><button class="primary" onclick="academy.launch(${i},'${mode === "diagnostic" ? mode : "test"}',true)">Restart skill</button>`,
     );
   }
   function help() {
@@ -402,7 +403,9 @@ const academy = (() => {
         dateLabel(t),
         courseIds(t)
           .filter(passedSkill)
-          .map((i) => catalogue[i][0]),
+          .map((i) =>
+            i === 14 ? "Email, attachments & sharing" : catalogue[i][0],
+          ),
       );
       $("#certDownload").onclick = () => certificatePDF(tracks[t]);
       scrollTo(0, 0);

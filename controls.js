@@ -34,6 +34,18 @@ function practiceOptions() {
   } else if (pc.active === "browser") {
     add("Downloads", ["Ctrl", "J"], () => downloadPanel());
     add("New tab", ["Ctrl", "T"], () => edgeOpen("new", true));
+  } else if (pc.active === "studio") {
+    const app = current()?.app;
+    const press = (selector) => () => $("#studio " + selector)?.click();
+    if (app === "excel") {
+      add("Save workbook", ["Ctrl", "S"], press("[data-do=save]"));
+      add("AutoSum", ["Alt", "="], press("[data-do=sum]"));
+    }
+    if (app === "slides" && !$("#studio .presentation")) {
+      add("Save presentation", ["Ctrl", "S"], press("[data-do=saveDeck]"));
+      add("New slide", ["Ctrl", "M"], press("[data-do=newSlide]"));
+    }
+    if (app === "email") add("Save draft", ["Ctrl", "S"], press("#saveDraft"));
   } else if (pc.active === "notepad") {
     add("Save", ["Ctrl", "S"], saveText);
     if (lab) add("New tab", ["Ctrl", "T"], newNoteTab);
@@ -75,6 +87,14 @@ function routeShortcut(e) {
   };
   const help = (message) => handle(() => shortcutHelp("Shortcut tip", message));
   const inDialog = !$("#pcLayer").hidden;
+  if (
+    !inDialog &&
+    pc.active === "studio" &&
+    current()?.app === "excel" &&
+    e.altKey &&
+    k === "="
+  )
+    return handle(() => $("#studio [data-do=sum]")?.click());
   if (!inDialog && pc.active === "studio" && ctrl && k === "s")
     return handle(() => $("#studio [data-do=save]")?.click());
   if (k === "contextmenu" || (e.shiftKey && k === "f10")) {

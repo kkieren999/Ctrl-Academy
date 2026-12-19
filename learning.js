@@ -179,7 +179,7 @@ function firstSteps(launch = false) {
     ],
     [
       "Meet the desktop",
-      "The desktop is your workspace. Click the yellow File Explorer button once on the taskbar, the strip along the bottom.",
+      "Click the yellow File Explorer button on the taskbar inside this practice desktop. If you see another taskbar below it, that one controls your real PC.",
     ],
     [
       "Window controls",
@@ -690,6 +690,18 @@ function nextAction(s) {
   const i = phase();
   const p = pc.picker;
   if (!$("#pcLayer").hidden) {
+    const restore = $("#restoreProp");
+    if (
+      restore &&
+      s.method === "Recycle Bin" &&
+      s.ids.includes(Number(restore.dataset.file))
+    )
+      return step(
+        "#restoreProp",
+        "Click Restore here in Properties to return your file to " +
+          name(resolve(s.dest)) +
+          ".",
+      );
     if (!p)
       return step(
         ".sysCaption .exit",

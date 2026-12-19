@@ -122,6 +122,8 @@ const assert = require("node:assert/strict");
         "notPASSWORD4!",
         "QwErTyUiOp9!",
         "1234567890Ab",
+        "ABC123!!",
+        "Qwerty12!",
       ].map(passes);
     });
     assert.deepEqual(checks, [
@@ -129,7 +131,7 @@ const assert = require("node:assert/strict");
       true,
       true,
       true,
-      ...Array(12).fill(false),
+      ...Array(14).fill(false),
     ]);
     // No app requests should result from typing, checking or revealing text.
     await p.waitForLoadState("networkidle");

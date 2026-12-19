@@ -89,7 +89,7 @@ const catalogue = [
     "Email & sharing",
     "Mail",
     5,
-    "Share a document safely and write a clear school email.",
+    "Choose access, attach work and send a school email.",
   ],
   [
     "Cybersecurity",
@@ -219,6 +219,7 @@ function networkTasks(test, fix = false, variant = 0) {
             title: "Set the volume",
             kind: "skill",
             network: true,
+            volumeTarget: target,
             body: `Adjust the practice speaker volume to about <b>${target}%</b> (within 5%).`,
             objective: `Set the practice volume to ${target}% (anywhere from ${target - 5}% to ${target + 5}%).`,
             tip: "Open Quick Settings on the taskbar. Drag the volume slider or use its arrow keys.",
@@ -244,7 +245,7 @@ function networkTasks(test, fix = false, variant = 0) {
 }
 function networkPanel(f) {
   const wifi = current().wifi || r.wifiName || "Campus Wi-Fi";
-  f.innerHTML = `<b>Quick Settings</b><button id="wifiList">${icon("Wifi")} ${r.connected ? wifi + " · Connected" : "Wi-Fi · Not connected"} ${icon("ChevronRight")}</button><label for="volume">Practice volume · <span id="loudness">${r.loudness}%</span></label><div class="rowflex">${icon("Volume2")}<input id="volume" type="range" value="${r.loudness}"></div>`;
+  f.innerHTML = `<b>Quick Settings</b><button id="wifiList" title="Manage Wi-Fi connections"><span>${icon("Wifi")}</span>${r.connected ? wifi + " · Connected" : "Wi-Fi · Not connected"}<span class="space"></span>${icon("ChevronRight")}</button><label for="volume">Practice volume · <span id="loudness">${r.loudness}%</span></label><div class="rowflex">${icon("Volume2")}<input id="volume" type="range" value="${r.loudness}"></div>`;
   $("#wifiList").onclick = () => {
     f.innerHTML = `<button onclick="quickSettings(true)">${icon("ArrowLeft")} Wi-Fi</button><button id="chooseCampus">${icon("Wifi")} ${wifi} · Secured</button><div id="campusChoice"></div><button id="choosePublic">${icon("Wifi")} Free public Wi-Fi · Open</button>`;
     if (current().wifi && r.variant)
@@ -275,7 +276,12 @@ function networkPanel(f) {
     $("#loudness").textContent = r.loudness + "%";
     save();
   };
-  $("#volume").onchange = report;
+  $("#volume").onchange = () => {
+    const step = current();
+    if (step.volumeTarget != null && !step.ok())
+      return correction("Adjust the volume", volumeAdvice(step));
+    report();
+  };
 }
 function reportLine(title) {
   return (
@@ -375,16 +381,45 @@ function wordTasks(
     },
   ];
 }
-function hasBoldTitle(rich, title) {
+function headingFormatting(rich, title) {
   const root = document.createElement("div");
   root.innerHTML = safeDocument({ rich });
-  return (
-    [...root.querySelectorAll("strong,b")]
-      .map((el) => el.textContent)
-      .join("")
-      .trim()
-      .toLowerCase() === title.toLowerCase()
-  );
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let offset = 0,
+    regularTitle = false,
+    boldBody = false;
+  const length = title.replace(/\s/g, "").length;
+  for (let node; (node = walker.nextNode());) {
+    const bold = !!node.parentElement.closest("strong,b,h2,h3");
+    for (const c of node.data.replace(/\s/g, "")) {
+      if (offset++ < length) {
+        if (!bold) regularTitle = true;
+      } else if (bold) boldBody = true;
+    }
+  }
+  return { complete: offset >= length && !regularTitle, boldBody };
+}
+function hasBoldTitle(rich, title) {
+  const fmt = headingFormatting(rich, title);
+  return fmt.complete && !fmt.boldBody;
+}
+function reportAdvice(s) {
+  const { title, sentence } = s.brief;
+  const lines = studyText(pc.word.text).split(/\n+/);
+  if (lines[0] !== studyText(title))
+    return "Check the first line. It should say “" + title + "”.";
+  if (lines[1] !== studyText(sentence) || lines.length !== 2)
+    return "Keep just two lines. On the second line type “" + sentence + "”";
+  if (r.step === 0) return "";
+  const fmt = headingFormatting(pc.word.rich, title);
+  if (fmt.boldBody)
+    return (
+      (fmt.complete ? "The title is already bold. " : "") +
+      "Select the second line and turn Bold off with Ctrl + B. Keep only the title bold."
+    );
+  if (!fmt.complete)
+    return "Select just the first line. Press Ctrl + B or choose Bold on Home.";
+  return "";
 }
 function courseSteps(i, mode, run) {
   const test = mode !== "learn",
@@ -713,7 +748,7 @@ function requestSkillHelp() {
   if (!activity || activity.mode === "diagnostic" || demo || !current()) return;
   r.helpStep = r.step;
   $("footer .helpNote").textContent = taskHelpNote();
-  $("#feedback").textContent = "";
+  if (!$("#restoreTabs")) $("#feedback").textContent = "";
   save();
 }
 function taskHelpNote() {
@@ -812,7 +847,19 @@ function pathwayLesson() {
   const checking = !!r.review?.total;
   const total = checking ? r.review.total : steps.length;
   const position = checking ? total - r.review.pending.length : r.step;
-  const label = diag ? "Skills check " + (i + 1) + " / 6" : tracks[trackOf(i)];
+  const milestone =
+    i === 1 && !checking && !diag
+      ? position < 4
+        ? "1 · File Explorer"
+        : position < 8
+          ? "2 · Windows"
+          : position < 14
+            ? "3 · Edge tabs"
+            : "4 · Work side by side"
+      : "";
+  const label =
+    milestone ||
+    (diag ? "Skills check " + (i + 1) + " / 6" : tracks[trackOf(i)]);
   $("#lesson").innerHTML =
     `<div id="hero">${byteArt}<div><label>${label}</label><h1>${catalogue[i][0]}</h1></div></div>
  <div class="between">${checking ? "Quick check" : "Task"} ${position + 1} of ${total}<span class="points">${icon("Zap", 15)} 100 XP per skill</span></div>
@@ -821,7 +868,7 @@ function pathwayLesson() {
  <h2>${s.title}</h2><p>${body}</p>`;
   $("footer").innerHTML = diag
     ? `<button onclick="academy.skipDiagnostic()">${icon("BookOpen")} Practise later</button><button class="reset" onclick="restart()">${icon("RotateCcw")} Retry</button>`
-    : `<small class="helpNote">${taskHelpNote()}</small><button onclick="hint(true)">${icon("Lightbulb")} Hint</button><button class="primary" onclick="guide()">${icon("Play")} Show me</button><button class="reset" onclick="restart()">${checking ? "Restart this check" : "Restart this skill"}</button>`;
+    : `<small class="helpNote">${taskHelpNote()}</small><button id="taskHint" onmousedown="event.preventDefault()" onclick="hint(true)">${icon("Lightbulb")} Hint</button><button class="primary" onmousedown="event.preventDefault()" onclick="guide()">${icon("Play")} Show me</button><button class="reset" onclick="restart()">${checking ? "Restart this check" : "Restart this skill"}</button>`;
   if (s.multi) multiControls(s);
   $("#feedback").removeAttribute("role");
   $("#feedback").textContent = "";

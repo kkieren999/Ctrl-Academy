@@ -194,7 +194,7 @@ function multiStep(id, v = 0) {
     saveNotes: [
       "Keep your research",
       `Save the fact in <b>${noteName}</b>, then close Word and Edge.`,
-      "Click the small floppy disk at the top of Word, or use Ctrl + S.",
+      "Choose Save at the top left of Word or press Ctrl + S.",
       "#saveDoc",
       () => saved() && !pc.word && !pc.tabs.length && !pc.side.tabs.length,
     ],
@@ -288,7 +288,7 @@ function multiStep(id, v = 0) {
     ],
     display: [
       "Two displays",
-      `Move ${app} to <b>display ${v === 1 ? 1 : 2}</b>. The two numbered halves represent two monitors.`,
+      `Move ${app} to <b>display ${v === 1 ? 1 : 2}</b>. These are two monitors. Both show the same virtual desktop.`,
       `Drag the ${app} title bar across the middle, or use the on-screen Win + Shift + arrow keys.`,
       `#${titleControl} .sysTop .space`,
       () =>
@@ -601,7 +601,7 @@ function multiControls(s) {
     `<div id="missionCheck"></div><div class="multiTools">
  ${s.multi === "tab" ? '<button id="landmarks">Explore the desktop</button>' : ""}
  ${keys ? `<button id="multiKeys">${icon("Keyboard", 16)} On-screen keys</button>` : ""}
- <button id="multiRetry">${icon("RotateCcw", 15)} Reset this task</button></div><div id="landmarkList" hidden></div>
+ <button id="multiRetry">${icon("RotateCcw", 15)} Reset this task only</button></div><div id="landmarkList" hidden></div>
  ${keys ? '<small class="multiWarning">Use on-screen keys for shortcuts that could switch real apps or tabs.</small>' : ""}`,
   );
   if ($("#landmarks")) $("#landmarks").onclick = landmarks;

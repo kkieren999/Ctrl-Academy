@@ -730,6 +730,7 @@ function hint(requested = false) {
   if (s) {
     coaching = s;
     correction("Try this", nextAction(s).text, false);
+    $(".files input")?.focus({ preventScroll: true });
   }
 }
 function allowName(fresh, n, id) {
@@ -841,7 +842,10 @@ function report() {
   } else if (s.archive) {
     $("#sortedCount").textContent = s.counts();
     $("#feedback").textContent =
-      "Still to sort · " + s.missing().map(name).join(", ");
+      s.remaining().length +
+      (s.remaining().length === 1
+        ? " file left to sort."
+        : " files left to sort across all subjects.");
   } else if (s.missing)
     $("#feedback").textContent = s.missing().length + " more to go.";
 }
@@ -1007,7 +1011,8 @@ function practiceKeys(option = 0) {
   const task = practiceOptions()[option];
   if (!task) return;
   const [action, sequence, run] = task;
-  if (current()?.multi) return openPracticeBoard(action, sequence, run);
+  if (current()?.multi || (r?.variant && action === "New folder"))
+    return openPracticeBoard(action, sequence, run);
   modal(
     action + " · On-screen practice",
     '<p class="keyNotice">Use your mouse here. Do not press these keys on your keyboard. Your browser may run a different command.</p><p id="practiceStatus" aria-live="polite"></p><div id="virtualKeys"></div>',
@@ -1058,7 +1063,7 @@ function shortcuts() {
       '</div><label class="keyToggle"><input type="checkbox" ' +
       (showKeys ? "checked" : "") +
       ' onchange="toggleKeyDisplay(this.checked)"> Light up my shortcuts and mouse clicks</label>' +
-      "<p>Click inside File Explorer first. If you are typing, press Escape to leave the box.</p>" +
+      "<h3>File Explorer reference</h3><p>Click inside File Explorer first. If you are typing, press Escape to leave the box.</p>" +
       Object.entries({
         "Move selection": "↑ / ↓",
         "Extend selection": "Shift+↓",
@@ -1756,7 +1761,10 @@ function editFileName(f, span, fresh) {
           : "Check the spelling and spaces in the name.";
       correction("Check the name", reason);
       input.setAttribute("aria-invalid", "true");
-      input.select();
+      const gap = target.wanted?.indexOf(" ") ?? -1;
+      if (gap > 0 && studyText(n) === studyText(target.wanted.replace(" ", "")))
+        input.setSelectionRange(gap, gap);
+      else input.select();
       return;
     }
     if (!f.dir && !lab) n = cleanEnding(n, extension(f.name));
@@ -1818,7 +1826,10 @@ function editFileName(f, span, fresh) {
     render();
     if (!$("#cue").hidden) point(current());
   }
-  input.onblur = () => finish(input.getAttribute("aria-invalid") === "true");
+  input.onblur = (e) => {
+    if (e.relatedTarget?.id === "taskHint") return;
+    finish(input.getAttribute("aria-invalid") === "true");
+  };
   input.oninput = () => input.removeAttribute("aria-invalid");
   refreshCoach();
   input.onkeydown = (e) => {

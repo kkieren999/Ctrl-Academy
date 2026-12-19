@@ -33,6 +33,16 @@ function practiceCopy() {
   const passwordDemo = current()?.app === "password";
   const clearDraft = () => clearPasswordPractice(studio);
   if (passwordDemo) window.addEventListener("pagehide", clearDraft);
+  // Explorer lives outside the cloned app windows. Preserve an unfinished
+  // rename, including its caret, without committing the student's text.
+  const input = $(".files input");
+  const draftName = input && {
+    text: input.value,
+    start: input.selectionStart,
+    end: input.selectionEnd,
+    invalid: input.getAttribute("aria-invalid"),
+  };
+  if (input) input.onblur = null;
   const saved = {
     r,
     sel,
@@ -95,6 +105,10 @@ function practiceCopy() {
   };
   tabs = structuredClone(tabs);
   sel = [...sel];
+  if (draftName) {
+    r.files = r.files.filter((f) => !f.pendingName);
+    sel = sel.filter((id) => file(id));
+  }
   clip = structuredClone(clip);
   undo = [];
   redo = [];
@@ -149,7 +163,16 @@ function practiceCopy() {
     render();
     $(".files").scrollTop = saved.scroll;
     if (saved.notice) saved.notice.hidden = false;
-    saved.focus?.focus({ preventScroll: true });
+    if (draftName && file(sel[0])) {
+      rename(!!file(sel[0]).pendingName);
+      const editor = $(".files input");
+      if (editor) {
+        editor.value = draftName.text;
+        if (draftName.invalid)
+          editor.setAttribute("aria-invalid", draftName.invalid);
+        editor.setSelectionRange(draftName.start, draftName.end);
+      }
+    } else saved.focus?.focus({ preventScroll: true });
   };
 }
 async function guide() {
@@ -188,9 +211,10 @@ async function guide() {
     }
   } finally {
     closePanels();
+    // Restoring focus and the caret only works after the desk is interactive.
+    desk.inert = $("header").inert = dialog.inert = false;
     restoreSession();
     document.body.classList.remove("watching");
-    desk.inert = $("header").inert = dialog.inert = false;
     $("#playback").hidden = pointer.hidden = true;
     demo = null;
     $("#feedback").textContent = feedback;

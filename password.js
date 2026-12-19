@@ -119,6 +119,30 @@ function passwordChecks(value, confirm, student) {
   }
   const hasName = personal.some((part) => compact.includes(part.toLowerCase()));
   const length = [...value].length;
+  // A practice safeguard, separate from any live school policy.
+  const simple = compact.match(/^([a-z]*)([0-9]*)$/);
+  const predictable =
+    !!compact &&
+    !!simple &&
+    [
+      "",
+      "abc",
+      "abcd",
+      "abcde",
+      "abcdef",
+      "qwerty",
+      "asdf",
+      "letmein",
+      "welcome",
+      "admin",
+      "pass",
+      "test",
+      "school",
+    ].includes(simple[1]) &&
+    (simple[2].length <= 2 ||
+      ["1234567890", "0123456789", "9876543210"].some((sequence) =>
+        sequence.startsWith(simple[2]),
+      ));
   const checks = [
     [
       length >= 8,
@@ -146,6 +170,12 @@ function passwordChecks(value, confirm, student) {
       !/(.)\1{3,}/i.test(value) && !/^(.{1,4})\1+$/i.test(value),
       "Avoid repeated patterns",
       "A repeated pattern is easy to guess. Try longer, unrelated words.",
+    ],
+    [
+      !predictable &&
+        !/^(?:1234?5?6?7?8?9?0?)(?:abc|abcd|qwerty)$/.test(compact),
+      "Practice challenge · avoid easy sequences",
+      "A sequence can meet the minimum rules and still be easy to guess. Try three unrelated words.",
     ],
     ...(word
       ? [

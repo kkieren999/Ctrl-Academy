@@ -70,9 +70,11 @@ function workshopSteps(
     "maths@school.example",
   );
   const report = example("Report.docx", "Drama Notes.docx", "Maths Notes.docx");
-  const deck = example("Clubs.pptx", "Choices.pptx", "Activities.pptx");
-  const book = deck.replace(".pptx", ".xlsx");
   const detective = integrated && !test;
+  const project = detective ? "Corrected " : integrated ? "Challenge " : "";
+  const deck =
+    project + example("Clubs.pptx", "Choices.pptx", "Activities.pptx");
+  const book = deck.replace(".pptx", ".xlsx");
   const permission = example(
     test ? "Can view" : "Can edit",
     "Can edit",
@@ -132,7 +134,7 @@ function workshopSteps(
           await tap("#confirmOpen", "Open the saved file.");
         };
         if (app === "slides" && task.stage === 2) {
-          await tap('[data-slide="0"]', "Check the title slide.");
+          await show("Start on slide 1. Read the title first.", [], 800);
           await tap('[data-slide="1"]', "Check your chart and finding.");
           await tap('[data-do="end"]', "End show to return to editing.");
         }
@@ -185,7 +187,7 @@ function workshopSteps(
       total = "B" + (5 + variant);
     const formula = `=SUM(${cells[0]}:${cells[2]})`;
     const sumOk = (w) => isVoteFormula(w[total], cells);
-    const dataOk = (w) => values.every((v, j) => Number(w[cells[j]]) === v);
+    const dataOk = (w) => values.every((v, j) => voteMatches(w[cells[j]], v));
     const data = Object.fromEntries(cells.map((c, j) => [c, values[j]]));
     const table = (stage) =>
       sheetUI({ stage, cells, total, variant, values, labels, detective });
@@ -243,6 +245,7 @@ function workshopSteps(
     );
     results[2].beforeDemo = async ({ click }) => {
       for (const [selector, tip] of [
+        ["#insertTab", "Open the Insert tab."],
         ["#selectRange", "Select names and votes, leaving out the total."],
         ['[data-do="chart"]', "Insert the bar chart."],
       ])
@@ -295,9 +298,7 @@ function workshopSteps(
       "play",
       findingOk,
       (w) => {
-        w.slide = 1;
-        w.editing = false;
-        w.reviewedTitle = false;
+        beginPresentation(w, w.startFromCurrent ? (w.slide ?? 1) : 0);
       },
     );
     make(
@@ -309,7 +310,8 @@ function workshopSteps(
       () => slide(2),
       {},
       "saveDeck",
-      (w) => !!w.editing && w.reviewedTitle && findingOk(w),
+      (w) =>
+        !!w.editing && w.reviewedTitle && w.reviewedResults && findingOk(w),
       (w) => {
         w.deck = deck;
         practiceDocument(deck, {
@@ -329,9 +331,11 @@ function workshopSteps(
             values,
             title: s.stage ? slideTitle : "",
             finding: s.stage === 2 ? finding : "",
-            slide: s.stage ? 1 : 0,
+            slide: s.stage === 1 ? 1 : 0,
             editing: false,
-            reviewedTitle: false,
+            reviewedTitle: s.stage === 2,
+            reviewedResults: false,
+            builder: {},
             insertedChart: s.stage === 2,
           });
         },
@@ -414,7 +418,8 @@ function workshopSteps(
       integrated ? "Correct the claim" : "Credit the author",
       (integrated
         ? "Compare Glitch’s claim with the evidence. Replace it with the exact finding. "
-        : "") + "Credit the organisation and publication year.",
+        : "") +
+        "Credit the organisation and publication year in this format → Organisation (Year).",
       (integrated ? "Copy the finding into your correction. " : "") +
         "Use " +
         cite +
@@ -424,16 +429,7 @@ function workshopSteps(
       <label>My reference · organisation and year${wsField("cite", "Author and year", "", "maxlength=100")}</label>${wsCommands(wsButton("cite", "Save reference", true))}</section>`,
       { ...(integrated ? { fact } : {}), cite },
       "cite",
-      (w) => {
-        const ref = studyText(w.cite);
-        return (
-          (!integrated ||
-            studyText(w.fact).replace(/\.$/, "") ===
-              studyText(fact).replace(/\.$/, "")) &&
-          new RegExp("\\b" + source + "\\b", "i").test(ref) &&
-          (ref.match(/\d+/g) || []).join(",") === year
-        );
-      },
+      (w) => !referenceProblem(w, results[results.length - 1]),
     );
     results.forEach((s) => Object.assign(s, { source, topic, year, fact }));
   }
@@ -446,14 +442,14 @@ function workshopSteps(
     const file = integrated ? deck : report;
     const place = integrated ? "docs" : "cloud";
     const mail = () => `${officeTabs("Message", "Insert")}
-    <div class="wsRibbon">${wsButton("send", icon("Mail", 16) + " Send", true)}<button id="mailAttach">${icon("Paperclip", 16)} Attach file</button><small>Ctrl + Enter to send</small></div>
+    <div class="wsRibbon">${wsButton("send", icon("Mail", 16) + " Send", true)}<button id="mailAttach">${icon("Paperclip", 16)} Attach file</button><button id="mailBuild">Build message</button><small>Ctrl + Enter to send</small></div>
     <div class="wsMail"><label>To ${wsField("to", "To", "", "maxlength=64")}</label><label>Subject ${wsField("subject", "Subject", "", "maxlength=60")}</label>
     ${r.work.attach ? `<button id="removeAttach" title="Remove attachment">${icon("Paperclip", 16)} ${esc(r.work.attach)} ×</button>` : ""}
     <textarea id="ws-body" aria-label="Message" data-field="body" maxlength="460" placeholder="Write a greeting and tell the reader what you’re sending">${esc(r.work.body || "")}</textarea>
     <small>Practice message · Use made-up details. Nothing is sent outside this PC.</small></div>`;
     make(
       "Send a school email",
-      `Email <b>${address}</b> with subject <b>${subject}</b>. In six or more words, greet the reader, name the ${integrated ? "presentation" : "report"} and say why you’re sending it. Attach <b>${file}</b> from ${integrated ? "Documents" : "OneDrive"}.`,
+      `Email <b>${address}</b> with subject <b>${subject}</b>. In six or more words, greet the reader, name the ${integrated ? "presentation" : "report"} and say why you’re sending it. Write your own or choose Build message. Attach <b>${file}</b> from ${integrated ? "Documents" : "OneDrive"}.`,
       "Check the address, subject, message and attachment. Choose Send.",
       mail,
       {
@@ -753,6 +749,22 @@ function workshopOpen(step, replay = false) {
     if (demo && app === "verify") r.connected = true;
     return openSchoolTab();
   }
+  // Older progress used the same filename for every project. Keep file
+  // identity, content and any linked attachment while upgrading a saved run.
+  if (integrated && ["excel", "slides", "email"].includes(app)) {
+    for (const label of [book, deck]) {
+      const legacy = label.replace(/^(Challenge|Corrected) /, "");
+      const prior = r.files.find(
+        (f) =>
+          f.lessonDoc && !f.inherited && f.p === "docs" && f.name === legacy,
+      );
+      if (prior && !r.files.some((f) => f.p === "docs" && f.name === label)) {
+        prior.name = label;
+        if (w.attachId === prior.id) w.attach = label;
+      }
+      if (w.deck === legacy) w.deck = label;
+    }
+  }
   if (app === "email" || app === "share") {
     // A retry has its own sample attachment. Normal challenges use the
     // actual file saved earlier in this run.
@@ -787,10 +799,19 @@ function workshopOpen(step, replay = false) {
     )
       practiceDocument(book, { chart: true, values, labels });
     // Older saves entered presentation mode with the chart already on slide two.
-    if (stage === 2) w.insertedChart ??= true;
+    if (stage === 2) {
+      w.insertedChart ??= true;
+      // Existing saved presentations used to open on slide 2.
+      if (w.reviewedResults == null) {
+        w.reviewedResults = w.slide === 1;
+        w.reviewedTitle ||= w.slide === 0;
+      }
+    }
     if (replay) {
       w.title = stage ? step.slideTitle : "";
-      w.slide = stage ? 1 : 0;
+      w.builder = {};
+      w.slide = stage === 1 ? 1 : 0;
+      if (stage === 2) beginPresentation(w, 0);
       w.editing = false;
       w.insertedChart = stage === 2;
       if (stage === 2)
@@ -836,6 +857,12 @@ function bindWorkshop(box, step) {
     one = (q) => box.querySelector(q);
   function submit(action) {
     if (current() !== step) return;
+    if (app === "slides" && action === "saveDeck") saveOfficeDraft(step, w);
+    if (
+      app === "excel" &&
+      (action === "save" || action === "apply" || action === "keep")
+    )
+      saveOfficeDraft(step, w);
     if (
       !(action === answer || (app === "excel" && action === "save")) ||
       !step.valid(w)
@@ -887,21 +914,34 @@ function bindWorkshop(box, step) {
   if (app === "excel") bindSheet(box, step);
   if (app === "slides") bindDeck(box, step, submit);
   if (app === "email") {
+    one("#mailBuild").onclick = buildMailMessage;
     one("#mailAttach").onclick = () =>
       filePicker("mail", "down", saveMailAttachment);
     if (one("#removeAttach"))
       one("#removeAttach").onclick = () => saveMailAttachment(null);
   }
-  if (one("#buildFinding"))
-    one("#buildFinding").onclick = () => {
+  if (one("#buildFinding")) {
+    const builder = (w.builder ??= {});
+    const fields = ["oldLeader", "winner", "voteCount"]
+      .map((id) => one("#" + id))
+      .filter(Boolean);
+    function applyFinding(explicit) {
       const prev = one("#oldLeader")?.value || "",
         winner = one("#winner").value,
         n = one("#voteCount").value;
-      if (!winner || !n || (step.detective && !prev))
+      if (!winner || !n || (step.detective && !prev)) {
+        if (!explicit) {
+          if (w.fromBuilder) {
+            w.finding = one("#ws-finding").value = "";
+            w.fromBuilder = false;
+          }
+          return save();
+        }
         return correction(
           "Complete the sentence",
           "Select the club and enter the vote count first.",
         );
+      }
       const field = one("#ws-finding");
       field.value =
         (prev ? prev + " led before. " : "") +
@@ -909,6 +949,21 @@ function bindWorkshop(box, step) {
         " won with " +
         n +
         " votes.";
+      w.fromBuilder = true;
       field.oninput();
-    };
+    }
+    for (const el of fields) {
+      el.value = builder[el.id] || "";
+      el.oninput = () => {
+        builder[el.id] = el.value;
+        applyFinding(false);
+      };
+    }
+    one("#ws-finding").addEventListener("input", () => {
+      w.fromBuilder = false;
+      for (const el of fields) builder[el.id] = el.value = "";
+      save();
+    });
+    one("#buildFinding").onclick = () => applyFinding(true);
+  }
 }

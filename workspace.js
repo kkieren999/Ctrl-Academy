@@ -289,7 +289,9 @@ function workspaceHint(step) {
         ? "Read the list in Notepad, then choose an answer."
         : "Read the two key facts. Choose your answer in the side panel.",
     );
-  if (l.closedWindow && $("#restoreTabs"))
+  if (!$("#restoreTabs") && (l.closedWindow || missingTabs(step)?.length))
+    missingPage(step, !!l.closedWindow, true);
+  if ($("#restoreTabs"))
     return hint(
       "#restoreTabs",
       "Restore your tabs first, then try this step again.",
@@ -385,14 +387,6 @@ function workspaceHint(step) {
         ? "Select the small pinned icon on the left."
         : `Click ${target}, then return to the pinned tab.`,
     );
-  if (
-    ["tab", "cycle", "closeTab", "moveTab", "new"].includes(id) &&
-    (!has(a) || !has(b) || (!has(other) && id !== "closeTab"))
-  )
-    return hint(
-      "#restoreTabs",
-      "Choose Restore my tabs to bring the missing pages back.",
-    );
   if (id === "switch" && $("#" + titleControl).hidden)
     return hint(
       task(titleControl),
@@ -468,6 +462,18 @@ function workspaceHint(step) {
     const key = want.find((k) => !ok(k));
     if ($("#groupName"))
       return hint("#groupName", `Type ${label} and press Enter.`);
+    const typo = want
+      .map(has)
+      .find((t) => t?.group && t.group.toLowerCase() !== label.toLowerCase());
+    if (typo && !want.some(ok)) {
+      const index = pc.tabs.findIndex((t) => t.group === typo.group);
+      return hint(
+        '#browser [data-group="' + index + '"]',
+        "Right-click the group label. Choose Rename or change colour, then type " +
+          label +
+          ".",
+      );
+    }
     if (key)
       return hint(
         tab(key),
@@ -519,6 +525,13 @@ function workspaceHint(step) {
     );
   if (id === "history" && $(".wmClipboard"))
     return hint(".wmClipboard", "Choose the sentence from " + target + ".");
+  if (id === "history" && pc.word?.text.trim())
+    return hint(
+      "#observation",
+      "Click inside your Word text and press Ctrl + A to select it all. Use On-screen keys for Win + V, then choose the fact about " +
+        target +
+        " to replace it.",
+    );
   if (id === "history" && $("#observation") === document.activeElement)
     return hint(
       "#multiKeys",
@@ -531,6 +544,7 @@ function workspaceHint(step) {
 }
 
 function clearMultiMessage() {
+  $("#restoreTabs")?.remove();
   const host = $("#feedback");
   host.textContent = "";
   host.classList.remove("byteAdvice");
@@ -547,19 +561,21 @@ function multiMessage(msg, target, repair) {
   el.classList.add("byteAdvice");
   el.setAttribute("role", "alert");
   el.innerHTML = `<b>Byte</b> ${esc(msg)}`;
-  if (repair) {
-    const action = document.createElement("button");
-    action.id = "restoreTabs";
-    action.textContent = "Restore my tabs";
-    action.onclick = repair;
-    el.append(action);
-  }
+  if (repair) addTabRecovery(repair);
   if (target && state.hints !== false) $(target)?.classList.add("coachFlash");
   tone(false);
   animateIn(el, "shake");
   el.scrollIntoView({ block: "nearest" });
 }
-function missingPage(step, closed = false) {
+function addTabRecovery(repair) {
+  const action = document.createElement("button");
+  action.id = "restoreTabs";
+  action.textContent = "Restore my tabs";
+  action.onclick = repair;
+  // Help text changes independently of the recovery action.
+  $(".multiTools")?.prepend(action);
+}
+function missingTabs(step) {
   const { id, a, b, c, other } = step.scene;
   const needed = {
     tab: [a, b, other],
@@ -573,9 +589,11 @@ function missingPage(step, closed = false) {
     compare: [a, b],
     groups: [a, b, c, step.scene.d],
   }[id];
-  const missing = needed?.filter(
-    (k) => !pc.tabs.some((t) => web.page(t) === k),
-  );
+  return needed?.filter((k) => !pc.tabs.some((t) => web.page(t) === k));
+}
+function missingPage(step, closed = false, silent = false) {
+  const { id, a, b } = step.scene;
+  const missing = missingTabs(step);
   if (!missing?.length && !closed) return false;
   const restore = () => {
     if (pc.layout.closedWindow) {
@@ -607,6 +625,7 @@ function missingPage(step, closed = false) {
     wm.changed();
     success("Your tabs are back");
   };
+  if (silent) return addTabRecovery(restore);
   multiMessage(
     pc.layout.closedWindow
       ? "You closed the Edge window. The small × closes just one tab."

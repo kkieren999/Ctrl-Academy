@@ -102,6 +102,8 @@ const { chromium } = require("playwright");
     await click('[data-landmark="3"]');
     await click(close("ocean"));
     await stage("tab");
+    await click("#taskHint");
+    assert.match(await p.innerText("#cue"), /Restore your tabs/);
     await click("#restoreTabs");
     await click(tab("reef"));
     await stage("maximise");
@@ -197,6 +199,10 @@ const { chromium } = require("playwright");
     await click('#menu [title="Add tab to new group"]');
     await p.fill("#groupName", "Scince");
     await key("Enter");
+    assert.match(
+      await p.evaluate(() => nextAction(current()).text),
+      /Rename or change colour/,
+    );
     await right(".webGroup");
     await click('#menu [title="Rename or change colour"]');
     await p.fill("#groupName", "Science");
@@ -253,6 +259,10 @@ const { chromium } = require("playwright");
     await click("#multiKeys");
     await keys("Win", "V");
     await click('[data-clip="0"]');
+    assert.match(
+      await p.evaluate(() => nextAction(current()).text),
+      /Ctrl \+ A.*Win \+ V/,
+    );
     await click(".webCopy");
     await click("#observation");
     await key("Control+a");

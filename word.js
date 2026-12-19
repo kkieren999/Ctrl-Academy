@@ -432,7 +432,37 @@ function wordTab(tab) {
         large("keys", "Keyboard", "Shortcuts"),
     ),
   };
-  $(".wordRibbon").innerHTML = groups[tab];
+  const ribbon = $(".wordRibbon");
+  ribbon.dataset.tab = tab;
+  ribbon.innerHTML =
+    groups[tab] +
+    '<button class="wordOverflow" aria-haspopup="menu" title="More commands">•••<br>More</button>';
+  const more = ribbon.querySelector(".wordOverflow");
+  more.onclick = () => {
+    // Reuse the actual hidden controls, preserving the text selection
+    // when the pop-up takes focus.
+    const selection = getSelection();
+    const range =
+      selection.rangeCount && $("#observation").contains(selection.anchorNode)
+        ? selection.getRangeAt(0).cloneRange()
+        : null;
+    const hidden = [...ribbon.querySelectorAll(".rGroup button")].filter(
+      (b) => !b.getClientRects().length,
+    );
+    const items = hidden.map((b) => [
+      () => {
+        if (range) {
+          $("#observation").focus();
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+        b.click();
+      },
+      "ChevronRight",
+      b.title || b.innerText || b.textContent,
+    ]);
+    if (items.length) anchor(more, items);
+  };
   wordStatus();
 }
 function wordFormat(key, val) {
@@ -670,6 +700,7 @@ function saveReport(after) {
         );
   }
   const f = file(d.id);
+  let savedWithIssue = false;
   if (!f || f.p === "bin") return saveDialog("docs", after);
   if (!lab && d.id === 91 && !validObservation(d.text))
     return correction(
@@ -686,11 +717,13 @@ function saveReport(after) {
   }
   if (current()?.word && d.id === 0) {
     delete r.wordDraft;
-    if (r.step === 2 && !current().ok())
-      checkFeedback(
-        "Check your title",
-        "The document was saved. Check both lines and make only the first one bold.",
-      );
+    if (!current().ok() && !demo) {
+      const advice = reportAdvice(current());
+      if (advice) {
+        savedWithIssue = true;
+        correction("Check your report", "Draft saved. " + advice);
+      }
+    }
     report();
   }
   wordStatus();
@@ -699,8 +732,8 @@ function saveReport(after) {
     r.draft = d.text;
     progressAssignment();
   } else if (
-    !current()?.multi ||
-    !$("#feedback").classList.contains("byteAdvice")
+    !savedWithIssue &&
+    (!current()?.multi || !$("#feedback").classList.contains("byteAdvice"))
   )
     success("Saved · " + f.name);
   if (typeof after === "function") after();

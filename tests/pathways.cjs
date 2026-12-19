@@ -106,7 +106,11 @@ const { chromium } = require("playwright"),
     const slides = async (text, master = false) => {
       await field("title", master ? "Student clubs" : "Club survey");
       await doIt("newSlide");
-      await browse("#insertFromFile", "docs", "Clubs.xlsx");
+      await browse(
+        "#insertFromFile",
+        "docs",
+        await p.evaluate(() => current().book),
+      );
       await field("finding", text);
       await doIt("play");
       await key("ArrowLeft");
@@ -335,7 +339,7 @@ const { chromium } = require("playwright"),
     await launch(17);
     await spreadsheet([13, 8, 11]);
     await slides("Art won with 13 votes");
-    await email("Club results", "Clubs.pptx");
+    await email("Club results", "Challenge Clubs.pptx");
     await passed(17);
     await key("Escape");
     await verify(1);

@@ -115,7 +115,8 @@ const { chromium } = require("playwright"),
     assert.equal(await p.evaluate(() => r.helpStep), undefined);
     assert.equal(await p.evaluate(() => current().ok()), false);
     await click("footer button:first-of-type");
-    await click("#tray");
+    assert.equal(await p.isVisible("#volume"), true);
+    assert.match(await p.innerText("#cue"), /40%.*right.*65%/);
     await p.fill("#volume", "65");
     await checkVolumeOnly(25);
     await click("footer .reset");

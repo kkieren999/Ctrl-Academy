@@ -22,7 +22,18 @@ function coursePC(i) {
   for (const [source, items] of Object.entries(book.shelf || {})) {
     if (Number(source) === i) continue;
     const map = new Map(items.map((f) => [f.id, next++]));
-    for (const item of items) {
+    for (const original of items) {
+      // Migrate old project shelves in memory, leaving browser saves intact.
+      const item =
+        original.lessonDoc &&
+        /^Clubs\.(xlsx|pptx)$/.test(original.name) &&
+        ["17", "19"].includes(source)
+          ? {
+              ...original,
+              name:
+                (source === "19" ? "Corrected " : "Challenge ") + original.name,
+            }
+          : original;
       const p = map.get(item.p) ?? item.p;
       if (typeof p === "number" && !items.some((d) => map.get(d.id) === p))
         continue;
@@ -98,6 +109,17 @@ function independentFeedback(s, title, msg) {
   );
 }
 
+function volumeAdvice(s) {
+  return (
+    "You’re at " +
+    r.loudness +
+    "%. Move the slider " +
+    (r.loudness > s.volumeTarget ? "left" : "right") +
+    " towards " +
+    s.volumeTarget +
+    "%, or use the arrow keys."
+  );
+}
 function courseAdvice(s) {
   const cue = (target, text) => ({ target, text });
   if (s.multi || s.app === "password") return;
@@ -120,19 +142,23 @@ function courseAdvice(s) {
         ".backstage button",
         "Close the File menu with Esc to return to your document.",
       );
-    if (r.step > 0 && !pc.word.text.includes(s.brief.sentence))
+    const detail = reportAdvice(s);
+    if (detail) return cue("#observation", detail);
+    if (r.step === 2)
       return cue(
-        "#observation",
-        "Check the second line. It should read “" + s.brief.sentence + "”",
-      );
-    if (r.step === 2 && !hasBoldTitle(pc.word.rich, s.brief.title))
-      return cue(
-        "#observation",
-        "Select just the first line, make it bold, then save again.",
+        "#saveDoc",
+        "The formatting is ready. Press Ctrl + S to save the report.",
       );
   }
   if (s.network) {
     if ($("#flyout").hidden) return cue("#tray", s.tip);
+    if (s.volumeTarget != null && $("#volume"))
+      return cue("#volume", volumeAdvice(s));
+    if (s.wifi && $("#wifiList"))
+      return cue(
+        "#wifiList",
+        "Choose the arrow beside Wi-Fi to see the networks.",
+      );
     if (!s.wifi && !$("#volume") && $("#chooseCampus"))
       return cue(
         "#flyout button",

@@ -18,6 +18,30 @@ function installCheck(run, steps, fresh) {
     };
     task.prepare?.(run);
   }
+  // Quick checks operate on a copy. Preserve both the student's previous
+  // work and the incoming file, including checks resumed from older saves.
+  if (["move", "copy"].includes(task.kind) && typeof task.dest === "string") {
+    for (const id of task.ids) {
+      const source = run.files.find((f) => f.id === id);
+      if (!source || source.p === task.dest) continue;
+      const old = source.name;
+      const taken = (n) =>
+        run.files.some(
+          (f) =>
+            f !== source &&
+            [source.p, task.dest].includes(f.p) &&
+            studyText(f.name) === studyText(n),
+        );
+      let serial = 1;
+      while (taken(source.name)) {
+        source.name = "Practice " + (serial > 1 ? serial + " " : "") + old;
+        serial++;
+      }
+      // Regenerate the instruction from the persisted filename on resume.
+      if (source.name.startsWith("Practice ") && sample[id])
+        task.body = task.body.replace(sample[id], esc(source.name));
+    }
+  }
   steps[run.step] = task;
 }
 function checkExample(run, steps) {

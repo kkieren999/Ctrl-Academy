@@ -258,7 +258,9 @@ function initDesktop() {
     if (
       !f.hidden &&
       !f.contains(e.target) &&
-      !e.target.closest("#tasks [title=Start],#tasks [title=Search],#tray")
+      !e.target.closest(
+        "#tasks [title=Start],#tasks [title=Search],#tray,#taskHint",
+      )
     )
       f.hidden = true;
   });

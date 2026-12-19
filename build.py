@@ -12,7 +12,7 @@ def inline(path):
 
 assets = Path("assets")
 images = {path.stem: inline(path) for path in sorted(assets.glob("*.png"))}
-html = Path("index.html").read_text().replace("?v=path8", "")
+html = Path("index.html").read_text().replace("?v=path9", "")
 css = Path("style.css").read_text()
 html = html.replace('<link rel="stylesheet" href="style.css" />', f"<style>{css}</style>")
 html = html.replace('<link rel="stylesheet" href="journey.css" />', "<style>" + Path("journey.css").read_text() + "</style>")
