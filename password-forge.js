@@ -1,185 +1,190 @@
-// Password Forge is an original offline puzzle. Entries are ephemeral: no save or network.
+// Original local classroom puzzle. Passwords exist only in the current simulated tab.
 const passwordForge = (() => {
-  const dispatch = [
-    ["QP", "TG", "HB"],
-    ["XR", "ML", "AD"],
-    ["VK", "NY", "CW"],
-  ];
-  const blueprints = [
-    { call: "NOVA", words: ["cedar", "amber"], sum: 14, direction: "East", code: "E", row: 1, col: 2, pulse: "rx" },
-    { call: "PICO", words: ["maple", "indigo"], sum: 15, direction: "West", code: "W", row: 1, col: 1, pulse: "km" },
-    { call: "ORBIT", words: ["birch", "silver"], sum: 16, direction: "South", code: "S", row: 2, col: 0, pulse: "zt" },
-  ];
+  const TOTAL = 30, atlas = "assets/password-challenge-atlas.jpg";
+  const stages = ["Getting started", "Brain power", "Things get weird", "Chaos mode"];
+  const stageOf = n => n <= 5 ? 0 : n <= 12 ? 1 : n <= 20 ? 2 : 3;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const rand = (a,b) => a + Math.floor(Math.random() * (b-a+1));
+  const incl = (s,w) => s.toLowerCase().includes(w.toLowerCase());
+  const any = (s,words) => words.some(w => incl(s,w));
+  const foods = ["sandwich","pizza","pasta","salad","sushi","noodles","wrap","burger","rice","chicken","chips","apple","banana","orange","pear","taco","burrito","bread","toast","soup","egg","cheese","yoghurt","yogurt","fruit","carrot","crackers","pie","sausage","fish","falafel","dumpling","meat","steak","avocado","mango","potato","tomato","cucumber","muffin","cake","biscuit","curry","ramen","onigiri","bagel","hummus","beans","lentils","tofu","quesadilla","pancake","waffle","popcorn","corn","ham","tuna","hotdog","hot dog","nachos"];
+  const syllables = ["banana","computer","elephant","hamburger","bicycle","beautiful","adventure","holiday","galaxy","potato","tomato","cucumber","butterfly","dinosaur","animal","wonderful","fantastic","volcano","kangaroo","octopus","energy","yesterday","tomorrow","remember","umbrella","pineapple","strawberry","kangaroo","celery","broccoli","hospital","exercise","unicorn","together","another","imagine","important","September","December","October","Australia","tornado","gorilla"];
+  const palindromes = ["level","radar","civic","kayak","madam","racecar","refer","rotor","stats","noon","deed","peep","wow","mom","mum","dad","pop","eye","tenet","solos","reviver","redder","repaper","minim"];
+  const supplies = ["water","bottle","rope","knife","tent","torch","flashlight","matches","lighter","compass","map","radio","food","blanket","sunscreen","hat","first aid","firstaid","fishing","net","book","phone","solar","shelter","bag","tool","mirror","soap","clothes","shoes","boots","tarp","axe","saw","whistle","flint","bucket","shovel","pan","pot","medicine","snorkel","raft","boat","paddle","coconut","seed","canteen","filter","lantern","sleeping bag","backpack","multitool"];
+  const vowelless = ["rhythm","rhythms","myth","myths","crypt","crypts","gym","gyms","hymn","hymns","lynx","glyph","glyphs","nymph","nymphs","sky","skys","dry","shy","fly","fry","cry","why","try","sly","spry","wry","sync","sylph","tryst","cyst","pygmy"];
+  const riddles = [["🦁 👑","lion king"],["🧊 🍦","ice cream"],["🌙 🚶","moonwalk"],["🌧️ 🎀","rainbow"],["⭐ 🐟","starfish"],["🔥 🐶","hot dog"]];
+  const funny = [["Why did the computer visit the doctor? It had a _____.","virus"],["The maths book was sad because it had too many _____.","problems"],["A sleeping dinosaur is called a dino-_____.","snore"],["What do you call cheese that isn't yours? _____ cheese.","nacho"]];
+  const robots = [["TAC","A pet that says meow","cat"],["GOD","A pet that barks","dog"],["PAM","It helps you find your way","map"],["NEP","You write with it","pen"],["NUS","It lights up the day","sun"]];
+  const logic = [["I have four legs, but I cannot walk. You can eat dinner at me.","table"],["What has hands and a face, but no arms or legs?","clock"],["Two fathers and two sons share three apples. Each gets one. How many people are there?","3"],["What gets wetter the more it dries?","towel"]];
+  const flags = ["France","Japan","Germany","Italy","Ukraine"];
+  const emojiKey = {S:"⭐",T:"🌴",A:"🍎",R:"🌈",W:"🌊",V:"🎻",E:"🐘",M:"🍄",I:"🍦",N:"🌙"};
+  const escape = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const button = (action,label,extra="") => '<button type="button" class="forgeAction '+extra+'" data-action="'+action+'">'+label+'</button>';
   let sessions = new WeakMap();
   const liveStates = new Set();
-  const fresh = (variant = 0) => ({
-    variant, unlocked: 1, value: "", done: false, hint: false,
-  });
+  function fresh() {
+    const a=rand(3,12), b=rand(3,9), multiply=Math.random()<.4;
+    const country=pick(flags), robot=pick(robots), blocks=Array.from({length:5},()=>rand(1,4));
+    return {value:"",unlocked:1,selected:1,hint:false,done:false,painted:new Set(),aliens:false,corrupt:false,
+      maths:{question:a+(multiply?" × ":" + ")+b,answer:String(multiply?a*b:a+b)}, backward:pick(["rocket","puzzle","school","dragon","secret","ocean"]),
+      riddle:pick(riddles), funny:pick(funny), blocks, country, emojiWord:pick(["STAR","WAVE","MINT"]), hero:"", heroDraft:"",
+      rpsWon:false,rpsMessage:"", robot, logic:pick(logic), catchCode:"zoom"+rand(100,999), caught:false,
+      sound:pick(["doorbell","siren","whistle"]), soundPlayed:false, soundMessage:"", vault:"", finalCode:"finish"+rand(100,999), deadline:0, expired:false, verified:false};
+  }
   function session(tab) {
-    if (!sessions.has(tab)) {
-      const state = fresh();
-      sessions.set(tab, state);
-      liveStates.add(state);
-    }
+    if(!sessions.has(tab)){const s=fresh();sessions.set(tab,s);liveStates.add(s);}
     return sessions.get(tab);
   }
-  const digits = (s) => [...s.matchAll(/[0-9]/g)].map((m) => Number(m[0]));
-  const digitSum = (s) => digits(s).reduce((sum, n) => sum + n, 0);
-  const prefix = (s) => s.split("~")[0];
-  const seal = (s) => "ABCDEF"[(prefix(s).length + digitSum(prefix(s))) % 6];
-  const stamp = (call) => [...call.slice(-2)].reverse().join("");
-  const count = (s, ch) => [...s].filter((c) => c === ch).length;
-  const hasWord = (s, word) =>
-    new RegExp("(^|[^a-z])" + word + "($|[^a-z])", "i").test(s);
-  const uppercase = (s) => (prefix(s).match(/[A-Z]/g) || []).length;
-  function board(b) {
-    return `<div class="forgeBoardWrap"><div class="forgeBoardLabel">Dispatch: row ${"ABC"[b.row]}, column ${b.col + 1}</div>
-      <table class="forgeBoard" aria-label="Dispatch board"><thead><tr><th></th>${[1,2,3].map(n => `<th scope="col">${n}</th>`).join("")}</tr></thead><tbody>
-      ${dispatch.map((row, i) => `<tr><th scope="row">${"ABC"[i]}</th>${row.map(code => `<td>${code}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const caps = s => [...s.value].map((c,i)=>/[A-Z]/.test(c)?i:-1).filter(i=>i>=0);
+  const vaultCode = s => "vault"+s.maths.answer+s.country[0].toLowerCase()+s.robot[2][0];
+  function setValue(s,value) {
+    const before=[...s.value], after=[...value];let start=0,end=0;
+    while(start<before.length&&start<after.length&&before[start]===after[start])start++;
+    while(end<before.length-start&&end<after.length-start&&before[before.length-1-end]===after[after.length-1-end])end++;
+    s.painted=new Set([...s.painted].flatMap(i=>i<start?[i]:i>=before.length-end?[i+after.length-before.length]:[]));
+    s.value=value;
   }
-  function rules(b) {
-    const bay = "[" + dispatch[b.row][b.col] + "]";
-    const cargo = [...b.words].sort().join("+");
-    const echo = "!" + b.pulse + "!" + b.pulse;
+  function rules(s) {
+    const r=(name,detail,test,hint,extra="")=>({name,detail,test,hint,extra});
+    const yes=w=>incl(s.value,w);
+    const flag='<div class="forgeFlag flag-'+s.country.toLowerCase()+'" role="img" aria-label="Mystery country flag"><span></span></div>';
+    const blocks='<div class="forgeBlocks" aria-label="Count every block in these five stacks">'+s.blocks.map(n=>'<div class="forgeStack">'+Array.from({length:n},()=>'<span></span>').join("")+'</div>').join("")+'</div>';
+    const photo=(kind,label)=>'<div class="forgePhoto '+kind+'" role="img" aria-label="'+label+'" style="background-image:url(\''+atlas+'\')"></div>';
     return [
-      { name: "Call sign", detail: "Start your key with " + b.call + "-.", test: s => s.startsWith(b.call + "-"), hint: () => "Type the call sign followed by a hyphen." },
-      { name: "Key blank", detail: "Build a key at least 12 characters long.", test: s => s.length >= 12, hint: () => "Add some made-up letters or symbols after the call sign." },
-      { name: "First cargo", detail: "Include the word " + b.words[0] + " as a separate token.", test: s => hasWord(s, b.words[0]), hint: () => "Use punctuation to separate the cargo word from other letters." },
-      { name: "Second cargo", detail: "Include the word " + b.words[1] + " as a separate token.", test: s => hasWord(s, b.words[1]), hint: () => "The two cargo words must both remain in the key." },
-      { name: "Three signals", detail: "Use exactly three digits, and make all three different.", test: s => digits(s).length === 3 && new Set(digits(s)).size === 3, hint: () => "Pick three different single numbers from 0 to 9." },
-      { name: "Power budget", detail: "Together, the three digits must add up to " + b.sum + ".", test: s => digitSum(s) === b.sum, hint: () => "Change the digits but keep three distinct values. Use the running signal total above." },
-      { name: "Connector kit", detail: "Use both connector marks _ and / anywhere in the key.", test: s => s.includes("_") && s.includes("/"), hint: () => "You can put the two connector marks between pieces you already have." },
-      { name: "Radio heading", detail: "Include exactly one @ marker, immediately followed by " + b.code + " (" + b.direction + ").", test: s => count(s, "@") === 1 && s.includes("@" + b.code), hint: () => "Your radio marker is @" + b.code + "." },
-      { name: "Signal spacing", detail: "No two digits can touch. Separate them without losing their total.", test: s => !/[0-9]{2}/.test(s), hint: () => "Move punctuation between the three digits." },
-      { name: "Maintenance stamp", detail: "Add a colon followed by the last two letters of the call sign in reverse order.", test: s => s.includes(":" + stamp(b.call)), hint: () => "The reversed stamp for " + b.call + " is :" + stamp(b.call) + "." },
-      { name: "Find the dispatch bay", detail: "Read the assigned coordinate in the dispatch board. Include its two-letter code in square brackets.", extra: board(b), test: s => s.includes(bay), hint: () => "Read across row " + "ABC"[b.row] + " to column " + (b.col + 1) + ": " + bay + "." },
-      { name: "Cargo coupler", detail: "The key must contain exactly one plus sign.", test: s => count(s, "+") === 1, hint: () => "Add one +. You'll use it to couple your cargo." },
-      { name: "Sorted shipment", detail: "Connect the two cargo words with the + sign, placing the alphabetically earlier word first.", test: s => s.toLowerCase().includes(cargo), hint: () => "The coupled cargo looks like " + cargo + "." },
-      { name: "Antenna lift", detail: "Put a caret ^ immediately before the radio marker.", test: s => s.includes("^@" + b.code), hint: () => "The whole heading is now ^@" + b.code + "." },
-      { name: "Echo channel", detail: "Send the lowercase pulse " + b.pulse + " twice, each preceded by an exclamation mark. Keep the pulses together.", extra: `<div class="forgePulse"><span>!${b.pulse}</span><span>!${b.pulse}</span></div>`, test: s => s.includes(echo), hint: () => "Add " + echo + " as a single continuous token." },
-      { name: "Signal order", detail: "Reading from left to right, the three digits must increase in value.", test: s => { const d = digits(s); return d.length === 3 && d[0] < d[1] && d[1] < d[2]; }, hint: () => "Rearrange the same digits from smallest to largest without changing the sum." },
-      { name: "Rail allowance", detail: "Use exactly two hyphens in the entire key (including the one in the call sign).", test: s => count(s, "-") === 2, hint: () => "One hyphen is used by your call sign; you have room for only one more." },
-      { name: "Clear the dispatch lane", detail: "The square-bracket bay tag must appear before the radio heading.", test: s => s.includes(bay) && s.includes("@" + b.code) && s.indexOf(bay) < s.indexOf("@" + b.code), hint: () => "Move the bay tag earlier than the radio heading." },
-      { name: "Bay beacon", detail: "Attach exactly one # marker directly after the dispatch bay tag.", test: s => count(s, "#") === 1 && s.includes(bay + "#"), hint: () => "Your dispatch beacon should look like " + bay + "#." },
-      { name: "Power inlet", detail: "Put exactly one % sign directly before the smallest of your three digits.", test: s => { const d = digits(s); return d.length === 3 && count(s, "%") === 1 && s.includes("%" + Math.min(...d)); }, hint: s => { const d = digits(s); return d.length ? "The smallest digit currently is " + Math.min(...d) + ". Put % just before it." : "Choose the three digits first."; } },
-      { name: "Alternating leads", detail: "Join the three digits with the two different connector marks, one _ and one /. Nothing else goes between the digits.", test: s => /[0-9]_[0-9]\/[0-9]|[0-9]\/[0-9]_[0-9]/.test(s), hint: () => "Make the signal block look like digit_digit/digit or digit/digit_digit, maintaining its total and order." },
-      { name: "Housing limit", detail: "The complete key must be between 42 and 58 characters long.", test: s => s.length >= 42 && s.length <= 58, hint: s => s.length < 42 ? "Add " + (42 - s.length) + " or more characters that don't affect other conditions." : "Remove unneeded characters; leave room for the final two-character seal." },
-      { name: "Case budget", detail: "Before the final ~ seal, use exactly " + (b.call.length + 5) + " uppercase letters. (The call sign, bay, heading and stamp already use them.)", test: s => uppercase(s) === b.call.length + 5, hint: s => "You currently have " + uppercase(s) + " uppercase letters before the seal. Remove or lowercase any extras." },
-      { name: "Final authentication", detail: "End with one ~ followed by a seal letter. Add the number of characters before ~ to the digit total, then take the remainder after dividing by 6: 0=A, 1=B, 2=C, 3=D, 4=E, 5=F.", test: s => count(s, "~") === 1 && s.endsWith("~" + seal(s)), hint: s => "Your current prefix is " + prefix(s).length + " characters long; with the digit total, the seal should be ~" + seal(s) + "." },
+      r("Make a password","Create a password with at least 6 characters.",[...s.value].length>=6,"Start with any invented text. Do not use a real password."),
+      r("Capital letter","Include at least one capital letter.",/[A-Z]/.test(s.value),"Try adding an uppercase letter such as A."),
+      r("Odd number","Include an odd number.",/[13579]/.test(s.value),"The digits 1, 3, 5, 7 and 9 are odd."),
+      r("Punctuation","Include a punctuation symbol.",/[^\w\s\p{L}\p{N}\p{Emoji_Presentation}]/u.test(s.value)||/[_!?.,:;'"()\-]/.test(s.value),"Try !, ?, . or #."),
+      r("Lunch time","Include the name of a food you would eat at lunch.",any(s.value,foods),"Try sandwich, sushi, pizza or another common lunch food."),
+      r("Quick maths","Solve the maths question and include the answer.",yes(s.maths.answer),"Calculate the result and add its digits.",'<div class="forgePuzzle forgeMath">'+s.maths.question+' = ?</div>'),
+      r("Backwards message","Decode the backwards word and include it in your password.",yes(s.backward),"Read the letters from right to left.",'<div class="forgePuzzle forgeCode">'+[...s.backward].reverse().join("")+'</div>'),
+      r("Solar system","Include the name of a planet.",any(s.value,["mercury","venus","earth","mars","jupiter","saturn","uranus","neptune"]),"Earth, Mars and Neptune are examples."),
+      r("Mystery animal","Identify the animal in this close-up and include its name.",yes("zebra"),"Look at the pattern in its fur.",photo("animal","Close-up of an animal's striped fur and eye")),
+      r("Emoji riddle","Decode the emoji riddle and include the answer (spaces optional).",s.value.toLowerCase().replace(/\s/g,"").includes(s.riddle[1].replace(/ /g,"")),"Think of the word or phrase the pictures describe.",'<div class="forgePuzzle forgeEmoji">'+s.riddle[0]+'</div>'),
+      r("Palindrome","Include a word that reads the same forwards and backwards.",any(s.value,palindromes),"Try radar, kayak or level."),
+      r("Funny sentence","Guess the missing word and include it.",yes(s.funny[1]),"Read the joke out loud and think of a word that fits.",'<div class="forgePuzzle">'+escape(s.funny[0])+'</div>'),
+      r("Alien invasion","Your password has been invaded! Remove every 👽 symbol.",s.aliens&&!s.value.includes("👽"),"Find each alien in your password and delete only the aliens.",'<div class="forgePuzzle forgeEmoji">👽 &nbsp; 👽 &nbsp; 👽</div>'),
+      r("Superhero identity","Invent a fictional superhero name, register it, then include it in your password.",!!s.hero&&yes(s.hero),"Choose any made-up superhero name with 2–30 characters.",'<div class="forgeHero"><label for="forgeHeroName">Your superhero name</label><div><input id="forgeHeroName" data-hero maxlength="30" autocomplete="off" placeholder="e.g. Captain Comet" value="'+escape(s.heroDraft)+'">'+button("hero","Register")+'</div>'+(s.hero?'<p>Registered: <strong>'+escape(s.hero)+'</strong></p>':"")+'</div>'),
+      r("Three syllables","Include a word with exactly three syllables.",any(s.value,syllables),"Try clapping out the syllables in banana, computer or dinosaur."),
+      r("Block builder","Count every cube in these original block stacks and include the total.",yes(String(s.blocks.reduce((a,b)=>a+b,0))),"Count each stack from bottom to top, then add the stacks.",blocks),
+      r("Flag finder","Identify the country from its flag and include its name.",yes(s.country),"Think about the colours and their arrangement.",flag),
+      r("Emoji alphabet","Use the emoji alphabet to decode the message and include the word.",yes(s.emojiWord),"Match each picture to the letter beside it.",'<div class="forgePuzzle forgeEmoji">'+[...s.emojiWord].map(c=>emojiKey[c]).join(" ")+'</div><div class="forgeAlphabet">'+Object.entries(emojiKey).map(([k,v])=>'<span>'+v+' = '+k+'</span>').join("")+'</div>'),
+      r("Desert island","Include something you would bring to a deserted island.",any(s.value,supplies),"Think about something useful for survival: water, rope, tent, or torch."),
+      r("Rock · paper · scissors","Beat the computer, then add the winning code to your password.",s.rpsWon&&yes("rpswin"),"Rock beats scissors; scissors beats paper; paper beats rock. Keep trying!",'<div class="forgeChoices">'+button("rps-rock","✊ Rock")+button("rps-paper","✋ Paper")+button("rps-scissors","✌️ Scissors")+'</div><p class="forgeMiniStatus">'+escape(s.rpsWon?"You won! Add rpswin.":s.rpsMessage||"Choose your move.")+'</p>'),
+      r("Robot scramble","Unscramble the three letters and include the word.",yes(s.robot[2]),"Clue: "+s.robot[1]+".",'<div class="forgePuzzle forgeCode">'+s.robot[0]+'</div><p class="forgeMiniStatus">'+s.robot[1]+'</p>'),
+      r("Classroom detective","Find the small yellow toy hidden in the classroom. Click the toy, or use the object choices, then include its name.",s.found===true&&yes("duck"),"Look on the shelves near the books.",'<div class="forgeScene">'+photo("classroom","Classroom with desks, bookshelves, bags and several objects")+'<button class="forgeHotspot" data-action="found" aria-label="Inspect yellow toy on the shelf" title="Inspect object"></button></div><div class="forgeChoices">'+button("object-book","Book")+button("object-duck","Rubber duck")+button("object-pencil","Pencil")+'</div><p class="forgeMiniStatus">'+escape(s.found?"Found it! Include duck.":s.objectMessage||"Find the toy in the picture.")+'</p>'),
+      r("Blue capitals","Make every capital letter blue in the colour preview below the password.",caps(s).length>0&&caps(s).every(i=>s.painted.has(i)),"Click individual capital letters or use Paint capitals blue. New capital letters must also be painted.",button("paint","Paint capitals blue")),
+      r("Logic lab","Solve the short logic puzzle and include the answer.",yes(s.logic[1]),"Think about the wording rather than overcomplicating it.",'<div class="forgePuzzle">'+escape(s.logic[0])+'</div>'),
+      r("Catch the emoji","Catch the moving emoji to reveal your secret code, then include it.",s.caught&&yes(s.catchCode),"Click the moving star; you can also Tab to it and press Enter.",s.caught?'<div class="forgePuzzle forgeCode">'+s.catchCode+'</div>':'<div class="forgeCatch"><button type="button" data-action="catch" aria-label="Catch the moving star">🌟</button></div>'),
+      r("No vowels","Include a word containing no A, E, I, O or U.",any(s.value,vowelless),"Y is allowed in this puzzle. Try rhythm, myth or gym."),
+      r("Mystery sound","Play the sound, identify it, and include its name.",s.soundSolved===true&&yes(s.sound),"Listen for a chime, a rising and falling warning, or a high whistle.",'<div class="forgeChoices">'+button("sound","▶ Play mystery sound")+button("sound-clue","Visual sound clue")+'</div><div class="forgeChoices">'+["doorbell","siren","whistle"].map(w=>button("guess-"+w,w)).join("")+'</div><p class="forgeMiniStatus">'+escape(s.soundSolved?"Sound identified! Include "+s.sound+".":s.soundMessage||"Three possible sounds.")+'</p>'),
+      r("Unlock the vault","Build a code using your answers from three previous levels, then include it.",yes(vaultCode(s)),"Use vault + the maths answer + the first letter of the flag country + the first letter of the robot word, all together.",'<div class="forgeVault">vault<span>Maths · L6</span><span>Flag initial · L17</span><span>Robot initial · L21</span></div>'),
+      r("Corrupted password","A damaged section appeared in your password. Replace the entire ⟦ERR⟧ marker with restored.",s.corrupt&&!s.value.includes("⟦ERR⟧")&&yes("restored"),"Delete the whole damaged marker and type restored in its place.",'<div class="forgePuzzle forgeCorruption">⟦ERR⟧ &nbsp; → &nbsp; restored</div>'),
+      r("Final security system","Start the 60-second challenge, include the final code and verify all thirty rules before time runs out.",s.verified,"Keep earlier rules satisfied. You may retry the timer without starting over.",'<div class="forgeFinal"><strong data-forge-timer>'+ (s.verified?"Verified":s.expired?"Time expired":s.deadline?"Time remaining":"60 seconds")+'</strong>'+(s.deadline&&!s.expired&&!s.verified?'<div class="forgePuzzle forgeCode">'+s.finalCode+'</div>'+button("verify","Verify password") : !s.verified?button("start",s.expired?"Try again":"Start 60-second challenge"):"")+'<p class="forgeMiniStatus">'+escape(s.finalMessage||"")+'</p></div>')
     ];
   }
-  function render() {
-    return `<div class="forgePage">
-      <div class="forgeShell">
-        <div class="forgeTop">
-          <div class="forgeIdentity">${icon("KeyRound", 21)} <strong>Password Forge</strong><span class="forgeTag">SIGNAL VAULT</span></div>
-          <button type="button" class="forgeMinor" data-forge-reset>${icon("RotateCcw", 15)} Restart</button>
-        </div>
-        <section class="forgeEditor">
-          <div class="forgeTitle"><div><span class="forgeKicker" data-forge-mission></span><h1>Build the vault key</h1></div><span class="forgeMeter" data-forge-meter></span></div>
-          <p class="forgeIntro">Every satisfied condition reveals the next one. All previous conditions must remain satisfied.</p>
-          <label class="forgeLabel">Fictional key <span class="forgeCount" data-forge-length></span>
-            <span class="pwField forgeField"><textarea class="forgeInput" rows="2" maxlength="80" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore placeholder="Type your invented key here…"></textarea></span>
-          </label>
-          <div class="forgeStats"><span data-forge-digits></span><span data-forge-caps></span><span class="forgePrivacy">${icon("Lock", 13)} No real passwords</span></div>
-          <div class="forgeProgress" role="progressbar" aria-label="Unlocked conditions" aria-valuemin="0" aria-valuemax="24" data-forge-progress><div data-forge-progress-fill></div></div>
-          <div class="forgeControls"><span class="forgeStatus" data-forge-total role="status"></span><button type="button" class="forgeMinor" data-forge-hint>${icon("Lightbulb", 15)} Clue</button></div>
-          <p class="forgeHint" data-forge-hint-text hidden></p>
-          <div class="forgeWin" data-forge-win role="status" hidden>
-            ${icon("ShieldCheck", 30)}<div><strong>Vault unlocked!</strong><p>All 24 conditions satisfied.</p></div><button type="button" class="forgePlayAgain" data-forge-next>Next blueprint ${icon("ArrowRight", 16)}</button>
-          </div>
-        </section>
-        <section class="forgeConditions"><div class="forgeSectionHead"><h2>Vault conditions</h2><small>Newest and unmet first</small></div><div class="forgeRules" data-forge-rules></div></section>
-        <p class="forgeFoot">This is a fictional puzzle, not password security guidance. Your key is never saved or sent.</p>
-      </div>
-    </div>`;
+  function advance(s) {
+    let all=rules(s);
+    while(s.unlocked<TOTAL&&all.slice(0,s.unlocked).every(r=>r.test)){
+      s.unlocked++; s.selected=s.unlocked;s.hint=false;
+      if(s.unlocked===13&&!s.aliens){s.aliens=true;setValue(s,s.value+"👽👽👽");}
+      if(s.unlocked===29&&!s.corrupt){s.corrupt=true;setValue(s,s.value+"⟦ERR⟧");}
+      all=rules(s);
+    }
+    s.done=s.unlocked===TOTAL&&all.every(r=>r.test);
+    return all;
   }
-  function bind(root, tab) {
-    let state = session(tab);
-    const get = (key) => root.querySelector("[data-forge-" + key + "]");
-    const input = root.querySelector(".forgeInput");
-    function update() {
-      const b = blueprints[state.variant], all = rules(b);
-      const last = state.unlocked;
-      // Unlock one condition at a time. If a new condition is already met, advance again.
-      while (state.unlocked < all.length && all.slice(0, state.unlocked).every(rule => rule.test(state.value))) state.unlocked++;
-      const active = all.slice(0, state.unlocked);
-      const checks = active.map(rule => rule.test(state.value));
-      const passed = checks.filter(Boolean).length;
-      state.done = state.unlocked === all.length && passed === all.length;
-      if (last !== state.unlocked) {
-        state.hint = false;
-        root.scrollTop = 0;
+  function render(){
+    return '<div class="forgePage"><div class="forgeShell"><header class="forgeHeader"><div class="forgeBrand">'+icon("ShieldCheck",20)+' <span>CTRL ACADEMY &nbsp;·&nbsp; PASSWORD FORGE</span></div><button type="button" class="forgeReset" data-forge-reset>'+icon("RotateCcw",15)+' Restart</button></header><div class="forgeIntro"><div class="forgeHeroIcon">'+icon("LockKeyhole",27)+'</div><h1>The Ultimate Year 7<br>Password Challenge</h1><p>One password. Thirty challenges. Can you keep every rule satisfied?</p></div><section class="forgeEditor"><div class="forgeStageRow"><div><span class="forgeStage" data-forge-stage></span><h2 data-forge-level></h2></div><div class="forgeProgressNumber" data-forge-meter></div></div><div class="forgeProgress" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-label="Rules satisfied"><div data-forge-progress></div></div><div class="forgeStageDots" data-forge-stages></div><label class="forgeLabel" for="forgeMainPassword">Your challenge password</label><textarea id="forgeMainPassword" class="forgeInput" rows="3" maxlength="600" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Start typing any invented password…"></textarea><div class="forgeInputMeta"><span data-forge-total role="status"></span><span data-forge-length></span></div><div class="forgePaint" data-forge-paint hidden><div><strong>Capital colour preview</strong>'+button("paint","Paint capitals blue")+'</div><div data-forge-colors class="forgeColorText"></div></div><div class="forgeWarning" data-forge-warning role="alert" hidden></div><div class="forgeWin" data-forge-win hidden>'+icon("Trophy",32)+'<div><h2>Challenge complete!</h2><p>All thirty rules satisfied. You defeated the security system!</p></div></div></section><div class="forgeColumns"><section class="forgeActive" data-forge-active></section><section class="forgeTracker"><div class="forgeTrackerHead"><h2>Rule tracker</h2><span data-forge-tracker-count></span></div><p>Select any unlocked rule to revisit it.</p><div class="forgeRules" data-forge-rules></div></section></div><footer>Practice only — never enter a real password. Nothing you type is saved or sent.</footer></div></div>';
+  }
+  function playSound(type){
+    const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return false;
+    try {
+      const ctx=new Audio(), t=ctx.currentTime;
+      ctx.resume().catch(()=>{});
+      const tone=(freq,end,offset,duration,type="sine")=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t+offset);o.frequency.linearRampToValueAtTime(end,t+offset+duration);g.gain.setValueAtTime(0,t+offset);g.gain.linearRampToValueAtTime(.14,t+offset+.03);g.gain.exponentialRampToValueAtTime(.001,t+offset+duration);o.connect(g);g.connect(ctx.destination);o.start(t+offset);o.stop(t+offset+duration+.01);};
+      if(type==="doorbell"){tone(660,660,0,.45);tone(440,440,.48,.65);}
+      else if(type==="siren"){tone(400,950,0,.65,"triangle");tone(950,400,.66,.65,"triangle");tone(400,950,1.32,.65,"triangle");}
+      else{tone(1500,1850,0,.7);tone(1850,1500,.85,.65);}
+      setTimeout(()=>ctx.close().catch(()=>{}),2400);return true;
+    }catch{return false;}
+  }
+  function bind(root,tab){
+    let s=session(tab), interval=null;const get=k=>root.querySelector("[data-forge-"+k+"]"), input=root.querySelector(".forgeInput");
+    let activeSignature="", trackerSignature="", warningSignature=null;
+    const focusRule=n=>{s.selected=n;s.hint=false;update();};
+    function update(fromInput=false){
+      const previous=s.unlocked,all=advance(s), reached=all.slice(0,s.unlocked),passed=reached.filter(r=>r.test).length;
+      const broken=reached.map((r,i)=>!r.test&&i+1<s.unlocked?i+1:0).filter(Boolean);
+      if(fromInput&&broken.length){s.selected=broken[0];s.hint=false;}
+      else if(fromInput&&previous!==s.unlocked)s.selected=s.unlocked;
+      else if(fromInput&&reached[s.selected-1]?.test&&s.selected!==s.unlocked){s.selected=s.unlocked;s.hint=false;}
+      if(input.value!==s.value)input.value=s.value;
+      input.readOnly=s.done;
+      const stage=stageOf(s.unlocked);
+      get("stage").textContent="Stage "+(stage+1)+" · "+stages[stage];
+      get("level").textContent=s.done?"All levels complete":"Level "+s.unlocked+" of "+TOTAL;
+      get("meter").textContent=Math.round(100*passed/TOTAL)+"%";
+      get("progress").style.width=100*passed/TOTAL+"%";get("progress").parentElement.setAttribute("aria-valuenow",String(passed));
+      get("stages").innerHTML=stages.map((name,i)=>'<span class="'+(i<=stage?"reached":"")+'"><i></i>'+escape(name)+'</span>').join("");
+      get("length").textContent=[...s.value].length+" characters";
+      get("total").textContent=passed+" / "+s.unlocked+" unlocked rules satisfied";
+      get("tracker-count").textContent=passed+" passed";
+      get("paint").hidden=s.unlocked<23;
+      if(s.unlocked>=23){
+        get("colors").innerHTML=[...s.value].map((c,i)=>/[A-Z]/.test(c)?'<button type="button" data-action="color-'+i+'" class="'+(s.painted.has(i)?"blue":"unpainted")+'" aria-label="'+(s.painted.has(i)?"Blue ":"Paint ")+escape(c)+'">'+escape(c)+'</button>':'<span>'+escape(c)+'</span>').join("");
       }
-      get("mission").textContent = "BLUEPRINT " + (state.variant + 1) + " / " + blueprints.length;
-      get("meter").textContent = state.unlocked + " / " + all.length + " unlocked";
-      get("length").textContent = state.value.length + " chars";
-      get("digits").textContent = "Signal total: " + digitSum(state.value);
-      get("caps").textContent = "Uppercase: " + uppercase(state.value);
-      get("total").textContent = state.done ? "Complete" : passed + " of " + active.length + " unlocked conditions met";
-      get("progress").setAttribute("aria-valuenow", String(state.unlocked));
-      get("progress-fill").style.width = (100 * state.unlocked / all.length) + "%";
-      const indices = active.map((_, i) => i).sort((a, b) => Number(checks[a]) - Number(checks[b]) || b - a);
-      get("rules").innerHTML = indices.map(i => {
-        const rule = active[i], met = checks[i];
-        return `<article class="forgeRule ${met ? "met" : "pending"} ${i === active.length - 1 && !met ? "newest" : ""}" data-condition="${i + 1}" data-met="${met}">
-          <div class="forgeRuleIndex">${icon(met ? "CheckCircle2" : "LockKeyhole", 20)}<span>Condition ${i + 1}</span></div>
-          <div class="forgeRuleBody"><h3>${esc(rule.name)}</h3><p>${esc(rule.detail)}</p>${rule.extra || ""}</div>
-          <span class="forgeRuleStatus">${met ? "Met" : "Not met"}</span>
-        </article>`;
-      }).join("");
-      const unmet = indices.find(i => !checks[i]);
-      get("hint").hidden = state.done;
-      get("hint").setAttribute("aria-expanded", String(state.hint && !state.done));
-      get("hint-text").hidden = !state.hint || state.done || unmet === undefined;
-      get("hint-text").textContent = state.hint && !state.done && unmet !== undefined ? "Condition " + (unmet + 1) + ": " + active[unmet].hint(state.value) : "";
-      get("win").hidden = !state.done;
-      input.readOnly = state.done;
+      const ws=broken.join(",");
+      if(warningSignature!==ws){warningSignature=ws;get("warning").innerHTML=broken.length?'<div>'+icon("AlertTriangle",21)+'<div><strong>Earlier '+(broken.length===1?"rule":"rules")+' broken!</strong><p>Fix '+broken.map(n=>"level "+n).join(", ")+' before you can move on.</p></div></div><div class="forgeWarningActions">'+broken.map(n=>button("rule-"+n,"Fix level "+n)).join("")+'</div>':"";}
+      get("warning").hidden=!broken.length;
+      get("win").hidden=!s.done;
+      const active=all[s.selected-1], status=active.test?"Satisfied":"Needs attention";
+      const signature=[s.selected,active.test,s.hint,active.extra,s.done].join("|");
+      if(activeSignature!==signature){
+        activeSignature=signature;
+        get("active").innerHTML='<div class="forgeActiveTop"><span class="forgePill">LEVEL '+s.selected+'</span><span class="forgeState '+(active.test?"met":"pending")+'">'+icon(active.test?"CheckCircle2":"CircleAlert",16)+' '+status+'</span></div><h2>'+escape(active.name)+'</h2><p class="forgeInstruction">'+escape(active.detail)+'</p>'+active.extra+'<div class="forgeActiveActions">'+button("hint",icon("Lightbulb",16)+(s.hint?" Hide clue":" Show clue"),"secondary")+(s.selected!==s.unlocked?button("rule-"+s.unlocked,"Latest level","secondary"):"")+'</div>'+(s.hint?'<div class="forgeHint">'+escape(active.hint)+'</div>':"");
+      }
+      const ts=reached.map(r=>r.test?1:0).join("")+":"+s.selected;
+      if(trackerSignature!==ts){trackerSignature=ts;get("rules").innerHTML=reached.map((r,i)=>'<button type="button" class="forgeRule '+(r.test?"met":"pending")+(s.selected===i+1?" selected":"")+'" data-action="rule-'+(i+1)+'" data-condition="'+(i+1)+'" data-met="'+r.test+'"><span class="forgeRuleIcon">'+icon(r.test?"CheckCircle2":"CircleAlert",17)+'</span><span><small>Level '+(i+1)+'</small><strong>'+escape(r.name)+'</strong></span><span class="forgeRuleMark">'+(r.test?"✓":"!")+'</span></button>').reverse().join("");}
+      timerTick();
     }
-    function reset(next = false) {
-      const variant = next ? (state.variant + 1) % blueprints.length : state.variant;
-      state.value = "";
-      liveStates.delete(state);
-      state = fresh(variant);
-      sessions.set(tab, state);
-      liveStates.add(state);
-      input.value = "";
-      root.scrollTop = 0;
+    function timerTick(){
+      if(s.deadline&&!s.verified&&!s.expired&&Date.now()>=s.deadline){s.expired=true;s.finalMessage="Time ran out. Retry when ready.";update();return;}
+      const timer=get("timer");if(timer&&s.deadline&&!s.expired&&!s.verified){const secs=Math.max(0,Math.ceil((s.deadline-Date.now())/1000));timer.textContent=Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0")+" remaining";}
+    }
+    function reset(){if(s.value&&!window.confirm("Restart this challenge and clear your invented password?"))return;liveStates.delete(s);s.value="";s=fresh();sessions.set(tab,s);liveStates.add(s);input.value="";activeSignature=trackerSignature=warningSignature="";update();input.focus();}
+    input.value=s.value;
+    input.oninput=()=>{setValue(s,input.value);update(true);};
+    input.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter"&&!e.isComposing)e.preventDefault();};
+    for(const event of ["copy","cut","paste","contextmenu","dragstart","drop"]) input.addEventListener(event,e=>{e.preventDefault();e.stopPropagation();});
+    root.addEventListener("input",e=>{if(e.target.matches("[data-hero]"))s.heroDraft=e.target.value;});
+    root.addEventListener("keydown",e=>{if(e.target.matches("input,textarea,button"))e.stopPropagation();});
+    get("reset").onclick=reset;
+    root.addEventListener("click",e=>{
+      const target=e.target.closest("[data-action]");if(!target||!root.contains(target))return;e.stopPropagation();
+      const act=target.dataset.action;
+      if(act.startsWith("rule-")){focusRule(+act.slice(5));return;}
+      if(s.done)return;
+      if(act==="hint"){s.hint=!s.hint;update();return;}
+      if(act==="hero"&&s.unlocked>=14){const name=s.heroDraft.trim();if(name.length>=2&&name.length<=30)s.hero=name;else {const field=root.querySelector("[data-hero]");field?.setCustomValidity("Enter a fictional name of at least two characters.");field?.reportValidity();setTimeout(()=>field?.setCustomValidity(""),1000);return;}}
+      if(act.startsWith("rps-")&&s.unlocked>=20&&!s.rpsWon){const move=act.slice(4),opp=pick(["rock","paper","scissors"]);s.rpsWon=({rock:"scissors",paper:"rock",scissors:"paper"})[move]===opp;s.rpsMessage="Computer chose "+opp+". "+(opp===move?"Draw!":s.rpsWon?"You won!":"Try again!");}
+      if(s.unlocked>=22&&(act==="found"||act.startsWith("object-"))){if(act==="found"||act==="object-duck")s.found=true;else s.objectMessage="Not quite. Look for the little yellow toy.";}
+      if(s.unlocked>=23&&act==="paint")s.painted=new Set(caps(s));
+      if(s.unlocked>=23&&act.startsWith("color-")){const i=+act.slice(6);if(caps(s).includes(i)){if(s.painted.has(i))s.painted.delete(i);else s.painted.add(i);}}
+      if(act==="catch"&&s.unlocked>=25)s.caught=true;
+      if(s.unlocked>=27&&act==="sound"){s.soundPlayed=playSound(s.sound);s.soundMessage=s.soundPlayed?"Listen, then pick the matching sound.":"Audio is unavailable. Use the visual clue.";}
+      if(s.unlocked>=27&&act==="sound-clue"){s.soundPlayed=true;s.soundMessage=({doorbell:"Two distinct notes, high then low.",siren:"A warning tone repeatedly rises and falls.",whistle:"A high, airy rising note, followed by a falling note."})[s.sound];}
+      if(s.unlocked>=27&&act.startsWith("guess-")){if(!s.soundPlayed)s.soundMessage="Play the sound or view the visual clue first.";else if(act.slice(6)===s.sound)s.soundSolved=true;else s.soundMessage="Not quite — listen again.";}
+      if(s.unlocked===30&&act==="start"){s.deadline=Date.now()+60000;s.expired=false;s.finalMessage="";s.finalCode="finish"+rand(100,999);}
+      if(s.unlocked===30&&act==="verify"){if(!s.deadline||s.expired||Date.now()>=s.deadline)s.finalMessage="Time expired. Try again.";else if(!incl(s.value,s.finalCode))s.finalMessage="Include the displayed final code.";else if(!rules(s).slice(0,29).every(r=>r.test))s.finalMessage="Repair the earlier broken rules first.";else s.verified=true;}
       update();
-      input.focus();
-    }
-    input.value = state.value;
-    input.oninput = () => { state.value = input.value; update(); };
-    input.onkeydown = e => {
-      e.stopPropagation();
-      if (e.key === "Enter" && !e.isComposing) e.preventDefault();
-    };
-    for (const event of ["copy", "cut", "paste", "contextmenu", "dragstart", "drop"])
-      input.addEventListener(event, e => { e.preventDefault(); e.stopPropagation(); });
-    get("hint").onclick = () => { state.hint = !state.hint; update(); };
-    get("reset").onclick = () => reset();
-    get("next").onclick = () => reset(true);
+    });
+    interval=setInterval(()=>{if(!root.isConnected||!liveStates.has(s)){clearInterval(interval);return;}timerTick();},250);
     update();
   }
-  function forget(tab) {
-    const state = sessions.get(tab);
-    if (state) {
-      state.value = "";
-      liveStates.delete(state);
-    }
-    sessions.delete(tab);
-  }
-  function clear() {
-    for (const state of liveStates) state.value = "";
-    liveStates.clear();
-    sessions = new WeakMap();
-    for (const input of document.querySelectorAll(".forgeInput")) input.value = "";
-  }
-  window.addEventListener("pagehide", clear);
-  window.addEventListener("pageshow", e => {
-    if (e.persisted && lab && pc)
-      for (const id of ["browser", "edgeOther"])
-        if (web.model(id).tabs.length) web.render(id);
-  });
-  return { render, bind, forget, clear };
+  function forget(tab){const s=sessions.get(tab);if(s){s.value="";s.hero=s.heroDraft="";s.painted.clear();liveStates.delete(s);}sessions.delete(tab);}
+  function clear(){for(const s of liveStates){s.value="";s.hero=s.heroDraft="";s.painted.clear();}liveStates.clear();sessions=new WeakMap();for(const input of document.querySelectorAll(".forgeInput"))input.value="";}
+  window.addEventListener("pagehide",clear);
+  window.addEventListener("pageshow",e=>{if(e.persisted&&lab&&pc)for(const id of ["browser","edgeOther"])if(web.model(id).tabs.length)web.render(id);});
+  return {render,bind,forget,clear};
 })();
