@@ -172,7 +172,13 @@ function practiceCopy() {
           editor.setAttribute("aria-invalid", draftName.invalid);
         editor.setSelectionRange(draftName.start, draftName.end);
       }
-    } else saved.focus?.focus({ preventScroll: true });
+    } else {
+      // A snapped background window can still own the DOM caret. Focusing
+      // it would bring that app to the front and change the next shortcut.
+      const owner = saved.focus?.closest("#win,.pcWindow");
+      if (!owner || owner.id === pc.active)
+        saved.focus?.focus({ preventScroll: true });
+    }
   };
 }
 async function guide() {

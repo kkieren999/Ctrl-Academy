@@ -52,6 +52,13 @@ const { chromium } = require("playwright");
               }
               progressBook().runs[i + "test"] = run;
               academy.launch(i, "test", false, !!v);
+              // A learner can leave a caret in Notepad, then bring Edge or
+              // Word forward with the taskbar before asking for help.
+              if (task.multi === "four") {
+                const front = pc.active;
+                $("#notepad textarea").focus();
+                raiseApp(front);
+              }
               const snapshot = () =>
                 JSON.stringify([
                   r.step,
