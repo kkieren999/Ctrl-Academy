@@ -41,20 +41,19 @@ const assert = require("node:assert/strict");
     };
     const xp = '#tasks [title="File Explorer"]',
       edge = '#tasks [title="Microsoft Edge"]';
-    await p.goto(require("./rescue-url.cjs"), {
+    await p.goto(process.env.URL || "http://localhost:3000/", {
       timeout: 30000,
     });
-    await click("#stop0");
-    await click("#skipScreen");
-    await click("#tourSkip");
+    await click(".acNav button:nth-child(2)");
+    await click('[data-skill="1"]');
     await right(xp);
     await action("Open");
     await right(xp);
     await action("Minimise");
     await right(xp);
     await action("Restore");
-    await click("nav [data-id=docs]");
-    await check(() => r.step === 4);
+    await check(() => r.step === 3);
+    await p.evaluate(() => academy.launch(3, "test"));
     await key("Control+f");
     await p.fill(".search input", "abc");
     await key("Control+a");
@@ -68,40 +67,24 @@ const assert = require("node:assert/strict");
     ]);
     await nameItem("Year 7");
     await check(
-      () => r.step === 5 && query === "" && !!folder("docs", "Year 7"),
+      () => r.step === 1 && query === "" && !!folder("docs", "Year 7"),
     );
-    await key("Control+n");
-    assert.match(await p.innerText("#cue"), /New → Folder/);
     await p.dblclick(".files [data-id]");
-    await right(".files", { x: 120, y: 140 });
-    await action("New folder");
-    await nameItem("Science");
     await practice("New folder", ["Ctrl", "Shift", "N"]);
     await nameItem("English");
-    await check(() => r.step === 7);
-    await p.evaluate(() => start(3, true));
-    await click('.files [data-id="1"]');
+    await check(() => r.step === 2);
+    await p.evaluate(() => academy.launch(2, "test"));
+    await click('.files [data-id="2"]');
     await p.keyboard.down("Control");
-    await click('.files [data-id="7"]');
+    await click('.files [data-id="8"]');
     await p.keyboard.up("Control");
-    await key("Control+x");
+    await key("Control+c");
     await practice("New tab", ["Ctrl", "T"]);
     await check(() => tabs.length === 2 && clip.ids.length === 2);
-    await click("nav [data-id=docs]");
-    await key("Control+v");
-    await check(() => r.step === 2);
     await right(".tabs .front");
     await action("Close tab");
     await check(() => tabs.length === 1);
-    await p.evaluate(async () => {
-      start(6, true);
-      await Promise.all(
-        document
-          .querySelector("main")
-          .getAnimations()
-          .map((a) => a.finished),
-      );
-    });
+    await p.evaluate(() => academy.launch(5, "test"));
     await click(edge);
     await right(".sheet h2");
     await action("Refresh");
@@ -110,12 +93,7 @@ const assert = require("node:assert/strict");
     await visible("#downloadPanel");
     await click('[data-show="9"]');
     await check(() => r.step === 1 && file(9).p === "down");
-    await p.evaluate(() => {
-      start(8, true);
-      r.step = 5;
-      lesson();
-      render();
-    });
+    await p.evaluate(() => academy.launch(6, "test"));
     await click(edge);
     await right("#getTemplate");
     await action("Download");
@@ -127,14 +105,14 @@ const assert = require("node:assert/strict");
     await action("Open");
     await p.fill("#saveName", "Reef Report");
     await key("Enter");
-    await p.fill("#observation", "Coral");
+    await p.fill("#observation", "Turtle");
     await right("#observation");
     await action("Save");
-    await check(() => r.step === 9);
+    await check(() => r.step === 4);
     await practice("Save As", ["F12"]);
     await p.selectOption("#saveType", "pdf");
     await click("#confirmSave");
-    await check(() => r.step === 10);
+    await check(() => r.step === 5);
     await click(edge);
     await right("#attach");
     await action("Attach file");
@@ -145,7 +123,7 @@ const assert = require("node:assert/strict");
     await key("Escape");
     await right('[data-upload="92"]');
     await action("Open");
-    await check(() => r.step === 11 && r.attachment === 92);
+    await check(() => r.step === 6 && r.attachment === 92);
     await click("#handIn");
     await click("#confirmReceipt");
     await key("Escape");
@@ -230,7 +208,7 @@ const assert = require("node:assert/strict");
     await visible("#keyDisplay", false);
     assert.deepEqual(errors, []);
     console.log(
-      "Shortcut focus, on-screen keys, Byte, key display and mouse menus passed across all three lessons and Open lab.",
+      "Shortcut focus, on-screen keys, Byte, key display and mouse menus passed in Essentials and Practice PC.",
     );
   } finally {
     await browser.close();

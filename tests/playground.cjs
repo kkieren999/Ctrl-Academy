@@ -89,20 +89,19 @@ const url = offline
       await p.locator("#hub [data-coin-count]").allTextContents(),
       ["70", "70"],
     );
-    await p.click(".acItem:has-text('Agent locker')");
+    await p.click(".acItem:has-text('Nickname and avatar')");
     assert.equal(
       await p.getAttribute(".avatars input:checked + span img", "alt"),
       "inky",
     );
     await p.click("#identity .primary");
-    await p.click(".acExtras button:last-child");
+    assert.equal(await p.getAttribute(".acPair .portrait", "alt"), "inky");
     assert.ok(
       await p.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    assert.equal(await p.getAttribute(".identity .portrait", "alt"), "inky");
-    await p.click("#backHome");
+    await p.click(".acNav button:first-child");
     await p.click(".acNav button:nth-child(2)");
     await p.click('[data-skill="3"]');
     await p.waitForSelector(".playing #hero");

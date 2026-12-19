@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM,
   });
-  const url = require("./rescue-url.cjs");
+  const url = process.env.URL || "http://localhost:3000/";
   try {
     const p = await browser.newPage();
     p.setDefaultTimeout(5000);
@@ -16,7 +16,7 @@ const assert = require("node:assert/strict");
       p.waitForSelector('#screenToggle[title="Exit full screen"]');
     await p.goto(url, { timeout: 30000 });
     assert.equal(await active(), false);
-    await p.click("#stop0");
+    await p.click(".acNav button:last-child");
     const stage = (n) =>
       p.waitForSelector('#screenLesson[data-stage="' + n + '"]');
     const score = async (xp) =>
@@ -47,21 +47,22 @@ const assert = require("node:assert/strict");
     assert.equal(await active(), true);
     assert.equal(await p.evaluate(() => coins()), 10);
     await p.click("#screenAction");
-    await p.click("#tourSkip");
     await entered();
     assert.equal(await active(), true);
     await toggle.click();
     await p.waitForSelector('#screenToggle[title="Full screen"]');
     assert.equal(await active(), false);
-    await p.click("header [data-icon=Map]");
-    await p.click(".tourLink");
+    await p.click("#backHome");
+    await p.click(".acPair button:first-child");
     await require("./warmup.cjs")(p);
     await p.click("#tourSkip");
+    await p.click(".acNav button:last-child");
     await score(50);
     assert.equal(await p.evaluate(() => coins()), 10);
     await toggle.click();
     await p.waitForSelector('#screenToggle[title="Full screen"]');
-    await p.click("#stop0");
+    await p.click("#backHome");
+    await p.click(".acNav button:last-child");
     await p.waitForSelector("main");
     assert.equal(await active(), false);
     await toggle.click();
@@ -69,11 +70,11 @@ const assert = require("node:assert/strict");
 
     // A fresh visit offers full screen again, including to a returning learner.
     await p.reload();
-    await p.click("#stop0");
+    await p.click(".acNav button:last-child");
     await entered();
     await score(50);
     await p.reload();
-    await p.click(".labLink");
+    await p.click(".acNav button:last-child");
     await entered();
 
     // Simulate a managed browser refusing the request even though it
@@ -87,7 +88,7 @@ const assert = require("node:assert/strict");
       };
     });
     await p.reload();
-    await p.click("#stop0");
+    await p.click(".acNav button:last-child");
     await p.click("#screenAction");
     await p.click("#useModel");
     await score(0);
@@ -100,11 +101,9 @@ const assert = require("node:assert/strict");
     await score(50);
     assert.equal(await p.evaluate(() => state.screenSkill), "model");
     await p.click("#screenAction");
-    await p.click("#tourSkip");
-    await p.click('#tasks [title="File Explorer"]');
-    await p.waitForSelector("#win");
-    await p.click("header [data-icon=Map]");
-    await p.click(".labLink");
+    await p.waitForSelector("body.inLab");
+    await p.click("#backHome");
+    await p.click(".acNav button:last-child");
     await p.click("nav [data-id=docs]");
     assert.equal(await p.evaluate(() => window.attempts), 1);
     assert.equal(await active(), false);

@@ -87,7 +87,7 @@ body.contrast {
   --border: var(--ink);
   --purple: var(--hover);
 }
-:where(#hub, header, aside, dialog, #map, #awardPage, #screenLesson, #loading)
+:where(#hub, header, aside, dialog, #awardPage, #screenLesson, #loading)
   :is(button, a) {
   transition:
     background-color var(--tap),
@@ -95,11 +95,11 @@ body.contrast {
     transform var(--tap),
     border-color var(--tap);
 }
-:where(#hub, header, aside, dialog, #map, #awardPage, #screenLesson)
+:where(#hub, header, aside, dialog, #awardPage, #screenLesson)
   button:not(:disabled):active {
   transform: translateY(1px);
 }
-:where(#hub, header, aside, dialog, #map, #awardPage, #screenLesson)
+:where(#hub, header, aside, dialog, #awardPage, #screenLesson)
   button:disabled {
   cursor: not-allowed;
 }
@@ -107,7 +107,7 @@ body.contrast {
   outline: 3px solid var(--hover);
   outline-offset: 3px;
 }
-:where(#hub, dialog, aside, header, #awardPage, #map, #loading, #screenLesson)
+:where(#hub, dialog, aside, header, #awardPage, #loading, #screenLesson)
   :is(h1, h2, h3),
 header strong {
   font-family: var(--display);
@@ -125,7 +125,7 @@ header strong,
   border-radius: var(--round);
   font-weight: 600;
 }
-:is(#hub, dialog, aside, #awardPage, #screenLesson, #map)
+:is(#hub, dialog, aside, #awardPage, #screenLesson)
   :is(.primary, .acPrimary, .acWhite),
 #hub .acTools button:first-child {
   display: inline-flex;
@@ -141,7 +141,7 @@ header strong,
   border-radius: var(--round);
   text-decoration: none;
 }
-:is(#hub, dialog, aside, #awardPage, #screenLesson, #map)
+:is(#hub, dialog, aside, #awardPage, #screenLesson)
   :is(.primary, .acPrimary):enabled:hover,
 #hub a.acPrimary:hover {
   background: var(--hover);
@@ -177,7 +177,7 @@ dialog .product.wearing span:not(.coin) {
 :is(#hub, dialog, aside) p {
   color: var(--muted);
 }
-:is(dialog, aside, #map, #awardPage, #screenLesson) kbd,
+:is(dialog, aside, #awardPage, #screenLesson) kbd,
 #keyDisplay kbd {
   font-family: var(--mono);
 }
@@ -291,35 +291,6 @@ dialog :is(.choice, .close):hover,
 aside button:hover {
   background: var(--lavender);
 }
-#map .labLink .mascot {
-  width: 44px;
-  margin: -8px;
-}
-#map .identity {
-  white-space: normal;
-  margin: 0;
-  gap: 4px;
-}
-#map .portrait {
-  width: 32px;
-  min-width: 32px;
-  margin: -4px;
-}
-#map .dispatch h1 {
-  margin-top: 0;
-}
-#map .rail {
-  min-width: 0;
-}
-#map .region h2 {
-  font: var(--section);
-}
-#map .stop strong {
-  font-weight: 650;
-}
-#map .stop small {
-  color: var(--muted);
-}
 dialog:not(.edgeDialog) > h2 {
   font: var(--section);
   padding-right: 28px;
@@ -428,18 +399,6 @@ dialog .product .swatch {
 #awardPage button {
   min-height: 44px;
 }
-.certLogo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font: 700 24px var(--display);
-  gap: 8px;
-  margin-bottom: 16px;
-}
-.paper .mascot {
-  width: 90px;
-  margin: 0 auto;
-}
 @media (max-width: 700px) {
   .stock {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -475,26 +434,7 @@ dialog .product .swatch {
   .product {
     padding: 8px;
   }
-  #map .dispatch h1 {
-    font-size: 28px;
-  }
 }
-@media print {
-  .certLogo {
-    margin: 0 auto 8px;
-  }
-  .paper .mascot {
-    width: 68px;
-  }
-  .paper h1 {
-    font-size: 32px;
-    margin: 4px 0;
-  }
-  .paper h2 {
-    margin: 8px 0;
-  }
-}
-
 /* Short briefings and newly unlocked rewards */
 .briefing {
   display: flex;
@@ -512,31 +452,11 @@ dialog .product .swatch {
 .briefing p {
   font-size: 15px;
 }
-dialog .medal {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s2);
-  padding: 0 0 var(--s3);
-}
-dialog .medal img {
-  width: 96px;
-  margin: 0;
-  animation: cheer var(--bounce);
-}
-dialog .medal svg {
-  color: var(--warning);
-  fill: var(--gold);
-}
 dialog .product:enabled:hover .coin {
   color: var(--warning);
 }
 dialog .product.wearing:hover span:not(.coin) {
   background: var(--mint);
-}
-#map .stop:focus-visible {
-  outline-offset: 0;
-  border-radius: var(--round);
 }
 #hub button.acCard:focus-visible,
 #hub .acPrimary:focus-visible {

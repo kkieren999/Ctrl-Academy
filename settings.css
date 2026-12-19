@@ -8,7 +8,6 @@ body.lowMotion *:after {
 body.bigText
   :is(
     #lesson > p,
-    #lesson .speech,
     #lesson .tip p,
     #feedback,
     #cue,
@@ -21,7 +20,6 @@ body.bigText.playing:not(.inLab, .watching, .details) #lesson > p {
 body.contrast
   :is(
     #lesson p,
-    #lesson .speech,
     #cue div,
     #feedback,
     .line > div,

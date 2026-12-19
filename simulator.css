@@ -1645,19 +1645,6 @@ dialog:has(#briefChoices) {
 .crumb.pathReady {
   box-shadow: inset 0 0 0 2px #69b6e0;
 }
-@media (min-width: 821px) and (max-height: 700px) {
-  .playing:not(.watching, .inLab, .details)
-    #lesson:has(.speech)
-    ~ #feedback:not(:empty) {
-    font-size: 12px;
-  }
-  .playing:not(.watching, .inLab, .details)
-    aside:has(#feedback:not(:empty))
-    #lesson
-    .speech {
-    display: none;
-  }
-}
 #desktop #browser .checkReceipt {
   display: flex;
   flex-wrap: wrap;

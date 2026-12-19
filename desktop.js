@@ -7,7 +7,7 @@ function startLab(reset = false) {
       step: 0,
       loc: "home",
     };
-  start(state.m, false, true);
+  startPC();
 }
 function labLesson() {
   $("footer .reset").textContent = "Reset lab";
@@ -18,7 +18,8 @@ function labLesson() {
   <button onclick="checkLab()">Check my files</button></div>`;
   $("#feedback").textContent = "";
   $("footer button").hidden = true;
-  $("footer .primary").innerHTML = "Mission map " + icon("Map");
+  $("footer .primary").innerHTML = icon("House") + " Back to Home";
+  $("footer .primary").onclick = () => academy.home();
   save();
 }
 function checkLab() {

@@ -1,4 +1,4 @@
-// Desktop Word practice. Text and formatting live on each virtual file, never on the mission.
+// Desktop Word practice. Text and formatting live on each virtual file.
 const reefIntro =
   "You are studying wildlife on a coral reef. Record the animal you spotted during your survey.";
 const wordFonts = [
@@ -477,7 +477,7 @@ function wordCommand(cmd) {
     ed = $("#observation"),
     f = d.format;
   const view = {
-    guide: help,
+    guide: academy.help,
     keys: shortcuts,
     find: wordSearch,
     count: () =>
@@ -651,7 +651,7 @@ function wordBack(tab) {
     case "New":
       if (lab) return openWord(null);
       content =
-        "<p>Use the supplied worksheet for this mission. Try a blank document in Open lab.</p>";
+        "<p>Use the supplied worksheet for this activity. Try a blank document in Open lab.</p>";
       break;
     case "Info":
       content = `<h3>${esc(name(d.id) || "Document1")}</h3><p>${esc(pcPath(d.place))}</p>${d.id != null ? '<button onclick="properties(pc.word.id)">Properties</button>' : ""}`;

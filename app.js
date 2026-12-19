@@ -91,9 +91,7 @@ const at = (id) => '.files [data-id="' + id + '"]';
 const side = (id) => 'nav [data-id="' + id + '"]';
 const findFolder = (p, n) => folder(resolve(p), n);
 const resolve = (x) => (typeof x === "function" ? x() : x);
-const science = () =>
-    folder(schoolFolder(), "Science") ?? folder("down", "Science"),
-  schoolFolder = () => folder("docs", "Year 7");
+const schoolFolder = () => folder("docs", "Year 7");
 function make(p, location, n) {
   return {
     title: "Create " + n,
@@ -230,23 +228,6 @@ const download = {
     pc.active === "win" &&
     !win.hidden,
 };
-const groups = [
-  [0, 3, 6, 9],
-  [1, 4, 7],
-  [2, 5, 8],
-];
-const finalSort = {
-  title: "Clear Downloads",
-  body: "Move all ten files into the correct subject folders in <b>Documents</b>. Use filenames to decide where they belong.",
-  method: "Your choice",
-  tip: "Group related files. Cut them, open Documents, double-click their subject folder and paste.",
-  kind: "sort",
-  where: "down",
-  destFor: (i) => folder("docs", subjects[i % 3]),
-  missing: () => groups.flat().filter((i) => !moved(i, finalSort.destFor(i))),
-  focus: () => at(finalSort.missing()[0]),
-  ok: () => !finalSort.missing().length,
-};
 const bootSteps = [
   [
     "Open File Explorer",
@@ -294,207 +275,29 @@ function migrateProfile() {
     save();
   }
 }
-const levels = [
-  [
-    "First folders",
-    [
-      ...bootSteps,
-      visit("docs", "Documents"),
-      make("docs", "Documents", "Year 7"),
-      make(schoolFolder, "Documents → Year 7", "Science"),
-      make(schoolFolder, "Documents → Year 7", "English"),
-    ],
-  ],
-  [
-    "Name it clearly",
-    [
-      renameTask(0, "Volcano Report.docx", "Make the topic clear."),
-      renameTask(2, "English Review.docx", "Include the subject."),
-      renameTask(3, "Solar System Draft.pptx", "Show that it is a draft."),
-    ],
-  ],
-  [
-    "Drag and organise",
-    [
-      visit(science, "Science"),
-      move([0], science, "Science"),
-      move([3], science, "Science"),
-      move([6], science, "Science"),
-    ],
-  ],
-  [
-    "Move in batches",
-    [
-      selectTask([1, 7], false),
-      move(
-        [1, 7],
-        "docs",
-        "Documents",
-        "Cut and paste",
-        "Press Ctrl + X. Click Documents and press Ctrl + V. This saves a trip for each file.",
-      ),
-      move(
-        [4],
-        "docs",
-        "Documents",
-        "Drag and drop",
-        "Drag Times Tables onto Documents in the sidebar.",
-      ),
-    ],
-  ],
-  [
-    "Copy or move?",
-    [
-      selectTask([0, 1, 2], true),
-      move(
-        [0, 1, 2],
-        "desktop",
-        "Desktop",
-        "Toolbar",
-        "Choose Copy (two sheets), click Desktop, then Paste. Copy keeps the originals.",
-        true,
-      ),
-      move(
-        [6],
-        "pics",
-        "Pictures",
-        "Your choice",
-        "Return to Downloads. Drag Rainforest onto Pictures in the sidebar.",
-      ),
-    ],
-  ],
-  [
-    "Recover and save",
-    [
-      move(
-        [5],
-        "bin",
-        "Recycle Bin",
-        "Delete",
-        "Select Story Ideas and press Delete. This is safe in the simulator.",
-      ),
-      {
-        title: "Rescue the draft",
-        body: "You still need <b>Story Ideas.txt</b>! Restore it to Downloads.",
-        method: "Recycle Bin",
-        tip: "Open Recycle Bin, right-click Story Ideas and choose Restore. Ctrl + Z also undoes a recent deletion.",
-        where: "bin",
-        focus: at(5),
-        ok: () => moved(5, "down"),
-        kind: "move",
-        ids: [5],
-        dest: "down",
-      },
-      move(
-        [5],
-        "docs",
-        "Documents",
-        "Your choice",
-        "Find the restored draft in Downloads and move it to Documents.",
-      ),
-      ...assignmentSteps(4),
-    ],
-  ],
-  [
-    "Science station",
-    [
-      download,
-      make("docs", "Documents", "Biology"),
-      move(
-        [9],
-        () => folder("docs", "Biology"),
-        "Documents → Biology",
-        "Cut and paste",
-        "In Downloads, cut Cells.pdf. Open Documents, double-click Biology and paste.",
-      ),
-    ],
-  ],
-  [
-    "File detective",
-    [
-      {
-        title: "Find the photo",
-        body: "Use <b>Search Downloads</b> to narrow the list, then select <b>Rainforest.jpg</b>. You can also sort by Name, Date modified, Type or Size.",
-        method: "Search",
-        tip: "Type rain in Search Downloads, then click Rainforest.jpg.",
-        where: "down",
-        focus: ".search",
-        kind: "search",
-        ok: () =>
-          r.loc === "down" &&
-          query.trim().length > 0 &&
-          visible().some((f) => f.id === 6) &&
-          sel.length === 1 &&
-          sel.includes(6),
-      },
-      move([6], "pics", "Pictures"),
-      move(
-        [2, 5, 8],
-        "docs",
-        "Documents",
-        "Multiple selection",
-        "Click Downloads to clear your search. Ctrl-click the three writing files, then drag the group onto Documents.",
-      ),
-    ],
-  ],
-  [
-    "Boss · Glitch takeover",
-    [
-      download,
-      ...subjects.map((n) => make("docs", "Documents", n)),
-      finalSort,
-      ...assignmentSteps(8),
-    ],
-  ],
-];
-// Keep the original progress IDs. Saving and publishing share the last
-// checkpoint in lesson two, including when resuming an older profile.
-const practicePDF = assignmentSteps(5)[4];
-const legacyScience = make("down", "Downloads", "Science");
 function current() {
-  if (activity && r) return activity.steps[r.step];
-  if (lab || !r) return;
-  if (state.m === 5 && r.step === 6 && r.phase >= 4) return practicePDF;
-  if (state.m === 2 && !r.step && !schoolFolder()) return legacyScience;
-  return levels[state.m][1][r.step];
+  return activity && r ? activity.steps[r.step] : undefined;
 }
-function complete(i) {
-  return levels[i][1].every((_, j) => state.earned.includes(i + "-" + j));
-}
-const total = () => levels.filter((_, i) => complete(i)).length;
-function start(m, reset = false, free = false, session = null) {
+let lab = false;
+function startPC(session = null) {
   activity = session;
+  lab = !session;
   academy.enterPC();
-  if (!$("#map").hidden) mapY = window.scrollY;
-  lab = free;
   document.body.classList.toggle("inLab", lab);
   document.body.classList.add("playing");
-  if (!lab && !activity) state.m = m;
-  if (activity) r = activity.run;
-  else if (lab) r = state.lab;
-  else {
-    if (reset || !state.runs[m]) {
-      state.runs[m] = missionFiles(m);
-    }
-    r = state.runs[m];
-  }
+  r = lab ? state.lab : session.run;
   r.files = r.files.filter((f) => !f.pendingName);
   tabs = [{}];
   activeTab = 0;
   cursor = rangeStart = null;
   expanded.clear();
-  if (!activity && !lab && [2, 8].includes(m)) {
-    expanded.add("docs");
-    if (schoolFolder()) expanded.add(schoolFolder());
-  }
   const snap = r.explorer;
   sel = snap?.sel?.filter((id) => file(id)?.p === r.loc) || [];
   clip =
     snap?.clip?.ids?.length && snap.clip.ids.every((id) => file(id))
       ? structuredClone(snap.clip)
       : null;
-  if (!lab && clip && !["sort", "move", "copy"].includes(current()?.kind))
-    clip = null;
+  if (!lab && clip && !["move", "copy"].includes(current()?.kind)) clip = null;
   undo = [];
   redo = [];
   back = [];
@@ -504,7 +307,6 @@ function start(m, reset = false, free = false, session = null) {
   reverse = !!snap?.reverse;
   grid = !!snap?.grid;
   dialog.close();
-  $("#map").hidden = true;
   $("main").hidden = false;
   fullscreen(true);
   closePanels();
@@ -517,134 +319,18 @@ function start(m, reset = false, free = false, session = null) {
   lesson();
   render();
   window.scrollTo(0, 0);
-  // Keep the desktop hit targets stable through full-screen mission changes.
+  // Keep desktop hit targets stable when switching skills in full screen.
   animateIn($("#lesson"), "fade");
   if (current()?.ok()) advance();
   else refreshCoach();
 }
 function lesson() {
   if (activity) return pathwayLesson();
-  document.body.classList.toggle("boss", state.m === 8 && !!current());
-  drawAssignment();
-  const [title, steps] = levels[state.m],
-    s = current();
-  score();
-  if (lab) return labLesson();
-  $("footer .reset").textContent = "Restart level";
-  $("#lesson").innerHTML =
-    `<div id="hero">${byteArt}<div><label>Level ${state.m + 1} of 9</label><h1>${title}</h1></div></div><div class="between">Step ${Math.min(r.step + 1, steps.length)} of ${steps.length}<span class="points">${icon("Zap", 15)} 50 XP</span></div><div id="progress">${steps.map((_, i) => '<i class="' + (i <= r.step ? "on" : "") + '"></i>').join("")}</div><h2>${s?.title || "Level complete!"}</h2><p>${s?.body || "Head back to the map to pick your next level."}</p>${s ? '<div class="tip">' + icon("Lightbulb", 20) + " " + "Try this · " + s.method + "<p>" + s.tip + "</p></div>" : ""}`;
-  if (s) {
-    practice.speak({ ...s, body: goalText(s) });
-    const message = missionsText[state.m];
-    if (state.m === 5 && s.kind === "assignment" && s.phase >= 3)
-      $("#lesson h2").textContent += s.phase === 3 ? " · 1/2" : " · 2/2";
-    const isBoss = state.m === 8;
-    const percent = Math.floor(
-      (100 *
-        (r.step +
-          (s.kind === "sort" ? 1 - finalSort.missing().length / 10 : 0))) /
-        steps.length,
-    );
-    $("#lesson").insertAdjacentHTML(
-      "afterbegin",
-      isBoss
-        ? `<div class="health"><b>System restored</b> <span id="integrity">${percent}%</span><progress max="100" value="${percent}"></progress></div>`
-        : "",
-    );
-    const jab = r.step === (state.m === 0 ? 4 : 1) || (isBoss && phase() === 6);
-    const line =
-      s.kind === "boot"
-        ? r.step === 0
-          ? "Welcome to the practice desktop! Nothing here changes your real computer."
-          : ""
-        : r.step === (state.m === 0 ? 3 : 0)
-          ? message[0]
-          : isBoss && r.step === 1
-            ? "I buried your assignment under ten downloads. Good luck!"
-            : jab
-              ? message[1]
-              : s.kind === "sort"
-                ? "The assignment is locked. Sort the ten files to break Glitch’s lock."
-                : s.kind === "assignment" && s.phase === 0
-                  ? isBoss
-                    ? "The portal is open! We need a report before Glitch can shut it down."
-                    : "Draft recovered! Practise protecting a new file before Glitch strikes again."
-                  : "";
-    if (line)
-      $("#lesson .between").insertAdjacentHTML(
-        "beforebegin",
-        `<div class="speech">${jab ? glitchArt : ""}<span><b>${jab ? "Glitch" : "Byte"}</b> ${line}</span></div>`,
-      );
-  }
-  coaching = null;
-  $("#feedback").textContent = "";
-  $("footer button").hidden = !s;
-  $("footer .primary").innerHTML = s
-    ? icon("MousePointerClick") + " Show me"
-    : "Level map" + icon("ArrowRight");
-  refreshCoach();
-  save();
+  if (lab) labLesson();
 }
 function advance() {
   if (activity) return advancePathway();
-  const s = current();
-  if (demo || !s?.ok()) return;
-  let gained = 0;
-  do {
-    const id = state.m + "-" + r.step++;
-    if (!state.earned.includes(id)) {
-      state.earned.push(id);
-      gained += 50;
-    }
-  } while (current()?.ok());
-  clip = null;
-  if (state.m !== 5 || r.step !== 1) undo = [];
-  redo = [];
-  if (s.kind !== "search") query = "";
-  clearCue();
-  lesson();
-  render();
-  if (!current()) {
-    chime(state.m === 8 ? "boss" : "level");
-    const end = total() === 9;
-    modal(
-      state.m === 8 ? "Glitch defeated!" : "Level complete!",
-      `<div class="won">${byteArt}</div>${state.m === 8 ? '<div class="health complete"><b>System restored</b> <span>100%</span><progress max="100" value="100"></progress></div>' : ""}<p><b>${victory[state.m]}</b></p>${gained ? payout(gained,gained / 5 + 25) : ""}<p>${total()} of 9 levels finished.</p><br><p><b>Extra challenge</b> · ${extras[state.m]}</p><button class="primary" onclick="${end ? "certificate()" : "missions(true)"}">${end ? "Get certificate" : "Back to mission map →"}</button>`,
-    );
-    celebration();
-  } else {
-    success(gained ? "Correct!  +" + gained + " XP" : "Correct!");
-    $("aside").scrollTop = 0;
-    $("#feedback").textContent = gained
-      ? "✓ " + s.title + "  ·  +" + gained + " XP  ·  +" + gained / 5 + " coins"
-      : "Correct. Keep going!";
-    if (s.method === "Recycle Bin")
-      $("#feedback").textContent =
-        "✓ Restored to Downloads. Open Downloads to find your draft.";
-    if (s.kind === "search")
-      $("#feedback").textContent =
-        "✓ You found it! Drag it to Pictures, then clear the search with ×.";
-    if (s.kind === "sort")
-      $("#feedback").textContent =
-        "✓ All three subjects rescued! You can pause here and resume from the map.";
-    if (s.kind === "assignment" && s.phase === 4)
-      $("#feedback").textContent = "✓ Reef Report.pdf saved in OneDrive.";
-    if (s.kind === "assignment" && s.phase === 2)
-      $("#feedback").textContent =
-        "✓ OneDrive is your school’s cloud storage. Your original is safe.";
-  }
 }
-const extras = [
-  "Sketch a folder structure for your school subjects.",
-  "Invent a filename for a second draft of a history project.",
-  "Replay this level using only the context menu for moves.",
-  "Replay using drag and drop for the group.",
-  "Explain when a backup copy is useful.",
-  "Replay and recover your file a different way.",
-  "Explain where to look for a missing download.",
-  "Try finding the photo by its file extension.",
-  "Teach a partner how to move a batch of files.",
-];
 function score() {
   applyGear();
   $("#score").innerHTML = icon("Zap") + experience(state) + " XP";
@@ -667,20 +353,8 @@ function clearCue() {
     .querySelectorAll(".glow")
     .forEach((el) => el.classList.remove("glow"));
 }
-function sortHint() {
-  const ids = finalSort.missing();
-  return (
-    10 -
-    ids.length +
-    "/10 sorted. " +
-    (ids.length
-      ? "Try " + name(ids[0]) + " in " + subjects[ids[0] % 3] + "."
-      : "All sorted!")
-  );
-}
 function destination(s) {
   if (!clip?.ids.length) return;
-  if (s.kind === "sort") return s.destFor(clip.ids[0]);
   if (s.kind === "move" || s.kind === "copy") return resolve(s.dest);
 }
 function point(s) {
@@ -709,7 +383,9 @@ function correction(title, msg, wrong = true) {
   cue.innerHTML =
     '<button aria-label="Dismiss" onclick="clearCue()">' +
     icon("X", 16) +
-    "</button>" + mascot(wrong ? "bug" : "click") + "<b>" +
+    "</button>" +
+    mascot(wrong ? "bug" : "click") +
+    "<b>" +
     "Byte · " +
     esc(title) +
     "</b><div>" +
@@ -760,9 +436,6 @@ function allowName(fresh, n, id) {
 }
 function eligibleFiles(s) {
   if (s.archive) return s.remaining();
-  if (s.kind === "sort") return s.missing();
-  if (!activity && state.m === 2 && s.kind === "move")
-    return levels[2][1].slice(r.step).flatMap((task) => task.ids);
   return s.ids;
 }
 function allowed(ids, cut, p) {
@@ -775,7 +448,7 @@ function allowed(ids, cut, p) {
     );
     return false;
   }
-  if (!["sort", "move", "copy"].includes(s.kind)) {
+  if (!["move", "copy"].includes(s.kind)) {
     correction("Pause here", s.tip);
     return false;
   }
@@ -795,18 +468,15 @@ function allowed(ids, cut, p) {
       "Check your selection",
       name(bad) +
         " is not part of this move. " +
-        (s.kind === "sort" ? sortHint() : s.body.replace(/<[^>]*>/g, "")),
+        s.body.replace(/<[^>]*>/g, ""),
     );
     return false;
   }
-  if (
-    (s.archive || s.kind === "sort") &&
-    ids.some((i) => i % 3 !== ids[0] % 3)
-  ) {
+  if (s.archive && ids.some((i) => i % 3 !== ids[0] % 3)) {
     correction(
       "Mixed subjects",
       "Select one subject at a time. " +
-        (s.archive ? "These files belong in different folders." : sortHint()),
+        "These files belong in different folders.",
     );
     return false;
   }
@@ -833,13 +503,6 @@ function report() {
     queueMicrotask(() => {
       if (current() === s) advance();
     });
-  } else if (s.kind === "sort") {
-    $("#feedback").textContent = subjectProgress();
-    const percent = Math.floor(
-      (100 * (r.step + 1 - s.missing().length / 10)) / levels[8][1].length,
-    );
-    $("#integrity").textContent = percent + "%";
-    $(".health progress").value = percent;
   } else if (s.archive) {
     $("#sortedCount").textContent = s.counts();
     $("#feedback").textContent =
@@ -887,125 +550,6 @@ function modal(title, html) {
   if (demo) dialog.show();
   else dialog.showModal();
 }
-function openLevel(i) {
-  if (state.runs[i]?.step === levels[i][1].length) return start(i, true);
-  start(i);
-}
-const decisions = [
-  [
-    "A photo and its destination folder are both on screen. Which option moves the photo in one gesture?",
-    [
-      "Drag it onto the folder",
-      "Copy, open the folder, then paste",
-      "Rename it",
-    ],
-    0,
-    "Drag and drop is quick when you can see both items.",
-  ],
-  [
-    "You need an editable draft and an unchanged original. What should you use?",
-    ["Cut and paste", "Copy and paste", "Delete"],
-    1,
-    "Copy leaves the original in place. Give the new draft a clear name.",
-  ],
-  [
-    "You need the first and last file, but none in between. What selects just those two?",
-    ["Ctrl + A", "Shift + click", "Click the first, then Ctrl-click the last"],
-    2,
-    "Ctrl-click adds or removes individual items.",
-  ],
-  [
-    "You want to move a worksheet to a folder several clicks away. You only want one copy.",
-    ["Copy and paste", "Cut and paste", "Rename"],
-    1,
-    "Cut marks the file for moving. Paste finishes the move at the destination.",
-  ],
-  [
-    "You need 20 files in a row. What selects the whole range fastest?",
-    [
-      "Click the first, then Shift-click the last",
-      "Ctrl-click each file",
-      "Search for the last file",
-    ],
-    0,
-    "Shift selects everything between the first and last item.",
-  ],
-  [
-    "You deleted a local file yesterday. It is still in the Recycle Bin. How can you put it back?",
-    [
-      "Make an empty folder",
-      "Empty the Recycle Bin",
-      "Right-click the file and choose Restore",
-    ],
-    2,
-    "Restore sends a deleted file back to its previous folder.",
-  ],
-];
-function quiz(i = 0) {
-  const [question, choices, answer, why] = decisions[i];
-  modal(
-    "Which method?",
-    `<label>Bonus · ${i + 1} of ${decisions.length}</label><br><p>${question}</p>${choices.map((t) => '<button class="choice">' + t + "</button>").join("")}<p id="reason" role="status"></p>`,
-  );
-  const buttons = dialog.querySelectorAll(".choice");
-  buttons.forEach(
-    (b, n) =>
-      (b.onclick = () => {
-        const right = n === answer;
-        tone(right);
-        b.classList.add(right ? "right" : "retry");
-        b.disabled = true;
-        $("#reason").textContent = right
-          ? "Correct! " + why
-          : "Try again. " + why;
-        if (right) {
-          buttons.forEach((el) => (el.disabled = true));
-          dialog.insertAdjacentHTML(
-            "beforeend",
-            i + 1 === decisions.length
-              ? '<button class="primary" onclick="dialog.close()">Finish practice</button>'
-              : '<button class="primary" onclick="quiz(' +
-                  (i + 1) +
-                  ')">Next question</button>',
-          );
-        }
-      }),
-  );
-}
-
-function certificate() {
-  if (total() !== 9) return;
-  modal(
-    "You earned it!",
-    `<form id="award"><p>Enter the name you’d like on your certificate. It stays on this screen and isn’t saved by Ctrl Academy.</p><input required maxlength="48" autocomplete="off" placeholder="Your name" aria-label="Your name"><button class="primary">Preview certificate</button></form>`,
-  );
-  $("#award").onsubmit = (e) => {
-    e.preventDefault();
-    const n = $("#award input").value.trim();
-    if (!n) return $("#award input").focus();
-    dialog.close();
-    $("#awardPage").innerHTML =
-      `<section class="paper"><div class="certLogo"><img class="logo" src="assets/keycap.svg" alt="Ctrl">Academy</div><label>Year 7 · Rescue Champion</label>${mascot("zap")}<h1>Certificate of completion</h1><p>Awarded to</p><h2>${esc(n)}</h2><p>for completing all nine levels of <b>Operation File Rescue</b> at Ctrl Academy.</p><p>Folder organisation · File recovery · Assignment submission</p><strong>${new Date().toLocaleDateString("en-GB", { dateStyle: "long" })} &nbsp; • &nbsp; ${experience(state)} XP</strong></section><button onclick="closeAward()">Back to map</button><button onclick="closeAward();certificate()">Edit name</button><button class="primary" onclick="window.print()">Print / Save PDF</button>`;
-    chime("treasure");
-    $("#awardPage").hidden = false;
-    $("#map").hidden = true;
-    $("main").hidden = true;
-    window.scrollTo(0, 0);
-  };
-}
-function closeAward() {
-  $("#awardPage").replaceChildren();
-  $("#awardPage").hidden = true;
-  missions();
-}
-function help() {
-  if (activity) return academy.help();
-  modal(
-    "Operation File Rescue",
-    "<p>Byte needs help defeating Glitch. Choose the glowing mission on the map. Each lesson has three missions, a reward chest and a bonus activity. In Open lab you can experiment with your own persistent practice files. All files, uploads and submissions are simulated. Your school folders follow you between missions. Byte supplies extra practice files and a fresh PC for the final challenge. Read the goal, try the suggested method or choose another. Correct actions automatically take you to the next step. Earn 50 XP and 10 coins per new step. Visit the shop for cosmetic rewards.</p><br><p>Double-click folders to open them. Right-click for options. If you get stuck, use Show hint for a clue or Show me to watch a demonstration. Then try it yourself. You can mute sounds in the top bar.</p><br><p>Finish all nine levels for your certificate. There is no timer or penalty for retries.</p>",
-  );
-}
-
 // Browsers can intercept these combinations before a page sees any key event.
 // Clicking a keycap calls the simulator action only, never a native key event.
 function practiceKeys(option = 0) {
@@ -1098,12 +642,8 @@ function restart() {
   if (lab)
     return modal(
       "Reset the practice lab?",
-      '<p>Only your lab files will be replaced. Mission progress and rewards stay safe.</p><button class="primary" onclick="startLab(true)">Reset lab</button>',
+      '<p>Only your lab files will be replaced. Your skills and rewards stay safe.</p><button class="primary" onclick="startLab(true)">Reset lab</button>',
     );
-  modal(
-    "Restart level?",
-    '<p>This resets this level’s files and steps. You keep your XP.</p><button class="primary" onclick="start(state.m,true)">Restart level</button>',
-  );
 }
 // Request once from the click that opens the simulator. Never fight Escape
 // or keep asking if the school browser blocks fullscreen.
@@ -1132,7 +672,7 @@ async function fullscreen(automatic = false) {
     else await document.documentElement.requestFullscreen();
     return true;
   } catch {
-    // A blocked automatic request must never interrupt a mission.
+    // A blocked automatic request must never interrupt a skill.
     if (!automatic && !$("#screenLesson"))
       modal(
         "Full screen is unavailable",
@@ -1940,7 +1480,7 @@ function transfer(ids, p, cut, key = false, choices = {}) {
   if (!ids.length) return;
   const orig = snapshot();
   if (!cut && orig.length > 500)
-    return warn("Practice storage full. Restart this level.");
+    return warn("Practice storage full. Restart this activity.");
   record();
   function duplicate(f, p, n) {
     const id = r.next++;
@@ -1967,13 +1507,7 @@ function transfer(ids, p, cut, key = false, choices = {}) {
   }
   report();
   if (lab) success((cut ? "Moved" : "Copied") + " to " + name(p), true);
-  else if (current() && !current().ok())
-    success(
-      current().kind === "sort"
-        ? 10 - finalSort.missing().length + " / 10 sorted"
-        : "File organised!",
-      true,
-    );
+  else if (current() && !current().ok()) success("File organised!", true);
   if (cut) clip = null;
   if (!demo) cursor = null;
   sel = [];

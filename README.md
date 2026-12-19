@@ -10,7 +10,7 @@ A self-paced Windows 11 learning simulator for a desktop browser with a keyboard
 
 The Academy uses shared colours, typography, control styles and motion preferences in `design-system.css`. The dashboard and passport are in `academy.js` and `academy.css`. Windows applications keep their own interface styles. The three fonts and their licences live in `assets/`.
 
-The original PNGs live in `assets/mascots/`. Click represents Byte and Bug represents Glitch. `rescue.js` maps older avatar choices to these illustrations without changing saved IDs. `skillMascot` in `pathways.js` uses the same stable skill IDs as saved progress.
+The original PNGs live in `assets/mascots/`. Click represents Byte and Bug represents Glitch. `rewards.js` maps older avatar choices to these illustrations without changing saved IDs. `skillMascot` in `pathways.js` uses the same stable skill IDs as saved progress.
 
 Run `node tests/playground.cjs` with the development server running to check the dashboard, mascots, saved settings and balances. Rebuild with `python3 build.py` and run `STANDALONE=1 node tests/playground.cjs` to check the offline copy.
 
@@ -18,7 +18,7 @@ Run `node tests/playground.cjs` with the development server running to check the
 
 1. On **Home**, choose **Try the skills check** or **Start learning**. The optional diagnostic includes the first six Essentials skills. It has no timer. **Practise later** keeps the finished steps of the current skill. Students can continue it from Skills. Both starting routes offer the same optional full-screen warm-up. The Windows check gives credit for the File Explorer tasks. Students continue with tabs and multitasking. The other five checks give credit for the whole skill.
 2. On **Skills**, click an unlocked card to start or resume the task immediately. **Hint** points to the next action. **Show me** demonstrates it on a copy, leaving the student's work in place. At the end, only tasks where the student used help come back for a quick check. Each check gives a different example of the same action, with the required files or data already in place. Using help again moves that task to the end of the remaining checks and alternates between two examples. Reloading or resuming keeps the current target and the student’s work. Closing the page saves the queue in this browser.
-3. Return to **Home** to continue a partially completed skill. The **Practice PC** is a separate sandbox. Open **Operation File Rescue** for the original story and nine bonus missions.
+3. Return to **Home** to continue a partially completed skill. The **Practice PC** is a separate sandbox.
 4. On **Achievements**, review the skills passport, rewards and certificates. Completing a skill with help earns 25 practice XP once. Demonstrating every task independently, including any quick checks, earns 100 XP once. Printed and downloaded certificates include the qualification, date, entered name and the checks the student passed. A student can download another copy later by entering the name again.
 
 | Pathway | What students do | Suggested pace |
@@ -68,56 +68,27 @@ After Proficiency, **Skills → Digital Mastery → The Password Game** opens a 
 ## Saving work in class
 
 - Each browser profile has **one shared practice save**. Return to the same site in the same browser profile on the same device. Use individual school browser profiles on shared devices. Clearing site data, closing a private window or signing out of a temporary school profile can remove progress.
-- Diagnostics, module checkpoints, missions, simulated files, Open lab work, XP, rewards and preferences save automatically to `localStorage` under `ctrlAcademyWeek`. The app reuses existing Guest practice saves. No account, class code, external service or teacher approval is required. There is no live teacher dashboard or cross-device sync. Previous encrypted accounts and remote records are separate and are neither imported nor erased.
+- Diagnostics, module checkpoints, simulated files, Open lab work, XP, rewards and preferences save automatically to `localStorage` under `ctrlAcademyWeek`. The app reuses existing Guest practice saves. No account, class code, external service or teacher approval is required. There is no live teacher dashboard or cross-device sync. Previous encrypted accounts and remote records are separate and are neither imported nor erased.
 - **Progress saved** confirms a local save. If browser storage is blocked or full, the app warns you. Use one tab. File storage for a downloaded HTML copy varies by browser and is separate from the hosted site.
 - Use the **Settings** gear for sound, read-aloud, hints, demonstration speed, contrast, text size, shortcut display, motion and an optional made-up nickname and avatar. Use practice information only. The certificate name stays on screen and is excluded from the practice save.
-- **Settings → Reset progress → Reset progress** clears both qualifications, badges, module progress, the diagnostic, missions, warm-up, Open lab files, rewards, nickname and avatar for this browser profile. Sound and learning preferences remain. **Cancel** or **Esc** leaves progress intact. Restart level and Reset lab are separate controls.
+- **Settings → Reset progress → Reset progress** clears both qualifications, badges, module progress, the diagnostic, warm-up, Open lab files, rewards, nickname and avatar for this browser profile. Sound and learning preferences remain. **Cancel** or **Esc** leaves progress intact. Restart level and Reset lab are separate controls.
 - For previous administrators, the app no longer uses the old GitHub sync service. If you connected a token specifically for that service and have finished with it, you can revoke it in GitHub settings. The old service and private repository are managed separately.
 
-## Optional Operation File Rescue plan
+## Full screen and shortcuts
 
-[Student link](https://kkieren999.github.io/Ctrl-Academy/)
+Byte guides students into full screen, out using **Esc** or the inward arrows, then back into full screen. Completing the warm-up earns 50 XP and 10 coins once, including on a model screen when the device blocks full screen. Choose **Explore → Meet Byte** to repeat it or skip it to go straight to the hands-on tour.
 
-Allow 15–20 minutes per session on a laptop with a mouse or trackpad and keyboard. These are planning estimates. No countdown affects marks. Learners can resume the last unfinished step. The continuous mission path has nine levels across three lessons. The glowing stop opens the next mission. Completed stops are replayable, and the bonus branches never block graduation.
-
-| Lesson | Suggested route | Exit question |
-| --- | --- | --- |
-| 1 · Operation Boot Up | 2 min PC basics tour, 3 min window controls, 4 min folder paths, 4 min useful filenames, 4 min moving into Year 7, 2 min review | What does the extension tell you, and how would you find the file next week? |
-| 2 · Operation File Rescue | 3 min each on moving and copying, 3 min on recovery, 8 min downloading, saving and publishing a PDF, 2 min review | When would Save overwrite something you wanted to keep? |
-| 3 · Operation Hand In | 3 min school portal, 3 min file detective, 6 min organising the boss desktop, 6 min handing in and checking the receipt, 2 min certificate | What proves the teacher received the assignment? |
-
-Use **Mission map** to start the next session. Byte gives guidance and Glitch tests common misconceptions. Students can watch Show me, pause or press Escape, then try again without losing points. Mute sounds in the header or adjust the simulation volume in the Windows tray. OS reduced-motion preferences are respected. Use the panel toggle in the header to expand Byte’s coaching notes on larger screens. Revisit completed levels to practise with a different method.
-
-### Teacher walkthrough
-
-Use **PC basics** on the mission map to repeat the hands-on introduction. During File detective, use Search Downloads to find the rainforest photo, then clear the search to see the other files. In the boss level, download Cells.pdf, create Science, Maths and English folders under Documents, then organise ten files. Science gets the volcano, rainforest, solar system and cells resources. Maths gets fractions, times tables and algebra. English gets the remaining three.
-
-1. Open Edge and download **Field Notes.docx**. Choose **Show in folder** and open the worksheet from Downloads.
-2. In Word, choose **File → Save As → Browse**. Choose **OneDrive – School**, enter **Reef Report** and keep **Word Document (*.docx)**. Save, enter **Coral** in the observation area and click the Save icon.
-3. In the guided practice at the end of Lesson 2 and again in the final challenge, choose **File → Export → Create PDF/XPS** and publish **Reef Report.pdf** to the same folder. **Save As → PDF** also works.
-4. Return to the school portal in Edge. Choose **Attach file**, open OneDrive, select the PDF and click **Open**. Double-click or Enter works too. Check the filename before clicking **Submit**, then identify the file and status on the receipt. Ask the student to point out the submitted filename and the receipt before printing a certificate.
-
-The desktop apps are classroom simulations. The Word ribbon supports common editing tasks and selected tools on each tab. The assignment template protects the original. In Open lab, launch Word from the taskbar to try a blank document or open a recent file. Simulated printing, OneDrive, PDF publishing and school submissions stay inside the practice desktop. Only the Academy certificate uses actual browser printing.
-
-### Progress and rewards
-
-File Rescue and the full screen warm-up together offer 2,350 XP in addition to pathway rewards. Each of the 46 mission steps awards 50 XP and 10 coins once. Completing a level adds 25 coins. Open the chest at the end of each completed lesson to collect another 30 coins once. Optional Glitch traps award five coins each once and cover ZIP archives, sync, duplicates, file types, sorting and upload limits. The shop lets students buy and equip cosmetic rewards. Unequipping and re-equipping is free. Completing all nine levels unlocks a named printable certificate.
-
-The certificate name is used only for the certificate. Printing or saving a certificate creates a separate copy. Previously recorded first-level progress moves past the three new Explorer basics with credit for those actions. Replay the first level to practise them again.
-
-Before the first mission, Byte guides students into full screen, out using **Esc** or the inward arrows, then back into full screen. Students finish the warm-up in full screen. The **PC basics** button on the map replays it. Skipping preserves access to all nine missions without awarding the warm-up reward. On a device that blocks full screen, students can practise the same sequence on a model screen for the same credit.
-
-On later visits the simulator requests full screen at the first mission or Open lab launch. Press **Esc** or use **Exit full screen** in the header to leave it. The app stays windowed for the rest of that page visit unless the student uses the header button again. If school policy blocks full screen, practice continues in the current window.
+On later visits the simulator requests full screen when a student first opens a skill or Practice PC. Press **Esc** or use **Exit full screen** in the header to leave it. The app stays windowed for the rest of that page visit unless the student uses the header button again. If school policy blocks full screen, practice continues in the current window.
 
 The virtual desktop uses simulated school files and submissions. The simulator cannot browse your real folders. Chrome and Edge can open a private window for Ctrl+Shift+N before a page gets a key event. Full screen does not guarantee interception. Teach New → Folder in the simulator. Word for Windows uses F12 for Save As and Ctrl+Shift+S for Apply Styles. F12 can open developer tools. Ctrl+T can open a real browser tab. Use the **+** button for a practice tab. For safe keyboard practice, open **Shortcuts**, choose a command for the current window, then click the highlighted keys. New folder, New tab, Save As, Save, Open, Print, Search and Downloads are available in the relevant windows. If another window opens, return to the original tab.
 
-During practice the key display lights up shortcut keys and clicks. It does not record keystrokes or display the ordinary letters typed in a document or filename. Toggle it in **Shortcuts**. Press Escape to leave Search, or use ↓ to select a search result. A New folder command received while searching applies to the current folder. In a mission Byte checks the destination and name. For free desktop practice, open **Open lab**, right-click the desktop and choose **New folder**.
+During practice the key display lights up shortcut keys and clicks. It does not record keystrokes or display the ordinary letters typed in a document or filename. Toggle it in **Shortcuts**. Press Escape to leave Search, or use ↓ to select a search result. A New folder command received while searching applies to the current folder. In a skill Byte checks the destination and name. For free desktop practice, open **Practice PC**, right-click the desktop and choose **New folder**.
 
 Right-click inside the practice desktop to try menus in Explorer, Word, Edge, the taskbar and Open or Save As. Shift+F10 also opens a menu. Escape closes the menu first. In Word, select text before choosing an editing command. Context-menu paste uses text copied inside the simulator.
 
-## Open lab
+## Practice PC
 
-Open lab is a separate, persistent practice desktop for the browser profile. Try creating a text document, editing it in the simulated Notepad, checking Properties and recovering it from the Recycle Bin. There is an optional file detective challenge. Reset lab affects only the practice desktop. Avoid entering personal information. New missions carry forward a copy of earlier folders and files. Byte adds practice downloads when needed. The final challenge starts on a fresh PC. Replaying a mission leaves the other checkpoints intact. Returning to the map retains the virtual clipboard and Explorer view. The clipboard contains practice file references only.
+Practice PC gives each browser profile a separate desktop. Try creating a text document, editing it in the simulated Notepad, checking Properties and recovering it from the Recycle Bin. There is an optional file detective challenge. **Reset lab** affects only this desktop. Avoid entering personal information. **Back to Home** returns to the dashboard.
 
 ## File Explorer practice
 
@@ -125,9 +96,13 @@ The technique on the lesson card is a suggestion. Use the toolbar, a context men
 
 ## Tests
 
-Run `node tests/multitask.cjs` for all three multitasking sections, `node tests/workspace-recovery.cjs` for mistakes, alternative layouts, document repair and shortcut assessment, and `node tests/workspace-checks.cjs` for alternate tasks, demonstrations and resume. Run `node tests/password.cjs` to exercise the temporary inputs, rule feedback, demonstration, quick checks and optional game link. Run `node tests/pathways.cjs` for both qualifications, PDF downloads and the three project challenges. Set `SMALL=1` for the 1024 × 640 laptop walkthrough. Use `node tests/classroom.cjs` to test incorrect answers, alternate formulas, file attachments, direct Wi-Fi recovery and coaching. Use `node tests/coaching.cjs` for diagnostic skips, demonstrations and the responsive dashboard. Run `node tests/rechecks.cjs` to verify the practice queue, a repeat PDF export and resuming a hand-in. Use `node tests/examples.cjs` to check changed folder names, file moves and spreadsheet ranges. The File Rescue tests use the `?rescue=1` shortcut to enter the bonus trail.
+Run `node tests/multitask.cjs` for all three multitasking sections, `node tests/workspace-recovery.cjs` for mistakes, alternative layouts, document repair and shortcut assessment, and `node tests/workspace-checks.cjs` for alternate tasks, demonstrations and resume. Run `node tests/password.cjs` to exercise the temporary inputs, rule feedback, demonstration, quick checks and optional game link. Run `node tests/pathways.cjs` for both qualifications, PDF downloads and the three project challenges. Set `SMALL=1` for the 1024 × 640 laptop walkthrough. Use `node tests/classroom.cjs` to test incorrect answers, alternate formulas, file attachments, direct Wi-Fi recovery and coaching. Use `node tests/coaching.cjs` for diagnostic skips, demonstrations and the responsive dashboard. Run `node tests/rechecks.cjs` to verify the practice queue, a repeat PDF export and resuming a hand-in. Use `node tests/examples.cjs` to check changed folder names, file moves and spreadsheet ranges.
 
-With the server running, install Playwright using `npm install --no-save playwright`, then `npx playwright install chromium` and `node tests/missions.cjs`. Run `node tests/practice.cjs` to test account-free startup, browser saves, reset, settings, storage failures, stale tabs and absence of progress requests. Run `node tests/journey.cjs` to check the map, lab, rewards and progress migration. Run `node tests/alternatives.cjs` for keyboard and mixed-method coverage. Run `node tests/fullscreen.cjs` for automatic launch, exit, resume and blocked fullscreen requests. Run `node tests/controls.cjs` to check shortcut focus, on-screen keys, mouse menus, Word and a PDF hand-in. Automated browser input checks what the page does when it receives a shortcut. Check reserved keys separately on managed school devices. Run `node tests/windows.cjs` for document identity, window switching, file dialogs, conflict resolution and upload checks. Run `node tests/beginners.cjs` for the interactive tour, common detours, dialog state, sorting, clipboard and the 1024 × 640 laptop layout. Set DEMOS=1 to run all 47 demonstrations (save and export share one of the 46 credit markers) at accelerated speed and verify state restoration. Alternatively set CHROMIUM to a local Chromium executable. Use the URL environment variable to specify a different server address.
+Install Playwright using `npm install --no-save playwright`, then `npx playwright install chromium`. Alternatively set `CHROMIUM` to a local Chromium executable. Use `URL` to specify a different server address.
+
+With the development server running, use `node tests/practice.cjs` to check browser saves, reset, settings, blocked storage and stale tabs. Use `node tests/journey.cjs` to check old bookmarks, saved rewards and the persistent Practice PC. Run `node tests/fullscreen.cjs` for the warm-up and managed browser restrictions.
+
+Run `node tests/controls.cjs` and `node tests/alternatives.cjs` for mouse menus, on-screen keys and keyboard controls. Automated browser input checks what the page does when it receives a shortcut. Check reserved keys separately on managed school devices. Run `node tests/windows.cjs` for document identity, window switching, file dialogs, conflict resolution and upload checks. Run `node tests/beginners.cjs` for the interactive tour and hand-in at 1024 × 640.
 
 ## Assets
 

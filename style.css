@@ -855,7 +855,6 @@ hr {
 progress {
   accent-color: var(--purple);
 }
-#map,
 #awardPage {
   min-height: calc(100dvh - 68px);
   background: var(--cloud);
@@ -961,12 +960,6 @@ progress {
     font-size: 34px;
   }
 }
-.bonus {
-  display: flex;
-  margin: 15px auto 0;
-  color: #5633ce;
-}
-#reason:not(:empty),
 #storage {
   margin-top: 14px;
   padding: 12px;
@@ -1391,39 +1384,8 @@ nav hr {
   width: 54px;
   padding: 7px 3px;
 }
-/* Operation File Rescue */
-@keyframes hoverbot {
-  50% {
-    translate: 0 -7px;
-  }
-}
-@keyframes interference {
-  0%,
-  94%,
-  100% {
-    translate: 0;
-  }
-  95%,
-  98% {
-    translate: 4px 0;
-    filter: drop-shadow(-5px 1px #15e3da);
-  }
-  97% {
-    translate: -4px 1px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .scene .byte {
-    animation: hoverbot 4s ease-in-out infinite;
-  }
-  .scene .glitch,
-  .bossNode img {
-    animation: interference 5s infinite;
-  }
-}
 #locker,
-#wallet,
-.identity {
+#wallet {
   font-size: 13px;
   gap: 6px;
   white-space: nowrap;
@@ -1449,11 +1411,6 @@ nav hr {
 #wallet {
   font-size: 14px;
   font-weight: 700;
-}
-.identity {
-  margin-right: auto;
-  background: white;
-  border: 1px solid #e3e1f2;
 }
 #identity input:not([type="radio"]) {
   width: 100%;
@@ -1488,13 +1445,6 @@ nav hr {
   outline: 2px solid var(--purple);
   border-radius: 10px;
   background: var(--lavender);
-}
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 13px;
-  margin-top: 20px;
 }
 .swatch {
   width: 100%;
@@ -1541,15 +1491,15 @@ body[data-gear~="dawn"] #desktop {
   color: #73ffeb;
 }
 .mint .byte,
-body[data-gear~="mint"] :is(#hero .byte, .scene .byte, .won .byte, .acScene .byte) {
+body[data-gear~="mint"] :is(#hero .byte, .acScene .byte) {
   filter: hue-rotate(-100deg);
 }
 .coral .byte,
-body[data-gear~="coral"] :is(#hero .byte, .scene .byte, .won .byte, .acScene .byte) {
+body[data-gear~="coral"] :is(#hero .byte, .acScene .byte) {
   filter: hue-rotate(95deg);
 }
 .gold .byte,
-body[data-gear~="gold"] :is(#hero .byte, .scene .byte, .won .byte, .acScene .byte) {
+body[data-gear~="gold"] :is(#hero .byte, .acScene .byte) {
   filter: sepia(1) saturate(4);
 }
 body[data-gear~="night"] #win {
@@ -1563,69 +1513,6 @@ body[data-gear~="laser"] #desktop :not(input) {
     url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="30"><path d="M2 2L3 23L8 18L14 28L18 26L12 16L21 15Z" fill="aqua" stroke="indigo" stroke-width="2"/></svg>')
       2 2,
     auto;
-}
-.speech {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  font-size: 14px;
-  line-height: 1.45;
-  color: #555573;
-}
-.speech b {
-  color: var(--purple);
-  margin-right: 4px;
-}
-.speech img {
-  width: 45px;
-}
-.health {
-  padding: 10px 14px;
-  background: var(--ink);
-  border-radius: 10px;
-  color: white;
-  font-size: 13px;
-  margin-bottom: 9px;
-}
-.health span {
-  float: right;
-  color: var(--mint);
-}
-.health progress {
-  display: block;
-  width: 100%;
-  height: 10px;
-  accent-color: var(--mint);
-  margin-top: 4px;
-}
-.boss #desktop:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb,var(--pink) 12%,transparent);
-  pointer-events: none;
-}
-.boss #win {
-  box-shadow:
-    0 0 0 2px #f4418244,
-    0 18px 48px #31044166;
-}
-.boss #progress {
-  margin-bottom: 15px;
-}
-.boss .between {
-  margin: 12px 0 6px;
-}
-.boss #hero img {
-  width: 54px;
-}
-.boss .tip {
-  margin-top: 14px;
-}
-.boss .tip p,
-.boss #lesson > p {
-  font-size: 14px;
 }
 .confetti {
   position: fixed;
@@ -1684,37 +1571,6 @@ body[data-gear~="laser"] #desktop :not(input) {
   #wallet {
     gap: 2px;
   }
-}
-.practiceRow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  margin-top: 15px;
-  flex-wrap: wrap;
-}
-.practiceRow .bonus,
-.traps {
-  margin: 0;
-  font-size: 14px;
-  color: #5633ce;
-}
-.traps {
-  color: #992650;
-}
-.traps img,
-.speech img.glitch {
-  margin: 0;
-  width: 36px;
-}
-dialog .speech {
-  background: var(--blush);
-  padding: 10px 14px;
-  border-radius: 10px;
-  margin-bottom: 15px;
-}
-dialog .speech b {
-  color: var(--error);
 }
 @media (max-width: 920px) {
   #locker span {

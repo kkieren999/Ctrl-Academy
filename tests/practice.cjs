@@ -1,7 +1,7 @@
 // Browser-only practice, including failure modes common on managed school PCs.
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
-const url = require("./rescue-url.cjs");
+const url = process.env.URL || "http://localhost:3000/";
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM,
@@ -27,7 +27,7 @@ const url = require("./rescue-url.cjs");
     const stored = () =>
       p.evaluate(() => JSON.parse(localStorage.ctrlAcademyWeek));
     await p.goto(url, { timeout: 30000 });
-    await p.waitForSelector("#stop0.active");
+    await p.waitForSelector(".acFeature");
     assert.equal(
       await p
         .locator(
@@ -40,7 +40,7 @@ const url = require("./rescue-url.cjs");
     await p.evaluate(() =>
       localStorage.setItem("otherSiteData", "leave alone"),
     );
-    await click("#settings");
+    await click(".acTools [aria-label=Settings]");
     await click("details:first-of-type summary");
     for (const key of ["contrast", "reduced", "showKeys", "hints"])
       await click('[data-pref="' + key + '"]');
@@ -49,19 +49,21 @@ const url = require("./rescue-url.cjs");
     await click('[data-pref="muted"]');
     await p.fill("#profileVolume", "40");
     await click("#localSettings .primary");
-    await click(".identity");
+    await click(".acNav button:nth-child(3)");
+    await click(".acItem:has-text('Nickname and avatar')");
     await p.fill("#identity input", "BlueBird");
     await click("#identity .primary");
-    await click(".labLink");
-    if (await p.evaluate(() => !!document.fullscreenElement)) await click("#screenToggle");
-    await click("header [data-icon=Map]");
-    await click("#stop0");
+    await click(".acNav button:last-child");
     await require("./warmup.cjs")(p);
-    await click("#tourSkip");
+    await click("#backHome");
+    await click(".acNav button:nth-child(2)");
+    await click('[data-skill="1"]');
     await click('#tasks [title="File Explorer"]');
     await p.reload({ timeout: 30000 });
     const before = await stored();
-    assert.ok(before.lab && before.runs[0].step && before.screenSkill);
+    assert.ok(
+      before.lab && before.pathways.runs["1test"].step && before.screenSkill,
+    );
     assert.equal(before.agent, "BlueBird");
     assert.equal(before.volume, 40);
     assert.ok(
@@ -73,7 +75,7 @@ const url = require("./rescue-url.cjs");
           document.body.matches(".contrast.lowMotion"),
       ),
     );
-    await click("#stop0");
+    await click(".acFeature .acPrimary");
     await p.waitForSelector("main");
     await click("#settings");
     await click("#resetProgress");
@@ -82,7 +84,10 @@ const url = require("./rescue-url.cjs");
     );
     await click("#cancelReset");
     await click("#localSettings .primary");
-    assert.equal((await stored()).runs[0].step, before.runs[0].step);
+    assert.equal(
+      (await stored()).pathways.runs["1test"].step,
+      before.pathways.runs["1test"].step,
+    );
     const old = await context.newPage();
     await old.goto(url);
     await click("#settings");
@@ -91,13 +96,13 @@ const url = require("./rescue-url.cjs");
       p.waitForEvent("load", { timeout: 30000 }),
       click("#confirmReset"),
     ]);
-    await p.waitForSelector("#stop0.active");
+    await p.waitForSelector(".acFeature");
     await old.waitForSelector("#storage");
-    await old.click("#sound");
+    await old.evaluate(() => toggleSound());
     assert.match(await old.innerText("#storage"), /another tab/);
     await old.close();
     await p.reload({ timeout: 30000 });
-    assert.equal(await p.innerText("#score"), "0 XP");
+    assert.equal(await p.innerText(".acStats button:first-child"), "0 XP");
     const after = await stored();
     assert.deepEqual(after.runs, []);
     assert.deepEqual(after.earned, []);
@@ -118,17 +123,17 @@ const url = require("./rescue-url.cjs");
       await p.evaluate(() => localStorage.otherSiteData),
       "leave alone",
     );
-    await click("#stop0");
+    await click(".acFeature .acWhite");
     await p.waitForSelector("#screenLesson");
     await p.evaluate(() => (localStorage.ctrlAcademyWeek = "broken data"));
     await p.reload({ timeout: 30000 });
     assert.match(await p.innerText("#storage"), /couldn’t be read/);
-    await click("#sound");
+    await p.evaluate(() => toggleSound());
     assert.equal(
       await p.evaluate(() => localStorage.ctrlAcademyWeek),
       "broken data",
     );
-    await click("#settings");
+    await click(".acTools [aria-label=Settings]");
     await click("#resetProgress");
     await Promise.all([
       p.waitForEvent("load", { timeout: 30000 }),
@@ -145,7 +150,7 @@ const url = require("./rescue-url.cjs");
     );
     await p.reload({ timeout: 30000 });
     assert.match(await p.innerText("#storage"), /can’t save/);
-    await click("#stop0");
+    await click(".acFeature .acWhite");
     await p.waitForSelector("#screenLesson");
     assert.deepEqual(errors, []);
     assert.deepEqual(unexpected, []);

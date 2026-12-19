@@ -141,11 +141,10 @@ const { chromium } = require("playwright"),
       [0, 0, false],
     );
     await click("#backHome");
-    await click(".acExtras button:last-child");
-    await click("#stop0");
-    await click("#tourSkip");
-    assert.match(await p.innerText("footer"), /Restart level/i);
-    await click("#backHome");
+    await click(".acPair button:last-child");
+    await p.waitForSelector("body.inLab");
+    await click("footer .primary");
+    await p.waitForSelector(".acFeature");
     await click(".acNav button:last-child");
     await p.waitForSelector("body.inLab");
     await click("#backHome");
@@ -163,7 +162,7 @@ const { chromium } = require("playwright"),
     }
     assert.deepEqual(errors, []);
     console.log(
-      "Direct entry, diagnostic skip, gating, help, resume, Show me isolation, task-only checks, File Rescue, Practice PC and responsive layouts passed.",
+      "Direct entry, diagnostic skip, gating, help, resume, Show me isolation, task-only checks, Practice PC and responsive layouts passed.",
     );
   } finally {
     await b.close();
