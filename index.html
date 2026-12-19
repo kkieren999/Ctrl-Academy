@@ -1,30 +1,43 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><link rel="icon" href="assets/bot.svg" /><meta
+  <meta charset="utf-8" /><link rel="icon" href="assets/keycap.svg" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>Ctrl Academy · Year 7 Digital Skills</title
-  ><link rel="stylesheet" href="style.css?v=path10" />
-  <link rel="stylesheet" href="journey.css?v=path10" />
-  <link rel="stylesheet" href="settings.css?v=path10" />
-  <link rel="stylesheet" href="simulator.css?v=path10" />
-  <link rel="stylesheet" href="academy.css?v=path10" />
-  <link rel="stylesheet" href="password.css?v=path10" />
-  <link rel="stylesheet" href="multitask.css?v=path10" />
-  <link rel="stylesheet" href="classroom.css?v=path10" />
+  ><link rel="stylesheet" href="style.css?v=playground1" />
+  <link
+    rel="preload"
+    as="font"
+    href="assets/jetbrains-mono.woff2"
+    type="font/woff2"
+    crossorigin
+  />
+  <link rel="stylesheet" href="journey.css?v=playground1" />
+  <link rel="stylesheet" href="settings.css?v=playground1" />
+  <link rel="stylesheet" href="simulator.css?v=playground1" />
+  <link rel="stylesheet" href="academy.css?v=playground1" />
+  <link rel="stylesheet" href="password.css?v=playground1" />
+  <link rel="stylesheet" href="multitask.css?v=playground1" />
+  <link rel="stylesheet" href="classroom.css?v=playground1" />
+  <link rel="stylesheet" href="design-system.css?v=playground1" />
   <body>
     <div id="hub" hidden></div>
     <div id="loading">
-      <img src="assets/bot.svg" width="132" alt="" />
+      <img src="assets/mascots/click.png" width="132" alt="" />
       <h2>Starting Ctrl Academy…</h2>
-      <progress></progress>
+      <progress aria-label="Loading the Academy"></progress>
     </div>
     <header>
-      <button id="backHome" onclick="academy.home()" title="Home" data-icon="House"></button>
+      <button
+        id="backHome"
+        onclick="academy.home()"
+        title="Home"
+        data-icon="House"
+      ></button>
       <strong
-        ><span class="logo" data-icon="CornerDownLeft"></span>Ctrl
-        Academy</strong
-      ><button onclick="missions()" data-icon="Map">Mission map</button
+        ><img class="logo" src="assets/keycap.svg" alt="Ctrl" /> Academy</strong
+      >
+      <button onclick="missions()" data-icon="Map">Mission map</button
       ><button onclick="shortcuts()" data-icon="Keyboard">Shortcuts</button>
       <button onclick="shop()" id="shopLink">
         <svg
@@ -116,7 +129,7 @@
     <div id="pointer" hidden>
       <svg width="32" height="38" viewBox="0 0 32 38">
         <path
-          fill="#5228da"
+          fill="var(--purple)"
           stroke="white"
           stroke-width="2.4"
           stroke-linejoin="round"
@@ -126,27 +139,27 @@
       <span></span>
     </div>
     <dialog></dialog>
-    <script src="icons.js?v=path10"></script>
-    <script src="rescue.js?v=path10"></script>
-    <script src="journey.js?v=path10"></script>
-    <script src="desktop.js?v=path10"></script>
-    <script src="simulator.js?v=path10"></script>
-    <script src="word.js?v=path10"></script>
-    <script src="app.js?v=path10"></script>
-    <script src="learning.js?v=path10"></script>
-    <script src="demo.js?v=path10"></script>
-    <script src="controls.js?v=path10"></script>
-    <script src="classroom.js?v=path10"></script>
-    <script src="office-lab.js?v=path10"></script>
-    <script src="workshops.js?v=path10"></script>
-    <script src="password.js?v=path10"></script>
-    <script src="windows.js?v=path10"></script>
-    <script src="browsing.js?v=path10"></script>
-    <script src="workspace.js?v=path10"></script>
-    <script src="multitask.js?v=path10"></script>
-    <script src="pathways.js?v=path10"></script>
-    <script src="checks.js?v=path10"></script>
-    <script src="academy.js?v=path10"></script>
-    <script src="practice.js?v=path10"></script>
+    <script src="icons.js?v=playground1"></script>
+    <script src="rescue.js?v=playground1"></script>
+    <script src="journey.js?v=playground1"></script>
+    <script src="desktop.js?v=playground1"></script>
+    <script src="simulator.js?v=playground1"></script>
+    <script src="word.js?v=playground1"></script>
+    <script src="app.js?v=playground1"></script>
+    <script src="learning.js?v=playground1"></script>
+    <script src="demo.js?v=playground1"></script>
+    <script src="controls.js?v=playground1"></script>
+    <script src="classroom.js?v=playground1"></script>
+    <script src="office-lab.js?v=playground1"></script>
+    <script src="workshops.js?v=playground1"></script>
+    <script src="password.js?v=playground1"></script>
+    <script src="windows.js?v=playground1"></script>
+    <script src="browsing.js?v=playground1"></script>
+    <script src="workspace.js?v=playground1"></script>
+    <script src="multitask.js?v=playground1"></script>
+    <script src="pathways.js?v=playground1"></script>
+    <script src="checks.js?v=playground1"></script>
+    <script src="academy.js?v=playground1"></script>
+    <script src="practice.js?v=playground1"></script>
   </body>
 </html>

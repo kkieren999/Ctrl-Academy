@@ -1,8 +1,18 @@
 # Ctrl Academy · Year 7 digital skills
 
-For a single-file version, download [Ctrl-Academy.html](https://github.com/kkieren999/Ctrl-Academy/raw/refs/heads/main/Ctrl-Academy.html) and open the saved file in your browser. Run `python3 build.py` after changing the sources to regenerate it.
+For a single-file version, download [Ctrl-Academy.html](./Ctrl-Academy.html) and open the saved file in your browser. Run `python3 build.py` after changing the sources to regenerate it.
 
 A self-paced Windows 11 learning simulator for a desktop browser with a keyboard and mouse. Open [Ctrl Academy](https://kkieren999.github.io/Ctrl-Academy/) to start on the dashboard. For development, run `python3 -m http.server 3000` and visit http://localhost:3000.
+
+## Digital Playground
+
+![Ctrl Academy home with skills check, pathways and Practice PC](docs/digital-playground.png)
+
+The Academy uses shared colours, typography, control styles and motion preferences in `design-system.css`. The dashboard and passport are in `academy.js` and `academy.css`. Windows applications keep their own interface styles. The three fonts and their licences live in `assets/`.
+
+The original PNGs live in `assets/mascots/`. Click represents Byte and Bug represents Glitch. `rescue.js` maps older avatar choices to these illustrations without changing saved IDs. `skillMascot` in `pathways.js` uses the same stable skill IDs as saved progress.
+
+Run `node tests/playground.cjs` with the development server running to check the dashboard, mascots, saved settings and balances. Rebuild with `python3 build.py` and run `STANDALONE=1 node tests/playground.cjs` to check the offline copy.
 
 ## Start a self-paced week
 
@@ -23,7 +33,7 @@ The Windows environment and school software are simulations. The spreadsheet, pr
 
 ## Starting on a shared PC
 
-Choose **New to a PC? Start here with Byte** on the home screen to practise selecting, double-clicking, right-clicking and dragging. Both dashboard routes use the same 19 core skills. The four optional challenges are separate. Progress belongs to this browser profile, so different students should use separate browser profiles. Reset progress in Settings only when the next student can start fresh.
+Choose **Explore → Meet Byte** on the home screen to practise selecting, double-clicking, right-clicking and dragging. Both dashboard routes use the same 19 core skills. The four optional challenges are separate. Progress belongs to this browser profile, so different students should use separate browser profiles. Reset progress in Settings only when the next student can start fresh.
 
 ## What counts as independent work
 

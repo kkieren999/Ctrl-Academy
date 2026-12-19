@@ -552,29 +552,6 @@
   }
 }
 
-/* Keep the first-PC tour visible beside the two entry routes. */
-#hub .acFirstTime,
-#hub .acLocal {
-  margin-top: 14px;
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  font-size: 14px;
-  line-height: 1.4;
-}
-#hub .acFirstTime {
-  color: #3937a2;
-  font-weight: 650;
-  padding: 3px 0;
-}
-#hub .acFirstTime:hover {
-  text-decoration: underline;
-}
-#hub .acLocal {
-  color: #475679;
-  max-width: 355px;
-  font-size: 13px;
-}
 #desktop #browser .schoolWeb .wsBlue:is(:hover, :focus-visible) {
   background: #0e4a96;
   color: white;
