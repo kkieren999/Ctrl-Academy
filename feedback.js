@@ -1,4 +1,7 @@
 const sounds = {
+  arcade: [392, 784, 588, 784, 1176],
+  chimes: [659, 988, 1318],
+  purchase: [740, 988, 1109, 1480],
   step: [523, 659, 784, 1047],
   wrong: [330, 247],
   progress: [622, 830],
@@ -20,18 +23,34 @@ function chime(event) {
     const light = ["tap", "paste", "down", "up"].includes(event),
       t = audio.currentTime,
       delay = light ? 0.05 : event === "wrong" ? 0.13 : 0.085;
+    if (event === "step" && Object.hasOwn(sounds, state.gear?.Sound))
+      event = state.gear.Sound;
     sounds[event].forEach((hz, i) => {
       const start = t + i * delay,
         osc = audio.createOscillator(),
         gain = audio.createGain();
-      osc.type = event === "wrong" ? "triangle" : "sine";
+      osc.type =
+        event === "wrong" ? "triangle" : event === "arcade" ? "square" : "sine";
       osc.frequency.value = hz;
       gain.gain.setValueAtTime(0.0001, start);
       gain.gain.exponentialRampToValueAtTime(
-        Math.max(0.0001, ((light ? 0.028 : 0.075) * (state.volume ?? 70)) / 70),
+        Math.max(
+          0.0001,
+          ((event === "arcade" ? 0.016 : light ? 0.028 : 0.075) *
+            (state.volume ?? 70)) /
+            70,
+        ),
         start + 0.012,
       );
-      const end = start + (light ? 0.115 : event === "wrong" ? 0.21 : 0.35);
+      const end =
+        start +
+        (event === "chimes"
+          ? 0.8
+          : light
+            ? 0.115
+            : event === "wrong"
+              ? 0.21
+              : 0.35);
       gain.gain.exponentialRampToValueAtTime(0.0001, end);
       osc.connect(gain).connect(audio.destination);
       osc.start(start);
@@ -71,6 +90,8 @@ function success(text, partial = false) {
   const flash = $("#success");
   clearTimeout(flashTimeout);
   flash.hidden = false;
+  if (!partial && rewardArt.reaction(2) && text.length < 46)
+    text = rewardArt.reaction(2) + " " + text;
   flash.innerHTML = icon("Check", 21) + "<b>" + esc(text) + "</b>";
   flash.getAnimations().forEach((a) => a.cancel());
   if (motion()) {
@@ -83,27 +104,30 @@ function success(text, partial = false) {
       ],
       { duration: 1500, fill: "both" },
     );
-    for (let i = 0; i < 6; i++) {
-      let dot = document.createElement("i");
-      flash.append(dot);
-      dot.style.background = [
-        "var(--gold)",
-        "var(--mint)",
-        "var(--purple)",
-        "var(--pink)",
-      ][i % 4];
-      const a = (i * Math.PI) / 3;
-      dot.animate(
-        [
-          { opacity: 1 },
-          {
-            opacity: 0,
-            transform: `translate(${Math.cos(a) * 126}px,${Math.sin(a) * 62}px) rotate(250deg)`,
-          },
-        ],
-        { duration: 660, fill: "forwards" },
-      );
-    }
+    if (state.gear?.Effect && state.gear.Effect !== "classic")
+      playEffect(flash, state.gear.Effect, 10);
+    else
+      for (let i = 0; i < 6; i++) {
+        let dot = document.createElement("i");
+        flash.append(dot);
+        dot.style.background = [
+          "var(--gold)",
+          "var(--mint)",
+          "var(--purple)",
+          "var(--pink)",
+        ][i % 4];
+        const a = (i * Math.PI) / 3;
+        dot.animate(
+          [
+            { opacity: 1 },
+            {
+              opacity: 0,
+              transform: `translate(${Math.cos(a) * 126}px,${Math.sin(a) * 62}px) rotate(250deg)`,
+            },
+          ],
+          { duration: 660, fill: "forwards" },
+        );
+      }
   }
   flashTimeout = setTimeout(() => (flash.hidden = true), 1500);
   chime(partial ? "progress" : "step");

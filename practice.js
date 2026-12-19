@@ -48,7 +48,9 @@ const practice = (() => {
       "</span>";
     $("#storage").hidden = ok;
     $("#storage").textContent = ok ? "" : bar.title;
-    for (const el of document.querySelectorAll("#saveNote, #progressNote"))
+    for (const el of document.querySelectorAll(
+      "#saveNote, #progressNote, [data-shop-save]",
+    ))
       el.textContent = bar.title;
   }
   function write(data) {
@@ -94,6 +96,15 @@ const practice = (() => {
         try {
           const stored = JSON.parse(last);
           validateState(stored);
+          // A damaged optional reward field should never block lesson recovery.
+          for (const field of ["wishes", "setups"])
+            if (!Array.isArray(stored[field])) delete stored[field];
+          if (
+            !stored.gear ||
+            typeof stored.gear !== "object" ||
+            Array.isArray(stored.gear)
+          )
+            delete stored.gear;
           state = stored;
         } catch {
           report("invalid");

@@ -55,56 +55,16 @@ function payout(xp, amount = xp / 5) {
   if (!xp && !amount) return "";
   return `<div class="acPayout">${xp ? `<span>${icon("Zap", 20)} +${xp} XP</span>` : ""}<span>${coin} +${amount} coins</span></div>`;
 }
-const stock = [
-  ["sky", "Aurora", "Wallpaper", 60],
-  ["space", "Starfield", "Wallpaper", 100],
-  ["dawn", "Sunset", "Wallpaper", 80],
-  ["mint", "Mint Byte", "Assistant", 50],
-  ["gold", "Golden Byte", "Assistant", 150],
-  ["coral", "Coral Byte", "Assistant", 80],
-  ["night", "Dark Explorer", "Theme", 120],
-  ["laser", "Neon pointer", "Cursor", 60],
-];
 function applyGear() {
+  rewardArt.stylePC(desk);
   document.body.dataset.gear = Object.values(state.gear || {}).join(" ");
   $("#wallet").innerHTML = coin + coins();
   document.querySelectorAll("[data-coin-count]").forEach((element) => {
     element.textContent = coins();
   });
+  const saving = $("#savingFor");
+  if (saving) saving.innerHTML = rewardSummary();
   $("#locker").innerHTML = icon("UserRound", 20);
-}
-function shop() {
-  const owned = state.owned || [];
-  modal(
-    "Rewards shop",
-    `<div class="balance">${mascot("zap")}<p><b>${coin} ${coins()} coins</b>Earn coins by practising and completing skills.</p></div>
- <div class="stock">${stock
-   .map(([id, title, type, cost], i) => {
-     const equipped = state.gear?.[type] === id,
-       has = owned.includes(id);
-     return `<button class="product ${equipped ? "wearing" : ""}" data-item="${id}" onclick="purchase(${i})" ${!has && coins() < cost ? "disabled" : ""}>
- <div class="swatch ${id}">${type === "Assistant" ? byteArt : type === "Cursor" ? icon("MousePointerClick", 28) : ""}</div>
- <small>${type}</small><b>${title}</b><span>${equipped ? "Unequip" : has ? "Equip" : coin + " " + cost + (coins() >= cost ? " · Buy" : " coins")}</span></button>`;
-   })
-   .join(
-     "",
-   )}</div><p class="note">Purchases equip instantly on your practice desktop. Spend coins without losing XP.</p>`,
-  );
-}
-function purchase(i) {
-  const [id, , type, cost] = stock[i];
-  state.owned ??= [];
-  state.gear ??= {};
-  if (!state.owned.includes(id)) {
-    if (coins() < cost) return;
-    state.spent = (state.spent || 0) + cost;
-    state.owned.push(id);
-  }
-  state.gear[type] = state.gear[type] === id ? "" : id;
-  save();
-  applyGear();
-  tone(true);
-  shop();
 }
 function locker() {
   modal(
@@ -128,13 +88,105 @@ function locker() {
     if (!$("#hub").hidden) academy.home($(".acAward") ? "awards" : "home");
   };
 }
-function celebration() {
-  if (!motion()) return;
-  for (let i = 0; i < 14; i++) {
-    const dot = document.createElement("i");
-    dot.className = "confetti";
-    dot.style.cssText = `left:${Math.random() * 100}%;background:${["var(--gold)", "var(--purple)", "var(--mint)", "var(--pink)"][i % 4]};animation-delay:${Math.random() * 0.38}s`;
-    dialog.append(dot);
-    setTimeout(() => dot.remove(), 2200);
+function rewardSummary() {
+  const goal = rewardBook.wishes()[0],
+    left = goal ? Math.max(0, goal.price - coins()) : 0;
+  const profile = rewardBook.items.some(
+    (x) => x.category === "Profile" && rewardBook.active(x),
+  );
+  return goal || profile
+    ? `<div class="rpSummary">${profile ? `<button onclick="locker()" aria-label="Edit profile">${rewardArt.profile()}</button>` : ""}${goal ? `<button class="rpGoal" onclick="shop(false,'${goal.id}')">${icon("Target", 22)}<b>${left ? "Saving for" : "Ready to buy"} · ${goal.name}</b><progress value="${coins()}" max="${goal.price}"></progress>${left ? left + " coins to go" : "View reward"} ${icon("ChevronRight")}</button>` : ""}</div>`
+    : "";
+}
+function refreshRewards() {
+  save();
+  applyGear();
+  for (const node of document.querySelectorAll(
+    "#hub .pal,#hero .pal,#cue .pal",
+  )) {
+    node.outerHTML = rewardArt.buddy(node.dataset.fallback);
   }
+  const profile = $("#hub .acItem .rpIdentity");
+  if (profile) profile.outerHTML = rewardArt.profile();
+}
+function playEffect(el, id = "classic", count = 32) {
+  if (!motion()) return;
+  const symbol = {
+    shoot: "★",
+    cosmos: "✦",
+    rainbow: "✧",
+    coins: "★",
+    bubbles: "○",
+    fire: "✹",
+    glitched: "▰",
+    pixels: "▪",
+  }[id];
+  const colors = [
+    "#ffbf47",
+    "#0dc9af",
+    "#6246ea",
+    "#ee4789",
+    "#119ae7",
+    "#ff7745",
+  ];
+  const width = el.clientWidth,
+    height = el.clientHeight;
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement("span"),
+      a = i * 2.4,
+      radius = (count <= 10 ? 70 : 110) + Math.random() * 65;
+    const color =
+      id === "coins"
+        ? "#794700"
+        : id === "bubbles"
+          ? "#079add"
+          : id === "cosmos"
+            ? ["#7258fa", "#e848ae"][i % 2]
+            : colors[i % colors.length];
+    dot.setAttribute("aria-hidden", "true");
+    dot.textContent = symbol || "";
+    dot.className = "rpSpark " + id;
+    dot.style.color = color;
+    el.append(dot);
+    const rain = id === "coins" || id === "classic";
+    const shift = rain ? (Math.random() - 0.5) * width : 0;
+    const frames = Array.from({ length: 10 }, (_, k) => {
+      const t = k / 9,
+        angle = a + (id === "cosmos" ? 4 * t : 0);
+      let x = Math.cos(angle) * radius * t,
+        y = Math.sin(angle) * radius * t;
+      if (rain) {
+        x = shift + Math.sin(t * 7 + i) * 16;
+        y = (t - 0.5) * (height + 36);
+      }
+      if (id === "shoot") {
+        x = (t - 0.5) * width;
+        y = radius * (0.55 - t) + ((i % 5) - 2) * 16;
+      }
+      if (id === "glitched") {
+        x = Math.round(x / 22) * 22;
+        y = Math.round(y / 22) * 22;
+      }
+      if (id === "rainbow") y -= Math.sin(t * Math.PI) * 68;
+      if (id === "bubbles") y = -radius * t + 50;
+      if (id === "fire") {
+        x += ((i % 2) - 0.5) * width * 0.64;
+        y -= 40;
+      }
+      return {
+        transform: `translate(${x}px,${y}px) rotate(${rain || id === "pop" ? t * 360 : 0}deg) scale(${0.6 + Math.sin(t * 3) * 0.7})`,
+        opacity: k === 9 ? 0 : 1,
+      };
+    });
+    const ani = dot.animate(frames, {
+      duration: count <= 10 ? 630 : 1200,
+      delay: Math.random() * (count <= 10 ? 60 : 350),
+      easing: id === "glitched" ? "steps(10)" : "ease-out",
+      fill: "both",
+    });
+    ani.onfinish = () => dot.remove();
+  }
+}
+function celebration() {
+  playEffect(dialog, state.gear?.Effect || "classic");
 }

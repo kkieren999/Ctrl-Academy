@@ -156,18 +156,15 @@ aside #taskHint {
 aside #taskHint:hover {
   background: #ded6ff;
 }
-#hub .acTools button:first-child,
-dialog .product:not(:disabled) span:not(.coin) {
+#hub .acTools button:first-child {
   background: var(--cream);
   color: var(--ink);
   padding-inline: var(--s4);
 }
-#hub .acTools button:first-child:hover,
-dialog .product:enabled:hover span:not(.coin) {
+#hub .acTools button:first-child:hover {
   background: var(--gold);
 }
-#hub .acAward.earned .acPrimary,
-dialog .product.wearing span:not(.coin) {
+#hub .acAward.earned .acPrimary {
   background: var(--mint);
   color: var(--ink);
 }
@@ -298,87 +295,6 @@ dialog:not(.edgeDialog) > h2 {
 dialog .choice {
   min-height: 44px;
 }
-dialog:has(.stock) {
-  width: min(780px, 95vw);
-}
-.balance {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  background: var(--cream);
-  padding: 6px 16px;
-  border-radius: var(--card);
-}
-.balance b {
-  display: block;
-  font: var(--card-title);
-  color: var(--ink);
-  margin-bottom: 2px;
-}
-.balance .mascot {
-  width: 64px;
-  margin: 0;
-}
-.balance p {
-  font-size: 14px;
-}
-.stock {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 16px;
-}
-.product {
-  padding: 12px;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 14px;
-  border: 1px solid var(--border);
-}
-.product b {
-  font: var(--card-title);
-}
-.product small {
-  color: var(--muted);
-  font: var(--meta);
-  margin-top: 4px;
-}
-.product span:not(.coin) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: 13px;
-  min-height: 32px;
-  width: 100%;
-  border-radius: 8px;
-  margin-top: 4px;
-}
-.product:enabled:hover {
-  border-color: var(--purple);
-  background: var(--lavender);
-}
-.product:disabled {
-  opacity: 1;
-}
-.product:disabled span:not(.coin) {
-  color: var(--muted);
-  background: var(--cloud);
-}
-.product.wearing {
-  border-color: var(--good);
-  background: var(--success);
-}
-dialog .product:not(:disabled) .coin {
-  background: var(--gold);
-  padding: 0;
-}
-dialog .product .swatch {
-  border-radius: 8px;
-}
-#localSettings .savePanel {
-  border-radius: var(--card);
-}
 #localSettings :is(button, summary) {
   min-height: 44px;
 }
@@ -400,15 +316,6 @@ dialog .product .swatch {
   min-height: 44px;
 }
 @media (max-width: 700px) {
-  .stock {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .product {
-    padding: 8px;
-  }
-  .product b {
-    font-size: 16px;
-  }
   dialog:not(.edgeDialog) {
     padding: 18px;
   }
@@ -423,16 +330,6 @@ dialog .product .swatch {
   #lesson > p {
     font-size: 16px;
     line-height: 1.5;
-  }
-  .stock {
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .balance {
-    padding: 4px 8px;
-  }
-  .product {
-    padding: 8px;
   }
 }
 /* Short briefings and newly unlocked rewards */
@@ -451,12 +348,6 @@ dialog .product .swatch {
 }
 .briefing p {
   font-size: 15px;
-}
-dialog .product:enabled:hover .coin {
-  color: var(--warning);
-}
-dialog .product.wearing:hover span:not(.coin) {
-  background: var(--mint);
 }
 #hub button.acCard:focus-visible,
 #hub .acPrimary:focus-visible {

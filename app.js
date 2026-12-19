@@ -384,9 +384,12 @@ function correction(title, msg, wrong = true) {
     '<button aria-label="Dismiss" onclick="clearCue()">' +
     icon("X", 16) +
     "</button>" +
-    mascot(wrong ? "bug" : "click") +
+    rewardArt.buddy(wrong ? "bug" : "click") +
     "<b>" +
-    "Byte · " +
+    (rewardArt.reaction(3)
+      ? rewardBook.voices[rewardArt.companion()][0]
+      : "Byte") +
+    " · " +
     esc(title) +
     "</b><div>" +
     esc(msg) +
