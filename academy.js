@@ -1,7 +1,7 @@
-// Dashboard and progression. File Rescue remains an optional, separate trail.
+// Dashboard, skill progression and certificates.
 const academy = (() => {
   const hub = $("#hub"),
-    classicFooter = $("footer").innerHTML;
+    labFooter = $("footer").innerHTML;
   let page = "home",
     track = 0;
   const count = (t) => courseIds(t).filter(passedSkill).length;
@@ -78,7 +78,7 @@ const academy = (() => {
     }
     activity = null;
     lab = false;
-    $("footer").innerHTML = classicFooter;
+    $("footer").innerHTML = labFooter;
     coaching = null;
     page = view;
     track = chosen;
@@ -86,19 +86,9 @@ const academy = (() => {
     clearCue();
     closePanels();
     window.speechSynthesis?.cancel();
-    document.body.classList.remove(
-      "playing",
-      "inLab",
-      "details",
-      "boss",
-      "inCourse",
-    );
+    document.body.classList.remove("playing", "inLab", "details", "inCourse");
     document.body.classList.add("atHome");
-    $("header").hidden =
-      $("#map").hidden =
-      $("#awardPage").hidden =
-      $("main").hidden =
-        true;
+    $("header").hidden = $("#awardPage").hidden = $("main").hidden = true;
     $("#awardPage").replaceChildren();
     hub.hidden = false;
     hub.innerHTML = `<div class="acBar"><div class="acWrap">
@@ -123,7 +113,7 @@ const academy = (() => {
     animateIn($(".acBody"));
   }
   function enterPC() {
-    if (!activity) $("footer").innerHTML = classicFooter;
+    if (!activity) $("footer").innerHTML = labFooter;
     hub.hidden = true;
     $("header").hidden = false;
     document.body.classList.remove("atHome");
@@ -194,10 +184,9 @@ const academy = (() => {
       <button class="acLink" onclick="academy.home('skills')">View all skills ${icon("ArrowRight", 18)}</button></div>
     <div class="acTracks">${tracks.map(pathway).join("")}</div>
     <div class="acRow acSection"><h2>Explore</h2></div>
-    <div class="acExtras">
+    <div class="acExtras acPair">
     ${card(byteArt, "Meet Byte", "New to a PC? Start here", "academy.basics()")}
-    ${card(mascot("axo"), "Practice PC", "Explore freely in Windows 11", "academy.home('pc')")}
-    ${card(glitchArt, "Operation File Rescue", total() + " / 9 bonus missions", "missions()")}</div>`;
+    ${card(mascot("axo"), "Practice PC", "Explore freely in Windows 11", "academy.home('pc')")}</div>`;
   }
   function card(art, title, desc, fn) {
     return `<button class="acCard acItem" onclick="${fn}">${art}<span><b>${title}</b><small>${desc}</small></span>${icon("ChevronRight", 18)}</button>`;
@@ -238,7 +227,7 @@ const academy = (() => {
     ${certified(t) && t < 2 ? button("Get certificate", "academy.certificate(" + t + ")", "FileDown") : button(certified(t) ? "Review badge" : "View skills", "academy.home('skills'," + t + ")", "ArrowRight", "acWhite")}</section>`,
       )
       .join("")}</div>
-   <div class="acExtras">${card(mascot("zap"), "Rewards shop", `<span data-coin-count>${coins()}</span> coins to spend`, "shop()")}${card(avatar(state.avatar), "Agent locker", esc(state.agent || "Choose an avatar"), "locker()")}${card(glitchArt, "File Rescue", total() + " of 9 missions", "missions()")}</div>
+   <div class="acExtras acPair">${card(mascot("zap"), "Rewards shop", `<span data-coin-count>${coins()}</span> coins to spend`, "shop()")}${card(avatar(state.avatar), "Nickname and avatar", esc(state.agent || "Choose an avatar"), "locker()")}</div>
    <div class="acIntro"><h2>My skills passport</h2><p>Earn 100 XP for demonstrating every task on your own. If you use help, you earn 25 XP for practice before checking just those tasks. Each reward is paid once.</p></div>
    <div class="acPassport">${tracks
      .map(
@@ -313,8 +302,7 @@ const academy = (() => {
     b.last = k;
     save();
 
-    const open = () =>
-      start(state.m, false, false, { i, mode, k, steps, run: b.runs[k] });
+    const open = () => startPC({ i, mode, k, steps, run: b.runs[k] });
     if (mode === "diagnostic") return launchScreen(open);
     open();
   }
@@ -423,7 +411,8 @@ const academy = (() => {
     );
   }
   function basics() {
-    launchScreen(() => {
+    enterPC();
+    screenWarmup(() => {
       home();
       firstSteps();
     });

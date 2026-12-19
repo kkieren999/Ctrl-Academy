@@ -20,8 +20,9 @@ const { chromium } = require("playwright"),
           .getByRole("button", { name: s, exact: true })
           .click(),
       ctrl = (key) => p.keyboard.press("Control+" + key);
-    await p.goto(require("./rescue-url.cjs"));
-    await click(".labLink");
+    await p.goto(process.env.URL || "http://localhost:3000/");
+    await click(".acNav button:last-child");
+    await click("#skipScreen");
     await folder("down");
     await open(0);
     assert.match(await p.innerText("#wordTitle"), /Volcanoes/);
@@ -110,13 +111,9 @@ const { chromium } = require("playwright"),
     await open(1);
     assert(await p.isVisible(".pdfPage"));
     await click("#browser [title=Close]");
-    // Jump to the final assignment with an empty template.
-    await p.evaluate(() => {
-      start(8, true);
-      r.step = 5;
-      lesson();
-      render();
-    });
+    await click("#backHome");
+    await click(".acNav button:nth-child(2)");
+    await click('[data-skill="6"]');
     await task("Microsoft Edge");
     await click("#getTemplate");
     await click('[data-show="90"]');
@@ -141,7 +138,7 @@ const { chromium } = require("playwright"),
     assert(await p.isVisible("#pick-cloud.glow"));
     await click("#pick-cloud");
     await click("#confirmSave");
-    await p.fill("#observation", "Coral");
+    await p.fill("#observation", "Turtle");
     await ctrl("s");
     await task("File Explorer");
     await open(90);
@@ -150,7 +147,7 @@ const { chromium } = require("playwright"),
     await task("File Explorer");
     await folder("cloud");
     await open(91);
-    assert.equal(await p.innerText("#observation"), "Coral");
+    assert.equal(await p.innerText("#observation"), "Turtle");
     await key("F12");
     await p.selectOption("#saveType", "pdf");
     await key("Tab");
@@ -161,6 +158,7 @@ const { chromium } = require("playwright"),
     await click("#pick-cloud");
     await click('[data-upload="91"]');
     await key("Enter");
+    await click("#taskHint");
     assert(await p.isVisible('[data-upload="92"].glow'));
     await click("#cue button:first-child");
     await p.dblclick('[data-upload="92"]');

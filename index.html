@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>Ctrl Academy · Year 7 Digital Skills</title
-  ><link rel="stylesheet" href="style.css?v=playground1" />
+  ><link rel="stylesheet" href="style.css?v=playground2" />
   <link
     rel="preload"
     as="font"
@@ -12,14 +12,14 @@
     type="font/woff2"
     crossorigin
   />
-  <link rel="stylesheet" href="journey.css?v=playground1" />
-  <link rel="stylesheet" href="settings.css?v=playground1" />
-  <link rel="stylesheet" href="simulator.css?v=playground1" />
-  <link rel="stylesheet" href="academy.css?v=playground1" />
-  <link rel="stylesheet" href="password.css?v=playground1" />
-  <link rel="stylesheet" href="multitask.css?v=playground1" />
-  <link rel="stylesheet" href="classroom.css?v=playground1" />
-  <link rel="stylesheet" href="design-system.css?v=playground1" />
+  <link rel="stylesheet" href="journey.css?v=playground2" />
+  <link rel="stylesheet" href="settings.css?v=playground2" />
+  <link rel="stylesheet" href="simulator.css?v=playground2" />
+  <link rel="stylesheet" href="academy.css?v=playground2" />
+  <link rel="stylesheet" href="password.css?v=playground2" />
+  <link rel="stylesheet" href="multitask.css?v=playground2" />
+  <link rel="stylesheet" href="classroom.css?v=playground2" />
+  <link rel="stylesheet" href="design-system.css?v=playground2" />
   <body>
     <div id="hub" hidden></div>
     <div id="loading">
@@ -37,8 +37,7 @@
       <strong
         ><img class="logo" src="assets/keycap.svg" alt="Ctrl" /> Academy</strong
       >
-      <button onclick="missions()" data-icon="Map">Mission map</button
-      ><button onclick="shortcuts()" data-icon="Keyboard">Shortcuts</button>
+      <button onclick="shortcuts()" data-icon="Keyboard">Shortcuts</button>
       <button onclick="shop()" id="shopLink">
         <svg
           width="19"
@@ -67,10 +66,18 @@
         aria-label="Settings"
         data-icon="Settings"
       ></button>
-      <button id="locker" onclick="locker()" title="Agent locker"></button
+      <button
+        id="locker"
+        onclick="locker()"
+        title="Nickname and avatar"
+      ></button
       ><button id="wallet" title="Rewards shop" onclick="shop()"></button>
       <button id="sound" onclick="toggleSound()"></button><b id="score"></b
-      ><button title="Help" onclick="help()" data-icon="CircleHelp"></button
+      ><button
+        title="Help"
+        onclick="academy.help()"
+        data-icon="CircleHelp"
+      ></button
       ><button
         id="screenToggle"
         title="Full screen"
@@ -80,7 +87,6 @@
       ></button>
     </header>
     <div id="storage" role="alert" hidden></div>
-    <div id="map"></div>
     <div id="awardPage" hidden></div>
     <main hidden>
       <section id="desktop">
@@ -121,7 +127,7 @@
           ><button class="primary" onclick="guide()">
             <span data-icon="MousePointerClick"></span> Show me</button
           ><button class="reset" onclick="restart()" data-icon="RotateCcw">
-            Restart level
+            Reset lab
           </button>
         </footer>
       </aside>
@@ -139,27 +145,27 @@
       <span></span>
     </div>
     <dialog></dialog>
-    <script src="icons.js?v=playground1"></script>
-    <script src="rescue.js?v=playground1"></script>
-    <script src="journey.js?v=playground1"></script>
-    <script src="desktop.js?v=playground1"></script>
-    <script src="simulator.js?v=playground1"></script>
-    <script src="word.js?v=playground1"></script>
-    <script src="app.js?v=playground1"></script>
-    <script src="learning.js?v=playground1"></script>
-    <script src="demo.js?v=playground1"></script>
-    <script src="controls.js?v=playground1"></script>
-    <script src="classroom.js?v=playground1"></script>
-    <script src="office-lab.js?v=playground1"></script>
-    <script src="workshops.js?v=playground1"></script>
-    <script src="password.js?v=playground1"></script>
-    <script src="windows.js?v=playground1"></script>
-    <script src="browsing.js?v=playground1"></script>
-    <script src="workspace.js?v=playground1"></script>
-    <script src="multitask.js?v=playground1"></script>
-    <script src="pathways.js?v=playground1"></script>
-    <script src="checks.js?v=playground1"></script>
-    <script src="academy.js?v=playground1"></script>
-    <script src="practice.js?v=playground1"></script>
+    <script src="icons.js?v=playground2"></script>
+    <script src="rewards.js?v=playground2"></script>
+    <script src="feedback.js?v=playground2"></script>
+    <script src="desktop.js?v=playground2"></script>
+    <script src="simulator.js?v=playground2"></script>
+    <script src="word.js?v=playground2"></script>
+    <script src="app.js?v=playground2"></script>
+    <script src="learning.js?v=playground2"></script>
+    <script src="demo.js?v=playground2"></script>
+    <script src="controls.js?v=playground2"></script>
+    <script src="classroom.js?v=playground2"></script>
+    <script src="office-lab.js?v=playground2"></script>
+    <script src="workshops.js?v=playground2"></script>
+    <script src="password.js?v=playground2"></script>
+    <script src="windows.js?v=playground2"></script>
+    <script src="browsing.js?v=playground2"></script>
+    <script src="workspace.js?v=playground2"></script>
+    <script src="multitask.js?v=playground2"></script>
+    <script src="pathways.js?v=playground2"></script>
+    <script src="checks.js?v=playground2"></script>
+    <script src="academy.js?v=playground2"></script>
+    <script src="practice.js?v=playground2"></script>
   </body>
 </html>

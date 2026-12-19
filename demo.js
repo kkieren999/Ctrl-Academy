@@ -185,7 +185,7 @@ async function guide() {
   if (demo || activity?.mode === "diagnostic") return;
   closePanels();
   const step = current();
-  if (!step) return missions();
+  if (!step) return;
   requestSkillHelp();
   clearCue();
   const session = { cancel: new AbortController(), paused: false };
@@ -655,14 +655,6 @@ function demoPlayer(session) {
         "Your selection is on the clipboard. Paste it here.",
       );
       if (s.ok()) return;
-    }
-    if (s.kind === "sort") {
-      for (const group of groups) {
-        const ids = group.filter((i) => s.missing().includes(i));
-        if (ids.length) await transport(ids, s.destFor(ids[0]));
-      }
-      await navigate("down");
-      return;
     }
     await navigate(resolve(s.where));
     switch (s.kind) {

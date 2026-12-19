@@ -1,4 +1,4 @@
-/* The path scrolls with the document. Keep the launch and reward controls close. */
+/* Academy header, task feedback, simulator layout and screen warm-up. */
 body {
   background: var(--cloud);
 }
@@ -7,333 +7,6 @@ header {
   top: 0;
   z-index: 12;
   background: #fff;
-}
-header button[data-icon="Map"] {
-  color: var(--hover);
-  background: var(--lavender);
-}
-header button:hover,
-.identity:hover {
-  background: var(--lavender);
-}
-#map {
-  padding: 26px 4vw 52px;
-  background: var(--cloud);
-}
-.atlas {
-  max-width: var(--max);
-  margin: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(295px, 27vw, 348px);
-  gap: 32px;
-  align-items: start;
-}
-.pathway,
-.dispatch,
-:is(.labLink, .tourLink) {
-  border: 1px solid var(--border);
-  border-radius: var(--card);
-  background: white;
-}
-.pathway {
-  overflow: hidden;
-}
-.rail {
-  position: sticky;
-  top: 94px;
-  display: grid;
-  gap: 19px;
-}
-.dispatch {
-  padding: clamp(19px, 2vw, 30px);
-}
-.region,
-.dispatch .rowflex {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.region small {
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 1.25px;
-}
-.dispatch h1 {
-  font-size: clamp(31px, 3vw, 41px);
-  line-height: 1.04;
-  letter-spacing: -1.9px;
-  font-weight: 700;
-  margin: 17px 0;
-}
-.dispatch em {
-  font-style: normal;
-  color: var(--purple);
-}
-.dispatch p,
-.finish p {
-  color: var(--muted);
-  line-height: 1.58;
-  font-size: 15px;
-}
-.dispatch .rowflex {
-  margin: 23px 0 6px;
-  font-size: 13px;
-}
-.dispatch .identity {
-  color: var(--hover);
-  max-width: 57%;
-  overflow-wrap: anywhere;
-  padding: 6px;
-}
-.meter {
-  display: flex;
-  gap: 4px;
-  height: 9px;
-  margin: 4px 0 22px;
-}
-.meter i {
-  flex: 1;
-  border-radius: 8px;
-  background: var(--border);
-}
-.meter .filled {
-  background: var(--mint);
-}
-.dispatch .intro {
-  width: auto;
-  padding: 0;
-}
-.dispatch .intro button,
-.finish .primary,
-:is(.labLink, .tourLink) {
-  width: 100%;
-  max-width: none;
-}
-:is(.labLink, .tourLink) {
-  padding: 19px 20px;
-  text-align: left;
-  gap: 13px;
-  color: var(--hover);
-  border-radius: 17px;
-}
-:is(.labLink, .tourLink) span {
-  margin-right: auto;
-}
-:is(.labLink, .tourLink) small {
-  display: block;
-  font-weight: 500;
-  color: var(--muted);
-  margin-top: 4px;
-}
-.rail .note {
-  margin: 0 auto;
-  max-width: 285px;
-  text-align: center;
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.55;
-}
-.district {
-  --zone: var(--purple);
-  --shade: var(--hover);
-  padding: 20px 20px 0;
-  background:
-    radial-gradient(
-        color-mix(in srgb, var(--zone) 14%, transparent) 1px,
-        transparent 1.45px
-      )
-      0 0/21px 21px,
-    color-mix(in srgb, var(--zone) 4%, white);
-}
-.zone1 {
-  --zone: #087E73;
-  --shade: var(--good);
-}
-.zone2 {
-  --zone: var(--error);
-  --shade: #912245;
-}
-.region {
-  background: var(--zone);
-  color: white;
-  border-radius: 17px;
-
-  padding: 17px 24px;
-  gap: 12px;
-}
-.region h2 {
-  font-size: clamp(21px, 2.1vw, 29px);
-  letter-spacing: -1px;
-  font-weight: 700;
-  margin: 4px 0;
-}
-.region p {
-  font-size: 14px;
-  line-height: 1.45;
-  color: #fff;
-}
-.ring {
-  height: 64px;
-  width: 64px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: conic-gradient(var(--mint) var(--arc), #ffffff45 0);
-  flex: none;
-}
-.ring b {
-  height: 51px;
-  width: 51px;
-  background: var(--shade);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  font-size: 16px;
-}
-.route {
-  position: relative;
-  height: 574px;
-  max-width: 730px;
-  margin: auto;
-}
-.circuits {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  inset: 0;
-  color: var(--zone);
-}
-.stop {
-  position: absolute;
-  flex-direction: column;
-  width: 216px;
-  margin-left: -108px;
-  padding: 0;
-  gap: 4px;
-  color: var(--ink);
-  scroll-margin-top: 88px;
-}
-.stop:hover {
-  background: none;
-}
-.stop b {
-  display: grid;
-  place-items: center;
-  width: 82px;
-  height: 68px;
-  border-radius: 50%;
-  background: var(--border);
-  color: var(--muted);
-  margin-bottom: 11px;
-  transition: transform 0.18s;
-}
-.stop b svg {
-  stroke-width: 2.8;
-}
-.stop strong {
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: -0.3px;
-}
-.stop small {
-  font-size: 12px;
-  font-weight: 650;
-  color: var(--muted);
-}
-.stop:hover b {
-  transform: translateY(-4px) rotate(-6deg);
-}
-.stop:active b {
-  transform: translateY(4px);
-}
-.done b {
-  background: var(--mint);
-  color: var(--ink);
-}
-.active.stop b {
-  background: var(--zone);
-  color: white;
-  outline: 4px solid color-mix(in srgb, var(--zone) 44%, white);
-  outline-offset: 5px;
-}
-.active.stop svg {
-  fill: white;
-}
-.active.stop strong {
-  background: var(--shade);
-  color: white;
-  padding: 7px 13px;
-  border-radius: 10px;
-  margin-top: 5px;
-  font-size: 14px;
-}
-.step0 {
-  left: 50%;
-  top: 31px;
-}
-.step1 {
-  left: 28.86%;
-  top: 171px;
-}
-.step2 {
-  left: 55%;
-  top: 311px;
-}
-.loot {
-  left: 34.43%;
-  top: 453px;
-}
-.sideQuest {
-  left: 75%;
-  top: 445px;
-}
-.loot b,
-.sideQuest b {
-  background: var(--gold);
-  color: var(--ink);
-  width: 73px;
-  height: 60px;
-}
-.claimed b {
-  background: var(--cream);
-}
-.scene {
-  position: absolute;
-  width: 22%;
-  max-width: 155px;
-  pointer-events: none;
-}
-.scene img {
-  width: 100%;
-}
-.guideArt {
-  left: 66%;
-  top: 84px;
-}
-.villainArt {
-  left: 5%;
-  top: 269px;
-  width: 19%;
-}
-.finish {
-  text-align: center;
-  padding: 32px 16px;
-  color: var(--hover);
-}
-.finish h2 {
-  font-size: 26px;
-  margin: 6px auto;
-}
-.finish button {
-  max-width: 260px !important;
-  margin: 18px auto 6px;
-}
-.medal {
-  display: grid;
-  place-items: center;
-  color: #c37c00;
-  padding: 20px;
 }
 #success {
   position: absolute;
@@ -364,17 +37,12 @@ header button:hover,
   stroke-width: 3;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .ready b,
-  .active.stop svg {
-    animation: drift 4s ease-in-out infinite;
-  }
   #cue:not([hidden]),
   #menu:not([hidden]),
   #flyout:not([hidden]) {
     animation: fly 0.18s ease-out;
   }
-  dialog[open],
-  .won img {
+  dialog[open] {
     animation: bloom 0.26s ease-out;
   }
   .playing:not(.watching) #win:not([hidden]),
@@ -389,12 +57,6 @@ header button:hover,
   }
   .playing:not(.watching) #hero img {
     animation: arrive var(--page);
-  }
-}
-@keyframes drift {
-  50% {
-    translate: 0 -5px;
-    rotate: 3deg;
   }
 }
 @keyframes fly {
@@ -414,125 +76,6 @@ header button:hover,
     opacity: 0.6;
   }
 }
-@media (max-width: 970px) {
-  .atlas {
-    grid-template-columns: 1fr;
-    max-width: 720px;
-  }
-  .rail {
-    position: static;
-    grid-row: 1;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .rail .note,
-  .dispatch p,
-  .dispatch h1 br,
-  .dispatch .rowflex,
-  .meter,
-  :is(.labLink, .tourLink) small {
-    display: none;
-  }
-  .dispatch h1 {
-    font-size: 20px;
-    letter-spacing: -0.8px;
-    margin: 0;
-  }
-  .dispatch h1 em:before {
-    content: " ";
-  }
-  .dispatch {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex: 1;
-    justify-content: space-between;
-    background: none;
-    box-shadow: none;
-    border: none;
-    padding: 0;
-  }
-  :is(.labLink, .tourLink) {
-    width: auto;
-    padding: 12px;
-  }
-  :is(.labLink, .tourLink) svg:last-child {
-    display: none;
-  }
-  #map {
-    padding: 16px;
-  }
-  .atlas {
-    gap: 16px;
-  }
-}
-@media (max-width: 670px) {
-  .stop {
-    width: 138px;
-    margin-left: -69px;
-  }
-  .stop strong {
-    font-size: 13px;
-  }
-  .active.stop strong {
-    padding: 6px;
-    font-size: 12px;
-  }
-  .stop small {
-    font-size: 11px;
-  }
-  .stop b {
-    width: 70px;
-    height: 58px;
-  }
-  .district {
-    padding: 12px 6px 0;
-  }
-  .region {
-    padding: 13px;
-    gap: 5px;
-  }
-  .region p {
-    font-size: 12px;
-  }
-  .region small {
-    font-size: 10px;
-  }
-  .ring {
-    width: 50px;
-    height: 50px;
-  }
-  .ring b {
-    width: 40px;
-    height: 40px;
-    font-size: 13px;
-  }
-  .dispatch h1 {
-    display: none;
-  }
-  .dispatch .intro {
-    flex: 1;
-  }
-  :is(.labLink, .tourLink) {
-    font-size: 12px;
-    padding: 11px 8px;
-    gap: 6px;
-  }
-  .dispatch button.primary {
-    font-size: 12px;
-    padding: 0 9px;
-  }
-  .sideQuest {
-    left: 77%;
-  }
-  .loot {
-    left: 27%;
-  }
-  #map {
-    padding: 9px 6px;
-  }
-}
 @media (max-width: 420px) {
   header {
     padding: 0 3px;
@@ -549,11 +92,6 @@ header button:hover,
   header .logo {
     width: 28px;
     height: 28px;
-  }
-  .sideQuest,
-  .loot {
-    width: 116px;
-    margin-left: -58px;
   }
 }
 /* Desktop surfaces */
@@ -889,20 +427,6 @@ dialog .choice img {
   .playing:not(.watching, .inLab, .details) #lesson .tip {
     display: none;
   }
-  .playing:not(.watching, .inLab, .details) #lesson .speech {
-    grid-area: 3/2/5/3;
-    margin: 0;
-    font-size: 13px;
-  }
-  .playing:not(.watching, .inLab, .details) #lesson .health {
-    grid-area: 5/1;
-    padding: 4px 8px;
-    margin: 0;
-    font-size: 11px;
-  }
-  .playing:not(.watching, .inLab, .details) .health progress {
-    display: none;
-  }
   .playing:not(.watching, .inLab, .details) #feedback {
     grid-column: 1;
     margin: 0 0 0 calc(clamp(165px, 18vw, 250px) + 2.5vw);
@@ -963,9 +487,6 @@ body:not(.playing) #expandCoach,
   }
   .playing:not(.watching) #lesson #progress {
     margin: 8px 0;
-  }
-  .playing:not(.watching) #lesson .speech {
-    margin: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1037,9 +558,6 @@ body:not(.playing) #expandCoach,
   }
   .playing:not(.watching) #progress .on {
     animation: growBar var(--fill);
-  }
-  .playing:not(.watching) .health progress {
-    transition: all 0.25s;
   }
 }
 @keyframes promptGlow {

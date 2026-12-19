@@ -1,6 +1,5 @@
 /* The Academy dashboard, pathway catalogue and passport */
-body.atHome,
-body:not(.playing):has(#map:not([hidden])) {
+body.atHome {
   background: var(--cloud);
 }
 #hub {
@@ -223,6 +222,9 @@ body:not(.playing):has(#map:not([hidden])) {
   display: grid;
   gap: var(--s5);
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.acPair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 #hub .acCard {
   display: flex;
@@ -483,7 +485,7 @@ body:not(.playing):has(#map:not([hidden])) {
   border-radius: var(--round);
   font: var(--nav);
 }
-:is(.acWon, .won) :is(img, .emblem) {
+.acWon :is(img, .emblem) {
   animation: cheer var(--bounce);
 }
 
@@ -825,7 +827,6 @@ dialog .note {
   bottom: 0;
   z-index: 12;
 }
-.inCourse header [data-icon="Map"],
 .inCourse #locker,
 .inCourse header #shopLink {
   display: none;

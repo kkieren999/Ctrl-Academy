@@ -671,7 +671,7 @@ function schoolPage(i) {
     submit = i >= 5;
   const id = assignment ? 90 : 9,
     label = resourceName(id);
-  const resource = `<button class="edgeResource" id="${assignment ? "getTemplate" : "getCells"}" onclick="downloadFile(${id})">${assignment ? img("winWord") : icon("FileText", 22, "#ce332b")} ${label}<span class="space"></span>${icon(file(id) ? "FolderOpen" : "Download")} ${file(id) ? "Show in folder" : "Download"}</button>${file(id) && (lab || state.m === 6) ? '<button class="dlLink" id="downloadAgain" onclick="downloadAgain(' + id + ')">Download again</button>' : ""}`;
+  const resource = `<button class="edgeResource" id="${assignment ? "getTemplate" : "getCells"}" onclick="downloadFile(${id})">${assignment ? img("winWord") : icon("FileText", 22, "#ce332b")} ${label}<span class="space"></span>${icon(file(id) ? "FolderOpen" : "Download")} ${file(id) ? "Show in folder" : "Download"}</button>${file(id) && lab ? '<button class="dlLink" id="downloadAgain" onclick="downloadAgain(' + id + ')">Download again</button>' : ""}`;
   const other =
     (current()?.template || current()?.worksheet) && (i === 0 || i === -1)
       ? `<button class="edgeResource" onclick="correction('Check the file name','Look for ${label}.')">${assignment ? img("winWord") : icon("FileText", 22, "#ce332b")} ${assignment ? "Field Notes.docx" : "Cells.pdf"}<span class="space"></span>${icon("Download")} Download</button>`

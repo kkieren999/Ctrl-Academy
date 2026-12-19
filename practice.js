@@ -3,7 +3,6 @@
 const practice = (() => {
   const key = "ctrlAcademyWeek";
   const fresh = () => ({ m: 0, runs: [], earned: [], pathVersion: 1 });
-  const levelSizes = levels.map((v) => v[1].length);
   const preferences = [
     "muted",
     "volume",
@@ -104,8 +103,7 @@ const practice = (() => {
       save();
     }
     applyPreferences();
-    if (new URLSearchParams(location.search).has("rescue")) missions();
-    else academy.home();
+    academy.home();
     window.addEventListener("storage", (event) => {
       if ((event.key === key || event.key === null) && event.newValue !== last)
         report("changed");
@@ -196,7 +194,7 @@ const practice = (() => {
     modal(
       "Reset progress?",
       `<div id="resetNotice">
-      <p>This clears <b>all pathways, diagnostics, certificates and rescue missions</b>, the full screen warm-up, Open lab files, XP, coins, rewards, your nickname and avatar for everyone using this browser profile.</p>
+      <p>This clears <b>all pathways, diagnostics and certificates</b>, the full screen warm-up, Open lab files, XP, coins, rewards, your nickname and avatar for everyone using this browser profile.</p>
       <p>Your sound and learning settings stay. Your real school files are safe. <b>You can’t undo this.</b></p>
       <p role="alert" id="resetError" hidden></p>
       <div><button id="cancelReset">Cancel</button><button id="confirmReset">Reset progress</button></div>
@@ -246,15 +244,15 @@ const practice = (() => {
       !Array.isArray(s.runs) ||
       !Number.isInteger(s.m) ||
       s.m < 0 ||
-      s.m >= levels.length
+      s.m >= legacyStepCounts.length
     )
       reject();
     if (
-      s.earned.length > levelSizes.reduce((a, b) => a + b, 0) ||
+      s.earned.length > legacyStepCounts.reduce((a, b) => a + b, 0) ||
       s.earned.some(
         (id) => typeof id !== "string" || !/^\d-\d{1,2}$/.test(id),
       ) ||
-      s.runs.length > levels.length
+      s.runs.length > legacyStepCounts.length
     )
       reject();
     const checkpoints = [];
@@ -342,7 +340,11 @@ const practice = (() => {
       if (
         run.step < 0 ||
         run.step >
-          (i > s.runs.length ? 40 : i === s.runs.length ? 0 : levelSizes[i]) ||
+          (i > s.runs.length
+            ? 40
+            : i === s.runs.length
+              ? 0
+              : legacyStepCounts[i]) ||
         run.files.length > 5000
       )
         reject();

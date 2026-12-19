@@ -1,5 +1,4 @@
-// Course checkpoints use the same Explorer, Word, portal, shortcut and demo
-// engines as File Rescue. Practice, checks and the diagnostic have separate PCs.
+// Practice, checks and the diagnostic have separate PCs.
 const catalogue = [
   [
     "Laptop basics",
@@ -472,7 +471,18 @@ function courseSteps(i, mode, run) {
         " and choose Paste. Leave the original in place.",
       true,
     );
-  const retrieve = { ...levels[5][1][1], title: "Restore a lost draft" };
+  const retrieve = {
+    title: "Restore a lost draft",
+    body: "You still need <b>Story Ideas.txt</b>! Restore it to Downloads.",
+    method: "Recycle Bin",
+    tip: "Open Recycle Bin, right-click Story Ideas and choose Restore. Ctrl + Z also undoes a recent deletion.",
+    where: "bin",
+    focus: at(5),
+    ok: () => moved(5, "down"),
+    kind: "move",
+    ids: [5],
+    dest: "down",
+  };
   const doc = () => folder(schoolFolder(), subject);
   const newSubject = () => make(schoolFolder, "Documents → Year 7", subject);
   const checkFile = () => ({
@@ -576,7 +586,7 @@ function courseSteps(i, mode, run) {
         move([9], test ? "docs" : "desktop", test ? "Documents" : "Desktop"),
       ];
     case 6:
-      return assignmentSteps(8).map((s, j) =>
+      return assignmentSteps().map((s, j) =>
         goal(
           s,
           [
@@ -623,7 +633,21 @@ function courseSteps(i, mode, run) {
     case 9:
       return [
         goal(
-          levels[7][1][0],
+          {
+            title: "Find the photo",
+            body: "Use <b>Search Downloads</b> to narrow the list, then select <b>Rainforest.jpg</b>. You can also sort by Name, Date modified, Type or Size.",
+            method: "Search",
+            tip: "Type rain in Search Downloads, then click Rainforest.jpg.",
+            where: "down",
+            focus: ".search",
+            kind: "search",
+            ok: () =>
+              r.loc === "down" &&
+              query.trim().length > 0 &&
+              visible().some((f) => f.id === 6) &&
+              sel.length === 1 &&
+              sel.includes(6),
+          },
           "Use Search Downloads to find and select Rainforest.jpg.",
         ),
         move([6], "pics", "Pictures"),
@@ -968,4 +992,87 @@ function advancePathway() {
   pathwayLesson();
   render();
   success("Correct!");
+}
+
+const assignmentInfo = [
+  [
+    "Get the template",
+    "Open <b>Edge</b> and download <b>Field Notes.docx</b>.",
+    "Download the editable DOCX from the portal. Click Show in folder to find it.",
+    "#tasks [title='Microsoft Edge']",
+  ],
+  [
+    "Open the worksheet",
+    "Open <b>Field Notes.docx</b> from Downloads.",
+    "In Edge, click Show in folder. In Downloads, double-click Field Notes or select it and press Enter.",
+    ".files [data-id='90']",
+  ],
+  [
+    "Protect the original",
+    "Use <b>Save As</b> in OneDrive. Type <b>Reef Report</b> and keep the .docx ending.",
+    "Select File → Save As → Browse. Choose OneDrive and name your copy Reef Report. This keeps the template blank.",
+    "#wordFile",
+  ],
+  [
+    "Finish your report",
+    "Type <b>Coral</b> in the observation box. Save your changes.",
+    "Click Save in Word to update the open file.",
+    "#observation",
+  ],
+  [
+    "Export a PDF",
+    "Export <b>Reef Report.pdf</b> to OneDrive for your teacher.",
+    "Choose File → Export → Create PDF/XPS. Publish to OneDrive. A PDF keeps the page layout.",
+    "#wordFile",
+  ],
+  [
+    "Upload the right copy",
+    "Return to <b>Edge</b>. Attach <b>Reef Report.pdf</b> from OneDrive.",
+    "Click Attach file, choose OneDrive, select the PDF and click Open. Then check its name.",
+    "#tasks [title='Microsoft Edge']",
+  ],
+  [
+    "Hand it in",
+    "Check the attached filename, then press <b>Submit</b>.",
+    "Uploading is only the first part. Look for a submission receipt.",
+    "#handIn",
+  ],
+  [
+    "Check the receipt",
+    "Read the <b>receipt</b>. Which filename and status does it confirm?",
+    "A receipt is evidence that the portal accepted your work.",
+    "#confirmReceipt",
+  ],
+];
+function assignmentSteps() {
+  return assignmentInfo.map(([title, body, tip, focus], i) => ({
+    title,
+    body,
+    tip,
+    focus,
+    method: [
+      "Download",
+      "File Explorer",
+      "Save As",
+      "Save",
+      "Export",
+      "Upload",
+      "Submit",
+      "Receipt",
+    ][i],
+    kind: "assignment",
+    phase: i,
+    where: () => r.loc,
+    ok: () => r.phase > i,
+  }));
+}
+function phase() {
+  return current()?.kind === "assignment" ? current().phase : -1;
+}
+function progressAssignment() {
+  clearCue();
+  if (!demo) $("#publishNotice")?.remove();
+  r.phase = (r.phase || 0) + 1;
+  if (demo) drawAssignment(r.phase === 8 ? -1 : r.phase);
+  else advance();
 }

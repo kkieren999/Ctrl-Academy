@@ -13,19 +13,19 @@ const assert = require("node:assert/strict");
     page.setDefaultTimeout(3500);
     const click = (s) => page.locator(s).click(),
       key = (s) => page.keyboard.press(s);
-    await page.goto(require("./rescue-url.cjs"));
-    await page.locator("#stop0").waitFor();
-    const stops = await page
-      .locator(".node")
-      .evaluateAll((buttons) =>
-        buttons.map((b) => b.getBoundingClientRect().y),
-      );
-    assert.equal(stops.length, 9);
-    assert(stops.every((y, i) => i === 0 || y > stops[i - 1]));
-    await click("#stop7");
-    assert.match(await page.innerText("dialog"), /locked/);
-    await key("Escape");
-    await click(".labLink");
+    const url = new URL(process.env.URL || "http://localhost:3000/");
+    url.searchParams.set("rescue", "1");
+    await page.goto(url.href);
+    await page.waitForSelector(".acFeature");
+    assert.equal(await page.locator("#map,[data-icon=Map],#stop0").count(), 0);
+    assert.equal(await page.locator(".acPair button").count(), 2);
+    await click(".acNav button:nth-child(3)");
+    assert.doesNotMatch(
+      await page.innerText("#hub"),
+      /File Rescue|bonus missions/i,
+    );
+    await click(".acNav button:last-child");
+    await click("#skipScreen");
     await click("#tray");
     await page.locator("#volume").fill("35");
     await key("Escape");
@@ -51,26 +51,12 @@ const assert = require("node:assert/strict");
     await page.fill("textarea", "A virtual note.");
     await key("Control+s");
     await page.reload();
-    await click(".labLink");
+    await click(".acNav button:last-child");
     await page.dblclick('.files [data-id="101"]');
     assert.equal(await page.inputValue("textarea"), "A virtual note.");
     await key("Escape");
-    await click("header [data-icon=Map]");
-    await click("#stop0");
-    await page.click("#skipScreen");
-    await page.click("#tourSkip");
-    await click('#tasks [title="File Explorer"]');
-    await click("#win [title=Close]");
-    assert(await page.isVisible("#cue.wrong"));
-    await click("[title=Minimise]");
-    await click("#sound");
-    await page.reload();
-    assert.equal(await page.getAttribute("#sound", "title"), "Enable sound");
-    await click("#stop0");
-    assert(await page.isHidden("#win"));
-    await click('#tasks [title="File Explorer"]');
-    assert(await page.isVisible("#win"));
-    assert.equal(await page.textContent("#score"), "150 XP");
+    await click("footer .primary");
+    await page.waitForSelector(".acFeature");
     await page.evaluate(() => {
       localStorage.ctrlAcademyWeek = JSON.stringify({
         m: 1,
@@ -79,20 +65,33 @@ const assert = require("node:assert/strict");
       });
     });
     await page.reload();
-    await page.locator(".node.done").waitFor();
-    assert(await page.isVisible("#stop1.active"));
-    assert.equal(await page.innerText("#score"), "350 XP");
+    await page.waitForSelector(".acFeature");
+    assert.equal(await page.innerText(".acStats button:first-child"), "350 XP");
+    assert.equal(await page.innerText("[data-coin-count]"), "95");
+    // A fully completed profile retains every old task and completion bonus.
     await page.evaluate(() => {
-      state.earned.push("1-0", "1-1", "1-2", "2-0", "2-1", "2-2", "2-3");
-      missions();
+      const save = JSON.parse(localStorage.ctrlAcademyWeek);
+      save.earned = [7, 3, 4, 3, 3, 7, 3, 3, 13].flatMap((n, i) =>
+        Array.from({ length: n }, (_, j) => i + "-" + j),
+      );
+      Object.assign(save, {
+        bonus: 90,
+        spent: 60,
+        owned: ["sky"],
+        gear: { Wallpaper: "sky" },
+      });
+      localStorage.ctrlAcademyWeek = JSON.stringify(save);
     });
-    await click("#chest0");
-    const balance = await page.textContent("#wallet");
+    await page.reload();
+    await page.waitForSelector(".acFeature");
+    assert.equal(
+      await page.innerText(".acStats button:first-child"),
+      "2300 XP",
+    );
+    assert.equal(await page.innerText("[data-coin-count]"), "715");
+    await click(".acTools [title='Rewards shop']");
+    assert.equal(await page.locator('[data-item="sky"].wearing').count(), 1);
     await key("Escape");
-    await click("#chest0");
-    assert.equal(balance, await page.textContent("#wallet"));
-    await key("Escape");
-    await page.emulateMedia({ reducedMotion: "reduce" });
     for (const width of [360, 820, 1024, 1366]) {
       await page.setViewportSize({ width, height: 768 });
       assert(
@@ -104,7 +103,7 @@ const assert = require("node:assert/strict");
     }
     assert.deepEqual(errors, []);
     console.log(
-      "Map, locking, quick settings, file lab, reload, migration, chest and widths passed.",
+      "Old bookmarks, quick settings, Practice PC, reload, saved rewards and widths passed.",
     );
   } finally {
     await browser.close();
