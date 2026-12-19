@@ -5821,52 +5821,50 @@ dialog .note {
   }
 }
 </style>
-  <style>/* Aurora Glass — original classroom challenge for the simulated Edge window. */
-.forgePage{--ink:#292541;--muted:#686781;--violet:#7354c6;--line:#e3dff2;--mint:#dbf8ed;--danger:#a63d50;flex:1;min-height:0;min-width:0;overflow:auto;container:forge / inline-size;color-scheme:light;box-sizing:border-box;color:var(--ink);background:radial-gradient(ellipse at 0 6%,#e8dfff 0,transparent 52%),radial-gradient(ellipse at 100% 18%,#c8f6e7 0,transparent 48%),linear-gradient(135deg,#f7f1ff,#e9f1ff 55%,#e4faf2);font:14px/1.5 "Segoe UI",system-ui,sans-serif;padding:24px clamp(14px,3vw,38px) 30px;overflow-wrap:anywhere}
+  <style>/* Password Forge — a quiet single-column notebook, with original Ctrl Academy branding. */
+.forgePage{--ink:#233044;--muted:#657184;--violet:#6548c5;--line:#dce3ed;--danger:#b33d48;flex:1;min-height:0;min-width:0;overflow:auto;container:forge / inline-size;color-scheme:light;box-sizing:border-box;color:var(--ink);background:#f3f6fa;font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:20px clamp(13px,3cqi,32px) 44px;overflow-wrap:anywhere;scrollbar-gutter:stable}
 .forgePage *, .forgePage *:before,.forgePage *:after{box-sizing:border-box}
 .forgePage [hidden]{display:none!important}
-.forgeShell{max-width:960px;margin:0 auto}
-.forgeHeader{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.forgeBrand{display:flex;align-items:center;gap:8px;color:#6351a0;font-weight:700;font-size:11px;letter-spacing:.09em}
-#desktop .forgePage .forgeReset,#desktop .forgePage .forgeAction{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #dcd5f0;border-radius:11px;padding:8px 13px;cursor:pointer;font:inherit;font-size:12px;font-weight:600;color:#6147ae;background:#f9f7ff;transition:background .15s,transform .15s;white-space:normal}
-#desktop .forgePage .forgeReset:hover,#desktop .forgePage .forgeAction:hover{background:#eee8ff;transform:translateY(-1px)}
-.forgePage button:focus-visible,.forgePage textarea:focus-visible,.forgePage input:focus-visible{outline:3px solid #8b71df;outline-offset:2px}
-.forgeIntro{text-align:center;margin:12px auto 17px}
-.forgeHeroIcon{display:grid;place-items:center;margin:auto;width:45px;height:45px;border-radius:18px;color:#7156c1;background:linear-gradient(145deg,#fff,#e4dafa);border:1px solid #fff;box-shadow:0 8px 25px #8864cc25}
-.forgeIntro h1{font-size:clamp(25px,3.7cqi,37px);letter-spacing:-.04em;font-weight:750;line-height:1.08;margin:12px 0 8px;color:#2d2849}
-.forgeIntro p{color:var(--muted);margin:0;font-size:13px}
-.forgeEditor,.forgeActive,.forgeTracker{background:#ffffffed;border:1px solid #fff;border-radius:22px;box-shadow:0 12px 35px #574b9a13;padding:22px}
-.forgeStageRow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-.forgeStage{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#7961bf}
-.forgeStageRow h2{font-size:20px;margin:3px 0 0;line-height:1.15;letter-spacing:-.025em}
-.forgeProgressNumber{font-size:24px;font-weight:750;color:#6b4cbb;font-variant-numeric:tabular-nums}
-.forgeProgress{height:10px;background:#eee9f8;border-radius:999px;overflow:hidden}
-.forgeProgress>div{height:100%;width:0;transition:width .2s ease;border-radius:999px;background:linear-gradient(90deg,#a084ef,#8c64db 50%,#50c7aa)}
-.forgeStageDots{display:flex;gap:6px;justify-content:space-between;margin:9px 0 17px;color:#7b758d;font-size:10px}
-.forgeStageDots span{display:flex;gap:5px;align-items:center}
-.forgeStageDots i{width:7px;height:7px;border-radius:50%;background:#d9d2e9;flex:none}
-.forgeStageDots .reached{color:#6b4cbb;font-weight:600}.forgeStageDots .reached i{background:#916ddd}
-.forgeLabel{display:block;font-weight:700;font-size:13px;margin:0 0 7px}
-.forgeInput{display:block;width:100%;min-height:82px;user-select:text;resize:vertical;border:1.5px solid #ddd3f3;border-radius:15px;background:#f7f4fc;padding:13px 14px;color:#302847;font:500 19px/1.5 "Cascadia Code",Consolas,monospace;outline:none;box-shadow:inset 0 2px 8px #7a62ba09}
-.forgeInput::placeholder{color:#9b91b1;font-size:15px}.forgeInput:focus{border-color:#a389e7;background:#fbf9ff}
-.forgeInputMeta{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12px;color:#777188}.forgeInputMeta span:first-child{font-weight:650;color:#7055b9}
-.forgeColumns{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);gap:16px;margin-top:16px;align-items:start}
-.forgeActive{min-height:230px;background:linear-gradient(150deg,#f8f5ff,#f0eaff);border:1px solid #e3d8fb}
-.forgeActiveTop{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
-.forgePill{font-size:10px;letter-spacing:.08em;font-weight:750;border-radius:999px;padding:5px 10px;background:#e8dffa;color:#6d4fbd}
-.forgeState{font-size:11px;font-weight:650;display:flex;align-items:center;gap:5px}
-.forgeState.met{color:#168263}.forgeState.pending{color:#8c5b27}
-.forgeActive h2{font-size:25px;line-height:1.15;letter-spacing:-.035em;margin:16px 0 9px;color:#322850}.forgeInstruction{margin:0 0 17px;color:#504669;font-size:15px;line-height:1.55}
-.forgeActiveActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#desktop .forgePage .forgeAction{background:#7656c7;color:#fff;border-color:#7656c7;font-weight:650;font-size:13px}#desktop .forgePage .forgeAction:hover{background:#6542b6}#desktop .forgePage .forgeAction.secondary{background:#fff9;border-color:#dcd3f0;color:#6849b6}#desktop .forgePage .forgeAction.secondary:hover{background:#fff}
-.forgeTracker{padding:17px}.forgeTrackerHead{display:flex;align-items:center;justify-content:space-between;gap:8px}.forgeTrackerHead h2{font-size:17px;margin:0;letter-spacing:-.02em}
-.forgeTrackerHead span{border-radius:999px;background:#e6f7ed;color:#217e60;padding:4px 9px;font-size:11px;font-weight:650}
-.forgeTracker>p{color:var(--muted);font-size:11px;margin:3px 0 12px}
-.forgeRules{display:grid;gap:7px;max-height:440px;overflow-y:auto;padding:1px 3px 2px 1px}
-#desktop .forgePage .forgeRule{display:grid;grid-template-columns:28px 1fr 19px;align-items:center;gap:9px;width:100%;text-align:left;border:1px solid #eeeaf6;border-radius:12px;background:#faf9fd;padding:9px;cursor:pointer;color:#403952;font:inherit}
-#desktop .forgePage .forgeRule:hover{background:#f2edff}#desktop .forgePage .forgeRule.selected{border-color:#a48ae4;box-shadow:inset 0 0 0 1px #a48ae447;background:#f7f3ff}
-.forgeRuleIcon{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#fcead8;color:#a96b27}#desktop .forgePage .forgeRule.met .forgeRuleIcon{background:#dcf5e9;color:#198762}
-#desktop .forgePage .forgeRule small{display:block;font-size:10px;color:#868095;line-height:1.2}#desktop .forgePage .forgeRule strong{display:block;font-size:12px;font-weight:650;line-height:1.3;margin-top:2px}.forgeRuleMark{color:#a56b2c;text-align:right;font-weight:750}#desktop .forgePage .forgeRule.met .forgeRuleMark{color:#168565}
-.forgeHint{margin-top:12px;border-left:3px solid #ae95e9;background:#ffffffb5;border-radius:8px;padding:10px;font-size:13px;color:#594882}
+.forgeTop{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1080px;margin:0 auto}
+.forgeBrand{display:flex;align-items:center;gap:9px;font-size:14px;color:#354055;font-weight:700;letter-spacing:-.02em}
+.forgeLogo{display:inline-grid;place-items:center;background:#6548c5;color:#fff;border-radius:7px;padding:4px 8px;font-size:16px;font-weight:750;line-height:1.25;letter-spacing:-.06em;box-shadow:0 2px 4px #46427320}
+#desktop .forgePage .forgeReset,#desktop .forgePage .forgeAction{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #dbd7ee;border-radius:7px;padding:7px 11px;cursor:pointer;font:inherit;font-size:12px;font-weight:650;color:#6147ae;background:#fff;transition:background .15s;white-space:normal}
+#desktop .forgePage .forgeReset:hover,#desktop .forgePage .forgeAction:hover{background:#eeebfb}
+.forgePage button:focus-visible,.forgePage textarea:focus-visible,.forgePage input:focus-visible,.forgeRule:focus-visible{outline:3px solid #9380df;outline-offset:3px}
+.forgeShell{max-width:560px;margin:0 auto}
+.forgeIntro{text-align:center;margin:25px auto 38px}
+.forgeTitleIcon{display:grid;place-items:center;margin:0 auto 10px;width:42px;height:42px;border-radius:13px;color:#6548c5;background:#eae5fa}
+.forgeIntro h1{font-size:clamp(25px,3.5cqi,34px);letter-spacing:-.045em;font-weight:740;line-height:1.15;margin:0;color:#26324a}
+.forgeEditor{margin-bottom:14px}
+.forgeLabel{display:block;font-weight:650;color:#303b4f;font-size:15px;margin:0 0 8px}
+.forgeField{position:relative;display:flex;align-items:center;gap:10px}
+.forgeInput{display:block;width:100%;height:66px;min-height:66px;max-height:182px;resize:none;user-select:text;border:1px solid #aab6cb;border-radius:10px;background:#fff;padding:14px 53px 14px 15px;color:#202c40;caret-color:#6548c5;font:500 24px/1.45 "Cascadia Code",Consolas,monospace;outline:none;box-shadow:0 2px 6px #273b5b0a;white-space:pre-wrap;overflow-wrap:anywhere}
+.forgeInput:focus{border-color:#765cc8;box-shadow:0 0 0 3px #ded7f6}
+.forgeInput[readonly]{background:#f8fffb;border-color:#8bb9a2}
+.forgeCount{position:absolute;right:12px;top:16px;min-width:29px;padding:3px 5px;border-radius:5px;background:#ecedf4;color:#59647b;text-align:center;font:600 12px/1.6 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
+.forgeInputMeta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 0;color:#69768a;font-size:11px;line-height:1.4}
+.forgeInputMeta span:first-child{color:#6548c5;font-weight:700}
+.forgeInputMeta span:last-child{margin-left:auto;font-weight:600;color:#506279}
+.forgeRules{display:grid;gap:12px}
+.forgeRule{position:relative;min-width:0;text-align:left;border:1px solid #d4e5df;border-left:4px solid #51a17e;background:#f3fbf7;border-radius:10px;padding:13px 15px 12px;box-shadow:0 2px 5px #24374908;scroll-margin-top:14px}
+.forgeRule.pending{background:#fff7f7;border-color:#f0d0d2;border-left-color:#d25e68}
+.forgeRule.forgeActive{box-shadow:0 3px 12px #8f414213;border-left-width:5px}
+.forgeRuleHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;line-height:1.3}
+.forgeRuleIcon{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#d9f1e4;color:#247752}
+.forgeRule.pending .forgeRuleIcon{color:#b33d48;background:#fce0e2}
+.forgeRuleHead>strong{font-weight:750;color:#273749;white-space:nowrap}
+.forgeRuleName{color:#657083;font-weight:550;font-size:12px;flex:1;min-width:0}
+.forgeRuleState{margin-left:auto;color:#28694f;font-size:11px;font-weight:700;white-space:nowrap}
+.forgeRule.pending .forgeRuleState{color:#ad3f49}
+.forgeInstruction{margin:9px 0 0;font-size:15px;line-height:1.5;color:#273347}
+.forgeRulePuzzle{margin-top:10px}
+.forgeRuleActions{display:flex;justify-content:flex-end;margin-top:5px}
+#desktop .forgePage .forgeRuleActions .forgeAction.secondary{background:transparent;color:#62677a;padding:2px 5px;font-weight:600;font-size:11px;border:0;border-radius:5px}
+#desktop .forgePage .forgeRuleActions .forgeAction.secondary:hover{background:#ffffffb0;color:#5236af}
+#desktop .forgePage .forgeAction{background:#6548c5;color:#fff;border-color:#6548c5;font-weight:650;font-size:13px}
+#desktop .forgePage .forgeAction:hover{background:#5237ad}
+.forgeHint{margin-top:6px;border-left:2px solid #a08bdc;background:#ffffffbf;border-radius:5px;padding:7px 10px;font-size:12px;color:#534475}
+.forgePrivacy{text-align:center;color:#788497;font-size:11px;margin:17px 0 0}
 .forgePuzzle{background:#ffffffd9;border:1px solid #e5dcf5;border-radius:13px;padding:14px 12px;margin:10px 0;text-align:center;color:#4f3b8b;font-weight:650;font-size:16px}
 .forgeMath,.forgeCode{font-size:25px;letter-spacing:.04em;font-family:Consolas,monospace}.forgeEmoji{font-size:31px;letter-spacing:.08em}
 .forgeChoices{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}.forgeMiniStatus{font-size:12px;color:#65557e;min-height:18px;margin:6px 0}
@@ -5891,8 +5889,12 @@ dialog .note {
 .forgePaint{background:#f2f6ff;border-radius:12px;padding:10px;margin-top:12px;border:1px solid #dce3f8}.forgePaint>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}.forgePaint strong{font-size:12px}#desktop .forgePage .forgePaint .forgeAction{font-size:11px;padding:5px 8px;background:#315ad1;border-color:#315ad1}#desktop .forgePage .forgeColorText{margin-top:9px;white-space:pre-wrap;word-break:break-all;font:600 16px/1.7 Consolas,monospace}#desktop .forgePage .forgeColorText button{font:inherit;display:inline;padding:0 1px;border-radius:3px;cursor:pointer;background:#fff;border:1px solid #b4bedc;color:#2d293d}#desktop .forgePage .forgeColorText button.blue{color:#115ee9;background:#e7f0ff;border-color:#b8d1ff}
 .forgeWin{display:flex;align-items:center;gap:13px;margin-top:14px;padding:15px;border:1px solid #b8e5d0;background:linear-gradient(120deg,#d8fae9,#e7f8ff);color:#247959;border-radius:14px}.forgeWin h2{margin:0;font-size:20px}.forgeWin p{margin:2px 0 0;font-size:13px}
 .forgeShell footer{text-align:center;color:#77728a;font-size:11px;margin:17px 0 0}
-@container forge (max-width:650px){.forgeShell{padding:0}.forgeEditor,.forgeActive,.forgeTracker{padding:15px;border-radius:17px}.forgeColumns{grid-template-columns:1fr;gap:12px;margin-top:12px}.forgeStageDots{font-size:9px;gap:3px;flex-wrap:wrap}.forgeIntro{margin:14px auto 18px}.forgeIntro h1{font-size:29px}.forgeBrand{font-size:9px}.forgeRules{max-height:280px}.forgeStageRow h2{font-size:18px}}
 
+.forgeWarning{border:1px solid #efd6d8;border-left:4px solid #c95d68;background:#fff6f6;border-radius:8px;padding:10px 12px;margin-top:12px;color:#a13c48}.forgeWarning>strong{display:flex;gap:7px;align-items:center;font-size:13px}.forgeWarning p{margin:3px 0 0;font-size:12px}
+.forgeWin{background:#e8f7ef;border:1px solid #bce0ce;border-radius:10px;padding:13px 14px}
+.forgeRulePuzzle .forgePuzzle{margin:8px 0}.forgeRulePuzzle .forgeMiniStatus{margin-bottom:0}
+@container forge (max-width:460px){.forgeIntro{margin:23px auto 29px}.forgeIntro h1{font-size:24px}.forgeBrand{font-size:12px}.forgeRule{padding:11px 12px}.forgeRuleName{font-size:11px}.forgeInput{font-size:21px}.forgeInputMeta{gap:6px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.forgePage *{scroll-behavior:auto}}
 #desktop .forgePage .forgeCatch button:hover,#desktop .forgePage .forgeHotspot:hover{background:transparent}
 </style>
   <style>/* Desktop overlays are confined to the simulated work area. */
@@ -20897,7 +20899,7 @@ const passwordForge = (() => {
   function fresh() {
     const a=rand(3,12), b=rand(3,9), multiply=Math.random()<.4;
     const country=pick(flags), robot=pick(robots), blocks=Array.from({length:5},()=>rand(1,4));
-    return {value:"",unlocked:1,selected:1,hint:false,done:false,painted:new Set(),aliens:false,corrupt:false,
+    return {value:"",started:false,unlocked:1,selected:1,hint:false,reviewed:new Set(),done:false,painted:new Set(),aliens:false,corrupt:false,
       maths:{question:a+(multiply?" × ":" + ")+b,answer:String(multiply?a*b:a+b)}, backward:pick(["rocket","puzzle","school","dragon","secret","ocean"]),
       riddle:pick(riddles), funny:pick(funny), blocks, country, emojiWord:pick(["STAR","WAVE","MINT"]), hero:"", heroDraft:"",
       rpsWon:false,rpsMessage:"", robot, logic:pick(logic), catchCode:"zoom"+rand(100,999), caught:false,
@@ -20973,7 +20975,7 @@ const passwordForge = (() => {
     s.verified=true;s.finalMessage="";return true;
   }
   function render(){
-    return '<div class="forgePage"><div class="forgeShell"><header class="forgeHeader"><div class="forgeBrand">'+icon("ShieldCheck",20)+' <span>CTRL ACADEMY &nbsp;·&nbsp; PASSWORD FORGE</span></div><button type="button" class="forgeReset" data-forge-reset>'+icon("RotateCcw",15)+' Restart</button></header><div class="forgeIntro"><div class="forgeHeroIcon">'+icon("LockKeyhole",27)+'</div><h1>The Ultimate Year 7 Password Challenge</h1><p>One password. Thirty challenges. Can you keep every rule satisfied?</p></div><section class="forgeEditor"><div class="forgeStageRow"><div><span class="forgeStage" data-forge-stage></span><h2 data-forge-level></h2></div><div class="forgeProgressNumber" data-forge-meter></div></div><div class="forgeProgress" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-label="Rules satisfied"><div data-forge-progress></div></div><div class="forgeStageDots" data-forge-stages></div><label class="forgeLabel" for="forgeMainPassword">Your challenge password</label><textarea id="forgeMainPassword" class="forgeInput" rows="3" maxlength="600" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Start typing any invented password…"></textarea><div class="forgeInputMeta"><span data-forge-total role="status"></span><span data-forge-length></span></div><div class="forgePaint" data-forge-paint hidden><div><strong>Capital colour preview</strong>'+button("paint","Paint capitals blue")+'</div><div data-forge-colors class="forgeColorText"></div></div><div class="forgeWarning" data-forge-warning role="alert" hidden></div><div class="forgeWin" data-forge-win hidden>'+icon("Trophy",32)+'<div><h2>Challenge complete!</h2><p>All thirty rules satisfied. You defeated the security system!</p></div></div></section><div class="forgeColumns"><section class="forgeActive" data-forge-active></section><section class="forgeTracker"><div class="forgeTrackerHead"><h2>Rule tracker</h2><span data-forge-tracker-count></span></div><p>Select any unlocked rule to revisit it.</p><div class="forgeRules" data-forge-rules></div></section></div><footer>Practice only — never enter a real password. Nothing you type is saved or sent.</footer></div></div>';
+    return '<div class="forgePage"><div class="forgeTop"><div class="forgeBrand"><span class="forgeLogo">Ctrl</span><span>Password Forge</span></div><button type="button" class="forgeReset" data-forge-reset hidden>'+icon("RotateCcw",15)+' Restart</button></div><div class="forgeShell"><div class="forgeIntro"><div class="forgeTitleIcon">'+icon("LockKeyhole",22)+'</div><h1>The Ultimate Year 7<br class="forgeTitleBreak">Password Challenge</h1></div><section class="forgeEditor"><label class="forgeLabel" for="forgeMainPassword">Create an invented password</label><div class="forgeField"><textarea id="forgeMainPassword" class="forgeInput" rows="1" maxlength="600" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="forgePrivacy"></textarea><span class="forgeCount" data-forge-length aria-label="Character count" hidden></span></div><div class="forgeInputMeta" data-forge-meta hidden><span data-forge-level></span><span data-forge-stage></span><span data-forge-total role="status"></span></div><div class="forgePaint" data-forge-paint hidden><div><strong>Capital colour preview</strong>'+button("paint","Paint capitals blue")+'</div><div data-forge-colors class="forgeColorText"></div></div><div class="forgeWarning" data-forge-warning role="alert" hidden></div><div class="forgeWin" data-forge-win hidden>'+icon("Trophy",28)+'<div><h2>Challenge complete!</h2><p>All thirty rules satisfied. You defeated the security system!</p></div></div></section><section class="forgeRules" data-forge-rules aria-label="Unlocked rules" hidden></section><p id="forgePrivacy" class="forgePrivacy">Practice only. Never enter a real password.</p></div></div>';
   }
   function playSound(type){
     const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return false;
@@ -20989,49 +20991,78 @@ const passwordForge = (() => {
   }
   function bind(root,tab){
     let s=session(tab), interval=null;const get=k=>root.querySelector("[data-forge-"+k+"]"), input=root.querySelector(".forgeInput");
-    let activeSignature="", trackerSignature="", warningSignature=null;
-    const focusRule=n=>{s.selected=n;s.hint=false;update();};
+    const cards=new Map();
+    let warningSignature=null, colourSignature=null;
+    function focusRule(n){
+      const card=cards.get(n)?.element;
+      if(card){card.scrollIntoView({block:"nearest",behavior:"smooth"});card.focus({preventScroll:true});}
+    }
+    function sizeInput(){
+      input.style.height="auto";
+      input.style.height=Math.max(66,Math.min(182,input.scrollHeight+2))+"px";
+    }
     function update(fromInput=false){
-      const previous=s.unlocked,all=advance(s), reached=all.slice(0,s.unlocked),passed=reached.filter(r=>r.test).length;
+      const all=advance(s), reached=all.slice(0,s.unlocked),passed=reached.filter(r=>r.test).length;
       const broken=reached.map((r,i)=>!r.test&&i+1<s.unlocked?i+1:0).filter(Boolean);
-      if(fromInput&&broken.length){s.selected=broken[0];s.hint=false;}
-      else if(fromInput&&previous!==s.unlocked)s.selected=s.unlocked;
-      else if(fromInput&&reached[s.selected-1]?.test&&s.selected!==s.unlocked){s.selected=s.unlocked;s.hint=false;}
+      if(s.value.length||s.unlocked>1)s.started=true;
       if(input.value!==s.value)input.value=s.value;
       input.readOnly=s.done;
+      if(fromInput&&document.activeElement===input)sizeInput();
       const stage=stageOf(s.unlocked);
-      get("stage").textContent="Stage "+(stage+1)+" · "+stages[stage];
+      get("stage").textContent=stages[stage];
       get("level").textContent=s.done?"All levels complete":"Level "+s.unlocked+" of "+TOTAL;
-      get("meter").textContent=Math.round(100*passed/TOTAL)+"%";
-      get("progress").style.width=100*passed/TOTAL+"%";get("progress").parentElement.setAttribute("aria-valuenow",String(passed));
-      get("stages").innerHTML=stages.map((name,i)=>'<span class="'+(i<=stage?"reached":"")+'"><i></i>'+escape(name)+'</span>').join("");
-      get("length").textContent=[...s.value].length+" characters";
-      get("total").textContent=passed+" / "+s.unlocked+" unlocked rules satisfied";
-      get("tracker-count").textContent=passed+" passed";
+      get("length").textContent=[...s.value].length;
+      get("length").title=[...s.value].length+" characters";
+      get("length").hidden=!s.started;
+      get("total").textContent=passed+" passed";
+      get("meta").hidden=!s.started;
+      get("reset").hidden=!s.started;
       get("paint").hidden=s.unlocked<23;
       if(s.unlocked>=23){
-        get("colors").innerHTML=[...s.value].map((c,i)=>/[A-Z]/.test(c)?'<button type="button" data-action="color-'+i+'" class="'+(s.painted.has(i)?"blue":"unpainted")+'" aria-label="'+(s.painted.has(i)?"Blue ":"Paint ")+escape(c)+'">'+escape(c)+'</button>':'<span>'+escape(c)+'</span>').join("");
+        const cs=s.value+"|"+[...s.painted].join(",");
+        if(colourSignature!==cs){
+          colourSignature=cs;
+          get("colors").innerHTML=[...s.value].map((c,i)=>/[A-Z]/.test(c)?'<button type="button" data-action="color-'+i+'" class="'+(s.painted.has(i)?"blue":"unpainted")+'" aria-label="'+(s.painted.has(i)?"Blue ":"Paint ")+escape(c)+'">'+escape(c)+'</button>':'<span>'+escape(c)+'</span>').join("");
+        }
       }
       const ws=broken.join(",");
-      if(warningSignature!==ws){warningSignature=ws;get("warning").innerHTML=broken.length?'<div>'+icon("TriangleAlert",21)+'<div><strong>Earlier '+(broken.length===1?"rule":"rules")+' broken!</strong><p>Fix '+broken.map(n=>"level "+n).join(", ")+' before you can move on.</p></div></div><div class="forgeWarningActions">'+broken.map(n=>button("rule-"+n,"Fix level "+n)).join("")+'</div>':"";}
-      get("warning").hidden=!broken.length;
+      if(warningSignature!==ws){warningSignature=ws;get("warning").innerHTML=broken.length?'<strong>'+icon("TriangleAlert",17)+' Earlier '+(broken.length===1?"rule":"rules")+' broken</strong><p>Fix '+broken.map(n=>"level "+n).join(", ")+' before continuing.</p>':"";}
+      get("warning").hidden=!broken.length||!s.started;
       get("win").hidden=!s.done;
-      const active=all[s.selected-1], status=active.test?"Satisfied":"Needs attention";
-      const signature=[s.selected,active.test,s.hint,active.extra,s.done].join("|");
-      if(activeSignature!==signature){
-        activeSignature=signature;
-        get("active").innerHTML='<div class="forgeActiveTop"><span class="forgePill">LEVEL '+s.selected+'</span><span class="forgeState '+(active.test?"met":"pending")+'">'+icon(active.test?"CheckCircle2":"TriangleAlert",16)+' '+status+'</span></div><h2>'+escape(active.name)+'</h2><p class="forgeInstruction">'+escape(active.detail)+'</p>'+active.extra+'<div class="forgeActiveActions">'+button("hint",icon("Lightbulb",16)+(s.hint?" Hide clue":" Show clue"),"secondary")+(s.selected!==s.unlocked?button("rule-"+s.unlocked,"Latest level","secondary"):"")+'</div>'+(s.hint?'<div class="forgeHint">'+escape(active.hint)+'</div>':"");
+      const stack=get("rules");
+      stack.hidden=!s.started;
+      if(s.started){
+        // Failed cards always come first, with earlier broken rules ahead of the newest.
+        // Completed cards follow in reverse order. Keep the nodes rather than rebuilding the editor.
+        const indexed=reached.map((r,i)=>({r,n:i+1}));
+        const order=[...indexed.filter(({r})=>!r.test),...indexed.filter(({r})=>r.test).reverse()];
+        for(let i=0;i<order.length;i++){
+          const {r,n}=order[i],review=s.reviewed.has(n);
+          let item=cards.get(n);
+          if(!item){const element=document.createElement("article");element.tabIndex=-1;element.dataset.condition=n;item={element,signature:""};cards.set(n,item);}
+          const el=item.element,active=!r.test&&i===0;
+          el.className="forgeRule "+(r.test?"met":"pending")+(active?" forgeActive":"");
+          el.dataset.met=String(r.test);
+          const sig=[r.test,review,n<s.unlocked,r.extra,r.hint].join("|");
+          if(item.signature!==sig){
+            item.signature=sig;
+            const wasFocused=el.contains(document.activeElement),focusAction=wasFocused?document.activeElement.dataset.action:null;
+            const controlLabel=r.test?(review?"Hide details":"Review"):(review?"Hide clue":"Clue");
+            const clue='<span class="forgeHintText">'+escape(r.hint)+'</span>';
+            el.innerHTML='<div class="forgeRuleHead"><span class="forgeRuleIcon">'+icon(r.test?"CheckCircle2":"TriangleAlert",18)+'</span><strong>Level '+n+'</strong><span class="forgeRuleName">'+escape(r.name)+'</span><span class="forgeRuleState">'+(r.test?"Passed":n<s.unlocked?"Fix rule":"To do")+'</span></div><p class="forgeInstruction">'+escape(r.detail)+'</p>'+((!r.test||review)&&r.extra?'<div class="forgeRulePuzzle">'+r.extra+'</div>':"")+'<div class="forgeRuleActions">'+button("hint-"+n,controlLabel,"secondary")+'</div>'+(review?'<div class="forgeHint">'+clue+'</div>':"");
+            if(focusAction){const next=[...el.querySelectorAll("[data-action]")].find(b=>b.dataset.action===focusAction);next?.focus({preventScroll:true});}
+          }
+          if(stack.children[i]!==el)stack.insertBefore(el,stack.children[i]||null);
+        }
       }
-      const ts=reached.map(r=>r.test?1:0).join("")+":"+s.selected;
-      if(trackerSignature!==ts){trackerSignature=ts;get("rules").innerHTML=reached.map((r,i)=>'<button type="button" class="forgeRule '+(r.test?"met":"pending")+(s.selected===i+1?" selected":"")+'" data-action="rule-'+(i+1)+'" data-condition="'+(i+1)+'" data-met="'+r.test+'"><span class="forgeRuleIcon">'+icon(r.test?"CheckCircle2":"TriangleAlert",17)+'</span><span><small>Level '+(i+1)+'</small><strong>'+escape(r.name)+'</strong></span><span class="forgeRuleMark">'+(r.test?"✓":"!")+'</span></button>').reverse().join("");}
       timerTick();
     }
     function timerTick(){
       if(s.deadline&&!s.verified&&!s.expired&&Date.now()>=s.deadline){s.expired=true;s.finalMessage="Time ran out. Retry when ready.";update();return;}
       const timer=get("timer");if(timer&&s.deadline&&!s.expired&&!s.verified){const secs=Math.max(0,Math.ceil((s.deadline-Date.now())/1000));timer.textContent=Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0")+" remaining";}
     }
-    function reset(){if(s.value&&!window.confirm("Restart this challenge and clear your invented password?"))return;liveStates.delete(s);s.value="";s=fresh();sessions.set(tab,s);liveStates.add(s);input.value="";activeSignature=trackerSignature=warningSignature="";update();input.focus();}
-    input.value=s.value;
+    function reset(){if(s.value&&!window.confirm("Restart this challenge and clear your invented password?"))return;liveStates.delete(s);s.value="";s=fresh();sessions.set(tab,s);liveStates.add(s);input.value="";cards.clear();get("rules").replaceChildren();warningSignature=colourSignature=null;update();sizeInput();input.focus();root.scrollTop=0;}
+    input.value=s.value;sizeInput();
     input.oninput=()=>{setValue(s,input.value);update(true);};
     input.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter"&&!e.isComposing)e.preventDefault();};
     for(const event of ["copy","cut","paste","contextmenu","dragstart","drop"]) input.addEventListener(event,e=>{e.preventDefault();e.stopPropagation();});
@@ -21042,8 +21073,8 @@ const passwordForge = (() => {
       const target=e.target.closest("[data-action]");if(!target||!root.contains(target))return;e.stopPropagation();
       const act=target.dataset.action;
       if(act.startsWith("rule-")){focusRule(+act.slice(5));return;}
+      if(act.startsWith("hint-")){const n=+act.slice(5);if(s.reviewed.has(n))s.reviewed.delete(n);else if(n>=1&&n<=s.unlocked)s.reviewed.add(n);update();return;}
       if(s.done)return;
-      if(act==="hint"){s.hint=!s.hint;update();return;}
       if(act==="hero"&&s.unlocked>=14){const name=s.heroDraft.trim();if(name.length>=2&&name.length<=30)s.hero=name;else {const field=root.querySelector("[data-hero]");field?.setCustomValidity("Enter a fictional name of at least two characters.");field?.reportValidity();setTimeout(()=>field?.setCustomValidity(""),1000);return;}}
       if(act.startsWith("rps-")&&s.unlocked>=20&&!s.rpsWon){const move=act.slice(4),opp=pick(["rock","paper","scissors"]);s.rpsWon=({rock:"scissors",paper:"rock",scissors:"paper"})[move]===opp;s.rpsMessage="Computer chose "+opp+". "+(opp===move?"Draw!":s.rpsWon?"You won!":"Try again!");}
       if(s.unlocked>=22&&(act==="found"||act.startsWith("object-"))){if(act==="found"||act==="object-duck")s.found=true;else s.objectMessage="Not quite. Look for the little yellow toy.";}

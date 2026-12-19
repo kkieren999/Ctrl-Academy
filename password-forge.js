@@ -25,7 +25,7 @@ const passwordForge = (() => {
   function fresh() {
     const a=rand(3,12), b=rand(3,9), multiply=Math.random()<.4;
     const country=pick(flags), robot=pick(robots), blocks=Array.from({length:5},()=>rand(1,4));
-    return {value:"",unlocked:1,selected:1,hint:false,done:false,painted:new Set(),aliens:false,corrupt:false,
+    return {value:"",started:false,unlocked:1,selected:1,hint:false,reviewed:new Set(),done:false,painted:new Set(),aliens:false,corrupt:false,
       maths:{question:a+(multiply?" × ":" + ")+b,answer:String(multiply?a*b:a+b)}, backward:pick(["rocket","puzzle","school","dragon","secret","ocean"]),
       riddle:pick(riddles), funny:pick(funny), blocks, country, emojiWord:pick(["STAR","WAVE","MINT"]), hero:"", heroDraft:"",
       rpsWon:false,rpsMessage:"", robot, logic:pick(logic), catchCode:"zoom"+rand(100,999), caught:false,
@@ -101,7 +101,7 @@ const passwordForge = (() => {
     s.verified=true;s.finalMessage="";return true;
   }
   function render(){
-    return '<div class="forgePage"><div class="forgeShell"><header class="forgeHeader"><div class="forgeBrand">'+icon("ShieldCheck",20)+' <span>CTRL ACADEMY &nbsp;·&nbsp; PASSWORD FORGE</span></div><button type="button" class="forgeReset" data-forge-reset>'+icon("RotateCcw",15)+' Restart</button></header><div class="forgeIntro"><div class="forgeHeroIcon">'+icon("LockKeyhole",27)+'</div><h1>The Ultimate Year 7 Password Challenge</h1><p>One password. Thirty challenges. Can you keep every rule satisfied?</p></div><section class="forgeEditor"><div class="forgeStageRow"><div><span class="forgeStage" data-forge-stage></span><h2 data-forge-level></h2></div><div class="forgeProgressNumber" data-forge-meter></div></div><div class="forgeProgress" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-label="Rules satisfied"><div data-forge-progress></div></div><div class="forgeStageDots" data-forge-stages></div><label class="forgeLabel" for="forgeMainPassword">Your challenge password</label><textarea id="forgeMainPassword" class="forgeInput" rows="3" maxlength="600" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Start typing any invented password…"></textarea><div class="forgeInputMeta"><span data-forge-total role="status"></span><span data-forge-length></span></div><div class="forgePaint" data-forge-paint hidden><div><strong>Capital colour preview</strong>'+button("paint","Paint capitals blue")+'</div><div data-forge-colors class="forgeColorText"></div></div><div class="forgeWarning" data-forge-warning role="alert" hidden></div><div class="forgeWin" data-forge-win hidden>'+icon("Trophy",32)+'<div><h2>Challenge complete!</h2><p>All thirty rules satisfied. You defeated the security system!</p></div></div></section><div class="forgeColumns"><section class="forgeActive" data-forge-active></section><section class="forgeTracker"><div class="forgeTrackerHead"><h2>Rule tracker</h2><span data-forge-tracker-count></span></div><p>Select any unlocked rule to revisit it.</p><div class="forgeRules" data-forge-rules></div></section></div><footer>Practice only — never enter a real password. Nothing you type is saved or sent.</footer></div></div>';
+    return '<div class="forgePage"><div class="forgeTop"><div class="forgeBrand"><span class="forgeLogo">Ctrl</span><span>Password Forge</span></div><button type="button" class="forgeReset" data-forge-reset hidden>'+icon("RotateCcw",15)+' Restart</button></div><div class="forgeShell"><div class="forgeIntro"><div class="forgeTitleIcon">'+icon("LockKeyhole",22)+'</div><h1>The Ultimate Year 7<br class="forgeTitleBreak">Password Challenge</h1></div><section class="forgeEditor"><label class="forgeLabel" for="forgeMainPassword">Create an invented password</label><div class="forgeField"><textarea id="forgeMainPassword" class="forgeInput" rows="1" maxlength="600" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="forgePrivacy"></textarea><span class="forgeCount" data-forge-length aria-label="Character count" hidden></span></div><div class="forgeInputMeta" data-forge-meta hidden><span data-forge-level></span><span data-forge-stage></span><span data-forge-total role="status"></span></div><div class="forgePaint" data-forge-paint hidden><div><strong>Capital colour preview</strong>'+button("paint","Paint capitals blue")+'</div><div data-forge-colors class="forgeColorText"></div></div><div class="forgeWarning" data-forge-warning role="alert" hidden></div><div class="forgeWin" data-forge-win hidden>'+icon("Trophy",28)+'<div><h2>Challenge complete!</h2><p>All thirty rules satisfied. You defeated the security system!</p></div></div></section><section class="forgeRules" data-forge-rules aria-label="Unlocked rules" hidden></section><p id="forgePrivacy" class="forgePrivacy">Practice only. Never enter a real password.</p></div></div>';
   }
   function playSound(type){
     const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return false;
@@ -117,49 +117,78 @@ const passwordForge = (() => {
   }
   function bind(root,tab){
     let s=session(tab), interval=null;const get=k=>root.querySelector("[data-forge-"+k+"]"), input=root.querySelector(".forgeInput");
-    let activeSignature="", trackerSignature="", warningSignature=null;
-    const focusRule=n=>{s.selected=n;s.hint=false;update();};
+    const cards=new Map();
+    let warningSignature=null, colourSignature=null;
+    function focusRule(n){
+      const card=cards.get(n)?.element;
+      if(card){card.scrollIntoView({block:"nearest",behavior:"smooth"});card.focus({preventScroll:true});}
+    }
+    function sizeInput(){
+      input.style.height="auto";
+      input.style.height=Math.max(66,Math.min(182,input.scrollHeight+2))+"px";
+    }
     function update(fromInput=false){
-      const previous=s.unlocked,all=advance(s), reached=all.slice(0,s.unlocked),passed=reached.filter(r=>r.test).length;
+      const all=advance(s), reached=all.slice(0,s.unlocked),passed=reached.filter(r=>r.test).length;
       const broken=reached.map((r,i)=>!r.test&&i+1<s.unlocked?i+1:0).filter(Boolean);
-      if(fromInput&&broken.length){s.selected=broken[0];s.hint=false;}
-      else if(fromInput&&previous!==s.unlocked)s.selected=s.unlocked;
-      else if(fromInput&&reached[s.selected-1]?.test&&s.selected!==s.unlocked){s.selected=s.unlocked;s.hint=false;}
+      if(s.value.length||s.unlocked>1)s.started=true;
       if(input.value!==s.value)input.value=s.value;
       input.readOnly=s.done;
+      if(fromInput&&document.activeElement===input)sizeInput();
       const stage=stageOf(s.unlocked);
-      get("stage").textContent="Stage "+(stage+1)+" · "+stages[stage];
+      get("stage").textContent=stages[stage];
       get("level").textContent=s.done?"All levels complete":"Level "+s.unlocked+" of "+TOTAL;
-      get("meter").textContent=Math.round(100*passed/TOTAL)+"%";
-      get("progress").style.width=100*passed/TOTAL+"%";get("progress").parentElement.setAttribute("aria-valuenow",String(passed));
-      get("stages").innerHTML=stages.map((name,i)=>'<span class="'+(i<=stage?"reached":"")+'"><i></i>'+escape(name)+'</span>').join("");
-      get("length").textContent=[...s.value].length+" characters";
-      get("total").textContent=passed+" / "+s.unlocked+" unlocked rules satisfied";
-      get("tracker-count").textContent=passed+" passed";
+      get("length").textContent=[...s.value].length;
+      get("length").title=[...s.value].length+" characters";
+      get("length").hidden=!s.started;
+      get("total").textContent=passed+" passed";
+      get("meta").hidden=!s.started;
+      get("reset").hidden=!s.started;
       get("paint").hidden=s.unlocked<23;
       if(s.unlocked>=23){
-        get("colors").innerHTML=[...s.value].map((c,i)=>/[A-Z]/.test(c)?'<button type="button" data-action="color-'+i+'" class="'+(s.painted.has(i)?"blue":"unpainted")+'" aria-label="'+(s.painted.has(i)?"Blue ":"Paint ")+escape(c)+'">'+escape(c)+'</button>':'<span>'+escape(c)+'</span>').join("");
+        const cs=s.value+"|"+[...s.painted].join(",");
+        if(colourSignature!==cs){
+          colourSignature=cs;
+          get("colors").innerHTML=[...s.value].map((c,i)=>/[A-Z]/.test(c)?'<button type="button" data-action="color-'+i+'" class="'+(s.painted.has(i)?"blue":"unpainted")+'" aria-label="'+(s.painted.has(i)?"Blue ":"Paint ")+escape(c)+'">'+escape(c)+'</button>':'<span>'+escape(c)+'</span>').join("");
+        }
       }
       const ws=broken.join(",");
-      if(warningSignature!==ws){warningSignature=ws;get("warning").innerHTML=broken.length?'<div>'+icon("TriangleAlert",21)+'<div><strong>Earlier '+(broken.length===1?"rule":"rules")+' broken!</strong><p>Fix '+broken.map(n=>"level "+n).join(", ")+' before you can move on.</p></div></div><div class="forgeWarningActions">'+broken.map(n=>button("rule-"+n,"Fix level "+n)).join("")+'</div>':"";}
-      get("warning").hidden=!broken.length;
+      if(warningSignature!==ws){warningSignature=ws;get("warning").innerHTML=broken.length?'<strong>'+icon("TriangleAlert",17)+' Earlier '+(broken.length===1?"rule":"rules")+' broken</strong><p>Fix '+broken.map(n=>"level "+n).join(", ")+' before continuing.</p>':"";}
+      get("warning").hidden=!broken.length||!s.started;
       get("win").hidden=!s.done;
-      const active=all[s.selected-1], status=active.test?"Satisfied":"Needs attention";
-      const signature=[s.selected,active.test,s.hint,active.extra,s.done].join("|");
-      if(activeSignature!==signature){
-        activeSignature=signature;
-        get("active").innerHTML='<div class="forgeActiveTop"><span class="forgePill">LEVEL '+s.selected+'</span><span class="forgeState '+(active.test?"met":"pending")+'">'+icon(active.test?"CheckCircle2":"TriangleAlert",16)+' '+status+'</span></div><h2>'+escape(active.name)+'</h2><p class="forgeInstruction">'+escape(active.detail)+'</p>'+active.extra+'<div class="forgeActiveActions">'+button("hint",icon("Lightbulb",16)+(s.hint?" Hide clue":" Show clue"),"secondary")+(s.selected!==s.unlocked?button("rule-"+s.unlocked,"Latest level","secondary"):"")+'</div>'+(s.hint?'<div class="forgeHint">'+escape(active.hint)+'</div>':"");
+      const stack=get("rules");
+      stack.hidden=!s.started;
+      if(s.started){
+        // Failed cards always come first, with earlier broken rules ahead of the newest.
+        // Completed cards follow in reverse order. Keep the nodes rather than rebuilding the editor.
+        const indexed=reached.map((r,i)=>({r,n:i+1}));
+        const order=[...indexed.filter(({r})=>!r.test),...indexed.filter(({r})=>r.test).reverse()];
+        for(let i=0;i<order.length;i++){
+          const {r,n}=order[i],review=s.reviewed.has(n);
+          let item=cards.get(n);
+          if(!item){const element=document.createElement("article");element.tabIndex=-1;element.dataset.condition=n;item={element,signature:""};cards.set(n,item);}
+          const el=item.element,active=!r.test&&i===0;
+          el.className="forgeRule "+(r.test?"met":"pending")+(active?" forgeActive":"");
+          el.dataset.met=String(r.test);
+          const sig=[r.test,review,n<s.unlocked,r.extra,r.hint].join("|");
+          if(item.signature!==sig){
+            item.signature=sig;
+            const wasFocused=el.contains(document.activeElement),focusAction=wasFocused?document.activeElement.dataset.action:null;
+            const controlLabel=r.test?(review?"Hide details":"Review"):(review?"Hide clue":"Clue");
+            const clue='<span class="forgeHintText">'+escape(r.hint)+'</span>';
+            el.innerHTML='<div class="forgeRuleHead"><span class="forgeRuleIcon">'+icon(r.test?"CheckCircle2":"TriangleAlert",18)+'</span><strong>Level '+n+'</strong><span class="forgeRuleName">'+escape(r.name)+'</span><span class="forgeRuleState">'+(r.test?"Passed":n<s.unlocked?"Fix rule":"To do")+'</span></div><p class="forgeInstruction">'+escape(r.detail)+'</p>'+((!r.test||review)&&r.extra?'<div class="forgeRulePuzzle">'+r.extra+'</div>':"")+'<div class="forgeRuleActions">'+button("hint-"+n,controlLabel,"secondary")+'</div>'+(review?'<div class="forgeHint">'+clue+'</div>':"");
+            if(focusAction){const next=[...el.querySelectorAll("[data-action]")].find(b=>b.dataset.action===focusAction);next?.focus({preventScroll:true});}
+          }
+          if(stack.children[i]!==el)stack.insertBefore(el,stack.children[i]||null);
+        }
       }
-      const ts=reached.map(r=>r.test?1:0).join("")+":"+s.selected;
-      if(trackerSignature!==ts){trackerSignature=ts;get("rules").innerHTML=reached.map((r,i)=>'<button type="button" class="forgeRule '+(r.test?"met":"pending")+(s.selected===i+1?" selected":"")+'" data-action="rule-'+(i+1)+'" data-condition="'+(i+1)+'" data-met="'+r.test+'"><span class="forgeRuleIcon">'+icon(r.test?"CheckCircle2":"TriangleAlert",17)+'</span><span><small>Level '+(i+1)+'</small><strong>'+escape(r.name)+'</strong></span><span class="forgeRuleMark">'+(r.test?"✓":"!")+'</span></button>').reverse().join("");}
       timerTick();
     }
     function timerTick(){
       if(s.deadline&&!s.verified&&!s.expired&&Date.now()>=s.deadline){s.expired=true;s.finalMessage="Time ran out. Retry when ready.";update();return;}
       const timer=get("timer");if(timer&&s.deadline&&!s.expired&&!s.verified){const secs=Math.max(0,Math.ceil((s.deadline-Date.now())/1000));timer.textContent=Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0")+" remaining";}
     }
-    function reset(){if(s.value&&!window.confirm("Restart this challenge and clear your invented password?"))return;liveStates.delete(s);s.value="";s=fresh();sessions.set(tab,s);liveStates.add(s);input.value="";activeSignature=trackerSignature=warningSignature="";update();input.focus();}
-    input.value=s.value;
+    function reset(){if(s.value&&!window.confirm("Restart this challenge and clear your invented password?"))return;liveStates.delete(s);s.value="";s=fresh();sessions.set(tab,s);liveStates.add(s);input.value="";cards.clear();get("rules").replaceChildren();warningSignature=colourSignature=null;update();sizeInput();input.focus();root.scrollTop=0;}
+    input.value=s.value;sizeInput();
     input.oninput=()=>{setValue(s,input.value);update(true);};
     input.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter"&&!e.isComposing)e.preventDefault();};
     for(const event of ["copy","cut","paste","contextmenu","dragstart","drop"]) input.addEventListener(event,e=>{e.preventDefault();e.stopPropagation();});
@@ -170,8 +199,8 @@ const passwordForge = (() => {
       const target=e.target.closest("[data-action]");if(!target||!root.contains(target))return;e.stopPropagation();
       const act=target.dataset.action;
       if(act.startsWith("rule-")){focusRule(+act.slice(5));return;}
+      if(act.startsWith("hint-")){const n=+act.slice(5);if(s.reviewed.has(n))s.reviewed.delete(n);else if(n>=1&&n<=s.unlocked)s.reviewed.add(n);update();return;}
       if(s.done)return;
-      if(act==="hint"){s.hint=!s.hint;update();return;}
       if(act==="hero"&&s.unlocked>=14){const name=s.heroDraft.trim();if(name.length>=2&&name.length<=30)s.hero=name;else {const field=root.querySelector("[data-hero]");field?.setCustomValidity("Enter a fictional name of at least two characters.");field?.reportValidity();setTimeout(()=>field?.setCustomValidity(""),1000);return;}}
       if(act.startsWith("rps-")&&s.unlocked>=20&&!s.rpsWon){const move=act.slice(4),opp=pick(["rock","paper","scissors"]);s.rpsWon=({rock:"scissors",paper:"rock",scissors:"paper"})[move]===opp;s.rpsMessage="Computer chose "+opp+". "+(opp===move?"Draw!":s.rpsWon?"You won!":"Try again!");}
       if(s.unlocked>=22&&(act==="found"||act.startsWith("object-"))){if(act==="found"||act==="object-duck")s.found=true;else s.objectMessage="Not quite. Look for the little yellow toy.";}
