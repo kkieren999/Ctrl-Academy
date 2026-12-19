@@ -82,7 +82,7 @@ function syncDesktop() {
   else if (!shortcut) {
     const b = document.createElement("button");
     b.id = "passwordGameShortcut";
-    b.innerHTML = icon("KeyRound", 44) + "<span>The Password Game</span>";
+    b.innerHTML = icon("KeyRound", 44, "#2055a2") + "<span>The Password Game</span>";
     b.title = "The Password Game · Open in Edge";
     b.ondblclick = openPasswordGame;
     b.onkeydown = (e) => {
