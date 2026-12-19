@@ -612,7 +612,7 @@ function saveText() {
   save();
   success("Saved in " + name(f.p));
 }
-// Edge has local history for each tab. Addresses never leave the simulation.
+// Edge has local history for each tab; Practice PC has one optional live game.
 function portal() {
   if (isSchoolWeb(current())) return openSchoolTab();
   edgeOpen(current()?.multi ? current().source : "school");

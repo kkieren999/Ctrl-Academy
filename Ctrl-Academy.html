@@ -6967,6 +6967,35 @@ body.inCourse aside:has(.multiTools) .multiTools {
 #desktop .webTop .edgeTab.edgeSelected:not(.webPinned) {
   min-width: 112px;
 }
+
+/* Only the Practice PC's optional live game uses an external frame. */
+.passwordGamePage {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  background: white;
+}
+.passwordGameNotice {
+  flex: none;
+  padding: 7px 12px;
+  background: #f0f5fb;
+  border-bottom: 1px solid #d7dce2;
+  color: #243851;
+  font-size: 12px;
+}
+.passwordGameNotice a {
+  color: #145aaa;
+  text-decoration: underline;
+}
+.passwordGameFrame {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+}
 </style>
   <style>/* Windows classroom apps. Use the simulated window width, not the monitor. */
 #studio .officeTabs {
@@ -11315,11 +11344,39 @@ function closePanels() {
   menu.hidden = true;
   $("#success").hidden = true;
 }
+function openPasswordGame() {
+  if (!lab) return;
+  for (const id of ["browser", "edgeOther"]) {
+    const m = web.model(id);
+    const index = m.tabs.findIndex((tab) => web.page(tab) === "password-game");
+    if (index < 0) continue;
+    if (index !== m.index) web.select(id, index);
+    showApp(id);
+    return;
+  }
+  web.open("browser", "password-game", true);
+}
 function syncDesktop() {
   updateTasks();
   $("#icons")
     .querySelectorAll(".virtual")
     .forEach((el) => el.remove());
+  const shortcut = $("#passwordGameShortcut");
+  if (!lab) shortcut?.remove();
+  else if (!shortcut) {
+    const b = document.createElement("button");
+    b.id = "passwordGameShortcut";
+    b.innerHTML = icon("KeyRound", 44) + "<span>The Password Game</span>";
+    b.title = "The Password Game · Open in Edge";
+    b.ondblclick = openPasswordGame;
+    b.onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        openPasswordGame();
+      }
+    };
+    $("#icons").append(b);
+  }
   for (const f of r.files.filter(
     (f) => f.p === "desktop" && (r.showHidden || !f.hidden),
   )) {
@@ -12250,7 +12307,7 @@ function saveText() {
   save();
   success("Saved in " + name(f.p));
 }
-// Edge has local history for each tab. Addresses never leave the simulation.
+// Edge has local history for each tab; Practice PC has one optional live game.
 function portal() {
   if (isSchoolWeb(current())) return openSchoolTab();
   edgeOpen(current()?.multi ? current().source : "school");
@@ -21782,12 +21839,16 @@ const web = (() => {
       "English",
     ],
   };
+  const passwordGame = "password-game";
+  const passwordGameUrl = "https://neal.fun/password-game/";
   const model = (id) => (id === "edgeOther" ? pc.side : pc);
   const other = (id) => (id === "edgeOther" ? "browser" : "edgeOther");
   const make = (page) => ({ history: [page], pos: 0, zoom: 100 });
   const page = (t) => t?.history[t.pos];
   const title = (k) =>
-    k === "study"
+    k === passwordGame
+      ? "The Password Game"
+      : k === "study"
       ? current()?.app === "research"
         ? "School search"
         : "School portal"
@@ -21800,7 +21861,9 @@ const web = (() => {
               ? "New tab"
               : "School portal");
   const address = (k) =>
-    typeof k === "number"
+    k === passwordGame
+      ? passwordGameUrl
+      : typeof k === "number"
       ? pcPath(parent(k)) + "\\" + name(k)
       : k === "new"
         ? ""
@@ -21827,6 +21890,8 @@ const web = (() => {
     wm.changed();
   }
   function open(id, key, newTab = false) {
+    // The one live third-party page is available only in the free Practice PC.
+    if (key === passwordGame && !lab) return;
     const m = model(id),
       t = m.tabs[m.index];
     if (!t || newTab) {
@@ -22235,6 +22300,11 @@ const web = (() => {
     </article></div>`;
   }
   function body(key, t, i, id) {
+    if (key === passwordGame && lab)
+      return `<div class="passwordGamePage">
+        <div class="passwordGameNotice">Use a made-up password only. If the game does not load, <a href="${passwordGameUrl}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">open it in a new browser tab</a>.</div>
+        <iframe class="passwordGameFrame" title="The Password Game on neal.fun" src="${passwordGameUrl}" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer"></iframe>
+      </div>`;
     if (key === "study" && isSchoolWeb(current()))
       return `<div class="schoolWeb" data-course="${current().app}">${current().screen()}</div>`;
 
@@ -22457,6 +22527,8 @@ const web = (() => {
         /school\.example\/(study|search|portal)/i.test(url)
       )
         openSchoolTab();
+      else if (lab && /^(https?:\/\/)?neal\.fun\/password-game\/?$/i.test(url))
+        open(id, passwordGame);
       else if (k) open(id, k);
       else if (/^(https?:\/\/)?school\.example(\/.*)?$/i.test(url))
         open(id, "school");
@@ -26159,6 +26231,8 @@ const academy = (() => {
       clearPasswordPractice();
       $("#studio").replaceChildren();
     }
+    // Stop the optional external game when leaving the simulated desktop.
+    document.querySelectorAll(".passwordGameFrame").forEach((frame) => frame.remove());
     if (view === "pc") return launchScreen(() => startLab());
     if (!$("main").hidden && r && !activity?.finished) {
       rememberExplorer();

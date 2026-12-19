@@ -60,11 +60,39 @@ function closePanels() {
   menu.hidden = true;
   $("#success").hidden = true;
 }
+function openPasswordGame() {
+  if (!lab) return;
+  for (const id of ["browser", "edgeOther"]) {
+    const m = web.model(id);
+    const index = m.tabs.findIndex((tab) => web.page(tab) === "password-game");
+    if (index < 0) continue;
+    if (index !== m.index) web.select(id, index);
+    showApp(id);
+    return;
+  }
+  web.open("browser", "password-game", true);
+}
 function syncDesktop() {
   updateTasks();
   $("#icons")
     .querySelectorAll(".virtual")
     .forEach((el) => el.remove());
+  const shortcut = $("#passwordGameShortcut");
+  if (!lab) shortcut?.remove();
+  else if (!shortcut) {
+    const b = document.createElement("button");
+    b.id = "passwordGameShortcut";
+    b.innerHTML = icon("KeyRound", 44) + "<span>The Password Game</span>";
+    b.title = "The Password Game · Open in Edge";
+    b.ondblclick = openPasswordGame;
+    b.onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        openPasswordGame();
+      }
+    };
+    $("#icons").append(b);
+  }
   for (const f of r.files.filter(
     (f) => f.p === "desktop" && (r.showHidden || !f.hidden),
   )) {

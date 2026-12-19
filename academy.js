@@ -71,6 +71,8 @@ const academy = (() => {
       clearPasswordPractice();
       $("#studio").replaceChildren();
     }
+    // Stop the optional external game when leaving the simulated desktop.
+    document.querySelectorAll(".passwordGameFrame").forEach((frame) => frame.remove());
     if (view === "pc") return launchScreen(() => startLab());
     if (!$("main").hidden && r && !activity?.finished) {
       rememberExplorer();

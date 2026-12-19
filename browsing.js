@@ -74,12 +74,16 @@ const web = (() => {
       "English",
     ],
   };
+  const passwordGame = "password-game";
+  const passwordGameUrl = "https://neal.fun/password-game/";
   const model = (id) => (id === "edgeOther" ? pc.side : pc);
   const other = (id) => (id === "edgeOther" ? "browser" : "edgeOther");
   const make = (page) => ({ history: [page], pos: 0, zoom: 100 });
   const page = (t) => t?.history[t.pos];
   const title = (k) =>
-    k === "study"
+    k === passwordGame
+      ? "The Password Game"
+      : k === "study"
       ? current()?.app === "research"
         ? "School search"
         : "School portal"
@@ -92,7 +96,9 @@ const web = (() => {
               ? "New tab"
               : "School portal");
   const address = (k) =>
-    typeof k === "number"
+    k === passwordGame
+      ? passwordGameUrl
+      : typeof k === "number"
       ? pcPath(parent(k)) + "\\" + name(k)
       : k === "new"
         ? ""
@@ -119,6 +125,8 @@ const web = (() => {
     wm.changed();
   }
   function open(id, key, newTab = false) {
+    // The one live third-party page is available only in the free Practice PC.
+    if (key === passwordGame && !lab) return;
     const m = model(id),
       t = m.tabs[m.index];
     if (!t || newTab) {
@@ -527,6 +535,11 @@ const web = (() => {
     </article></div>`;
   }
   function body(key, t, i, id) {
+    if (key === passwordGame && lab)
+      return `<div class="passwordGamePage">
+        <div class="passwordGameNotice">Use a made-up password only. If the game does not load, <a href="${passwordGameUrl}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">open it in a new browser tab</a>.</div>
+        <iframe class="passwordGameFrame" title="The Password Game on neal.fun" src="${passwordGameUrl}" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer"></iframe>
+      </div>`;
     if (key === "study" && isSchoolWeb(current()))
       return `<div class="schoolWeb" data-course="${current().app}">${current().screen()}</div>`;
 
@@ -749,6 +762,8 @@ const web = (() => {
         /school\.example\/(study|search|portal)/i.test(url)
       )
         openSchoolTab();
+      else if (lab && /^(https?:\/\/)?neal\.fun\/password-game\/?$/i.test(url))
+        open(id, passwordGame);
       else if (k) open(id, k);
       else if (/^(https?:\/\/)?school\.example(\/.*)?$/i.test(url))
         open(id, "school");

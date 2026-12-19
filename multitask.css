@@ -1144,3 +1144,32 @@ body.inCourse aside:has(.multiTools) .multiTools {
 #desktop .webTop .edgeTab.edgeSelected:not(.webPinned) {
   min-width: 112px;
 }
+
+/* Only the Practice PC's optional live game uses an external frame. */
+.passwordGamePage {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  background: white;
+}
+.passwordGameNotice {
+  flex: none;
+  padding: 7px 12px;
+  background: #f0f5fb;
+  border-bottom: 1px solid #d7dce2;
+  color: #243851;
+  font-size: 12px;
+}
+.passwordGameNotice a {
+  color: #145aaa;
+  text-decoration: underline;
+}
+.passwordGameFrame {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+}

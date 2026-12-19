@@ -76,7 +76,7 @@ The simulation uses [Kelvin Grove State College’s student IT guidance](https:/
 
 Only progress is recorded. The app keeps entries in the two temporary inputs, blocks clipboard transfers and clears them on completion, close, restart or leaving the activity. It never stores or sends password text. The normal progress save does not include those entries.
 
-After Proficiency, **Skills → Digital Mastery → The Password Game** opens a third-party puzzle on neal.fun in a separate tab. It requires internet access. Its rules are for entertainment, and it has no effect on progress, XP or certificates. Use invented text only. No practice data is passed to the game.
+Double-click **The Password Game** on the **Practice PC** desktop (or select it and press Enter) to open the actual neal.fun puzzle in a simulated Edge tab. If the external site blocks embedding, use the link above the game to open it in a separate browser tab. After Proficiency, **Skills → Digital Mastery → The Password Game** also opens the puzzle directly in a separate tab. It requires internet access. Its rules are for entertainment, and it has no effect on progress, XP or certificates. Use invented text only. No practice data is passed to the game.
 
 ## Saving work in class
 
