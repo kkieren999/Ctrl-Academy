@@ -1,4 +1,4 @@
-// Verify the original offline password puzzle and its simulated Edge integration.
+// Verify the original offline puzzle: automatic cumulative conditions and Edge integration.
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 (async () => {
@@ -7,9 +7,7 @@ const assert = require("node:assert/strict");
     const p = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     const errors = [], external = [];
     p.on("pageerror", (e) => errors.push(e.message));
-    p.on("request", (req) => {
-      if (/neal\.fun/i.test(req.url())) external.push(req.url());
-    });
+    p.on("request", (req) => { if (/neal\.fun/i.test(req.url())) external.push(req.url()); });
     await p.goto(process.env.URL || "http://localhost:3000/");
     await p.waitForSelector(".acFeature");
     await p.click(".acNav button:last-child");
@@ -17,51 +15,58 @@ const assert = require("node:assert/strict");
     const shortcut = p.locator("#passwordForgeShortcut");
     await shortcut.dblclick();
     const input = p.locator("#browser .forgeInput");
-    const advance = p.locator("[data-forge-advance]");
     await input.waitFor();
     assert.equal(await p.inputValue("#browser .edgeNav input"), "https://school.example/password-forge");
     assert.equal(await p.locator("#browser .edgeSelected").innerText(), "Password Forge");
-    assert.equal(await p.locator(".forgeRule").count(), 2);
-    assert.equal(await advance.isEnabled(), false);
     assert.equal(await p.locator("#browser iframe").count(), 0);
     assert.equal(p.context().pages().length, 1);
-    await input.fill("NOVA-invented");
-    await advance.click();
-    // Regressing an earlier condition blocks the next lock.
-    await input.fill("cedar-amber");
-    assert.equal(await advance.isEnabled(), false);
-    await input.fill("NOVA-cedar-amber");
+    const unlocked = async () => Number(await p.locator("[data-forge-progress]").getAttribute("aria-valuenow"));
+    const type = async (value) => {
+      await input.press("Control+a");
+      await input.pressSequentially(value);
+    };
+    assert.equal(await unlocked(), 1);
+    await type("NOVA-");
+    assert.equal(await unlocked(), 2);
+    await type("NOVA-invented");
+    assert.equal(await unlocked(), 3);
+    await type("NOVA-cedar_amber/2-5-7@E:AV");
+    assert.equal(await unlocked(), 11);
+    assert.equal(await p.locator(".forgeBoard").count(), 1);
     await p.click("[data-forge-hint]");
-    assert.match(await p.innerText("[data-forge-hint-text]"), /cedar and amber/);
-    await advance.click();
-    await input.fill("NOVA-cedar-amber-257");
-    await advance.click();
-    await input.fill("NOVA-cedar_amber/257@E");
-    await advance.click();
-    const prefix = "NOVA-cedar_amber/2-5-7@E:AV";
-    await input.fill(prefix);
-    await advance.click();
-    assert.equal(await p.locator(".forgeRule").count(), 12);
-    const solved = prefix + "~" + "ABCDEF"[prefix.length % 6];
-    await input.fill(solved);
-    assert.equal(await advance.isEnabled(), true);
-    await p.click("#browser .webPlus");
-    await p.locator("#browser [data-page=password-forge] .webSelect").click();
-    assert.equal(await input.inputValue(), solved);
-    await p.click("#browser [title=Minimise]");
-    await shortcut.press("Enter");
-    assert.equal(await p.locator("#browser [data-page=password-forge]").count(), 1);
-    assert.equal(await input.inputValue(), solved);
-    await advance.click();
-    await p.locator("[data-forge-win]").waitFor();
-    assert.match(await p.innerText("[data-forge-win]"), /Vault unlocked/);
-    assert.equal(await p.locator(".forgeRule.met").count(), 12);
-    assert.equal(await p.evaluate((value) => JSON.stringify(localStorage).includes(value), solved), false);
-    await p.click("[data-forge-next]");
-    assert.equal(await input.inputValue(), "");
-    assert.match(await p.innerText("[data-forge-mission]"), /Blueprint 2/);
-    assert.match(await p.innerText("[data-forge-rules]"), /PICO/);
-    await input.fill("PICO-secret-example");
+    assert.match(await p.innerText("[data-forge-hint-text]"), /row B to column 3/);
+    // Earlier conditions stay required and block new ones from unlocking.
+    await type("XXXX-cedar_amber/2-5-7@E:AV[AD]+");
+    assert.equal(await unlocked(), 11);
+    assert.equal(await p.locator('[data-condition="1"]').getAttribute("data-met"), "false");
+    const keys = [
+      ["NOVA-amber+cedar_[AD]#-/%2_5/7^@E:AV!rx!rx", 14],
+      ["PICO-indigo+maple_[ML]#-/%2_5/8^@W:OC!km!km", 15],
+      ["ORBIT-birch+silver_[VK]#-/%2_5/9^@S:TI!zt!zt", 16],
+    ];
+    const seal = (prefix, sum) => "~" + "ABCDEF"[(prefix.length + sum) % 6];
+    for (let i = 0; i < keys.length; i++) {
+      const [prefix, sum] = keys[i];
+      await type(prefix);
+      assert.equal(await unlocked(), 24);
+      assert.equal(await p.locator(".forgeRule").count(), 24);
+      if (!i) {
+        await p.click("#browser .webPlus");
+        await p.locator("#browser [data-page=password-forge] .webSelect").click();
+        assert.equal(await input.inputValue(), prefix);
+        await p.click("#browser [title=Minimise]");
+        await shortcut.press("Enter");
+        assert.equal(await input.inputValue(), prefix);
+      }
+      await input.pressSequentially(seal(prefix, sum));
+      await p.locator("[data-forge-win]").waitFor();
+      assert.equal(await p.locator(".forgeRule.met").count(), 24);
+      assert.equal(await p.evaluate((key) => JSON.stringify(localStorage).includes(key), prefix + seal(prefix, sum)), false);
+      await p.click("[data-forge-next]");
+      assert.equal(await input.inputValue(), "");
+      assert.equal(await unlocked(), 1);
+    }
+    await type("NOVA-invented");
     await p.click("#browser [title=Close]");
     await shortcut.dblclick();
     assert.equal(await input.inputValue(), "");
@@ -73,7 +78,7 @@ const assert = require("node:assert/strict");
     assert.equal(await p.locator("#passwordForgeShortcut").count(), 0);
     assert.deepEqual(external, []);
     assert.deepEqual(errors, []);
-    console.log("Password Forge: offline shortcut, 12 conditions, clues, tab persistence, replay, and privacy passed.");
+    console.log("Password Forge: automatic unlocks, 24 conditions, all 3 blueprints, tab persistence and privacy passed.");
   } finally {
     await browser.close();
   }

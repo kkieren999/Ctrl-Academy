@@ -5821,175 +5821,130 @@ dialog .note {
   }
 }
 </style>
-  <style>/* Original Password Forge puzzle page inside either simulated Edge window. */
+  <style>/* Signal Vault — original single-column puzzle, designed for the simulated browser. */
 .forgePage {
-  --forgeInk: #122e3b;
-  --forgeMuted: #5b7480;
-  --forgeTeal: #096c65;
+  --forgeInk: #e5f0f2;
+  --forgeMuted: #b5c9d0;
+  --forgeMint: #75e7be;
+  --forgeAmber: #ffd38b;
   flex: 1;
   min-width: 0;
   min-height: 0;
   overflow: auto;
   container: forge / inline-size;
+  background: #10242e;
   color: var(--forgeInk);
-  background: #edf3f2;
   user-select: none;
   font: 14px/1.45 "Segoe UI", Arial, sans-serif;
+  color-scheme: dark;
 }
-.forgeHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 22px;
-  color: #fff;
-  background: #122e3b;
+.forgeShell { max-width: 740px; padding: 14px 20px 28px; margin: 0 auto; }
+.forgeTop, .forgeIdentity, .forgeTitle, .forgeControls, .forgeStats, .forgeSectionHead {
+  display: flex; align-items: center; justify-content: space-between; gap: 9px;
 }
-.forgeBrand { display: flex; align-items: center; gap: 12px; }
-.forgeBrand > svg { color: #8fe5c8; }
-.forgeBrand strong { display: block; font-size: 17px; line-height: 1.15; }
-.forgeBrand small { color: #bed2d5; font-size: 11px; }
-.forgeMission {
-  flex: none;
-  padding: 5px 9px;
-  border: 1px solid #4b6870;
-  border-radius: 7px;
-  font-size: 11px;
-  color: #c7eadf;
-}
-.forgeContent { max-width: 1160px; margin: auto; padding: 18px 22px 28px; }
-.forgeIntro {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 20px 23px;
-  border-radius: 15px;
-  color: #fff;
-  background: linear-gradient(120deg, #17534e, #1d7569);
-}
-.forgeIntro h1 { margin: 0 0 5px; font-size: clamp(24px, 3.6cqw, 36px); line-height: 1.15; letter-spacing: -.03em; }
-.forgeIntro p { margin: 0; max-width: 570px; color: #e0f4ec; font-size: 13px; }
-.forgeEmblem {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 78px;
-  height: 78px;
-  color: #bdfbe0;
-  border: 1px solid #a3dfc84d;
-  border-radius: 18px;
-  background: #ffffff12;
-}
-.forgeProgress {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 3px;
-  margin: 18px 0;
-}
-.forgeStep {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  color: #677e86;
-  text-align: center;
-  font-size: 11px;
-}
-.forgeStep:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 15px;
-  left: calc(50% + 17px);
-  width: calc(100% - 31px);
-  height: 2px;
-  background: #bfcecf;
-}
-.forgeStep > span {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid #b5c9c8;
-  border-radius: 8px;
-  background: #e3ebea;
-  color: #526d73;
-  font-weight: 700;
-}
-.forgeStep.passed > span { background: #d2efe1; border-color: #7cc8ac; color: #096c65; }
-.forgeStep.passed::after { background: #6eb8a0; }
-.forgeStep.active > span { background: #096c65; border-color: #096c65; color: #fff; box-shadow: 0 0 0 3px #c5e7de; }
-.forgeStep.review > span { background: #f7e5ba; border-color: #d6b77c; color: #875c16; }
-.forgeStep.active small, .forgeStep.passed small { color: #17534e; font-weight: 600; }
-.forgeGrid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 15px; align-items: start; }
-.forgeWorkbench, .forgeChecklist {
+.forgeTop { margin: 0 0 13px; }
+.forgeIdentity { justify-content: flex-start; gap: 8px; }
+.forgeIdentity svg { color: var(--forgeMint); }
+.forgeIdentity strong { color: #f0f8fa; font-size: 17px; font-weight: 700; }
+.forgeTag { color: #8aaeb6; border-left: 1px solid #4b6570; padding-left: 8px; font: 10px/1.3 ui-monospace, monospace; letter-spacing: .07em; }
+.forgeEditor {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   min-width: 0;
-  padding: 19px;
-  background: #fff;
-  border: 1px solid #d2dfde;
-  border-radius: 13px;
-  box-shadow: 0 3px 10px #153d3b08;
+  padding: 17px 19px;
+  border: 1px solid #41616d;
+  border-radius: 12px;
+  background: #193541;
+  box-shadow: 0 9px 22px #0005;
 }
-.forgeCardHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.forgeCardHead h2 { margin: 0; font-size: 18px; line-height: 1.2; color: var(--forgeInk); }
-.forgeCardHead > span { flex: none; background: #e1f2ed; color: #17534e; padding: 4px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
-.forgeDetail { margin: 7px 0 21px; color: var(--forgeMuted); font-size: 13px; }
-.forgeLabel { display: block; font-weight: 700; font-size: 13px; color: var(--forgeInk); }
-.forgeField { display: block; margin: 8px 0 0; }
+.forgeKicker { display: block; color: #9bbfc0; font: 10px/1.2 ui-monospace, monospace; letter-spacing: .09em; margin-bottom: 4px; }
+.forgeTitle h1 { color: #f3fbfa; margin: 0; font-size: clamp(22px, 4cqw, 30px); line-height: 1.12; letter-spacing: -.025em; }
+.forgeMeter { flex: none; color: var(--forgeMint); border: 1px solid #4a806f; background: #1a473e; border-radius: 6px; padding: 5px 8px; font-size: 11px; font-weight: 600; }
+.forgeIntro { margin: 7px 0 13px; font-size: 13px; color: #c5d7db; }
+.forgeLabel { display: block; color: #e4eff1; font-weight: 650; font-size: 13px; }
+.forgeCount { color: #aac4cd; float: right; font: 12px/1.4 ui-monospace, monospace; font-weight: normal; }
+.forgeField { display: block; margin: 5px 0 0; }
 .forgeField .forgeInput {
   box-sizing: border-box;
   display: block;
+  resize: none;
   width: 100%;
-  padding: 14px 11px;
-  border: 2px solid #b0c6c6;
+  min-height: 65px;
+  padding: 11px 12px;
+  border: 1px solid #60838a;
   border-radius: 7px;
   outline: none;
+  user-select: text;
+  background: #0c232c;
+  color: #ebfffb;
+  caret-color: var(--forgeMint);
   font: 500 16px/1.4 ui-monospace, "Courier New", monospace;
-  color: #173747;
-  background: #f9fbfa;
+  overflow-wrap: anywhere;
 }
-.forgeField .forgeInput:focus { border-color: #096c65; outline: 3px solid #c6e7de; }
-.forgeField .forgeInput::placeholder { color: #698088; font-size: 12px; }
-.forgeStats { display: flex; justify-content: space-between; gap: 5px; margin-top: 7px; color: var(--forgeMuted); font: 12px/1.4 ui-monospace, monospace; }
-.forgePrivacy { display: flex; align-items: flex-start; gap: 7px; margin: 15px 0; padding: 9px; border-radius: 6px; background: #f0f5f4; color: #44606a; font-size: 11px; }
-.forgeActions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-#desktop .forgePage .forgeAdvance { background: #096c65; color: #fff; font-weight: 650; padding: 10px 13px; border-radius: 7px; }
-#desktop .forgePage .forgeAdvance:hover:not(:disabled) { background: #064e4a; }
-#desktop .forgePage .forgeAdvance:disabled { opacity: .5; cursor: not-allowed; }
-#desktop .forgePage .forgeSecondary { color: #385963; background: #f3f7f6; padding: 8px 9px; border: 1px solid #d3e1df; border-radius: 7px; }
-#desktop .forgePage .forgeSecondary:hover { background: #e4f0eb; }
-.forgeHint { margin: 13px 0 0; padding: 11px; background: #fff3d5; border-left: 3px solid #c49035; border-radius: 4px; color: #624714; font-size: 12px; }
-.forgeRules { display: grid; gap: 8px; margin-top: 13px; }
-.forgeRule { display: flex; align-items: flex-start; gap: 10px; padding: 10px 9px; border: 1px solid #dae4e3; border-radius: 8px; background: #f6f9f8; }
-.forgeRuleIcon { color: #697f85; margin-top: 1px; }
-.forgeRule strong, .forgeRule small { display: block; }
-.forgeRule strong { font-weight: 650; font-size: 12px; overflow-wrap: anywhere; }
-.forgeRule small { margin-top: 2px; color: #607980; font-size: 11px; }
-.forgeRule.met { background: #eaf7ee; border-color: #c8e9d4; }
-.forgeRule.met .forgeRuleIcon, .forgeRule.met small { color: #18794e; }
-.forgeWin { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; padding: 14px; border-radius: 8px; border: 1px solid #a7d8bd; background: #e6f7eb; color: #17533e; }
-.forgeWin > div { flex: 1; min-width: 100px; }
-.forgeWin strong { font-size: 17px; }
-.forgeWin p { margin: 3px 0; font-size: 12px; }
-.forgeFoot { color: #59727b; font-size: 11px; margin: 18px 0 0; }
+.forgeField .forgeInput:focus { border-color: #76c9b4; outline: 2px solid #3d766d; }
+.forgeField .forgeInput::placeholder { color: #9fbac0; font-size: 13px; }
+.forgeField .forgeInput[readonly] { border-color: #75e7be; background: #113b35; }
+.forgeStats { color: #a7c4cb; flex-wrap: wrap; margin: 7px 0 11px; font: 11px/1.4 ui-monospace, monospace; }
+.forgeStats .forgePrivacy { display: flex; align-items: center; gap: 3px; margin-left: auto; color: #b9d2d2; }
+.forgeProgress { height: 5px; background: #304c56; border-radius: 7px; overflow: hidden; }
+.forgeProgress > div { height: 100%; background: #65d8af; border-radius: 7px; transition: width 180ms ease; }
+.forgeControls { margin-top: 8px; }
+.forgeStatus { color: #cde7e6; font-size: 12px; font-weight: 600; }
+#desktop .forgePage .forgeMinor { display: inline-flex; justify-content: center; align-items: center; gap: 5px; padding: 6px 9px; border: 1px solid #4a6871; border-radius: 6px; background: #243e49; color: #e5f0f2; font-size: 12px; }
+#desktop .forgePage .forgeMinor:hover { background: #315462; }
+#desktop .forgePage .forgeMinor:focus-visible, #desktop .forgePage .forgePlayAgain:focus-visible { outline: 2px solid #75e7be; outline-offset: 2px; }
+.forgeHint { margin: 8px 0 0; padding: 8px 10px; border: 1px solid #856d38; border-left: 3px solid #f4ca80; border-radius: 6px; color: #ffe2a8; background: #483a22; font-size: 12px; }
+.forgeSectionHead { margin: 19px 0 10px; }
+.forgeSectionHead h2 { font-size: 17px; margin: 0; color: #f0f7f6; }
+.forgeSectionHead small { color: #a6bec4; font-size: 11px; }
+.forgeRules { display: grid; gap: 8px; }
+.forgeRule {
+  display: grid;
+  grid-template-columns: 94px minmax(0, 1fr) max-content;
+  align-items: start;
+  gap: 10px;
+  padding: 13px 12px;
+  background: #1b3540;
+  border: 1px solid #3e5964;
+  border-left: 3px solid #8e7958;
+  border-radius: 9px;
+}
+.forgeRule.newest { background: #263e47; border-color: #a18b61; border-left: 3px solid #ffd38b; }
+.forgeRule.met { background: #17382f; border-color: #37685a; border-left: 3px solid #67c8a4; }
+.forgeRuleIndex { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; color: #ffd38b; font: 11px/1.2 ui-monospace, monospace; }
+.forgeRule.met .forgeRuleIndex { color: #8ce6c4; }
+.forgeRuleBody h3 { margin: 0 0 3px; color: #f0f6f6; font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
+.forgeRuleBody p { margin: 0; color: #c9dade; font-size: 13px; overflow-wrap: anywhere; }
+.forgeRuleStatus { font-size: 11px; font-weight: 650; padding: 3px 7px; color: #ffdb9a; background: #4e402b; border-radius: 4px; }
+.forgeRule.met .forgeRuleStatus { color: #a7f1ce; background: #285443; }
+.forgeBoardWrap { margin: 9px 0 1px; }
+.forgeBoardLabel { font-size: 11px; color: #c5d7dc; margin-bottom: 4px; }
+.forgeBoard { border-collapse: separate; border-spacing: 3px; color: #e8f2f4; width: auto; font: 12px/1.25 ui-monospace, monospace; }
+.forgeBoard th { background: none; color: #aac3ca; font-weight: 500; text-align: center; padding: 3px; }
+.forgeBoard td { padding: 5px 9px; text-align: center; border: 1px solid #59717b; border-radius: 4px; background: #102933; }
+.forgePulse { display: flex; gap: 5px; margin-top: 8px; }
+.forgePulse span { background: #122835; border: 1px solid #57727e; color: #b1ebd8; border-radius: 4px; padding: 4px 8px; font: 12px/1.3 ui-monospace, monospace; }
+.forgeWin { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-top: 10px; padding: 10px; border: 1px solid #65b299; border-radius: 7px; color: #b2ffe0; background: #16493c; }
+.forgeWin > div { flex: 1; }
+.forgeWin strong { font-size: 16px; }
+.forgeWin p { margin: 1px 0 0; color: #c2e9db; font-size: 12px; }
+#desktop .forgePage .forgePlayAgain { background: #86e6c1; color: #11352c; padding: 8px 10px; border-radius: 6px; font-weight: 700; font-size: 12px; }
+#desktop .forgePage .forgePlayAgain:hover { background: #a9f2d6; }
+.forgeFoot { color: #a6bec4; margin: 17px 0 0; font-size: 11px; }
 .forgePage [hidden] { display: none !important; }
-@container forge (max-width: 690px) {
-  .forgeGrid { grid-template-columns: 1fr; }
-  .forgeContent { padding: 13px; }
-  .forgeHeader { padding: 11px 13px; }
-  .forgeIntro { padding: 17px; }
-  .forgeEmblem { width: 56px; height: 56px; }
-  .forgeEmblem svg { width: 37px; height: 37px; }
+@container forge (max-width: 570px) {
+  .forgeShell { padding: 10px 12px 18px; }
+  .forgeEditor { position: static; padding: 13px; }
+  .forgeTag { display: none; }
+  .forgeRule { grid-template-columns: minmax(0, 1fr) auto; gap: 7px; padding: 10px; }
+  .forgeRuleIndex { flex-direction: row; align-items: center; }
+  .forgeRuleBody { grid-column: 1 / -1; grid-row: 2; }
+  .forgeRuleStatus { grid-column: 2; grid-row: 1; }
+  .forgeStats .forgePrivacy { margin-left: 0; }
 }
-@container forge (max-width: 460px) {
-  .forgeStep small { display: none; }
-  .forgeHeader { gap: 5px; }
-  .forgeBrand strong { font-size: 15px; }
-  .forgeBrand small { display: none; }
-  .forgeEmblem { display: none; }
-  .forgeCardHead h2 { font-size: 16px; }
-}
+@media (max-height: 620px) { .forgeEditor { position: static; } }
+@media (prefers-reduced-motion: reduce) { .forgeProgress > div { transition: none; } }
 </style>
   <style>/* Desktop overlays are confined to the simulated work area. */
 #wmLayer {
@@ -20966,26 +20921,22 @@ function openPasswordPractice(step) {
   update();
 }
 </script>
-    <script>// Password Forge is an original, offline, fictional-key puzzle.
-// Entries exist only in ephemeral per-tab memory, never in application saves.
+    <script>// Password Forge is an original offline puzzle. Entries are ephemeral: no save or network.
 const passwordForge = (() => {
-  const blueprints = [
-    { call: "NOVA", words: ["cedar", "amber"], sum: 14, direction: "East", code: "E" },
-    { call: "PICO", words: ["maple", "indigo"], sum: 15, direction: "West", code: "W" },
-    { call: "ORBIT", words: ["birch", "silver"], sum: 16, direction: "South", code: "S" },
+  const dispatch = [
+    ["QP", "TG", "HB"],
+    ["XR", "ML", "AD"],
+    ["VK", "NY", "CW"],
   ];
-  const stages = [
-    { name: "Call sign", detail: "Identify the vault and build a long key." },
-    { name: "Cargo manifest", detail: "Add both of the assigned cargo words." },
-    { name: "Signal circuit", detail: "Tune the digits to the target signal." },
-    { name: "Routing desk", detail: "Give the key its route and connector tags." },
-    { name: "Maintenance stamp", detail: "Separate the digits and rotate the stamp." },
-    { name: "Final seal", detail: "Fit the key into the vault and calculate its seal." },
+  const blueprints = [
+    { call: "NOVA", words: ["cedar", "amber"], sum: 14, direction: "East", code: "E", row: 1, col: 2, pulse: "rx" },
+    { call: "PICO", words: ["maple", "indigo"], sum: 15, direction: "West", code: "W", row: 1, col: 1, pulse: "km" },
+    { call: "ORBIT", words: ["birch", "silver"], sum: 16, direction: "South", code: "S", row: 2, col: 0, pulse: "zt" },
   ];
   let sessions = new WeakMap();
   const liveStates = new Set();
   const fresh = (variant = 0) => ({
-    variant, stage: 0, value: "", done: false, hint: false,
+    variant, unlocked: 1, value: "", done: false, hint: false,
   });
   function session(tab) {
     if (!sessions.has(tab)) {
@@ -20995,114 +20946,74 @@ const passwordForge = (() => {
     }
     return sessions.get(tab);
   }
-  const digits = (value) => [...value.matchAll(/[0-9]/g)].map((match) => Number(match[0]));
-  const digitSum = (value) => digits(value).reduce((sum, n) => sum + n, 0);
-  const prefix = (value) => value.split("~")[0];
-  const seal = (value) => "ABCDEF"[prefix(value).length % 6];
+  const digits = (s) => [...s.matchAll(/[0-9]/g)].map((m) => Number(m[0]));
+  const digitSum = (s) => digits(s).reduce((sum, n) => sum + n, 0);
+  const prefix = (s) => s.split("~")[0];
+  const seal = (s) => "ABCDEF"[(prefix(s).length + digitSum(prefix(s))) % 6];
   const stamp = (call) => [...call.slice(-2)].reverse().join("");
-  const hasWord = (value, word) =>
-    new RegExp("(^|[^a-z])" + word + "($|[^a-z])", "i").test(value);
-  function rules(blueprint) {
-    return [
-      {
-        text: "Begin with " + blueprint.call + "-",
-        test: (s) => s.startsWith(blueprint.call + "-"),
-      },
-      {
-        text: "Use at least 12 characters",
-        test: (s) => s.length >= 12,
-      },
-      {
-        text: "Include the cargo word " + blueprint.words[0],
-        test: (s) => hasWord(s, blueprint.words[0]),
-      },
-      {
-        text: "Include the cargo word " + blueprint.words[1],
-        test: (s) => hasWord(s, blueprint.words[1]),
-      },
-      {
-        text: "Use exactly three different digits",
-        test: (s) => digits(s).length === 3 && new Set(digits(s)).size === 3,
-      },
-      {
-        text: "Make the digits add up to " + blueprint.sum,
-        test: (s) => digitSum(s) === blueprint.sum,
-      },
-      {
-        text: "Include one @ marker, followed by " + blueprint.code + " (" + blueprint.direction + ")",
-        test: (s) => (s.match(/@/g) || []).length === 1 && s.includes("@" + blueprint.code),
-      },
-      {
-        text: "Use both connector marks _ and /",
-        test: (s) => s.includes("_") && s.includes("/"),
-      },
-      {
-        text: "Separate every digit (no adjacent digits)",
-        test: (s) => !/[0-9]{2}/.test(s),
-      },
-      {
-        text: "Add : followed by the last two call-sign letters in reverse",
-        test: (s) => s.includes(":" + stamp(blueprint.call)),
-      },
-      {
-        text: "Keep the whole key between 26 and 48 characters",
-        test: (s) => s.length >= 26 && s.length <= 48,
-      },
-      {
-        text: "Finish with one ~ and seal letter A–F, based on the prefix length modulo 6",
-        test: (s) => (s.match(/~/g) || []).length === 1 && s.endsWith("~" + seal(s)),
-      },
-    ];
+  const count = (s, ch) => [...s].filter((c) => c === ch).length;
+  const hasWord = (s, word) =>
+    new RegExp("(^|[^a-z])" + word + "($|[^a-z])", "i").test(s);
+  const uppercase = (s) => (prefix(s).match(/[A-Z]/g) || []).length;
+  function board(b) {
+    return `<div class="forgeBoardWrap"><div class="forgeBoardLabel">Dispatch: row ${"ABC"[b.row]}, column ${b.col + 1}</div>
+      <table class="forgeBoard" aria-label="Dispatch board"><thead><tr><th></th>${[1,2,3].map(n => `<th scope="col">${n}</th>`).join("")}</tr></thead><tbody>
+      ${dispatch.map((row, i) => `<tr><th scope="row">${"ABC"[i]}</th>${row.map(code => `<td>${code}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
-  function hint(state) {
-    const b = blueprints[state.variant];
+  function rules(b) {
+    const bay = "[" + dispatch[b.row][b.col] + "]";
+    const cargo = [...b.words].sort().join("+");
+    const echo = "!" + b.pulse + "!" + b.pulse;
     return [
-      "Type " + b.call + "- first, then add any invented letters until your key is long enough.",
-      "Separate " + b.words.join(" and ") + " with punctuation, so each word is a separate token.",
-      "Think of three different single digits that total " + b.sum + ". Their order does not matter.",
-      "The route marker is @" + b.code + ". You can use _ and / between the existing pieces.",
-      "Put punctuation between the digits; keep the same three digits. The stamp is :" + stamp(b.call) + ".",
-      "Count the characters before the ~. Divide by 6 and take the remainder: 0 = A, 1 = B, 2 = C, 3 = D, 4 = E, 5 = F. With your current prefix the seal is ~" + seal(state.value) + ".",
-    ][state.stage];
+      { name: "Call sign", detail: "Start your key with " + b.call + "-.", test: s => s.startsWith(b.call + "-"), hint: () => "Type the call sign followed by a hyphen." },
+      { name: "Key blank", detail: "Build a key at least 12 characters long.", test: s => s.length >= 12, hint: () => "Add some made-up letters or symbols after the call sign." },
+      { name: "First cargo", detail: "Include the word " + b.words[0] + " as a separate token.", test: s => hasWord(s, b.words[0]), hint: () => "Use punctuation to separate the cargo word from other letters." },
+      { name: "Second cargo", detail: "Include the word " + b.words[1] + " as a separate token.", test: s => hasWord(s, b.words[1]), hint: () => "The two cargo words must both remain in the key." },
+      { name: "Three signals", detail: "Use exactly three digits, and make all three different.", test: s => digits(s).length === 3 && new Set(digits(s)).size === 3, hint: () => "Pick three different single numbers from 0 to 9." },
+      { name: "Power budget", detail: "Together, the three digits must add up to " + b.sum + ".", test: s => digitSum(s) === b.sum, hint: () => "Change the digits but keep three distinct values. Use the running signal total above." },
+      { name: "Connector kit", detail: "Use both connector marks _ and / anywhere in the key.", test: s => s.includes("_") && s.includes("/"), hint: () => "You can put the two connector marks between pieces you already have." },
+      { name: "Radio heading", detail: "Include exactly one @ marker, immediately followed by " + b.code + " (" + b.direction + ").", test: s => count(s, "@") === 1 && s.includes("@" + b.code), hint: () => "Your radio marker is @" + b.code + "." },
+      { name: "Signal spacing", detail: "No two digits can touch. Separate them without losing their total.", test: s => !/[0-9]{2}/.test(s), hint: () => "Move punctuation between the three digits." },
+      { name: "Maintenance stamp", detail: "Add a colon followed by the last two letters of the call sign in reverse order.", test: s => s.includes(":" + stamp(b.call)), hint: () => "The reversed stamp for " + b.call + " is :" + stamp(b.call) + "." },
+      { name: "Find the dispatch bay", detail: "Read the assigned coordinate in the dispatch board. Include its two-letter code in square brackets.", extra: board(b), test: s => s.includes(bay), hint: () => "Read across row " + "ABC"[b.row] + " to column " + (b.col + 1) + ": " + bay + "." },
+      { name: "Cargo coupler", detail: "The key must contain exactly one plus sign.", test: s => count(s, "+") === 1, hint: () => "Add one +. You'll use it to couple your cargo." },
+      { name: "Sorted shipment", detail: "Connect the two cargo words with the + sign, placing the alphabetically earlier word first.", test: s => s.toLowerCase().includes(cargo), hint: () => "The coupled cargo looks like " + cargo + "." },
+      { name: "Antenna lift", detail: "Put a caret ^ immediately before the radio marker.", test: s => s.includes("^@" + b.code), hint: () => "The whole heading is now ^@" + b.code + "." },
+      { name: "Echo channel", detail: "Send the lowercase pulse " + b.pulse + " twice, each preceded by an exclamation mark. Keep the pulses together.", extra: `<div class="forgePulse"><span>!${b.pulse}</span><span>!${b.pulse}</span></div>`, test: s => s.includes(echo), hint: () => "Add " + echo + " as a single continuous token." },
+      { name: "Signal order", detail: "Reading from left to right, the three digits must increase in value.", test: s => { const d = digits(s); return d.length === 3 && d[0] < d[1] && d[1] < d[2]; }, hint: () => "Rearrange the same digits from smallest to largest without changing the sum." },
+      { name: "Rail allowance", detail: "Use exactly two hyphens in the entire key (including the one in the call sign).", test: s => count(s, "-") === 2, hint: () => "One hyphen is used by your call sign; you have room for only one more." },
+      { name: "Clear the dispatch lane", detail: "The square-bracket bay tag must appear before the radio heading.", test: s => s.includes(bay) && s.includes("@" + b.code) && s.indexOf(bay) < s.indexOf("@" + b.code), hint: () => "Move the bay tag earlier than the radio heading." },
+      { name: "Bay beacon", detail: "Attach exactly one # marker directly after the dispatch bay tag.", test: s => count(s, "#") === 1 && s.includes(bay + "#"), hint: () => "Your dispatch beacon should look like " + bay + "#." },
+      { name: "Power inlet", detail: "Put exactly one % sign directly before the smallest of your three digits.", test: s => { const d = digits(s); return d.length === 3 && count(s, "%") === 1 && s.includes("%" + Math.min(...d)); }, hint: s => { const d = digits(s); return d.length ? "The smallest digit currently is " + Math.min(...d) + ". Put % just before it." : "Choose the three digits first."; } },
+      { name: "Alternating leads", detail: "Join the three digits with the two different connector marks, one _ and one /. Nothing else goes between the digits.", test: s => /[0-9]_[0-9]\/[0-9]|[0-9]\/[0-9]_[0-9]/.test(s), hint: () => "Make the signal block look like digit_digit/digit or digit/digit_digit, maintaining its total and order." },
+      { name: "Housing limit", detail: "The complete key must be between 42 and 58 characters long.", test: s => s.length >= 42 && s.length <= 58, hint: s => s.length < 42 ? "Add " + (42 - s.length) + " or more characters that don't affect other conditions." : "Remove unneeded characters; leave room for the final two-character seal." },
+      { name: "Case budget", detail: "Before the final ~ seal, use exactly " + (b.call.length + 5) + " uppercase letters. (The call sign, bay, heading and stamp already use them.)", test: s => uppercase(s) === b.call.length + 5, hint: s => "You currently have " + uppercase(s) + " uppercase letters before the seal. Remove or lowercase any extras." },
+      { name: "Final authentication", detail: "End with one ~ followed by a seal letter. Add the number of characters before ~ to the digit total, then take the remainder after dividing by 6: 0=A, 1=B, 2=C, 3=D, 4=E, 5=F.", test: s => count(s, "~") === 1 && s.endsWith("~" + seal(s)), hint: s => "Your current prefix is " + prefix(s).length + " characters long; with the digit total, the seal should be ~" + seal(s) + "." },
+    ];
   }
   function render() {
     return `<div class="forgePage">
-      <div class="forgeHeader">
-        <div class="forgeBrand">${icon("KeyRound", 25)} <div><strong>Password Forge</strong><small>Signal Vault · an offline puzzle</small></div></div>
-        <span class="forgeMission" data-forge-mission></span>
-      </div>
-      <div class="forgeContent">
-        <section class="forgeIntro">
-          <div><h1>Crack the vault.</h1><p>Craft a fictional access key. Every new lock adds two conditions; keep the previous ones satisfied.</p></div>
-          <div class="forgeEmblem" aria-hidden="true">${icon("ShieldCheck", 55)}</div>
-        </section>
-        <div class="forgeProgress" aria-label="Vault lock progress" data-forge-progress></div>
-        <div class="forgeGrid">
-          <section class="forgeWorkbench">
-            <div class="forgeCardHead"><h2 data-forge-heading></h2><span data-forge-meter></span></div>
-            <p data-forge-detail class="forgeDetail"></p>
-            <label class="forgeLabel">Your fictional key
-              <span class="pwField forgeField"><input class="forgeInput" type="text" maxlength="80" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore placeholder="Start typing an invented key"></span>
-            </label>
-            <div class="forgeStats"><span data-forge-length></span><span data-forge-digits></span></div>
-            <div class="forgePrivacy">${icon("Info", 15)} Never use a real password. This key stays in this tab for the current session.</div>
-            <div class="forgeActions">
-              <button type="button" class="forgeAdvance" data-forge-advance></button>
-              <button type="button" class="forgeSecondary" data-forge-hint>${icon("Lightbulb", 17)} Get a clue</button>
-              <button type="button" class="forgeSecondary" data-forge-reset>${icon("RotateCcw", 17)} Restart</button>
-            </div>
-            <p class="forgeHint" data-forge-hint-text hidden></p>
-            <div class="forgeWin" data-forge-win role="status" hidden>
-              ${icon("ShieldCheck", 32)} <div><strong>Vault unlocked!</strong><p>All twelve conditions passed. Try a new blueprint for a different key.</p></div>
-              <button type="button" class="forgeAdvance" data-forge-next>Next blueprint ${icon("ArrowRight", 16)}</button>
-            </div>
-          </section>
-          <section class="forgeChecklist">
-            <div class="forgeCardHead"><h2>Active conditions</h2><span data-forge-total role="status"></span></div>
-            <div class="forgeRules" data-forge-rules></div>
-          </section>
+      <div class="forgeShell">
+        <div class="forgeTop">
+          <div class="forgeIdentity">${icon("KeyRound", 21)} <strong>Password Forge</strong><span class="forgeTag">SIGNAL VAULT</span></div>
+          <button type="button" class="forgeMinor" data-forge-reset>${icon("RotateCcw", 15)} Restart</button>
         </div>
-        <p class="forgeFoot">Puzzle rules are for fun, not real password requirements. No XP or account changes.</p>
+        <section class="forgeEditor">
+          <div class="forgeTitle"><div><span class="forgeKicker" data-forge-mission></span><h1>Build the vault key</h1></div><span class="forgeMeter" data-forge-meter></span></div>
+          <p class="forgeIntro">Every satisfied condition reveals the next one. All previous conditions must remain satisfied.</p>
+          <label class="forgeLabel">Fictional key <span class="forgeCount" data-forge-length></span>
+            <span class="pwField forgeField"><textarea class="forgeInput" rows="2" maxlength="80" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore placeholder="Type your invented key here…"></textarea></span>
+          </label>
+          <div class="forgeStats"><span data-forge-digits></span><span data-forge-caps></span><span class="forgePrivacy">${icon("Lock", 13)} No real passwords</span></div>
+          <div class="forgeProgress" role="progressbar" aria-label="Unlocked conditions" aria-valuemin="0" aria-valuemax="24" data-forge-progress><div data-forge-progress-fill></div></div>
+          <div class="forgeControls"><span class="forgeStatus" data-forge-total role="status"></span><button type="button" class="forgeMinor" data-forge-hint>${icon("Lightbulb", 15)} Clue</button></div>
+          <p class="forgeHint" data-forge-hint-text hidden></p>
+          <div class="forgeWin" data-forge-win role="status" hidden>
+            ${icon("ShieldCheck", 30)}<div><strong>Vault unlocked!</strong><p>All 24 conditions satisfied.</p></div><button type="button" class="forgePlayAgain" data-forge-next>Next blueprint ${icon("ArrowRight", 16)}</button>
+          </div>
+        </section>
+        <section class="forgeConditions"><div class="forgeSectionHead"><h2>Vault conditions</h2><small>Newest and unmet first</small></div><div class="forgeRules" data-forge-rules></div></section>
+        <p class="forgeFoot">This is a fictional puzzle, not password security guidance. Your key is never saved or sent.</p>
       </div>
     </div>`;
   }
@@ -21110,38 +21021,43 @@ const passwordForge = (() => {
     let state = session(tab);
     const get = (key) => root.querySelector("[data-forge-" + key + "]");
     const input = root.querySelector(".forgeInput");
-    const advance = get("advance");
-    const hintButton = get("hint");
     function update() {
-      const b = blueprints[state.variant];
-      const active = rules(b).slice(0, (state.stage + 1) * 2);
-      const checks = active.map((rule) => rule.test(state.value));
+      const b = blueprints[state.variant], all = rules(b);
+      const last = state.unlocked;
+      // Unlock one condition at a time. If a new condition is already met, advance again.
+      while (state.unlocked < all.length && all.slice(0, state.unlocked).every(rule => rule.test(state.value))) state.unlocked++;
+      const active = all.slice(0, state.unlocked);
+      const checks = active.map(rule => rule.test(state.value));
       const passed = checks.filter(Boolean).length;
-      get("mission").textContent = "Blueprint " + (state.variant + 1) + " of " + blueprints.length;
-      get("heading").textContent = state.done ? "Key accepted" : stages[state.stage].name;
-      get("detail").textContent = state.done ? "The vault is open. Your puzzle key is complete." : stages[state.stage].detail;
-      get("meter").textContent = state.done ? "Complete" : "Lock " + (state.stage + 1) + " / " + stages.length;
-      get("progress").innerHTML = stages.map((stage, i) => {
-        const satisfied = (state.done || i < state.stage) && checks[i * 2] && checks[i * 2 + 1];
-        const status = satisfied ? "passed" : i === state.stage ? "active" : i < state.stage ? "review" : "locked";
-        return `<div class="forgeStep ${status}" ${i === state.stage && !state.done ? 'aria-current="step"' : ""}><span>${satisfied ? icon("Check", 15) : i + 1}</span><small>${stage.name}</small></div>`;
+      state.done = state.unlocked === all.length && passed === all.length;
+      if (last !== state.unlocked) {
+        state.hint = false;
+        root.scrollTop = 0;
+      }
+      get("mission").textContent = "BLUEPRINT " + (state.variant + 1) + " / " + blueprints.length;
+      get("meter").textContent = state.unlocked + " / " + all.length + " unlocked";
+      get("length").textContent = state.value.length + " chars";
+      get("digits").textContent = "Signal total: " + digitSum(state.value);
+      get("caps").textContent = "Uppercase: " + uppercase(state.value);
+      get("total").textContent = state.done ? "Complete" : passed + " of " + active.length + " unlocked conditions met";
+      get("progress").setAttribute("aria-valuenow", String(state.unlocked));
+      get("progress-fill").style.width = (100 * state.unlocked / all.length) + "%";
+      const indices = active.map((_, i) => i).sort((a, b) => Number(checks[a]) - Number(checks[b]) || b - a);
+      get("rules").innerHTML = indices.map(i => {
+        const rule = active[i], met = checks[i];
+        return `<article class="forgeRule ${met ? "met" : "pending"} ${i === active.length - 1 && !met ? "newest" : ""}" data-condition="${i + 1}" data-met="${met}">
+          <div class="forgeRuleIndex">${icon(met ? "CheckCircle2" : "LockKeyhole", 20)}<span>Condition ${i + 1}</span></div>
+          <div class="forgeRuleBody"><h3>${esc(rule.name)}</h3><p>${esc(rule.detail)}</p>${rule.extra || ""}</div>
+          <span class="forgeRuleStatus">${met ? "Met" : "Not met"}</span>
+        </article>`;
       }).join("");
-      get("rules").innerHTML = active.map((rule, i) =>
-        `<div class="forgeRule ${checks[i] ? "met" : "pending"}"><span class="forgeRuleIcon">${icon(checks[i] ? "CheckCircle2" : "Lock", 19)}</span><div><strong>${esc(rule.text)}</strong><small>${checks[i] ? "Satisfied" : i < state.stage * 2 ? "Needs review" : "Not yet satisfied"}</small></div></div>`
-      ).join("");
-      get("length").textContent = state.value.length + " characters";
-      get("digits").textContent = "Digit total: " + digitSum(state.value);
-      get("total").textContent = passed + " / " + active.length + " met";
-      advance.disabled = state.done || passed !== active.length;
-      advance.hidden = state.done;
-      advance.innerHTML = (state.stage === stages.length - 1 ? "Unlock vault" : "Open next lock") + icon("ArrowRight", 18);
-      hintButton.hidden = state.done;
-      hintButton.setAttribute("aria-expanded", String(state.hint));
-      get("hint-text").hidden = !state.hint || state.done;
-      get("hint-text").textContent = state.hint && !state.done ? hint(state) : "";
+      const unmet = indices.find(i => !checks[i]);
+      get("hint").hidden = state.done;
+      get("hint").setAttribute("aria-expanded", String(state.hint && !state.done));
+      get("hint-text").hidden = !state.hint || state.done || unmet === undefined;
+      get("hint-text").textContent = state.hint && !state.done && unmet !== undefined ? "Condition " + (unmet + 1) + ": " + active[unmet].hint(state.value) : "";
       get("win").hidden = !state.done;
       input.readOnly = state.done;
-      input.setAttribute("aria-invalid", "false");
     }
     function reset(next = false) {
       const variant = next ? (state.variant + 1) % blueprints.length : state.variant;
@@ -21151,37 +21067,19 @@ const passwordForge = (() => {
       sessions.set(tab, state);
       liveStates.add(state);
       input.value = "";
+      root.scrollTop = 0;
       update();
       input.focus();
     }
     input.value = state.value;
-    input.oninput = () => {
-      state.value = input.value;
-      update();
+    input.oninput = () => { state.value = input.value; update(); };
+    input.onkeydown = e => {
+      e.stopPropagation();
+      if (e.key === "Enter" && !e.isComposing) e.preventDefault();
     };
-    input.onkeydown = (event) => {
-      event.stopPropagation();
-      if (event.key === "Enter" && !event.isComposing) {
-        event.preventDefault();
-        if (!advance.disabled) advance.click();
-      }
-    };
-    for (const event of ["copy", "cut", "paste", "contextmenu", "dragstart", "drop"]) {
-      input.addEventListener(event, (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-      });
-    }
-    advance.onclick = () => {
-      if (!rules(blueprints[state.variant]).slice(0, (state.stage + 1) * 2).every((rule) => rule.test(state.value))) return;
-      if (state.stage === stages.length - 1) state.done = true;
-      else state.stage++;
-      state.hint = false;
-      update();
-      if (state.done) get("next").focus();
-      else input.focus();
-    };
-    hintButton.onclick = () => { state.hint = !state.hint; update(); };
+    for (const event of ["copy", "cut", "paste", "contextmenu", "dragstart", "drop"])
+      input.addEventListener(event, e => { e.preventDefault(); e.stopPropagation(); });
+    get("hint").onclick = () => { state.hint = !state.hint; update(); };
     get("reset").onclick = () => reset();
     get("next").onclick = () => reset(true);
     update();
@@ -21201,7 +21099,7 @@ const passwordForge = (() => {
     for (const input of document.querySelectorAll(".forgeInput")) input.value = "";
   }
   window.addEventListener("pagehide", clear);
-  window.addEventListener("pageshow", (e) => {
+  window.addEventListener("pageshow", e => {
     if (e.persisted && lab && pc)
       for (const id of ["browser", "edgeOther"])
         if (web.model(id).tabs.length) web.render(id);
