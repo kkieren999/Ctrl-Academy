@@ -1,54 +1,79 @@
-// Exercise the Practice PC shortcut without depending on a third-party service.
+// Verify the original offline password puzzle and its simulated Edge integration.
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
   try {
     const p = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-    const errors = [];
+    const errors = [], external = [];
     p.on("pageerror", (e) => errors.push(e.message));
-    const game = "https://neal.fun/password-game/";
-    let requests = 0;
-    // This is only a network fixture, not a copy or simulation of the game.
-    await p.route(game, (route) => {
-      requests++;
-      return route.fulfill({
-        contentType: "text/html",
-        body: '<!doctype html><title>External frame test</title><input aria-label="Frame test">',
-      });
+    p.on("request", (req) => {
+      if (/neal\.fun/i.test(req.url())) external.push(req.url());
     });
     await p.goto(process.env.URL || "http://localhost:3000/");
     await p.waitForSelector(".acFeature");
-    assert.equal(requests, 0);
     await p.click(".acNav button:last-child");
     await p.click("#skipScreen");
-    const shortcut = p.locator("#passwordGameShortcut");
-    await shortcut.waitFor();
-    assert.equal(requests, 0);
+    const shortcut = p.locator("#passwordForgeShortcut");
     await shortcut.dblclick();
-    const frame = p.locator("#browser .passwordGameFrame");
-    await frame.waitFor();
-    assert.equal(await frame.getAttribute("src"), game);
-    assert.equal(await p.inputValue("#browser .edgeNav input"), game);
-    assert.equal(await p.locator("#browser .edgeSelected").innerText(), "The Password Game");
-    await p.frameLocator(".passwordGameFrame").getByRole("textbox", { name: "Frame test" }).fill("test");
-    assert.equal(requests, 1);
+    const input = p.locator("#browser .forgeInput");
+    const advance = p.locator("[data-forge-advance]");
+    await input.waitFor();
+    assert.equal(await p.inputValue("#browser .edgeNav input"), "https://school.example/password-forge");
+    assert.equal(await p.locator("#browser .edgeSelected").innerText(), "Password Forge");
+    assert.equal(await p.locator(".forgeRule").count(), 2);
+    assert.equal(await advance.isEnabled(), false);
+    assert.equal(await p.locator("#browser iframe").count(), 0);
     assert.equal(p.context().pages().length, 1);
-    assert.equal(await p.locator(".passwordGameNotice a").getAttribute("href"), game);
+    await input.fill("NOVA-invented");
+    await advance.click();
+    // Regressing an earlier condition blocks the next lock.
+    await input.fill("cedar-amber");
+    assert.equal(await advance.isEnabled(), false);
+    await input.fill("NOVA-cedar-amber");
+    await p.click("[data-forge-hint]");
+    assert.match(await p.innerText("[data-forge-hint-text]"), /cedar and amber/);
+    await advance.click();
+    await input.fill("NOVA-cedar-amber-257");
+    await advance.click();
+    await input.fill("NOVA-cedar_amber/257@E");
+    await advance.click();
+    const prefix = "NOVA-cedar_amber/2-5-7@E:AV";
+    await input.fill(prefix);
+    await advance.click();
+    assert.equal(await p.locator(".forgeRule").count(), 12);
+    const solved = prefix + "~" + "ABCDEF"[prefix.length % 6];
+    await input.fill(solved);
+    assert.equal(await advance.isEnabled(), true);
+    await p.click("#browser .webPlus");
+    await p.locator("#browser [data-page=password-forge] .webSelect").click();
+    assert.equal(await input.inputValue(), solved);
     await p.click("#browser [title=Minimise]");
-    await shortcut.focus();
     await shortcut.press("Enter");
-    assert.equal(await p.locator("#browser [data-page=password-game]").count(), 1);
-    assert.equal(await p.frameLocator(".passwordGameFrame").getByRole("textbox", { name: "Frame test" }).inputValue(), "test");
+    assert.equal(await p.locator("#browser [data-page=password-forge]").count(), 1);
+    assert.equal(await input.inputValue(), solved);
+    await advance.click();
+    await p.locator("[data-forge-win]").waitFor();
+    assert.match(await p.innerText("[data-forge-win]"), /Vault unlocked/);
+    assert.equal(await p.locator(".forgeRule.met").count(), 12);
+    assert.equal(await p.evaluate((value) => JSON.stringify(localStorage).includes(value), solved), false);
+    await p.click("[data-forge-next]");
+    assert.equal(await input.inputValue(), "");
+    assert.match(await p.innerText("[data-forge-mission]"), /Blueprint 2/);
+    assert.match(await p.innerText("[data-forge-rules]"), /PICO/);
+    await input.fill("PICO-secret-example");
+    await p.click("#browser [title=Close]");
+    await shortcut.dblclick();
+    assert.equal(await input.inputValue(), "");
     await p.click("#backHome");
-    assert.equal(await p.locator(".passwordGameFrame").count(), 0);
+    assert.equal(await p.locator(".forgeInput").inputValue(), "");
     await p.click(".acNav button:nth-child(2)");
     await p.click('.acModule[data-skill="21"]');
     await p.waitForSelector("#pwNew");
-    assert.equal(await p.locator("#passwordGameShortcut").count(), 0);
-    assert.equal(requests, 1);
+    assert.equal(await p.locator("#passwordForgeShortcut").count(), 0);
+    assert.deepEqual(external, []);
     assert.deepEqual(errors, []);
-    console.log("Practice PC password-game shortcut, embedded navigation, and lesson isolation passed.");
+    console.log("Password Forge: offline shortcut, 12 conditions, clues, tab persistence, replay, and privacy passed.");
   } finally {
     await browser.close();
   }

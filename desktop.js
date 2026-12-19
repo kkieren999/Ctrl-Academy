@@ -60,35 +60,35 @@ function closePanels() {
   menu.hidden = true;
   $("#success").hidden = true;
 }
-function openPasswordGame() {
+function openPasswordForge() {
   if (!lab) return;
   for (const id of ["browser", "edgeOther"]) {
     const m = web.model(id);
-    const index = m.tabs.findIndex((tab) => web.page(tab) === "password-game");
+    const index = m.tabs.findIndex((tab) => web.page(tab) === "password-forge");
     if (index < 0) continue;
     if (index !== m.index) web.select(id, index);
     showApp(id);
     return;
   }
-  web.open("browser", "password-game", true);
+  web.open("browser", "password-forge", true);
 }
 function syncDesktop() {
   updateTasks();
   $("#icons")
     .querySelectorAll(".virtual")
     .forEach((el) => el.remove());
-  const shortcut = $("#passwordGameShortcut");
+  const shortcut = $("#passwordForgeShortcut");
   if (!lab) shortcut?.remove();
   else if (!shortcut) {
     const b = document.createElement("button");
-    b.id = "passwordGameShortcut";
-    b.innerHTML = icon("KeyRound", 44, "#2055a2") + "<span>The Password Game</span>";
-    b.title = "The Password Game · Open in Edge";
-    b.ondblclick = openPasswordGame;
+    b.id = "passwordForgeShortcut";
+    b.innerHTML = icon("KeyRound", 44, "#096c65") + "<span>Password Forge</span>";
+    b.title = "Password Forge · Open in Edge";
+    b.ondblclick = openPasswordForge;
     b.onkeydown = (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
-        openPasswordGame();
+        openPasswordForge();
       }
     };
     $("#icons").append(b);

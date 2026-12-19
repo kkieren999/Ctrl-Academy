@@ -29,6 +29,7 @@ function initPC() {
 function resetPC() {
   wm.reset();
   clearPasswordPractice();
+  passwordForge.clear();
   $("#publishNotice")?.remove();
   pc = {
     active: win.hidden ? null : "win",
@@ -612,7 +613,7 @@ function saveText() {
   save();
   success("Saved in " + name(f.p));
 }
-// Edge has local history for each tab; Practice PC has one optional live game.
+// Edge has local history for each tab, including the optional offline puzzle.
 function portal() {
   if (isSchoolWeb(current())) return openSchoolTab();
   edgeOpen(current()?.multi ? current().source : "school");

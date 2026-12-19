@@ -74,15 +74,15 @@ const web = (() => {
       "English",
     ],
   };
-  const passwordGame = "password-game";
-  const passwordGameUrl = "https://neal.fun/password-game/";
+  const forgePage = "password-forge";
+  const forgeAddress = "https://school.example/password-forge";
   const model = (id) => (id === "edgeOther" ? pc.side : pc);
   const other = (id) => (id === "edgeOther" ? "browser" : "edgeOther");
   const make = (page) => ({ history: [page], pos: 0, zoom: 100 });
   const page = (t) => t?.history[t.pos];
   const title = (k) =>
-    k === passwordGame
-      ? "The Password Game"
+    k === forgePage
+      ? "Password Forge"
       : k === "study"
       ? current()?.app === "research"
         ? "School search"
@@ -96,8 +96,8 @@ const web = (() => {
               ? "New tab"
               : "School portal");
   const address = (k) =>
-    k === passwordGame
-      ? passwordGameUrl
+    k === forgePage
+      ? forgeAddress
       : typeof k === "number"
       ? pcPath(parent(k)) + "\\" + name(k)
       : k === "new"
@@ -106,7 +106,9 @@ const web = (() => {
   const currentPage = (id) => page(model(id).tabs[model(id).index]);
   const favicon = (k) =>
     icon(
-      typeof k === "number"
+      k === forgePage
+        ? "KeyRound"
+        : typeof k === "number"
         ? "FileText"
         : k === "library"
           ? "BookOpen"
@@ -125,8 +127,8 @@ const web = (() => {
     wm.changed();
   }
   function open(id, key, newTab = false) {
-    // The one live third-party page is available only in the free Practice PC.
-    if (key === passwordGame && !lab) return;
+    // The optional offline puzzle is available only in the free Practice PC.
+    if (key === forgePage && !lab) return;
     const m = model(id),
       t = m.tabs[m.index];
     if (!t || newTab) {
@@ -161,6 +163,7 @@ const web = (() => {
     }
   }
   function remember(t, i) {
+    passwordForge.forget(t);
     pc.closedTabs.unshift({ tab: t, index: i });
     pc.closedTabs.length = Math.min(12, pc.closedTabs.length);
   }
@@ -535,11 +538,7 @@ const web = (() => {
     </article></div>`;
   }
   function body(key, t, i, id) {
-    if (key === passwordGame && lab)
-      return `<div class="passwordGamePage">
-        <div class="passwordGameNotice">Use a made-up password only. If the game does not load, <a href="${passwordGameUrl}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">open it in a new browser tab</a>.</div>
-        <iframe class="passwordGameFrame" title="The Password Game on neal.fun" src="${passwordGameUrl}" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer"></iframe>
-      </div>`;
+    if (key === forgePage && lab) return passwordForge.render();
     if (key === "study" && isSchoolWeb(current()))
       return `<div class="schoolWeb" data-course="${current().app}">${current().screen()}</div>`;
 
@@ -552,7 +551,7 @@ const web = (() => {
     }
     if (pages[key]) return article(key);
     if (key === "new")
-      return `<div class="edgeBlank"><div class="webLinks"><h2>New tab</h2>${["school", ...Object.keys(pages)].map((k) => `<button data-link="${k}">${favicon(k)}${title(k)}</button>`).join("")}</div></div>`;
+      return `<div class="edgeBlank"><div class="webLinks"><h2>New tab</h2>${["school", ...(lab ? [forgePage] : []), ...Object.keys(pages)].map((k) => `<button data-link="${k}">${favicon(k)}${title(k)}</button>`).join("")}</div></div>`;
     if (typeof key === "number")
       return `<div class="pdfTools"><button data-link="school">${icon("Globe")} School portal</button><span class="space"></span><button data-zoom="-10">${icon("Minus")}</button>${t.zoom}% <button data-zoom="10">${icon("Plus")}</button> &nbsp; 1 / 1 <span class="space"></span></div><div class="pdfPage"><div class="wordPaper" style="zoom:${t.zoom}%">${pdfBody(file(key))}</div></div>`;
     return schoolPage(i);
@@ -665,6 +664,10 @@ const web = (() => {
     one("[title=Back]").onclick = () => travel(id, -1);
     one("[title=Forward]").onclick = () => travel(id, 1);
     if (one(".schoolWeb")) bindWorkshop(one(".schoolWeb"), current());
+    for (const root of w.querySelectorAll(".forgePage")) {
+      const n = root.closest(".webPane")?.dataset.pane ?? m.index;
+      passwordForge.bind(root, m.tabs[n]);
+    }
     one("[title=Refresh]").onclick = () => {
       if (
         key === "study" &&
@@ -762,8 +765,8 @@ const web = (() => {
         /school\.example\/(study|search|portal)/i.test(url)
       )
         openSchoolTab();
-      else if (lab && /^(https?:\/\/)?neal\.fun\/password-game\/?$/i.test(url))
-        open(id, passwordGame);
+      else if (lab && /^(https?:\/\/)?school\.example\/password-forge\/?$/i.test(url))
+        open(id, forgePage);
       else if (k) open(id, k);
       else if (/^(https?:\/\/)?school\.example(\/.*)?$/i.test(url))
         open(id, "school");
