@@ -12,7 +12,7 @@ function startLab(reset = false) {
 function labLesson() {
   $("footer .reset").textContent = "Reset lab";
   $("#lesson").innerHTML =
-    `<div id="hero">${byteArt}<div><label>Bonus practice</label><h1>Open lab</h1></div></div>
+    `<div id="hero">${mascot("axo")}<div><label>Bonus practice</label><h1>Open lab</h1></div></div>
   <h2>Try it yourself</h2><p>Explore a separate PC. Your lab files stay here when you return.</p>
   <div class="tip">File detective<p>Sort Downloads by Date modified. Copy the most recent Word document to Documents and rename the copy <b>Research.docx</b>.</p>
   <button onclick="checkLab()">Check my files</button></div>`;

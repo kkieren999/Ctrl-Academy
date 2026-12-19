@@ -517,7 +517,8 @@ function start(m, reset = false, free = false, session = null) {
   lesson();
   render();
   window.scrollTo(0, 0);
-  animateIn($("main"), "fade");
+  // Keep the desktop hit targets stable through full-screen mission changes.
+  animateIn($("#lesson"), "fade");
   if (current()?.ok()) advance();
   else refreshCoach();
 }
@@ -531,7 +532,7 @@ function lesson() {
   if (lab) return labLesson();
   $("footer .reset").textContent = "Restart level";
   $("#lesson").innerHTML =
-    `<div id="hero"><img src="assets/bot.svg" alt=""><div><label>Level ${state.m + 1} of 9</label><h1>${title}</h1></div></div><div class="between">Step ${Math.min(r.step + 1, steps.length)} of ${steps.length}<span class="points">${icon("Zap", 15)} 50 XP</span></div><div id="progress">${steps.map((_, i) => '<i class="' + (i <= r.step ? "on" : "") + '"></i>').join("")}</div><h2>${s?.title || "Level complete!"}</h2><p>${s?.body || "Head back to the map to pick your next level."}</p>${s ? '<div class="tip">' + icon("Lightbulb", 20) + " " + "Try this · " + s.method + "<p>" + s.tip + "</p></div>" : ""}`;
+    `<div id="hero">${byteArt}<div><label>Level ${state.m + 1} of 9</label><h1>${title}</h1></div></div><div class="between">Step ${Math.min(r.step + 1, steps.length)} of ${steps.length}<span class="points">${icon("Zap", 15)} 50 XP</span></div><div id="progress">${steps.map((_, i) => '<i class="' + (i <= r.step ? "on" : "") + '"></i>').join("")}</div><h2>${s?.title || "Level complete!"}</h2><p>${s?.body || "Head back to the map to pick your next level."}</p>${s ? '<div class="tip">' + icon("Lightbulb", 20) + " " + "Try this · " + s.method + "<p>" + s.tip + "</p></div>" : ""}`;
   if (s) {
     practice.speak({ ...s, body: goalText(s) });
     const message = missionsText[state.m];
@@ -608,7 +609,7 @@ function advance() {
     const end = total() === 9;
     modal(
       state.m === 8 ? "Glitch defeated!" : "Level complete!",
-      `<div class="won">${byteArt}</div>${state.m === 8 ? '<div class="health complete"><b>System restored</b> <span>100%</span><progress max="100" value="100"></progress></div>' : ""}<p><b>${victory[state.m]}</b></p><p>${gained ? "+" + gained + " XP · " + coin + " +" + (gained / 5 + 25) + " coins · " : ""} ${total()} of 9 levels finished.</p><br><p><b>Extra challenge</b> · ${extras[state.m]}</p><button class="primary" onclick="${end ? "certificate()" : "missions(true)"}">${end ? "Get certificate" : "Back to mission map →"}</button>`,
+      `<div class="won">${byteArt}</div>${state.m === 8 ? '<div class="health complete"><b>System restored</b> <span>100%</span><progress max="100" value="100"></progress></div>' : ""}<p><b>${victory[state.m]}</b></p>${gained ? payout(gained,gained / 5 + 25) : ""}<p>${total()} of 9 levels finished.</p><br><p><b>Extra challenge</b> · ${extras[state.m]}</p><button class="primary" onclick="${end ? "certificate()" : "missions(true)"}">${end ? "Get certificate" : "Back to mission map →"}</button>`,
     );
     celebration();
   } else {
@@ -708,7 +709,7 @@ function correction(title, msg, wrong = true) {
   cue.innerHTML =
     '<button aria-label="Dismiss" onclick="clearCue()">' +
     icon("X", 16) +
-    "</button><b>" +
+    "</button>" + mascot(wrong ? "bug" : "click") + "<b>" +
     "Byte · " +
     esc(title) +
     "</b><div>" +
@@ -984,7 +985,7 @@ function certificate() {
     if (!n) return $("#award input").focus();
     dialog.close();
     $("#awardPage").innerHTML =
-      `<section class="paper"><label>Ctrl Academy · Year 7 · Rescue Champion</label>${icon("Trophy", 60, "#b77c1e")}<h1>Certificate of completion</h1><p>Awarded to</p><h2>${esc(n)}</h2><p>for completing all nine levels of <b>Operation File Rescue</b> at Ctrl Academy.</p><p>Folder organisation · File recovery · Assignment submission</p><strong>${new Date().toLocaleDateString("en-GB", { dateStyle: "long" })} &nbsp; • &nbsp; ${experience(state)} XP</strong></section><button onclick="closeAward()">Back to map</button><button onclick="closeAward();certificate()">Edit name</button><button class="primary" onclick="window.print()">Print / Save PDF</button>`;
+      `<section class="paper"><div class="certLogo"><img class="logo" src="assets/keycap.svg" alt="Ctrl">Academy</div><label>Year 7 · Rescue Champion</label>${mascot("zap")}<h1>Certificate of completion</h1><p>Awarded to</p><h2>${esc(n)}</h2><p>for completing all nine levels of <b>Operation File Rescue</b> at Ctrl Academy.</p><p>Folder organisation · File recovery · Assignment submission</p><strong>${new Date().toLocaleDateString("en-GB", { dateStyle: "long" })} &nbsp; • &nbsp; ${experience(state)} XP</strong></section><button onclick="closeAward()">Back to map</button><button onclick="closeAward();certificate()">Edit name</button><button class="primary" onclick="window.print()">Print / Save PDF</button>`;
     chime("treasure");
     $("#awardPage").hidden = false;
     $("#map").hidden = true;

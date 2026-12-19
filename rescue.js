@@ -1,6 +1,34 @@
 // The assignment is a virtual document. No device file picker or network submission is used.
-const byteArt = '<img class="byte" src="assets/bot.svg" alt="Byte">';
-const glitchArt = '<img class="glitch" src="assets/glitch.svg" alt="Glitch">';
+const mascotSources = {
+  click: "assets/mascots/click.png",
+  bug: "assets/mascots/bug.png",
+  nimbus: "assets/mascots/nimbus.png",
+  axo: "assets/mascots/axo.png",
+  orbit: "assets/mascots/orbit.png",
+  inky: "assets/mascots/inky.png",
+  zap: "assets/mascots/zap.png",
+  floppy: "assets/mascots/floppy.png",
+};
+function mascot(key, cls = "", alt = "") {
+  return `<img class="mascot ${cls}" src="${mascotSources[key]}" alt="${alt}" />`;
+}
+const byteArt = mascot("click", "byte", "Byte");
+const glitchArt = mascot("bug", "glitch", "Glitch");
+// Preserve saved avatar IDs, including those selected before Digital Playground.
+const avatars = {
+  "🦊": "click",
+  "🐼": "axo",
+  "🐯": "zap",
+  "🐸": "orbit",
+  "🐙": "inky",
+  "🦉": "nimbus",
+  bug: "bug",
+  floppy: "floppy",
+};
+const avatar = (id) => {
+  const key = Object.hasOwn(avatars, id) ? avatars[id] : "click";
+  return mascot(key, "portrait", { click: "Byte", bug: "Glitch" }[key] || key);
+};
 const missionsText = [
   [
     "Glitch scattered the school files. Let’s build a safe home for them. A folder holds files and other folders.",
@@ -70,6 +98,10 @@ const coins = () =>
   (state.bonus || 0) -
   (state.spent || 0);
 const coin = '<span class="coin" aria-hidden="true">★</span>';
+function payout(xp, amount = xp / 5) {
+  if (!xp && !amount) return "";
+  return `<div class="acPayout">${xp ? `<span>${icon("Zap", 20)} +${xp} XP</span>` : ""}<span>${coin} +${amount} coins</span></div>`;
+}
 const stock = [
   ["sky", "Aurora", "Wallpaper", 60],
   ["space", "Starfield", "Wallpaper", 100],
@@ -83,20 +115,23 @@ const stock = [
 function applyGear() {
   document.body.dataset.gear = Object.values(state.gear || {}).join(" ");
   $("#wallet").innerHTML = coin + coins();
+  document.querySelectorAll("[data-coin-count]").forEach((element) => {
+    element.textContent = coins();
+  });
   $("#locker").innerHTML = icon("Trophy", 17) + "<span>" + rank() + "</span>";
 }
 function shop() {
   const owned = state.owned || [];
   modal(
     "Rewards shop",
-    `<p class="balance">${coin} ${coins()} coins · Earn coins by completing skills and missions</p>
+    `<div class="balance">${mascot("zap")}<p><b>${coin} ${coins()} coins</b>Earn coins by completing skills and missions.</p></div>
  <div class="stock">${stock
    .map(([id, title, type, cost], i) => {
      const equipped = state.gear?.[type] === id,
        has = owned.includes(id);
      return `<button class="product ${equipped ? "wearing" : ""}" data-item="${id}" onclick="purchase(${i})" ${!has && coins() < cost ? "disabled" : ""}>
  <div class="swatch ${id}">${type === "Assistant" ? byteArt : type === "Cursor" ? icon("MousePointerClick", 28) : ""}</div>
- <small>${type}</small><b>${title}</b><span>${equipped ? "Unequip" : has ? "Equip" : coin + " " + cost + " · Buy"}</span></button>`;
+ <small>${type}</small><b>${title}</b><span>${equipped ? "Unequip" : has ? "Equip" : coin + " " + cost + (coins() >= cost ? " · Buy" : " coins")}</span></button>`;
    })
    .join(
      "",
@@ -122,9 +157,14 @@ function locker() {
   modal(
     "Agent locker",
     `<p>${rank()} · ${total()} of 9 levels rescued</p>
- <form id="identity"><label>Agent codename</label><input maxlength="18" placeholder="Choose a nickname" value="${esc(state.agent || "")}" autocomplete="off">
+ <form id="identity"><label for="agentName">Agent codename</label><input id="agentName" maxlength="18" placeholder="Choose a nickname" value="${esc(state.agent || "")}" autocomplete="off">
  <p class="note">Use a made-up name. Never enter your real name here.</p>
- <div class="avatars">${["🦊", "🐼", "🐯", "🐸", "🐙", "🦉"].map((x, i) => `<label><input type="radio" name="avatar" value="${x}" ${(state.avatar || "🦊") === x ? "checked" : ""}><span>${x}</span></label>`).join("")}</div>
+ <div class="avatars">${Object.keys(avatars)
+   .map(
+     (x) =>
+       `<label><input type="radio" name="avatar" value="${x}" ${(state.avatar || "🦊") === x ? "checked" : ""}><span>${avatar(x)}</span></label>`,
+   )
+   .join("")}</div>
  <button class="primary">Save agent</button></form>
  <div class="badges">${["Folder Fixer", "Recovery Expert", "Rescue Champion"].map((n, i) => `<div>${icon([0, 1, 2].every((j) => complete(3 * i + j)) ? "Trophy" : "Lock", 18)} ${n}</div>`).join("")}</div>`,
   );
@@ -140,10 +180,10 @@ function locker() {
 }
 function celebration() {
   if (!motion()) return;
-  for (let i = 0; i < 34; i++) {
+  for (let i = 0; i < 14; i++) {
     const dot = document.createElement("i");
     dot.className = "confetti";
-    dot.style.cssText = `left:${Math.random() * 100}%;background:${["#ffb300", "#7453fa", "#08cca1", "#ff4877"][i % 4]};animation-delay:${Math.random() * 0.38}s`;
+    dot.style.cssText = `left:${Math.random() * 100}%;background:${["var(--gold)", "var(--purple)", "var(--mint)", "var(--pink)"][i % 4]};animation-delay:${Math.random() * 0.38}s`;
     dialog.append(dot);
     setTimeout(() => dot.remove(), 2200);
   }

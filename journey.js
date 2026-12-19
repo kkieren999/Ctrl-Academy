@@ -60,7 +60,7 @@ function treasure(j) {
   }
   modal(
     regions[j][2],
-    `<div class="medal">${icon("Medal", 64)}</div><p>${fresh ? "Treasure unlocked! You earned 30 bonus coins." : "You’ve already collected this badge and its 30 coins."}</p><button class="primary" onclick="shop()">Visit the shop</button>`,
+    `<div class="medal">${mascot("zap")}${icon("Medal", 56)}</div><p>${fresh ? "Treasure unlocked! You earned 30 bonus coins." : "You’ve already collected this badge and its 30 coins."}</p>${fresh ? payout(0, 30) : ""}<button class="primary" onclick="shop()">Visit the shop</button>`,
   );
   if (fresh) {
     chime("treasure");
@@ -130,15 +130,15 @@ function missions(follow = false) {
   <div class="finish">${icon("GraduationCap", 44)}<h2>Graduation</h2><p>${end ? "Glitch defeated! Personalise your certificate." : "Complete the nine main missions to earn your certificate."}</p>
   <button class="primary" onclick="certificate()" ${end ? "" : "disabled"}>${icon(end ? "Trophy" : "Lock")}${end ? "Get my certificate" : "Certificate locked"}</button></div></div>
   <div class="rail">
-  <section class="dispatch"><div class="badgeLine"><small>YEAR 7 &nbsp; / &nbsp; CTRL ACADEMY</small>${icon("Zap", 19)}</div>
+  <section class="dispatch">
   <h1>Operation<br><em>File Rescue</em></h1>
   <p>${end ? "You rescued the school computer! Collect your rewards or replay any mission." : "Glitch has scrambled the school PC. Join Byte to rescue your files and hand in your assignment."}</p>
-  <div class="rowflex"><b>${total()} / 9 missions</b><button class="identity" onclick="locker()">${esc(state.avatar || "🦊")} ${esc(state.agent || "Set nickname")}</button></div>
+  <div class="rowflex"><b>${total()} / 9 missions</b><button class="identity" onclick="locker()">${avatar(state.avatar)} ${esc(state.agent || "Set nickname")}</button></div>
   <div class="meter">${levels.map((_, i) => '<i class="' + (complete(i) ? "filled" : "") + '"></i>').join("")}</div>
   <div class="intro"><button class="primary" onclick="${end ? "certificate()" : "enterStop(" + currentLevel + ")"}">${end ? "Get certificate" : (state.runs[currentLevel]?.step ? "Continue" : "Start") + " · " + levels[currentLevel][0]} ${icon("ArrowRight")}</button></div>
   ${!end && !state.screenSkill && !state.screenSkipped ? '<p class="note" id="screenTip">Start with Byte’s full screen warm-up · 50 XP</p>' : !end && automaticFullscreen && document.fullscreenEnabled ? '<p class="note" id="screenTip">Missions open in full screen. Press Esc to exit.</p>' : ""}</section>
   <button class="tourLink" onclick="screenWarmup(() => firstSteps())">${icon("MousePointerClick", 26)}<span><b>PC basics</b><small>Full screen, mouse and keyboard</small></span>${icon("ChevronRight")}</button>
-  <button class="labLink" onclick="startLab()">${icon("Monitor", 26)}<span><b>Open lab</b><small>Practise on your own desktop</small></span>${icon("ChevronRight")}</button>
+  <button class="labLink" onclick="startLab()">${mascot("axo")}<span><b>Open lab</b><small>Practise on your own desktop</small></span>${icon("ChevronRight")}</button>
   <p class="note" id="saveNote">${practice.statusText()}</p>
   </div></div>`;
   const focus = end ? $(".finish") : $("#stop" + currentLevel);
@@ -217,7 +217,7 @@ function animateIn(el, style = "enter") {
     ],
   };
   el.animate(frames[style], {
-    duration: style === "unlock" ? 520 : 270,
+    duration: style === "unlock" || style === "pulse" ? 500 : 200,
     easing: "ease-out",
   });
 }
@@ -239,13 +239,16 @@ function success(text, partial = false) {
       ],
       { duration: 1500, fill: "both" },
     );
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 6; i++) {
       let dot = document.createElement("i");
       flash.append(dot);
-      dot.style.background = ["#ffb417", "#14bd94", "#a583ff", "#f67899"][
-        i % 4
-      ];
-      const a = (i * Math.PI) / 6;
+      dot.style.background = [
+        "var(--gold)",
+        "var(--mint)",
+        "var(--purple)",
+        "var(--pink)",
+      ][i % 4];
+      const a = (i * Math.PI) / 3;
       dot.animate(
         [
           { opacity: 1 },

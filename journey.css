@@ -1,6 +1,6 @@
 /* The path scrolls with the document. Keep the launch and reward controls close. */
 body {
-  background: #f4f5fc;
+  background: var(--cloud);
 }
 header {
   position: sticky;
@@ -9,19 +9,19 @@ header {
   background: #fff;
 }
 header button[data-icon="Map"] {
-  color: #5834d3;
-  background: #f1edff;
+  color: var(--hover);
+  background: var(--lavender);
 }
 header button:hover,
 .identity:hover {
-  background: #e8e4ff;
+  background: var(--lavender);
 }
 #map {
   padding: 26px 4vw 52px;
-  background: #f4f5fc;
+  background: var(--cloud);
 }
 .atlas {
-  max-width: 1130px;
+  max-width: var(--max);
   margin: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(295px, 27vw, 348px);
@@ -31,10 +31,9 @@ header button:hover,
 .pathway,
 .dispatch,
 :is(.labLink, .tourLink) {
-  border: 1px solid #dcdff0;
-  border-radius: 23px;
+  border: 1px solid var(--border);
+  border-radius: var(--card);
   background: white;
-  box-shadow: 0 4px 0 #e3e5f3;
 }
 .pathway {
   overflow: hidden;
@@ -48,21 +47,12 @@ header button:hover,
 .dispatch {
   padding: clamp(19px, 2vw, 30px);
 }
-.badgeLine,
 .region,
 .dispatch .rowflex {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-.badgeLine {
-  color: #5d3cda;
-  font-weight: 800;
-}
-.badgeLine svg {
-  fill: #805dfa;
-}
-.badgeLine small,
 .region small {
   font-size: 11.5px;
   font-weight: 800;
@@ -72,16 +62,16 @@ header button:hover,
   font-size: clamp(31px, 3vw, 41px);
   line-height: 1.04;
   letter-spacing: -1.9px;
-  font-weight: 850;
+  font-weight: 700;
   margin: 17px 0;
 }
 .dispatch em {
   font-style: normal;
-  color: #6844e9;
+  color: var(--purple);
 }
 .dispatch p,
 .finish p {
-  color: #5d637f;
+  color: var(--muted);
   line-height: 1.58;
   font-size: 15px;
 }
@@ -90,7 +80,7 @@ header button:hover,
   font-size: 13px;
 }
 .dispatch .identity {
-  color: #5133b6;
+  color: var(--hover);
   max-width: 57%;
   overflow-wrap: anywhere;
   padding: 6px;
@@ -104,10 +94,10 @@ header button:hover,
 .meter i {
   flex: 1;
   border-radius: 8px;
-  background: #e6e8f5;
+  background: var(--border);
 }
 .meter .filled {
-  background: #0ebb93;
+  background: var(--mint);
 }
 .dispatch .intro {
   width: auto;
@@ -119,31 +109,11 @@ header button:hover,
   width: 100%;
   max-width: none;
 }
-.primary,
-:is(.labLink, .tourLink) {
-  transition:
-    transform 0.14s,
-    background 0.14s;
-}
-.primary {
-  border-radius: 13px;
-  box-shadow: 0 4px #4323ad;
-  margin-bottom: 4px;
-  font-weight: 750;
-}
-.primary:hover,
-:is(.labLink, .tourLink):hover {
-  transform: translateY(-2px);
-}
-.primary:active,
-:is(.labLink, .tourLink):active {
-  transform: translateY(2px);
-}
 :is(.labLink, .tourLink) {
   padding: 19px 20px;
   text-align: left;
   gap: 13px;
-  color: #5b35cc;
+  color: var(--hover);
   border-radius: 17px;
 }
 :is(.labLink, .tourLink) span {
@@ -152,7 +122,7 @@ header button:hover,
 :is(.labLink, .tourLink) small {
   display: block;
   font-weight: 500;
-  color: #636782;
+  color: var(--muted);
   margin-top: 4px;
 }
 .rail .note {
@@ -160,12 +130,12 @@ header button:hover,
   max-width: 285px;
   text-align: center;
   font-size: 13px;
-  color: #636782;
+  color: var(--muted);
   line-height: 1.55;
 }
 .district {
-  --zone: #7851f5;
-  --shade: #4a27b8;
+  --zone: var(--purple);
+  --shade: var(--hover);
   padding: 20px 20px 0;
   background:
     radial-gradient(
@@ -176,33 +146,25 @@ header button:hover,
     color-mix(in srgb, var(--zone) 4%, white);
 }
 .zone1 {
-  --zone: #059886;
-  --shade: #006454;
+  --zone: #087E73;
+  --shade: var(--good);
 }
 .zone2 {
-  --zone: #3475e5;
-  --shade: #203c9d;
+  --zone: var(--error);
+  --shade: #912245;
 }
 .region {
-  background:
-    radial-gradient(
-      circle at 86% 120%,
-      #fff1 0 18%,
-      transparent 18.2% 22%,
-      #fff1 22.2% 30%,
-      transparent 30.3%
-    ),
-    linear-gradient(118deg, var(--shade), var(--zone));
+  background: var(--zone);
   color: white;
   border-radius: 17px;
-  box-shadow: 0 5px var(--shade);
+
   padding: 17px 24px;
   gap: 12px;
 }
 .region h2 {
   font-size: clamp(21px, 2.1vw, 29px);
   letter-spacing: -1px;
-  font-weight: 850;
+  font-weight: 700;
   margin: 4px 0;
 }
 .region p {
@@ -216,7 +178,7 @@ header button:hover,
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: conic-gradient(#86feda var(--arc), #ffffff45 0);
+  background: conic-gradient(var(--mint) var(--arc), #ffffff45 0);
   flex: none;
 }
 .ring b {
@@ -249,7 +211,7 @@ header button:hover,
   margin-left: -108px;
   padding: 0;
   gap: 4px;
-  color: #252443;
+  color: var(--ink);
   scroll-margin-top: 88px;
 }
 .stop:hover {
@@ -261,11 +223,8 @@ header button:hover,
   width: 82px;
   height: 68px;
   border-radius: 50%;
-  background: #d9dff1;
-  color: #7481a1;
-  box-shadow:
-    0 8px #adb7d1,
-    inset 0 6px #ffffff55;
+  background: var(--border);
+  color: var(--muted);
   margin-bottom: 11px;
   transition: transform 0.18s;
 }
@@ -280,7 +239,7 @@ header button:hover,
 .stop small {
   font-size: 12px;
   font-weight: 650;
-  color: #606786;
+  color: var(--muted);
 }
 .stop:hover b {
   transform: translateY(-4px) rotate(-6deg);
@@ -289,20 +248,14 @@ header button:hover,
   transform: translateY(4px);
 }
 .done b {
-  background: #0bc39a;
-  box-shadow:
-    0 8px #078c72,
-    inset 0 5px #ffffff50;
-  color: white;
+  background: var(--mint);
+  color: var(--ink);
 }
 .active.stop b {
   background: var(--zone);
   color: white;
-  box-shadow:
-    0 8px var(--shade),
-    inset 0 5px #ffffff4a,
-    0 4px 0 8px white,
-    0 4px 0 13px color-mix(in srgb, var(--zone) 48%, white);
+  outline: 4px solid color-mix(in srgb, var(--zone) 44%, white);
+  outline-offset: 5px;
 }
 .active.stop svg {
   fill: white;
@@ -337,16 +290,13 @@ header button:hover,
 }
 .loot b,
 .sideQuest b {
-  background: #ffc632;
-  box-shadow:
-    0 7px #dc8411,
-    inset 0 5px #ffe8a1;
-  color: #874510;
+  background: var(--gold);
+  color: var(--ink);
   width: 73px;
   height: 60px;
 }
 .claimed b {
-  background: #fff0ad;
+  background: var(--cream);
 }
 .scene {
   position: absolute;
@@ -369,7 +319,7 @@ header button:hover,
 .finish {
   text-align: center;
   padding: 32px 16px;
-  color: #5835c0;
+  color: var(--hover);
 }
 .finish h2 {
   font-size: 26px;
@@ -396,12 +346,11 @@ header button:hover,
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #03684f;
-  border: 2px solid #8affd1;
-  border-radius: 30px;
-  color: white;
-  box-shadow: 0 6px 22px #06273942;
-  font: 15px Inter;
+  background: var(--success);
+  border: 2px solid var(--mint);
+  border-radius: var(--card);
+  color: var(--good);
+  font: var(--button);
   white-space: nowrap;
 }
 #success i {
@@ -415,12 +364,9 @@ header button:hover,
   stroke-width: 3;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .guideArt {
-    animation: drift 3.2s ease-in-out infinite;
-  }
   .ready b,
   .active.stop svg {
-    animation: drift 1.7s ease-in-out infinite;
+    animation: drift 4s ease-in-out infinite;
   }
   #cue:not([hidden]),
   #menu:not([hidden]),
@@ -441,11 +387,8 @@ header button:hover,
   .playing:not(.watching) .files {
     animation: fade 0.15s ease-in;
   }
-  .playing:not(.watching) #progress .on:last-of-type {
-    animation: fade 0.4s ease-in;
-  }
   .playing:not(.watching) #hero img {
-    animation: drift 3.3s ease-in-out infinite;
+    animation: arrive var(--page);
   }
 }
 @keyframes drift {
@@ -485,7 +428,6 @@ header button:hover,
   }
   .rail .note,
   .dispatch p,
-  .badgeLine,
   .dispatch h1 br,
   .dispatch .rowflex,
   .meter,
@@ -903,7 +845,7 @@ dialog .choice img {
     gap: 4px 20px;
     padding: 15px 3%;
     min-height: 126px;
-    box-shadow: 0 -1px 10px #0001;
+    border-top:1px solid var(--border);
     max-height: 185px;
   }
   .playing:not(.watching, .inLab, .details) #lesson {
@@ -1094,7 +1036,7 @@ body:not(.playing) #expandCoach,
     animation: bloom 0.3s;
   }
   .playing:not(.watching) #progress .on {
-    animation: growBar 0.33s ease-out;
+    animation: growBar var(--fill);
   }
   .playing:not(.watching) .health progress {
     transition: all 0.25s;
@@ -1127,11 +1069,11 @@ body:has(#screenLesson) #screenToggle,
 }
 body:has(#screenLesson:not([data-stage="3"])) #screenToggle {
   color: white;
-  background: #5c35dd;
+  background: var(--purple);
   outline: 4px solid #d5ccff;
   outline-offset: 2px;
   margin-inline: 8px;
-  box-shadow: 0 3px #35189e;
+
 }
 body:has(#screenLesson[data-model="true"]) #screenToggle {
   display: none;
@@ -1142,18 +1084,18 @@ body:has(#screenLesson[data-model="true"]) #screenToggle {
   place-items: center;
   padding: 24px 14px;
   background: radial-gradient(#dddafa 1.2px, transparent 1.2px) center / 22px 22px,
-    #f4f5fd;
+    var(--cloud);
 }
 .screenCard {
   width: min(530px, 100%);
-  border: 1px solid #dedaf6;
+  border: 1px solid var(--border);
   border-radius: 24px;
   background: white;
   padding: clamp(18px, 3vw, 32px);
-  box-shadow: 0 7px #e4e0fb, 0 20px 40px #4933ab12;
+
   text-align: center;
 }
-.screenCard .between > b { font-size: 12px; color: #6446d6; letter-spacing: 1.4px; }
+.screenCard .between > b { font-size: 12px; color: var(--purple); letter-spacing: 1.4px; }
 .screenCard ol, .screenCard li, .screenCard li span, .screenTalk, .screenWindow > div {
   display: flex;
   align-items: center;
@@ -1168,9 +1110,9 @@ body:has(#screenLesson[data-model="true"]) #screenToggle {
   flex: 1;
   justify-content: center;
   gap: 6px;
-  background: #f3f4fa;
+  background: var(--cloud);
   padding: 9px 4px;
-  color: #6e7386;
+  color: var(--muted);
   font-weight: 650;
   font-size: 13px;
   border-radius: 10px;
@@ -1182,13 +1124,13 @@ body:has(#screenLesson[data-model="true"]) #screenToggle {
   justify-content: center;
   background: #fff;
 }
-.screenCard li[aria-current] { background: #ede8ff; color: #5132ce; box-shadow: inset 0 0 0 2px #7a5aed; }
-.screenCard li.finished { background: #ddf8ee; color: #006c56; }
+.screenCard li[aria-current] { background: var(--lavender); color: var(--hover); box-shadow: inset 0 0 0 2px var(--purple); }
+.screenCard li.finished { background: var(--success); color: var(--good); }
 .screenTalk { gap: 18px; text-align: left; }
 .screenTalk .byte { width: 20%; }
 .screenTalk h1 { margin: 0 0 8px; font-size: clamp(21px, 3vw, 27px); letter-spacing: -.8px; }
-.screenTalk p, .screenCard .modelNote { margin: 0; font-size: 15px; line-height: 1.5; color: #494d67; }
-.screenCard .modelNote { margin-top: 10px; font-size: 13px; color: #5b3ed0; font-weight: 600; }
+.screenTalk p, .screenCard .modelNote { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.screenCard .modelNote { margin-top: 10px; font-size: 13px; color: var(--hover); font-weight: 600; }
 .screenExample {
   margin: 18px auto 0;
   max-width: 345px;
@@ -1203,9 +1145,9 @@ body:has(#screenLesson[data-model="true"]) #screenToggle {
 }
 .screenTabs { display: flex; align-items: center; gap: 8px; padding: 5px 8px 0; font-size: 11px; }
 .screenTabs span { background: white; padding: 4px 17px; border-radius: 7px 7px 0 0; }
-.screenWindow { flex: 1; display: grid; grid-template-rows: auto 1fr; background: linear-gradient(125deg,#6152ea,#432aa4); }
+.screenWindow { flex: 1; display: grid; grid-template-rows: auto 1fr; background: var(--purple); }
 .screenWindow > div { justify-content: space-between; background: white; font-size: 12px; padding: 6px 11px; }
-.screenWindow > div svg { color: #5e36e6; outline: 2px solid; border-radius: 4px; padding: 3px; }
+.screenWindow > div svg { color: var(--purple); outline: 2px solid; border-radius: 4px; padding: 3px; }
 .screenWindow > span { display: grid; place-items: center; color: white; }
 .screenExample.expanded .screenTabs { display: none; }
 .screenWindow kbd { padding: 6px 18px; font-size: 22px; color: #31236b; background: white; }

@@ -140,6 +140,33 @@ const catalogue = [
     "Set up desktops, two displays, Snap Layouts and a keyboard-only study session.",
   ],
 ];
+// Illustrations follow stable skill IDs even when the order of a pathway changes.
+const skillMascot = (i) =>
+  [
+    "click",
+    "inky",
+    "zap",
+    "floppy",
+    "nimbus",
+    "orbit",
+    "floppy",
+    "bug",
+    "floppy",
+    "zap",
+    "inky",
+    "inky",
+    "inky",
+    "orbit",
+    "nimbus",
+    "bug",
+    "bug",
+    "inky",
+    "floppy",
+    "inky",
+    "bug",
+    "click",
+    "inky",
+  ][i] || "click";
 const tracks = ["Digital Essentials", "Digital Proficiency", "Digital Mastery"];
 // Codes also identify saved runs, so presentation order is independent of ID.
 const passwordSkill = 21;
@@ -861,7 +888,7 @@ function pathwayLesson() {
     milestone ||
     (diag ? "Skills check " + (i + 1) + " / 6" : tracks[trackOf(i)]);
   $("#lesson").innerHTML =
-    `<div id="hero">${byteArt}<div><label>${label}</label><h1>${catalogue[i][0]}</h1></div></div>
+    `<div id="hero">${skillMascot(i) === "click" ? byteArt : mascot(skillMascot(i))}<div><label>${label}</label><h1>${catalogue[i][0]}</h1></div></div>
  <div class="between">${checking ? "Quick check" : "Task"} ${position + 1} of ${total}<span class="points">${icon("Zap", 15)} 100 XP per skill</span></div>
  <div id="progress">${Array.from({ length: total }, (_, j) => '<i class="' + (j <= position ? "on" : "") + '"></i>').join("")}</div>
  ${checking ? `<div class="checkIntro">${icon("RotateCcw", 16)} Your turn${r.variant ? " · New example" : ""}</div>` : ""}

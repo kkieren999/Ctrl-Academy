@@ -25,7 +25,7 @@ const wordTabs = [
 ];
 // Rebuild a restricted set of formatting tags, including when loading imported progress.
 function schoolPicture() {
-  return '<img data-school-picture="true" alt="Byte, the rescue robot" src="assets/bot.svg" width="110">';
+  return '<img data-school-picture="true" alt="Byte, your learning companion" src="assets/mascots/click.png" width="110">';
 }
 function observationTarget() {
   return (

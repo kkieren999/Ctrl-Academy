@@ -6,14 +6,48 @@ const academy = (() => {
     track = 0;
   const count = (t) => courseIds(t).filter(passedSkill).length;
   const nextTrack = () => trackOf(nextSkill() < 0 ? 18 : nextSkill());
-  const glyphBox = (id, n = 0) =>
-    `<span class="acTile tint${n}">${icon(id, 23)}</span>`;
+  // Shared illustrations for the pathway cards, skill tabs and awards.
+  const emblem = (
+    t,
+  ) => `<svg class="emblem tier${t}" aria-hidden="true" viewBox="0 0 80 80" fill="none">
+    <circle cx="40" cy="40" r="39" fill="var(--wash)"/>
+    <path d="M11 24q6 0 6-8 0 8 6 8-6 0-6 7 0-7-6-7M58 58q5 0 5-6 0 6 6 6-6 0-6 6 0-6-5-6" fill="var(--tier)"/>
+    <path d="M55 17q5 0 5-6 0 6 6 6-6 0-6 6 0-6-5-6M9 50q5 0 5-6 0 6 6 6-6 0-6 6 0-6-5-6" fill="var(--gold)"/>
+    ${
+      [
+        '<path d="M40 14 61 23V39Q61 54 40 66Q19 54 19 39V23Z" fill="var(--tier)"/><path d="M40 14 61 23V39Q61 54 40 66" fill="var(--deep)"/><path d="m40 26 4 8 9 1-7 7 2 9-8-5-8 5 2-9-7-7 9-1Z" fill="white"/>',
+        '<path d="m14 35 12-14h28l12 14-26 29Z" fill="var(--tier)"/><path d="m14 35 26 29 26-29ZM26 21h28L40 35Z" fill="var(--deep)"/><path d="m27 35 13-14 13 14Z" fill="white" opacity=".8"/><path d="m27 35 13 29 13-29Z" fill="var(--tier)"/>',
+        '<path d="m17 30 13 8 10-18 10 18 13-8-6 26H23Z" fill="var(--tier)"/><path d="m40 20 10 18 13-8-6 26H40Z" fill="var(--deep)"/><rect x="22" y="54" width="36" height="6" rx="3" fill="var(--tier)"/><g fill="var(--gold)"><circle cx="17" cy="30" r="4"/><circle cx="40" cy="20" r="4"/><circle cx="63" cy="30" r="4"/></g><path d="m40 34 6 8-6 8-6-8Z" fill="white"/>',
+      ][t]
+    }
+  </svg>`;
+  function meter(t) {
+    const n = count(t),
+      length = courseIds(t).length,
+      percent = Math.round((n * 100) / length);
+    return `<span class="acMeter"><i style="width:${percent}%"></i></span>
+      <span class="acRow acCounts"><span>${n} / ${length} skills</span><b>${percent}%</b></span>`;
+  }
+  function pathway(title, t) {
+    const locked = t && !certified(t - 1);
+    const status = certified(t)
+      ? "Completed"
+      : locked
+        ? "Unlock with " + tracks[t - 1].split(" ")[1]
+        : [
+            "Computer and file basics",
+            "Everyday school tasks",
+            "Optional challenges",
+          ][t];
+    return `<button class="acCard acTrack tier${t}" onclick="academy.home('skills',${t})">
+      <span class="acTrackTitle">${emblem(t)}<span><b>${title}</b><small>${locked ? icon("Lock", 14) : ""}${status}</small></span>${icon(certified(t) ? "CheckCircle2" : "ChevronRight", 20)}</span>
+      ${meter(t)}
+    </button>`;
+  }
   const button = (label, action, ic = "ArrowRight", style = "acPrimary") =>
     `<button class="${style}" onclick="${action}">${label}${icon(ic, 17)}</button>`;
-  const pill = (s) => `<span class="acPill">${s}</span>`;
   const link = (id, ic, label) =>
-    `<button ${page === id ? 'aria-current="page"' : ""} onclick="academy.home('${id}')">${icon(ic, 17)} ${label}</button>`;
-  const badge = (t) => ["Medal", "Trophy", "Sparkles"][t];
+    `<button ${page === id ? 'aria-current="page"' : ""} onclick="academy.home('${id}')">${icon(ic, 20)} ${label}</button>`;
   const addedPractice = (i) =>
     [1, 9].includes(i) &&
     passedSkill(i) &&
@@ -68,16 +102,20 @@ const academy = (() => {
     $("#awardPage").replaceChildren();
     hub.hidden = false;
     hub.innerHTML = `<div class="acBar"><div class="acWrap">
-   <button class="acLogo" onclick="academy.home()"><i>${icon("CornerDownLeft", 22)}</i>Ctrl Academy</button>
-   <div class="acNav" role="navigation">${link("home", "House", "Home")}${link("skills", "BookOpen", "Skills")}${link("awards", "Trophy", "Achievements")}${link("pc", "Monitor", "Practice PC")}</div>
-   <div class="acTools"><button title="Rewards shop" onclick="shop()">${coin} ${coins()}</button><button title="Settings" aria-label="Settings" onclick="practice.settings()">${icon("Settings", 21)}</button></div>
+   <button class="acLogo" aria-label="Ctrl Academy home" onclick="academy.home()"><img class="logo" src="assets/keycap.svg" alt="Ctrl">Academy</button>
+   <div class="acNav" role="navigation" aria-label="Academy">${link("home", "House", "Home")}${link("skills", "BookOpen", "Skills")}${link("awards", "Trophy", "Achievements")}${link("pc", "Monitor", "Practice PC")}</div>
+   <div class="acTools"><button title="Rewards shop" aria-label="Rewards shop" onclick="shop()">${icon("Gift", 20)} <span>Rewards</span></button><button title="Settings" aria-label="Settings" onclick="practice.settings()">${icon("Settings", 21)}</button></div>
    </div></div>
    <div class="acWrap acBody">
-   <div class="acRow acTitle"><div><div class="acSub">Year 7 <span>/</span> Digital skills</div>
-    <h1>${view === "home" ? (courseCount() === catalogue.length ? "You’ve mastered every skill!" : "Today’s practice") : view === "skills" ? "Your skills" : "Achievements"}</h1></div>
-    <button class="acXP" onclick="academy.home('awards')" title="See achievements">${icon("Zap", 17)} ${experience(state)} XP</button></div>
+   <div class="acRow acTitle">
+    <h1>${view === "home" ? (courseCount() === catalogue.length ? "You’ve mastered every skill!" : courseCount() || progressBook().last || progressBook().diagnostic.started ? "Welcome back!" : "Welcome to Ctrl Academy!") : view === "skills" ? "Your skills" : "Achievements"}</h1>
+    <div class="acStats">
+      <button onclick="academy.home('awards')" title="See achievements">${icon("Zap", 22)} ${experience(state)} XP</button>
+      <button onclick="academy.home('awards')" title="Skills completed">${icon("CheckCircle2", 21)} ${courseCount()} ${courseCount() === 1 ? "skill" : "skills"}</button>
+      <button onclick="shop()" title="Spend coins">${coin} <span data-coin-count>${coins()}</span> coins</button>
+    </div></div>
     ${page === "skills" ? skills() : page === "awards" ? awards() : today()}
-    <div class="acBottom">${icon("Monitor", 16)}<span id="saveNote">${practice.statusText()}</span><button onclick="academy.help()">How it works ${icon("CircleHelp", 16)}</button></div>
+    <div class="acBottom">${icon("Monitor", 16)}<span id="saveNote" role="status">${practice.statusText()}</span><button onclick="academy.help()">How it works ${icon("CircleHelp", 16)}</button></div>
    </div>`;
     score();
     save();
@@ -115,12 +153,14 @@ const academy = (() => {
     const next = finished
       ? "Course complete"
       : check
-        ? "Find your starting point"
+        ? d.started
+          ? "Continue your skills check"
+          : "Take <span>CTRL.</span>"
         : catalogue[i][0];
     const body = finished
       ? "Both certificates are ready. Revisit your skills or open a practice PC to experiment."
       : check
-        ? "Try six skill checks on a Windows 11 practice PC. Get credit for skills you already know."
+        ? "Take a 5-minute check to skip skills you already know, or start from the basics."
         : saved?.review?.total
           ? checksLeft(saved) +
             ". Show what you can do on the tasks where you used help."
@@ -144,18 +184,19 @@ const academy = (() => {
             "LayoutGrid",
             "acWhite",
           );
-    return `<div class="acGrid"><section class="acFeature"><div class="acCopy">
-    <div class="acLabel">${check ? "Getting started" : finished ? "Digital Mastery" : tracks[trackOf(i)]} ${!finished ? " <i></i> " + (check ? "5" : catalogue[i][2]) + " min" : ""}</div>
-    <h2>${next}</h2><p>${body}</p><div class="acActions">${launch}</div>
-    ${check ? '<button class="acFirstTime" onclick="academy.basics()">New to a PC? Start here with Byte ' + icon("ArrowRight", 15) + "</button>" : '<small class="acLocal">Saved in this browser profile. Anyone using this profile shares your progress.</small>'}
-    </div><img src="assets/course.svg" alt=""></section>
-    <section class="acCard acTracks"><div class="acRow"><h2>Your pathway</h2>${pill(count(0) + count(1) + " / " + (courseIds(0).length + courseIds(1).length) + " core")}</div>
-    ${tracks.map((name, t) => `<button class="acTrack" onclick="academy.home('skills',${t})">${glyphBox(badge(t), t)}<span><b>${name}</b><small>${count(t)} of ${courseIds(t).length} skills · ${t === 2 ? "Optional" : certified(t) ? "Earned" : t === 0 ? "40–55 min" : "85–115 min total"}</small><span class="acMeter"><i style="width:${(100 * count(t)) / courseIds(t).length}%"></i></span></span>${icon(certified(t) ? "CheckCircle2" : "ChevronRight", 17)}</button>`).join("")}
-    <button class="acLink" onclick="academy.home('skills')">Explore all skills ${icon("ArrowRight", 16)}</button></section>
-    </div>
+    const companion = check ? "click" : finished ? "zap" : skillMascot(i);
+    return `<section class="acFeature"><div class="acCopy">
+    ${check && !d.started ? "" : `<div class="acLabel">${check ? "Skills check" : finished ? "Digital Mastery" : (saved ? "Continue learning" : "Up next") + " · " + tracks[trackOf(i)]}${!finished && !check ? " · " + catalogue[i][2] + " min" : ""}</div>`}
+    <h2>${next}</h2>${check && !d.started ? "<strong>Real skills. Virtual missions.</strong>" : ""}
+    <p>${body}</p><div class="acActions">${launch}</div>
+    </div><div class="acScene" aria-hidden="true">${mascot(companion, companion === "click" ? "byte" : "")}</div></section>
+    <div class="acRow acSection"><h2>Your pathways</h2>
+      <button class="acLink" onclick="academy.home('skills')">View all skills ${icon("ArrowRight", 18)}</button></div>
+    <div class="acTracks">${tracks.map(pathway).join("")}</div>
+    <div class="acRow acSection"><h2>Explore</h2></div>
     <div class="acExtras">
-    ${card(byteArt, "Meet Byte", "Mouse and keyboard basics", "academy.basics()")}
-    ${card(glyphBox("Monitor", 3), "Practice PC", "Explore freely in Windows 11", "academy.home('pc')")}
+    ${card(byteArt, "Meet Byte", "New to a PC? Start here", "academy.basics()")}
+    ${card(mascot("axo"), "Practice PC", "Explore freely in Windows 11", "academy.home('pc')")}
     ${card(glitchArt, "Operation File Rescue", total() + " / 9 bonus missions", "missions()")}</div>`;
   }
   function card(art, title, desc, fn) {
@@ -163,16 +204,16 @@ const academy = (() => {
   }
   function skills() {
     const b = progressBook();
-    return `<div class="acTabs">${tracks.map((name, j) => `<button aria-pressed="${track === j}" onclick="academy.home('skills',${j})">${icon(badge(j), 17)}${name}</button>`).join("")}</div>
+    return `<div class="acTabs">${tracks.map((name, j) => `<button aria-pressed="${track === j}" onclick="academy.home('skills',${j})">${emblem(j)}${name}</button>`).join("")}</div>
     <div class="acRow acIntro"><div><h2>${tracks[track]} · ${count(track)} / ${courseIds(track).length}</h2>
     <p>${track && !certified(track - 1) ? "Earn " + tracks[track - 1] + " to unlock these skills." : track === 2 ? "Optional challenges for confident students. Your certificates are already secure." : "Choose a skill to start. If you use help, you’ll try just that task with a new example at the end."}</p></div>
     ${track === 0 && b.diagnostic.index < 6 ? button(b.diagnostic.started ? "Resume diagnostic" : "5-minute diagnostic", "academy.diagnostic()", "Target", "acWhite") : certified(track) && track < 2 ? button("Certificate", "academy.certificate(" + track + ")", "Medal", "acWhite") : ""}</div>
-    <div class="acModules">${courseIds(track)
+    <div class="acModules tier${track}">${courseIds(track)
       .map(
         (
           i,
         ) => `<button class="acCard acModule" data-skill="${i}" onclick="academy.choose(${i})">
-    <span class="acRow">${glyphBox(catalogue[i][1], i % 4)}<span class="acStatus ${passedSkill(i) ? "acPassed" : ""}">${!unlocked(i) ? icon("Lock", 15) + " Locked" : lessonTag(i)}</span></span>
+    <span class="acRow"><span class="acTile">${mascot(skillMascot(i))}<i>${icon(catalogue[i][1], 16)}</i></span><span class="acStatus ${passedSkill(i) ? "acPassed" : ""}">${!unlocked(i) ? icon("Lock", 15) + " Locked" : lessonTag(i)}</span></span>
     <strong>${catalogue[i][0]}</strong><small>${catalogue[i][3]}</small>
     <span class="acMore">${addedPractice(i) ? "Try new tasks" : passedSkill(i) ? "Practise again" : unlocked(i) ? "Open skill" : "How to unlock"}${icon("ArrowRight", 16)}</span></button>`,
       )
@@ -181,7 +222,7 @@ const academy = (() => {
   }
   function masteryGame() {
     return `<section class="acCard acGame">
-      ${glyphBox("Sparkles", 2)}
+      ${mascot("zap")}
       <div><small>Optional · No XP</small><h2>The Password Game</h2>
       <p>Can you keep up as the rules get sillier? This puzzle opens on neal.fun in a new tab. Use made-up text only. Never enter a real password.</p></div>
       ${certified(1) ? '<a class="acPrimary" href="https://neal.fun/password-game/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Play on neal.fun ' + icon("ArrowRight", 16) + "</a>" : '<span class="acStatus">' + icon("Lock", 15) + " Earn Proficiency to play</span>"}
@@ -193,13 +234,23 @@ const academy = (() => {
         (
           title,
           t,
-        ) => `<section class="acCard acAward">${glyphBox(badge(t), t)}<h2>${title}</h2><p>${certified(t) ? "Earned · " + dateLabel(t) : count(t) + " of " + courseIds(t).length + " checks passed"}</p>
+        ) => `<section class="acCard acAward tier${t} ${certified(t) ? "earned" : ""}">${emblem(t)}<h2>${title}</h2><p>${certified(t) ? "Earned · " + dateLabel(t) : t === 2 ? "Optional badge" : "Certificate of achievement"}</p>${meter(t)}
     ${certified(t) && t < 2 ? button("Get certificate", "academy.certificate(" + t + ")", "FileDown") : button(certified(t) ? "Review badge" : "View skills", "academy.home('skills'," + t + ")", "ArrowRight", "acWhite")}</section>`,
       )
       .join("")}</div>
-   <div class="acExtras">${card(glyphBox("Gift", 1), "Rewards shop", coins() + " coins to spend", "shop()")}${card(byteArt, "Agent locker", esc(state.agent || "Choose an avatar"), "locker()")}${card(glitchArt, "File Rescue", total() + " of 9 missions", "missions()")}</div>
+   <div class="acExtras">${card(mascot("zap"), "Rewards shop", `<span data-coin-count>${coins()}</span> coins to spend`, "shop()")}${card(avatar(state.avatar), "Agent locker", esc(state.agent || "Choose an avatar"), "locker()")}${card(glitchArt, "File Rescue", total() + " of 9 missions", "missions()")}</div>
    <div class="acIntro"><h2>My skills passport</h2><p>Earn 100 XP for demonstrating every task on your own. If you use help, you earn 25 XP for practice before checking just those tasks. Each reward is paid once.</p></div>
-   <div class="acCard acPassport">${skillOrder.map((i) => `<div class="acRow">${catalogue[i][0]}<span class="${passedSkill(i) ? "acPassed" : ""}">${passedSkill(i) ? "Independent" : progressBook().taught[i] ? "With support" : "Still to try"}</span></div>`).join("")}</div>`;
+   <div class="acPassport">${tracks
+     .map(
+       (title, t) =>
+         `<section class="acCard"><h3>${emblem(t)} ${title}</h3>${courseIds(t)
+           .map(
+             (i) =>
+               `<div class="acRow"><span>${catalogue[i][0]}</span><small class="${passedSkill(i) ? "acPassed" : ""}">${passedSkill(i) ? icon("CheckCircle2", 16) + " Independent" : progressBook().taught[i] ? "With support" : "Still to try"}</small></div>`,
+           )
+           .join("")}</section>`,
+     )
+     .join("")}</div>`;
   }
   function choose(i) {
     if (!unlocked(i))
@@ -232,7 +283,7 @@ const academy = (() => {
     if (d.index >= 6) return summary();
     modal(
       d.started ? "Continue your skills check" : "Find your starting point",
-      `<p>Try six skill checks with 17 short steps in total. Each skill you demonstrate counts towards Digital Essentials.</p><p class="note">About five minutes · No timer. Choose <b>Practise later</b> to pause this skill and keep completed steps. Your progress saves here.</p>
+      `<div class="briefing">${byteArt}<p>Try six skill checks with 17 short steps in total. Each skill you demonstrate counts towards Digital Essentials.</p></div><p class="note">About five minutes · No timer. Choose <b>Practise later</b> to pause this skill and keep completed steps. Your progress saves here.</p>
    <button class="primary" id="beginCheck" onclick="academy.launch(${d.index},'diagnostic')">${d.started ? "Continue" : "Start skills check"} ${icon("ArrowRight")}</button>`,
     );
   }
@@ -295,7 +346,7 @@ const academy = (() => {
     home();
     modal(
       "Your starting point",
-      `<p>You passed <b>${d.passed.length} of 6 checks</b>.</p>
+      `<div class="briefing">${mascot("zap")}<p>You passed <b>${d.passed.length} of 6 checks</b>.</p></div>
    ${d.passed.includes(1) && !passedSkill(1) ? `<p>${d.passed.length - 1} full skills complete. File Explorer basics are done too. Continue with tabs and split screen.</p>` : ""}
    ${d.passed.length ? '<p class="note">Already covered · ' + d.passed.map((i) => (i === 1 && !passedSkill(i) ? "File Explorer basics" : catalogue[i][0])).join(", ") + "</p>" : ""}
    <p>${d.skips.length ? "Practise next · " + d.skips.map((i) => catalogue[i][0]).join(", ") : "You can move straight to the remaining challenges."}</p>
@@ -343,7 +394,7 @@ const academy = (() => {
     const label = earned ? tracks[t] + " earned!" : "Skill demonstrated!";
     modal(
       label,
-      `<div class="acWon">${earned ? icon("Trophy", 58, "#c88814") : byteArt}<p><b>${catalogue[i][0]}</b> ${xp ? " · +" + xp + " XP" : ""}</p>${backup}
+      `<div class="acWon">${earned ? emblem(t) : mascot("zap")}<p><b>${catalogue[i][0]}</b></p>${payout(xp)}${backup}
    <p>${earned ? (t === 2 ? "All optional challenges completed." : "Your personal certificate is ready.") : "You showed you can do every task on your own."}</p></div>
    ${earned && t < 2 ? '<button class="primary" onclick="academy.certificate(' + t + ')">Get my certificate</button>' : next >= 0 ? '<button class="primary" onclick="academy.choose(' + next + ')">Next · ' + catalogue[next][0] + "</button>" : ""}
    <button class="choice" onclick="academy.home()">Back to Home</button>`,
@@ -434,75 +485,87 @@ function drawCertificate(name, qualification, date, skills) {
     ctx = cv.getContext("2d"),
     w = cv.width,
     h = cv.height;
-  const ink = "#172340",
-    accent = qualification === tracks[0] ? "#4447be" : "#046f68";
+  const palette = getComputedStyle(cv);
+  const color = (key) => palette.getPropertyValue("--" + key).trim();
+  const ink = color("ink"),
+    purple = color("purple"),
+    gold = color("gold");
+  const first = qualification === tracks[0];
+  const accent = first ? purple : color("good");
+  const wash = first ? color("lavender") : color("success");
   const text = (
     value,
     y,
     size,
     weight = 500,
-    color = ink,
+    fill = ink,
     x = w / 2,
     width = w - 260,
+    family = "body",
   ) => {
-    ctx.fillStyle = color;
+    ctx.fillStyle = fill;
     ctx.textAlign = "center";
-    ctx.font = weight + " " + size + "px Inter, Arial, sans-serif";
+    ctx.font = `${weight} ${size}px ${color(family)}`;
     ctx.fillText(value, x, y, width);
   };
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 15;
-  ctx.strokeRect(25, 25, w - 50, h - 50);
-  ctx.strokeStyle = "#dbc58b";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(53, 53, w - 106, h - 106);
-  ctx.fillStyle = accent;
-  ctx.beginPath();
-  ctx.arc(w / 2, 155, 54, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = "white";
-  ctx.lineWidth = 9;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.beginPath();
-  ctx.moveTo(870, 134);
-  ctx.lineTo(870, 158);
-  ctx.lineTo(816, 158);
-  ctx.lineTo(832, 142);
-  ctx.moveTo(816, 158);
-  ctx.lineTo(832, 174);
-  ctx.stroke();
-  text("C T R L   A C A D E M Y     /     Y E A R   7", 267, 27, 700, accent);
-  text(qualification, 398, 94, 770);
-  text("Certificate of achievement awarded to", 491, 33);
-  text(name, 615, 80, 690, accent);
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "#dbc58b";
-  ctx.beginPath();
-  ctx.moveTo(455, 663);
-  ctx.lineTo(1229, 663);
-  ctx.stroke();
+  const box = (x, y, width, height, r, fill) => {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, r);
+    ctx.fill();
+  };
+  box(0, 0, w, h, 0, accent);
+  box(18, 18, w - 36, h - 36, 0, color("white"));
+  // A mirrored pair of keycaps and sparkles in each corner.
+  for (const x of [1, -1])
+    for (const y of [1, -1]) {
+      ctx.save();
+      ctx.translate(x > 0 ? 0 : w, y > 0 ? 0 : h);
+      ctx.scale(x, y);
+      box(54, 54, 82, 82, 22, wash);
+      box(154, 54, 46, 46, 12, first ? color("mint") : purple);
+      box(54, 154, 46, 46, 12, gold);
+      ctx.fillStyle = accent;
+      ctx.fill(
+        new Path2D(
+          "M95 62 Q98 92 128 95 Q98 98 95 128 Q92 98 62 95 Q92 92 95 62",
+        ),
+      );
+      ctx.restore();
+    }
+  box(660, 94, 120, 86, 22, color("hover"));
+  box(660, 88, 120, 81, 22, purple);
+  text("Ctrl", 146, 48, 700, color("white"), 720, 104, "display");
+  text("Academy", 149, 54, 700, ink, 913, 239, "display");
   text(
-    "For completing the following independent checks in the practice simulator",
-    745,
-    30,
+    "Y E A R   7     /     C E R T I F I C A T E   O F   A C H I E V E M E N T",
+    259,
+    25,
+    700,
+    accent,
   );
+  text(qualification, 393, 104, 700, ink, w / 2, w - 250, "display");
+  text("Awarded to", 480, 32, 500, color("muted"));
+  text(name, 595, 84, 700, accent, w / 2, w - 270, "display");
+  box(452, 638, 780, 7, 4, gold);
+  text(
+    "For demonstrating these skills independently in the practice simulator",
+    723,
+    31,
+  );
+  box(126, 765, w - 252, skills.length > 9 ? 232 : 190, 32, wash);
   skills.forEach((v, i) =>
     text(
       v,
-      skills.length > 9
-        ? 804 + Math.floor(i / 3) * 57
-        : 829 + Math.floor(i / 3) * 58,
+      (skills.length > 9 ? 820 : 826) + Math.floor(i / 3) * 50,
       26,
-      620,
+      600,
       ink,
-      skills.length === 10 && i === 9 ? 842 : 376 + (i % 3) * 466,
-      444,
+      skills.length === 10 && i === 9 ? w / 2 : 376 + (i % 3) * 466,
+      438,
     ),
   );
-  text("Issued " + date, 1060, 29, 600, accent);
+  text("Issued " + date, 1078, 29, 600, accent);
 }
 function certificatePDF(title) {
   const jpg = atob(

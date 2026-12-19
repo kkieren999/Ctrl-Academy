@@ -534,14 +534,6 @@
   margin-top: 8px;
   color: #4b6080;
 }
-#hub .acModules:has([data-skill="22"]) {
-  grid-template-columns: repeat(2, 1fr);
-}
-@media (max-width: 650px) {
-  #hub .acModules:has([data-skill="22"]) {
-    grid-template-columns: 1fr;
-  }
-}
 @container (max-width:620px) {
   #desktop .webTop > img,
   #desktop .edgeNav button[title="Forward"],
