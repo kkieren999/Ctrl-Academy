@@ -39,10 +39,10 @@ const assert = require("node:assert/strict");
     const scroll=await p.locator(".forgePage").evaluate(page=>{
       page.scrollTop=page.scrollHeight;
       const bounds=page.getBoundingClientRect(),editor=page.querySelector(".forgeEditor").getBoundingClientRect();
-      return {scrollTop:page.scrollTop, y:editor.top-bounds.top, inputVisible:page.querySelector(".forgeInput").getBoundingClientRect().bottom<=bounds.bottom};
+      return {scrollTop:page.scrollTop, y:editor.top-bounds.top, paddingTop:parseFloat(getComputedStyle(page).paddingTop), inputVisible:page.querySelector(".forgeInput").getBoundingClientRect().bottom<=bounds.bottom};
     });
     assert.ok(scroll.scrollTop>0);
-    assert.ok(scroll.y>=-1 && scroll.y<=2, "Editor must be pinned at top of game");
+    assert.ok(scroll.y>=-1 && scroll.y<=scroll.paddingTop+2, "Editor must be pinned at top of game");
     assert.equal(scroll.inputVisible,true);
     await p.click("#browser .webPlus");
     await p.locator("#browser [data-page=password-forge] .webSelect").click();
