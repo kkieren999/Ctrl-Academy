@@ -101,7 +101,7 @@ const passwordForge = (() => {
     s.verified=true;s.finalMessage="";return true;
   }
   function render(){
-    return '<div class="forgePage"><div class="forgeTop"><div class="forgeBrand"><span class="forgeLogo">Ctrl</span><span>Password Forge</span></div><button type="button" class="forgeReset" data-forge-reset hidden>'+icon("RotateCcw",15)+' Restart</button></div><div class="forgeShell"><div class="forgeIntro"><div class="forgeTitleIcon">'+icon("LockKeyhole",22)+'</div><h1>The Ultimate Year 7<br class="forgeTitleBreak">Password Challenge</h1></div><section class="forgeEditor"><label class="forgeLabel" for="forgeMainPassword">Create an invented password</label><div class="forgeField"><textarea id="forgeMainPassword" class="forgeInput" rows="1" maxlength="600" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="forgePrivacy"></textarea><span class="forgeCount" data-forge-length aria-label="Character count" hidden></span></div><div class="forgeInputMeta" data-forge-meta hidden><span data-forge-level></span><span data-forge-stage></span><span data-forge-total role="status"></span></div><div class="forgePaint" data-forge-paint hidden><div><strong>Capital colour preview</strong>'+button("paint","Paint capitals blue")+'</div><div data-forge-colors class="forgeColorText"></div></div><div class="forgeWarning" data-forge-warning role="alert" hidden></div><div class="forgeWin" data-forge-win hidden>'+icon("Trophy",28)+'<div><h2>Challenge complete!</h2><p>All thirty rules satisfied. You defeated the security system!</p></div></div></section><section class="forgeRules" data-forge-rules aria-label="Unlocked rules" hidden></section><p id="forgePrivacy" class="forgePrivacy">Practice only. Never enter a real password.</p></div></div>';
+    return '<div class="forgePage"><div class="forgeTop"><div class="forgeBrand"><span class="forgeLogo">Ctrl</span><span>Password Forge</span></div><button type="button" class="forgeReset" data-forge-reset hidden>'+icon("RotateCcw",15)+' Restart</button></div><div class="forgeShell"><div class="forgeIntro"><div class="forgeTitleIcon">'+icon("LockKeyhole",22)+'</div><h1>The Ultimate Year 7<br class="forgeTitleBreak">Password Challenge</h1></div><section class="forgeEditor"><label class="forgeLabel" for="forgeMainPassword">Create an invented password</label><div class="forgeField"><textarea id="forgeMainPassword" class="forgeInput" rows="1" maxlength="600" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="forgePrivacy"></textarea><span class="forgeCount" data-forge-length aria-label="Character count" hidden></span></div><div class="forgeInputMeta" data-forge-meta hidden><span data-forge-level></span><span data-forge-stage></span><span data-forge-total role="status"></span><button type="button" class="forgeRepairJump" data-action="repair" data-forge-repair hidden>Fix earlier rules</button></div></section><div class="forgePaint" data-forge-paint hidden><div><strong>Capital colour preview</strong>'+button("paint","Paint capitals blue")+'</div><div data-forge-colors class="forgeColorText"></div></div><div class="forgeWarning" data-forge-warning role="alert" hidden></div><div class="forgeWin" data-forge-win hidden>'+icon("Trophy",28)+'<div><h2>Challenge complete!</h2><p>All thirty rules satisfied. You defeated the security system!</p></div></div><section class="forgeRules" data-forge-rules aria-label="Unlocked rules" hidden></section><p id="forgePrivacy" class="forgePrivacy">Practice only. Never enter a real password.</p></div></div>';
   }
   function playSound(type){
     const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return false;
@@ -116,7 +116,7 @@ const passwordForge = (() => {
     }catch{return false;}
   }
   function bind(root,tab){
-    let s=session(tab), interval=null;const get=k=>root.querySelector("[data-forge-"+k+"]"), input=root.querySelector(".forgeInput");
+    let s=session(tab), interval=null;const get=k=>root.querySelector("[data-forge-"+k+"]"), input=root.querySelector(".forgeInput"), editor=root.querySelector(".forgeEditor");
     const cards=new Map();
     let warningSignature=null, colourSignature=null;
     function focusRule(n){
@@ -124,9 +124,19 @@ const passwordForge = (() => {
       if(card){card.scrollIntoView({block:"nearest",behavior:"smooth"});card.focus({preventScroll:true});}
     }
     function sizeInput(){
+      const limit=Math.max(66,Math.min(182,Math.floor((root.clientHeight||650)*.30)));
+      root.style.setProperty("--forge-input-limit",limit+"px");
       input.style.height="auto";
-      input.style.height=Math.max(66,Math.min(182,input.scrollHeight+2))+"px";
+      input.style.height=Math.max(66,Math.min(limit,input.scrollHeight+2))+"px";
     }
+    let rootSize="";
+    function syncEditor(){
+      const size=root.clientWidth+":"+root.clientHeight;
+      if(size!==rootSize){rootSize=size;sizeInput();}
+      root.style.setProperty("--forge-editor-height",editor.offsetHeight+"px");
+    }
+    const resizeObserver=typeof ResizeObserver==="function"?new ResizeObserver(syncEditor):null;
+    resizeObserver?.observe(root);resizeObserver?.observe(editor);
     function update(fromInput=false){
       const all=advance(s), reached=all.slice(0,s.unlocked),passed=reached.filter(r=>r.test).length;
       const broken=reached.map((r,i)=>!r.test&&i+1<s.unlocked?i+1:0).filter(Boolean);
@@ -142,6 +152,8 @@ const passwordForge = (() => {
       get("length").hidden=!s.started;
       get("total").textContent=passed+" passed";
       get("meta").hidden=!s.started;
+      get("repair").hidden=!broken.length;
+      get("repair").textContent="Fix "+broken.length+" earlier "+(broken.length===1?"rule":"rules");
       get("reset").hidden=!s.started;
       get("paint").hidden=s.unlocked<23;
       if(s.unlocked>=23){
@@ -198,6 +210,7 @@ const passwordForge = (() => {
     root.addEventListener("click",e=>{
       const target=e.target.closest("[data-action]");if(!target||!root.contains(target))return;e.stopPropagation();
       const act=target.dataset.action;
+      if(act==="repair"){const first=rules(s).slice(0,s.unlocked-1).findIndex(r=>!r.test);if(first>=0)focusRule(first+1);return;}
       if(act.startsWith("rule-")){focusRule(+act.slice(5));return;}
       if(act.startsWith("hint-")){const n=+act.slice(5);if(s.reviewed.has(n))s.reviewed.delete(n);else if(n>=1&&n<=s.unlocked)s.reviewed.add(n);update();return;}
       if(s.done)return;
@@ -214,7 +227,7 @@ const passwordForge = (() => {
       if(s.unlocked===30&&act==="verify")verifyFinal(s);
       update();
     });
-    interval=setInterval(()=>{if(!root.isConnected||!liveStates.has(s)){clearInterval(interval);return;}timerTick();},250);
+    interval=setInterval(()=>{if(!root.isConnected||!liveStates.has(s)){clearInterval(interval);resizeObserver?.disconnect();return;}timerTick();},250);
     update();
   }
   function forget(tab){const s=sessions.get(tab);if(s){s.value="";s.hero=s.heroDraft="";s.painted.clear();liveStates.delete(s);}sessions.delete(tab);}

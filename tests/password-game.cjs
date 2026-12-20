@@ -35,6 +35,15 @@ const assert = require("node:assert/strict");
     await type("abcdef1!pizza");assert.equal(await level(),5);
     await type("Abcdef1!pizza");assert.ok(await level()>=6);
     assert.equal(await p.locator("[data-forge-warning]").isVisible(),false);
+    // The password stays at the top of the simulated browser while its rules scroll.
+    const scroll=await p.locator(".forgePage").evaluate(page=>{
+      page.scrollTop=page.scrollHeight;
+      const bounds=page.getBoundingClientRect(),editor=page.querySelector(".forgeEditor").getBoundingClientRect();
+      return {scrollTop:page.scrollTop, y:editor.top-bounds.top, inputVisible:page.querySelector(".forgeInput").getBoundingClientRect().bottom<=bounds.bottom};
+    });
+    assert.ok(scroll.scrollTop>0);
+    assert.ok(scroll.y>=-1 && scroll.y<=2, "Editor must be pinned at top of game");
+    assert.equal(scroll.inputVisible,true);
     await p.click("#browser .webPlus");
     await p.locator("#browser [data-page=password-forge] .webSelect").click();
     assert.equal(await input.inputValue(),"Abcdef1!pizza");

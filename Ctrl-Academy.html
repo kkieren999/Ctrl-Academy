@@ -5822,7 +5822,7 @@ dialog .note {
 }
 </style>
   <style>/* Password Forge — a quiet single-column notebook, with original Ctrl Academy branding. */
-.forgePage{--ink:#233044;--muted:#657184;--violet:#6548c5;--line:#dce3ed;--danger:#b33d48;flex:1;min-height:0;min-width:0;overflow:auto;container:forge / inline-size;color-scheme:light;box-sizing:border-box;color:var(--ink);background:#fff9e8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:20px clamp(13px,3cqi,32px) 44px;overflow-wrap:anywhere;scrollbar-gutter:stable}
+.forgePage{--ink:#233044;--muted:#657184;--violet:#6548c5;--line:#dce3ed;--danger:#b33d48;flex:1;min-height:0;min-width:0;overflow:auto;container:forge / inline-size;color-scheme:light;box-sizing:border-box;color:var(--ink);background:#fff9e8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:20px clamp(13px,3cqi,32px) 44px;overflow-wrap:anywhere;scrollbar-gutter:stable;scroll-padding-top:calc(var(--forge-editor-height,122px) + 12px)}
 .forgePage *, .forgePage *:before,.forgePage *:after{box-sizing:border-box}
 .forgePage [hidden]{display:none!important}
 .forgeTop{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1080px;margin:0 auto}
@@ -5835,16 +5835,16 @@ dialog .note {
 .forgeIntro{text-align:center;margin:25px auto 38px}
 .forgeTitleIcon{display:grid;place-items:center;margin:0 auto 10px;width:42px;height:42px;border-radius:13px;color:#6548c5;background:#eae5fa}
 .forgeIntro h1{font-size:clamp(25px,3.5cqi,34px);letter-spacing:-.045em;font-weight:740;line-height:1.15;margin:0;color:#26324a}
-.forgeEditor{margin-bottom:14px}
+.forgeEditor{position:sticky;top:0;z-index:10;background:#fff9e8;padding:9px 0 12px;margin-bottom:2px;box-shadow:0 7px 0 #fff9e8;overflow-anchor:none}
 .forgeLabel{display:block;font-weight:650;color:#303b4f;font-size:15px;margin:0 0 8px}
 .forgeField{position:relative;display:flex;align-items:center;gap:10px}
-.forgeInput{display:block;width:100%;height:66px;min-height:66px;max-height:182px;resize:none;user-select:text;border:1px solid #aab6cb;border-radius:10px;background:#fff;padding:14px 53px 14px 15px;color:#202c40;caret-color:#6548c5;font:500 24px/1.45 "Cascadia Code",Consolas,monospace;outline:none;box-shadow:0 2px 6px #273b5b0a;white-space:pre-wrap;overflow-wrap:anywhere}
+.forgeInput{display:block;width:100%;height:66px;min-height:66px;max-height:var(--forge-input-limit,182px);resize:none;user-select:text;border:1px solid #aab6cb;border-radius:10px;background:#fff;padding:14px 53px 14px 15px;color:#202c40;caret-color:#6548c5;font:500 24px/1.45 "Cascadia Code",Consolas,monospace;outline:none;box-shadow:0 2px 6px #273b5b0a;white-space:pre-wrap;overflow-wrap:anywhere}
 .forgeInput:focus{border-color:#765cc8;box-shadow:0 0 0 3px #ded7f6}
 .forgeInput[readonly]{background:#f8fffb;border-color:#8bb9a2}
 .forgeCount{position:absolute;right:12px;top:16px;min-width:29px;padding:3px 5px;border-radius:5px;background:#ecedf4;color:#59647b;text-align:center;font:600 12px/1.6 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
 .forgeInputMeta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 0;color:#69768a;font-size:11px;line-height:1.4}
 .forgeInputMeta span:first-child{color:#6548c5;font-weight:700}
-.forgeInputMeta span:last-child{margin-left:auto;font-weight:600;color:#506279}
+.forgeInputMeta [data-forge-total]{margin-left:auto;font-weight:600;color:#506279}
 .forgeRules{display:grid;gap:12px}
 .forgeRule{--card-gutter:15px;position:relative;min-width:0;text-align:left;border:1px solid #53a74c;border-left:4px solid #318e37;background:#d2f6c6;border-radius:10px;padding:0 var(--card-gutter) 12px;box-shadow:0 2px 5px #24374908;scroll-margin-top:14px}
 .forgeRule.pending{background:#ffd5d2;border-color:#e34c4c;border-left-color:#d52e35}
@@ -5896,6 +5896,11 @@ dialog .note {
 @container forge (max-width:460px){.forgeIntro{margin:23px auto 29px}.forgeIntro h1{font-size:24px}.forgeBrand{font-size:12px}.forgeRule{--card-gutter:12px;padding:0 var(--card-gutter) 11px}.forgeRuleHead{font-size:14px}.forgeRuleName{font-size:12px}.forgeInstruction{font-size:16px}.forgeInput{font-size:21px}.forgeInputMeta{gap:6px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.forgePage *{scroll-behavior:auto}}
 #desktop .forgePage .forgeCatch button:hover,#desktop .forgePage .forgeHotspot:hover{background:transparent}
+
+/* Keep only the compact editor pinned; large puzzle panels scroll below. */
+.forgePaint,.forgeWarning,.forgeWin{margin:0 0 12px}
+#desktop .forgePage .forgeRepairJump{padding:3px 7px;border:1px solid #dc7778;border-radius:5px;background:#ffd5d2;color:#841c23;font:inherit;font-weight:700;cursor:pointer}
+#desktop .forgePage .forgeRepairJump:hover{background:#ffaaab}
 </style>
   <style>/* Desktop overlays are confined to the simulated work area. */
 #wmLayer {
@@ -20975,7 +20980,7 @@ const passwordForge = (() => {
     s.verified=true;s.finalMessage="";return true;
   }
   function render(){
-    return '<div class="forgePage"><div class="forgeTop"><div class="forgeBrand"><span class="forgeLogo">Ctrl</span><span>Password Forge</span></div><button type="button" class="forgeReset" data-forge-reset hidden>'+icon("RotateCcw",15)+' Restart</button></div><div class="forgeShell"><div class="forgeIntro"><div class="forgeTitleIcon">'+icon("LockKeyhole",22)+'</div><h1>The Ultimate Year 7<br class="forgeTitleBreak">Password Challenge</h1></div><section class="forgeEditor"><label class="forgeLabel" for="forgeMainPassword">Create an invented password</label><div class="forgeField"><textarea id="forgeMainPassword" class="forgeInput" rows="1" maxlength="600" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="forgePrivacy"></textarea><span class="forgeCount" data-forge-length aria-label="Character count" hidden></span></div><div class="forgeInputMeta" data-forge-meta hidden><span data-forge-level></span><span data-forge-stage></span><span data-forge-total role="status"></span></div><div class="forgePaint" data-forge-paint hidden><div><strong>Capital colour preview</strong>'+button("paint","Paint capitals blue")+'</div><div data-forge-colors class="forgeColorText"></div></div><div class="forgeWarning" data-forge-warning role="alert" hidden></div><div class="forgeWin" data-forge-win hidden>'+icon("Trophy",28)+'<div><h2>Challenge complete!</h2><p>All thirty rules satisfied. You defeated the security system!</p></div></div></section><section class="forgeRules" data-forge-rules aria-label="Unlocked rules" hidden></section><p id="forgePrivacy" class="forgePrivacy">Practice only. Never enter a real password.</p></div></div>';
+    return '<div class="forgePage"><div class="forgeTop"><div class="forgeBrand"><span class="forgeLogo">Ctrl</span><span>Password Forge</span></div><button type="button" class="forgeReset" data-forge-reset hidden>'+icon("RotateCcw",15)+' Restart</button></div><div class="forgeShell"><div class="forgeIntro"><div class="forgeTitleIcon">'+icon("LockKeyhole",22)+'</div><h1>The Ultimate Year 7<br class="forgeTitleBreak">Password Challenge</h1></div><section class="forgeEditor"><label class="forgeLabel" for="forgeMainPassword">Create an invented password</label><div class="forgeField"><textarea id="forgeMainPassword" class="forgeInput" rows="1" maxlength="600" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="forgePrivacy"></textarea><span class="forgeCount" data-forge-length aria-label="Character count" hidden></span></div><div class="forgeInputMeta" data-forge-meta hidden><span data-forge-level></span><span data-forge-stage></span><span data-forge-total role="status"></span><button type="button" class="forgeRepairJump" data-action="repair" data-forge-repair hidden>Fix earlier rules</button></div></section><div class="forgePaint" data-forge-paint hidden><div><strong>Capital colour preview</strong>'+button("paint","Paint capitals blue")+'</div><div data-forge-colors class="forgeColorText"></div></div><div class="forgeWarning" data-forge-warning role="alert" hidden></div><div class="forgeWin" data-forge-win hidden>'+icon("Trophy",28)+'<div><h2>Challenge complete!</h2><p>All thirty rules satisfied. You defeated the security system!</p></div></div><section class="forgeRules" data-forge-rules aria-label="Unlocked rules" hidden></section><p id="forgePrivacy" class="forgePrivacy">Practice only. Never enter a real password.</p></div></div>';
   }
   function playSound(type){
     const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return false;
@@ -20990,7 +20995,7 @@ const passwordForge = (() => {
     }catch{return false;}
   }
   function bind(root,tab){
-    let s=session(tab), interval=null;const get=k=>root.querySelector("[data-forge-"+k+"]"), input=root.querySelector(".forgeInput");
+    let s=session(tab), interval=null;const get=k=>root.querySelector("[data-forge-"+k+"]"), input=root.querySelector(".forgeInput"), editor=root.querySelector(".forgeEditor");
     const cards=new Map();
     let warningSignature=null, colourSignature=null;
     function focusRule(n){
@@ -20998,9 +21003,19 @@ const passwordForge = (() => {
       if(card){card.scrollIntoView({block:"nearest",behavior:"smooth"});card.focus({preventScroll:true});}
     }
     function sizeInput(){
+      const limit=Math.max(66,Math.min(182,Math.floor((root.clientHeight||650)*.30)));
+      root.style.setProperty("--forge-input-limit",limit+"px");
       input.style.height="auto";
-      input.style.height=Math.max(66,Math.min(182,input.scrollHeight+2))+"px";
+      input.style.height=Math.max(66,Math.min(limit,input.scrollHeight+2))+"px";
     }
+    let rootSize="";
+    function syncEditor(){
+      const size=root.clientWidth+":"+root.clientHeight;
+      if(size!==rootSize){rootSize=size;sizeInput();}
+      root.style.setProperty("--forge-editor-height",editor.offsetHeight+"px");
+    }
+    const resizeObserver=typeof ResizeObserver==="function"?new ResizeObserver(syncEditor):null;
+    resizeObserver?.observe(root);resizeObserver?.observe(editor);
     function update(fromInput=false){
       const all=advance(s), reached=all.slice(0,s.unlocked),passed=reached.filter(r=>r.test).length;
       const broken=reached.map((r,i)=>!r.test&&i+1<s.unlocked?i+1:0).filter(Boolean);
@@ -21016,6 +21031,8 @@ const passwordForge = (() => {
       get("length").hidden=!s.started;
       get("total").textContent=passed+" passed";
       get("meta").hidden=!s.started;
+      get("repair").hidden=!broken.length;
+      get("repair").textContent="Fix "+broken.length+" earlier "+(broken.length===1?"rule":"rules");
       get("reset").hidden=!s.started;
       get("paint").hidden=s.unlocked<23;
       if(s.unlocked>=23){
@@ -21072,6 +21089,7 @@ const passwordForge = (() => {
     root.addEventListener("click",e=>{
       const target=e.target.closest("[data-action]");if(!target||!root.contains(target))return;e.stopPropagation();
       const act=target.dataset.action;
+      if(act==="repair"){const first=rules(s).slice(0,s.unlocked-1).findIndex(r=>!r.test);if(first>=0)focusRule(first+1);return;}
       if(act.startsWith("rule-")){focusRule(+act.slice(5));return;}
       if(act.startsWith("hint-")){const n=+act.slice(5);if(s.reviewed.has(n))s.reviewed.delete(n);else if(n>=1&&n<=s.unlocked)s.reviewed.add(n);update();return;}
       if(s.done)return;
@@ -21088,7 +21106,7 @@ const passwordForge = (() => {
       if(s.unlocked===30&&act==="verify")verifyFinal(s);
       update();
     });
-    interval=setInterval(()=>{if(!root.isConnected||!liveStates.has(s)){clearInterval(interval);return;}timerTick();},250);
+    interval=setInterval(()=>{if(!root.isConnected||!liveStates.has(s)){clearInterval(interval);resizeObserver?.disconnect();return;}timerTick();},250);
     update();
   }
   function forget(tab){const s=sessions.get(tab);if(s){s.value="";s.hero=s.heroDraft="";s.painted.clear();liveStates.delete(s);}sessions.delete(tab);}
