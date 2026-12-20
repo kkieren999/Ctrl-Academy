@@ -5846,17 +5846,17 @@ dialog .note {
 .forgeInputMeta span:first-child{color:#6548c5;font-weight:700}
 .forgeInputMeta span:last-child{margin-left:auto;font-weight:600;color:#506279}
 .forgeRules{display:grid;gap:12px}
-.forgeRule{position:relative;min-width:0;text-align:left;border:1px solid #53a74c;border-left:4px solid #318e37;background:#d2f6c6;border-radius:10px;padding:13px 15px 12px;box-shadow:0 2px 5px #24374908;scroll-margin-top:14px}
+.forgeRule{--card-gutter:15px;position:relative;min-width:0;text-align:left;border:1px solid #53a74c;border-left:4px solid #318e37;background:#d2f6c6;border-radius:10px;padding:0 var(--card-gutter) 12px;box-shadow:0 2px 5px #24374908;scroll-margin-top:14px}
 .forgeRule.pending{background:#ffd5d2;border-color:#e34c4c;border-left-color:#d52e35}
 .forgeRule.forgeActive{box-shadow:0 3px 10px #bd282520;border-left-width:5px}
-.forgeRuleHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;line-height:1.3}
-.forgeRuleIcon{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#a4e99a;color:#206628}
-.forgeRule.pending .forgeRuleIcon{color:#9e2129;background:#ffaaa7}
+.forgeRuleHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;line-height:1.3;margin:0 calc(-1 * var(--card-gutter));padding:10px var(--card-gutter);border-radius:5px 9px 0 0;background:#9ee78e;border-bottom:1px solid #80c774}.forgeRule.pending .forgeRuleHead{background:#ffa7a4;border-bottom-color:#f17f80}
+.forgeRuleIcon{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#d7f8cf;color:#206628}
+.forgeRule.pending .forgeRuleIcon{color:#9e2129;background:#ffdedb}
 .forgeRuleHead>strong{font-weight:750;color:#273749;white-space:nowrap}
-.forgeRuleName{color:#475047;font-weight:550;font-size:12px;flex:1;min-width:0}
-.forgeRuleState{margin-left:auto;color:#1e6328;font-size:11px;font-weight:700;white-space:nowrap}
-.forgeRule.pending .forgeRuleState{color:#a51c25}
-.forgeInstruction{margin:9px 0 0;font-size:15px;line-height:1.5;color:#273347}
+.forgeRuleName{color:#28462d;font-weight:600;font-size:13px;flex:1;min-width:0}
+.forgeRuleState{margin-left:auto;color:#194f20;font-size:12px;font-weight:700;white-space:nowrap}
+.forgeRule.pending .forgeRuleState{color:#841c23}.forgeRule.pending .forgeRuleName{color:#5c292c}
+.forgeInstruction{margin:13px 0 0;font-size:17px;line-height:1.5;color:#273347}
 .forgeRulePuzzle{margin-top:10px}
 .forgeRuleActions{display:flex;justify-content:flex-end;margin-top:5px}
 #desktop .forgePage .forgeRuleActions .forgeAction.secondary{background:transparent;color:#444c48;padding:2px 5px;font-weight:600;font-size:11px;border:0;border-radius:5px}
@@ -5893,7 +5893,7 @@ dialog .note {
 .forgeWarning{border:1px solid #e99089;border-left:4px solid #d52e35;background:#ffe3df;border-radius:8px;padding:10px 12px;margin-top:12px;color:#a13c48}.forgeWarning>strong{display:flex;gap:7px;align-items:center;font-size:13px}.forgeWarning p{margin:3px 0 0;font-size:12px}
 .forgeWin{background:#e8f7ef;border:1px solid #bce0ce;border-radius:10px;padding:13px 14px}
 .forgeRulePuzzle .forgePuzzle{margin:8px 0}.forgeRulePuzzle .forgeMiniStatus{margin-bottom:0}
-@container forge (max-width:460px){.forgeIntro{margin:23px auto 29px}.forgeIntro h1{font-size:24px}.forgeBrand{font-size:12px}.forgeRule{padding:11px 12px}.forgeRuleName{font-size:11px}.forgeInput{font-size:21px}.forgeInputMeta{gap:6px;font-size:10px}}
+@container forge (max-width:460px){.forgeIntro{margin:23px auto 29px}.forgeIntro h1{font-size:24px}.forgeBrand{font-size:12px}.forgeRule{--card-gutter:12px;padding:0 var(--card-gutter) 11px}.forgeRuleHead{font-size:14px}.forgeRuleName{font-size:12px}.forgeInstruction{font-size:16px}.forgeInput{font-size:21px}.forgeInputMeta{gap:6px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.forgePage *{scroll-behavior:auto}}
 #desktop .forgePage .forgeCatch button:hover,#desktop .forgePage .forgeHotspot:hover{background:transparent}
 </style>
