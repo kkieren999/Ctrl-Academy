@@ -113,6 +113,7 @@ const academy = (() => {
     save();
     scrollTo(0, 0);
     animateIn($(".acBody"));
+    if (view === "skills") requestAnimationFrame(revealSkill);
   }
   function enterPC() {
     if (!activity) $("footer").innerHTML = labFooter;
@@ -132,9 +133,11 @@ const academy = (() => {
   function today() {
     const b = progressBook(),
       d = b.diagnostic;
-    const saved = b.runs[b.last],
+    const last = b.runs[b.last],
+      saved = last && canLaunch(last.i, last.mode) ? last : null,
       i = saved?.i ?? nextSkill(),
-      finished = i === -1;
+      finished = i === -1,
+      showReveal = b.reveal === i && saved?.mode !== "diagnostic";
     const check =
       !finished &&
       d.index < 6 &&
@@ -165,10 +168,16 @@ const academy = (() => {
             : demoButton) +
           button("Start learning", "academy.begin()", "BookOpen", "acWhite")
         : button(
-            saved ? "Continue" : "Start skill",
-            saved?.mode === "diagnostic"
-              ? "academy.launch(" + i + ",'diagnostic')"
-              : "academy.choose(" + i + ")",
+            showReveal
+              ? "See unlocked skill"
+              : saved
+                ? "Continue"
+                : "Start skill",
+            showReveal
+              ? "academy.home('skills')"
+              : saved?.mode === "diagnostic"
+                ? "academy.launch(" + i + ",'diagnostic')"
+                : "academy.choose(" + i + ")",
           ) +
           button(
             "All skills",
@@ -194,24 +203,90 @@ const academy = (() => {
   function card(art, title, desc, fn) {
     return `<button class="acCard acItem" onclick="${fn}">${art}<span><b>${title}</b><small>${desc}</small></span>${icon("ChevronRight", 18)}</button>`;
   }
+  const skillNumber = (i) => String(skillOrder.indexOf(i) + 1).padStart(2, "0");
+  function skillCard(i) {
+    const locked = !unlocked(i),
+      passed = passedSkill(i),
+      // A diagnostic or an older save may already cover the preceding card.
+      prior =
+        locked &&
+        skillOrder
+          .slice(0, skillOrder.indexOf(i))
+          .findLast((id) => !passedSkill(id)),
+      number = skillNumber(i),
+      title = catalogue[i][0];
+    const action = locked
+      ? icon("Lock", 15) + " Complete skill " + skillNumber(prior)
+      : (addedPractice(i)
+          ? "Try new tasks"
+          : passed
+            ? "Practise again"
+            : "Open skill") + icon("ArrowRight", 16);
+    return `<button class="acCard acModule ${locked ? "acLocked" : passed ? "" : "acCurrent"}" data-skill="${i}"
+      ${locked ? `disabled aria-label="Skill ${number}, ${esc(title)}. Locked until you finish skill ${skillNumber(prior)}."` : `onclick="academy.choose(${i})"`}>
+    <span class="acRow"><span class="acTile">${mascot(skillMascot(i))}<i>${icon(catalogue[i][1], 16)}</i></span><span class="acStatus ${passed ? "acPassed" : ""}">${locked ? icon("Lock", 15) + " Locked" : lessonTag(i)}</span></span>
+    <strong><span class="acNumber">${number}</span> ${title}</strong><small>${catalogue[i][3]}</small>
+    <span class="acMore">${action}</span></button>`;
+  }
   function skills() {
     const b = progressBook();
+    const hint =
+      track && !certified(track - 1)
+        ? "Earn " + tracks[track - 1] + " to unlock these skills."
+        : courseIds(track).every(passedSkill)
+          ? "All skills complete. Choose any card to practise again."
+          : track === 2
+            ? "These challenges are optional. Complete each one to unlock the next."
+            : "Complete each skill on your own to unlock the next card. If you use help, you’ll retry just those tasks.";
     return `<div class="acTabs">${tracks.map((name, j) => `<button aria-pressed="${track === j}" onclick="academy.home('skills',${j})">${emblem(j)}${name}</button>`).join("")}</div>
     <div class="acRow acIntro"><div><h2>${tracks[track]} · ${count(track)} / ${courseIds(track).length}</h2>
-    <p>${track && !certified(track - 1) ? "Earn " + tracks[track - 1] + " to unlock these skills." : track === 2 ? "Optional challenges for confident students. Your certificates are already secure." : "Choose a skill to start. If you use help, you’ll try just that task with a new example at the end."}</p></div>
+    <p>${hint}</p></div>
     ${track === 0 && b.diagnostic.index < 6 ? button(b.diagnostic.started ? "Resume diagnostic" : "5-minute diagnostic", "academy.diagnostic()", "Target", "acWhite") : certified(track) && track < 2 ? button("Certificate", "academy.certificate(" + track + ")", "Medal", "acWhite") : ""}</div>
     <div class="acModules tier${track}">${courseIds(track)
-      .map(
-        (
-          i,
-        ) => `<button class="acCard acModule" data-skill="${i}" onclick="academy.choose(${i})">
-    <span class="acRow"><span class="acTile">${mascot(skillMascot(i))}<i>${icon(catalogue[i][1], 16)}</i></span><span class="acStatus ${passedSkill(i) ? "acPassed" : ""}">${!unlocked(i) ? icon("Lock", 15) + " Locked" : lessonTag(i)}</span></span>
-    <strong>${catalogue[i][0]}</strong><small>${catalogue[i][3]}</small>
-    <span class="acMore">${addedPractice(i) ? "Try new tasks" : passedSkill(i) ? "Practise again" : unlocked(i) ? "Open skill" : "How to unlock"}${icon("ArrowRight", 16)}</span></button>`,
-      )
+      .map(skillCard)
       .join("")}</div>
       ${track === 2 ? masteryGame() : ""}`;
   }
+  // A result or certificate dialog may still be covering the skills grid.
+  // Consume the saved reveal only when the student can see the card.
+  function revealSkill() {
+    if (page !== "skills" || hub.hidden || dialog.open || document.hidden)
+      return;
+    const book = progressBook(),
+      i = book.reveal;
+    if (trackOf(i) !== track || !unlocked(i) || passedSkill(i)) return;
+    const card = hub.querySelector(`.acModule[data-skill="${i}"]`);
+    if (!card) return;
+    delete book.reveal;
+    save();
+    card.querySelector(".acStatus").innerHTML =
+      icon("Sparkles", 15) + " Unlocked!";
+    const bounds = card.getBoundingClientRect();
+    if (bounds.top < 8 || bounds.bottom > innerHeight - 8)
+      card.scrollIntoView({ block: "center", behavior: "instant" });
+    card.focus({ preventScroll: true });
+    if (!motion()) return chime("unlock");
+
+    const veil = document.createElement("span");
+    veil.className = "acUnlockVeil";
+    veil.setAttribute("aria-hidden", "true");
+    veil.innerHTML = `<svg viewBox="0 0 64 64" width="64" height="64" fill="none">
+      <path class="acShackle" d="M20 31V20a12 12 0 0124 0v11" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <rect x="11" y="26" width="42" height="32" rx="8" fill="currentColor"/>
+      <path d="M32 41v6" stroke="white" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="40" r="4" fill="white"/>
+    </svg>`;
+    card.append(veil);
+    card.classList.add("acRevealing");
+    // Sync the chime and paper burst with the shackle opening.
+    setTimeout(() => {
+      if (card.isConnected && !hub.hidden && !dialog.open && !document.hidden)
+        celebrateUnlock(card);
+    }, 440);
+    setTimeout(() => veil.remove(), 1300);
+  }
+  dialog.addEventListener("close", revealSkill);
+  document.addEventListener("visibilitychange", revealSkill);
+
   function masteryGame() {
     return `<section class="acCard acGame">
       ${mascot("zap")}
@@ -245,11 +320,7 @@ const academy = (() => {
      .join("")}</div>`;
   }
   function choose(i) {
-    if (!unlocked(i))
-      return modal(
-        "How to unlock this skill",
-        `<p>Finish the remaining skills in ${tracks[nextTrack()]} first. Your next skill is <b>${catalogue[nextSkill()][0]}</b>.</p><button class="primary" onclick="academy.choose(${nextSkill()})">Open next skill</button>`,
-      );
+    if (!unlocked(i)) return;
     // Preserve unfinished sessions from the old two-choice screen.
     const { runs } = progressBook();
     const old = runs[i + "learn"];
@@ -280,13 +351,14 @@ const academy = (() => {
     );
   }
   function launch(i, mode, reset = false, freshCheck = false) {
-    if (!unlocked(i) || !catalogue[i]) return;
+    if (!catalogue[i] || !canLaunch(i, mode)) return;
     const b = progressBook(),
       k = i + mode;
     if (mode === "diagnostic") {
       b.diagnostic.started = true;
       b.diagnostic.declined = false;
     } else if (b.diagnostic.index < 6) b.diagnostic.declined = true;
+    if (b.reveal === i && mode !== "diagnostic") delete b.reveal;
     if (reset && mode === "test") delete b.runs[i + "learn"];
     const createRun = () => ({ ...coursePC(i), i, mode });
     let run = reset ? createRun() : b.runs[k] || createRun();
@@ -371,10 +443,15 @@ const academy = (() => {
     const completedFiles = r.review?.courseFiles || r.files;
     const backup = backupSummary(i, completedFiles);
     keepCourseFiles(i, completedFiles);
+    const available = skillOrder.filter(unlocked);
     b.passed[i] = true;
     delete b.runs[i + "learn"];
     delete b.runs[i + "test"];
     if (courseIds(t).every(passedSkill) && !was) b.awards[t] = Date.now();
+    const reveal = skillOrder.find(
+      (id) => !available.includes(id) && !passedSkill(id) && unlocked(id),
+    );
+    if (reveal !== undefined) b.reveal = reveal;
     delete b.runs[k];
     delete b.last;
     save();
@@ -383,7 +460,9 @@ const academy = (() => {
     if (mode === "diagnostic") return diagnosticNext(true);
     const xp = experience(state) - before,
       earned = certified(t) && !was;
-    home(earned ? "awards" : "skills", t);
+    const returning = reveal !== undefined && motion();
+    if (reveal !== undefined) home("skills", trackOf(reveal));
+    else home(earned ? "awards" : "skills", t);
     const next = nextSkill();
     const label = earned ? tracks[t] + " earned!" : "Skill demonstrated!";
     modal(
@@ -395,9 +474,21 @@ const academy = (() => {
         )
         .join("")}
    <p>${earned ? (t === 2 ? "All optional challenges completed." : "Your personal certificate is ready.") : "You showed you can do every task on your own."}</p></div>
-   ${earned && t < 2 ? '<button class="primary" onclick="academy.certificate(' + t + ')">Get my certificate</button>' : next >= 0 ? '<button class="primary" onclick="academy.choose(' + next + ')">Next · ' + catalogue[next][0] + "</button>" : ""}
-   <button class="choice" onclick="academy.home()">Back to Home</button>`,
+   ${earned && t < 2 ? '<button class="primary" onclick="academy.certificate(' + t + ')">Get my certificate</button>' : ""}
+   ${reveal !== undefined ? `<button class="${earned ? "choice" : "primary"}" onclick="dialog.close()">See next skill · ${catalogue[reveal][0]}</button>` : next >= 0 ? '<button class="primary" onclick="academy.choose(' + next + ')">Next · ' + catalogue[next][0] + "</button>" : ""}
+   <button class="choice" onclick="academy.home()">Back to Home</button>
+   ${returning ? '<div id="acReturn">Returning to skills… <button>Stay here</button></div>' : ""}`,
     );
+    if (returning) {
+      const notice = $("#acReturn");
+      const timer = setTimeout(() => {
+        if (notice.isConnected && dialog.open) dialog.close();
+      }, 4200);
+      notice.querySelector("button").onclick = () => {
+        clearTimeout(timer);
+        notice.remove();
+      };
+    }
     celebration();
   }
   function skipDiagnostic() {
@@ -418,7 +509,7 @@ const academy = (() => {
   function help() {
     modal(
       "How Ctrl Academy works",
-      `<p>Start with the optional skills check or choose a skill. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. At the end, show what you can do with a new example for each task where you used help.</p><p class="note">Pass ten Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
+      `<p>Start with the optional skills check or the first skill. Complete each skill to unlock the next card. You can practise completed skills again at any time. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. At the end, show what you can do with a new example for each task where you used help.</p><p class="note">Pass ten Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
     );
   }
   function basics() {

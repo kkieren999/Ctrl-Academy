@@ -153,6 +153,7 @@ const assert = require("node:assert/strict");
       ]),
       [100, 4, "set0", "night", "iris", "purple", "arcade", "shoot"],
     );
+    await require("./prerequisites.cjs")(p, 3);
     await click(".acNav button:nth-child(2)");
     await click('[data-skill="3"]');
     await p.waitForSelector("#hero");

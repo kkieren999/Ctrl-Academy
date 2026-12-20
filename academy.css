@@ -242,12 +242,12 @@ body.atHome {
     border-color var(--lift),
     box-shadow var(--lift);
 }
-#hub button.acCard:hover {
+#hub button.acCard:enabled:hover {
   border-color: var(--purple);
   box-shadow: 0 4px 0 var(--lavender);
   transform: translateY(-2px);
 }
-#hub button.acCard:active {
+#hub button.acCard:enabled:active {
   transform: translateY(0);
 }
 .acTrackTitle {
@@ -408,6 +408,193 @@ body.atHome {
   margin-top: auto;
   padding-top: var(--s4);
   color: var(--purple);
+}
+.acModule {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --tone: var(--deep);
+}
+.tier1 .acModule {
+  --tone: var(--good);
+}
+.acNumber {
+  margin-right: 4px;
+  font: var(--meta);
+  color: var(--tone);
+}
+#hub button.acCurrent {
+  border-color: var(--tier);
+  box-shadow: 0 0 0 3px var(--wash);
+}
+.acCurrent .acStatus {
+  color: var(--tone);
+  background: var(--wash);
+}
+#hub button.acLocked {
+  opacity: 1;
+  background: linear-gradient(150deg, white 5%, #f4f4fd);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.acLocked .acTile {
+  opacity: 0.57;
+  filter: saturate(0.55);
+}
+.acLocked small {
+  filter: blur(3px);
+  opacity: 0.65;
+  user-select: none;
+}
+.acLocked::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    165deg,
+    transparent 16%,
+    #f1f3fc40 35%,
+    #eef0fc90 76%,
+    var(--wash)
+  );
+  backdrop-filter: blur(2px);
+  mask-image: linear-gradient(160deg, #0002 10%, #0008 48%, black);
+  pointer-events: none;
+}
+.acLocked :is(strong, .acStatus, .acMore) {
+  position: relative;
+  z-index: 1;
+}
+.acLocked .acStatus {
+  background: #eceef6;
+}
+.acLocked .acMore {
+  color: var(--tone);
+}
+#acReturn {
+  margin-top: 10px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+#acReturn button {
+  color: var(--purple);
+  text-decoration: underline;
+}
+.acUnlockVeil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(155deg, #ffffffa1, var(--wash));
+  backdrop-filter: blur(6px);
+  color: var(--tone);
+  animation: ac-unveil 1.3s both;
+}
+.acUnlockVeil svg {
+  overflow: visible;
+  filter: drop-shadow(0 4px 7px #24126222);
+  animation: ac-lock-lift 1.2s both;
+}
+.acUnlockVeil .acShackle {
+  transform-origin: 44px 30px;
+  animation: ac-open-lock 1.2s both;
+}
+.acRevealing {
+  animation: ac-card-glow 1.6s;
+}
+@keyframes ac-open-lock {
+  0%,
+  24% {
+    transform: translateY(0);
+  }
+  43%,
+  100% {
+    transform: translateY(-5px) rotate(35deg);
+  }
+}
+@keyframes ac-lock-lift {
+  0% {
+    transform: scale(0.8);
+  }
+  23% {
+    transform: scale(1);
+  }
+  46% {
+    transform: scale(1.2);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  94%,
+  100% {
+    transform: translateY(-24px) scale(0.72);
+    opacity: 0;
+  }
+}
+@keyframes ac-unveil {
+  0%,
+  48% {
+    opacity: 1;
+  }
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ac-card-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px var(--wash);
+  }
+  54% {
+    box-shadow:
+      0 0 0 6px var(--wash),
+      0 5px 20px #28127825;
+  }
+}
+.acUnlockBurst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.acUnlockBurst i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  animation: ac-unlock-paper 850ms linear both;
+}
+.acUnlockBurst i:nth-child(3n) {
+  height: 7px;
+  border-radius: 50%;
+}
+@keyframes ac-unlock-paper {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+    animation-timing-function: ease-out;
+  }
+  10% {
+    opacity: 1;
+  }
+  43% {
+    transform: translate(calc(var(--dx) * 0.72), var(--dy))
+      rotate(calc(var(--spin) * 0.5));
+    animation-timing-function: ease-in;
+  }
+  64% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--dy) + 105px)) rotate(var(--spin))
+      rotateY(140deg);
+    opacity: 0;
+  }
 }
 #hub .acGame {
   flex-direction: row;

@@ -23,7 +23,8 @@ const { chromium } = require("playwright");
       await p.evaluate(
         ([id, v]) => {
           const b = progressBook();
-          b.awards = { 0: 123, 1: 234 };
+          progressBook().awards = { 0: 123, 1: 234 };
+          for (const id of [0, 18, 19, 20]) progressBook().passed[id] = true;
           for (const i of [1, 9, 22]) {
             const step = courseSteps(i, "test").findIndex(
               (s) => s.multi === id,

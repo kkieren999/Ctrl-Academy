@@ -192,19 +192,19 @@ function progressBook() {
 }
 const certified = (t) => !!progressBook().awards[t];
 const passedSkill = (i) => !!progressBook().passed[i];
+// Keep earned credit and certificates, including those from older catalogues.
 const unlocked = (i) => {
   const t = trackOf(i);
-  if (t < 0 || (t > 0 && !certified(t - 1))) return false;
-  if (![8, 17].includes(i)) return true;
-  // Existing students can revisit their award or finish a challenge in progress.
-  const { runs } = progressBook();
-  return (
-    passedSkill(i) ||
-    !!runs[i + "test"] ||
-    !!runs[i + "learn"] ||
-    courseIds(t).slice(0, -1).every(passedSkill)
-  );
+  if (t < 0) return false;
+  if (passedSkill(i)) return true;
+  if (t && !certified(t - 1)) return false;
+  return i === courseIds(t).find((id) => !passedSkill(id));
 };
+// The optional placement check uses its own sequence, including after skips.
+const canLaunch = (i, mode) =>
+  mode === "diagnostic"
+    ? i < 6 && i === progressBook().diagnostic.index
+    : unlocked(i);
 const nextSkill = () => skillOrder.find((i) => !passedSkill(i)) ?? -1;
 const goal = (s, objective) => ({ ...s, objective });
 function networkTasks(test, fix = false, variant = 0) {

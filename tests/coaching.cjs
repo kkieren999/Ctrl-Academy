@@ -49,9 +49,9 @@ const { chromium } = require("playwright"),
     for (let n = 0; n < 6; n++) await click("footer button:first-of-type");
     assert.match(await p.innerText("dialog"), /0 of 6/);
     await click("dialog .primary");
-    await click(".acModule[data-skill='8']");
-    assert.match(await p.innerText("dialog"), /unlock/);
-    await p.keyboard.press("Escape");
+    const challenge = p.locator(".acModule[data-skill='8']");
+    assert.ok(await challenge.isDisabled());
+    assert.match(await challenge.innerText(), /Complete skill 09/);
     await click(".acModule:first-child");
     await checkTask();
     await click("#tray");
@@ -130,6 +130,8 @@ const { chromium } = require("playwright"),
     assert.match(await p.innerText("dialog"), /100 XP/);
     assert.equal(await p.evaluate(() => pathwayXP(state)), 125);
     await click("dialog .primary");
+    await p.waitForSelector('[data-skill="1"].acCurrent');
+    await click('[data-skill="1"]');
     await checkTask();
     assert.ok(await p.locator("#tray svg:nth-child(2)").isVisible());
     await click("footer .primary");

@@ -56,6 +56,7 @@ const url = process.env.URL || "http://localhost:3000/";
     await click(".acNav button:last-child");
     await require("./warmup.cjs")(p);
     await click("#backHome");
+    await require("./prerequisites.cjs")(p, 1);
     await click(".acNav button:nth-child(2)");
     await click('[data-skill="1"]');
     await click('#tasks [title="File Explorer"]');

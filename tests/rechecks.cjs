@@ -41,6 +41,7 @@ const { chromium } = require("playwright"),
       assert.match(await p.innerText("#lesson"), /Quick check/);
     };
     await p.goto(process.env.URL || "http://localhost:3000/");
+    const initialXP = await require("./prerequisites.cjs")(p, 6);
     await click(".acNav button:nth-child(2)");
     await click(".acModule:nth-child(7)");
     await click('#tasks [title="Microsoft Edge"]');
@@ -90,7 +91,7 @@ const { chromium } = require("playwright"),
     await exportPDF("Lagoon Survey");
     await p.waitForSelector("dialog[open]");
     assert.ok(await p.evaluate(() => passedSkill(6)));
-    assert.equal(await p.evaluate(() => pathwayXP(state)), 125);
+    assert.equal((await p.evaluate(() => pathwayXP(state))) - initialXP, 125);
     assert.deepEqual(errors, []);
     console.log(
       "Only export and submit repeated. Draft, attachment, retry order, resume and XP passed.",

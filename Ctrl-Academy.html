@@ -4528,12 +4528,12 @@ body.atHome {
     border-color var(--lift),
     box-shadow var(--lift);
 }
-#hub button.acCard:hover {
+#hub button.acCard:enabled:hover {
   border-color: var(--purple);
   box-shadow: 0 4px 0 var(--lavender);
   transform: translateY(-2px);
 }
-#hub button.acCard:active {
+#hub button.acCard:enabled:active {
   transform: translateY(0);
 }
 .acTrackTitle {
@@ -4694,6 +4694,193 @@ body.atHome {
   margin-top: auto;
   padding-top: var(--s4);
   color: var(--purple);
+}
+.acModule {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --tone: var(--deep);
+}
+.tier1 .acModule {
+  --tone: var(--good);
+}
+.acNumber {
+  margin-right: 4px;
+  font: var(--meta);
+  color: var(--tone);
+}
+#hub button.acCurrent {
+  border-color: var(--tier);
+  box-shadow: 0 0 0 3px var(--wash);
+}
+.acCurrent .acStatus {
+  color: var(--tone);
+  background: var(--wash);
+}
+#hub button.acLocked {
+  opacity: 1;
+  background: linear-gradient(150deg, white 5%, #f4f4fd);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.acLocked .acTile {
+  opacity: 0.57;
+  filter: saturate(0.55);
+}
+.acLocked small {
+  filter: blur(3px);
+  opacity: 0.65;
+  user-select: none;
+}
+.acLocked::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    165deg,
+    transparent 16%,
+    #f1f3fc40 35%,
+    #eef0fc90 76%,
+    var(--wash)
+  );
+  backdrop-filter: blur(2px);
+  mask-image: linear-gradient(160deg, #0002 10%, #0008 48%, black);
+  pointer-events: none;
+}
+.acLocked :is(strong, .acStatus, .acMore) {
+  position: relative;
+  z-index: 1;
+}
+.acLocked .acStatus {
+  background: #eceef6;
+}
+.acLocked .acMore {
+  color: var(--tone);
+}
+#acReturn {
+  margin-top: 10px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+#acReturn button {
+  color: var(--purple);
+  text-decoration: underline;
+}
+.acUnlockVeil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(155deg, #ffffffa1, var(--wash));
+  backdrop-filter: blur(6px);
+  color: var(--tone);
+  animation: ac-unveil 1.3s both;
+}
+.acUnlockVeil svg {
+  overflow: visible;
+  filter: drop-shadow(0 4px 7px #24126222);
+  animation: ac-lock-lift 1.2s both;
+}
+.acUnlockVeil .acShackle {
+  transform-origin: 44px 30px;
+  animation: ac-open-lock 1.2s both;
+}
+.acRevealing {
+  animation: ac-card-glow 1.6s;
+}
+@keyframes ac-open-lock {
+  0%,
+  24% {
+    transform: translateY(0);
+  }
+  43%,
+  100% {
+    transform: translateY(-5px) rotate(35deg);
+  }
+}
+@keyframes ac-lock-lift {
+  0% {
+    transform: scale(0.8);
+  }
+  23% {
+    transform: scale(1);
+  }
+  46% {
+    transform: scale(1.2);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  94%,
+  100% {
+    transform: translateY(-24px) scale(0.72);
+    opacity: 0;
+  }
+}
+@keyframes ac-unveil {
+  0%,
+  48% {
+    opacity: 1;
+  }
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ac-card-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px var(--wash);
+  }
+  54% {
+    box-shadow:
+      0 0 0 6px var(--wash),
+      0 5px 20px #28127825;
+  }
+}
+.acUnlockBurst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.acUnlockBurst i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  animation: ac-unlock-paper 850ms linear both;
+}
+.acUnlockBurst i:nth-child(3n) {
+  height: 7px;
+  border-radius: 50%;
+}
+@keyframes ac-unlock-paper {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+    animation-timing-function: ease-out;
+  }
+  10% {
+    opacity: 1;
+  }
+  43% {
+    transform: translate(calc(var(--dx) * 0.72), var(--dy))
+      rotate(calc(var(--spin) * 0.5));
+    animation-timing-function: ease-in;
+  }
+  64% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--dy) + 105px)) rotate(var(--spin))
+      rotateY(140deg);
+    opacity: 0;
+  }
 }
 #hub .acGame {
   flex-direction: row;
@@ -11200,6 +11387,7 @@ function windowsSetup(root, target, done, leave) {
     <script>const sounds = {
   arcade: [392, 784, 588, 784, 1176],
   chimes: [659, 988, 1318],
+  unlock: [659, 831, 988, 1319, 1661],
   purchase: [740, 988, 1109, 1480],
   step: [523, 659, 784, 1047],
   wrong: [330, 247],
@@ -11221,7 +11409,13 @@ function chime(event) {
     audio.resume();
     const light = ["tap", "paste", "down", "up"].includes(event),
       t = audio.currentTime,
-      delay = light ? 0.05 : event === "wrong" ? 0.13 : 0.085;
+      delay = light
+        ? 0.05
+        : event === "wrong"
+          ? 0.13
+          : event === "unlock"
+            ? 0.09
+            : 0.085;
     if (event === "step" && Object.hasOwn(sounds, state.gear?.Sound))
       event = state.gear.Sound;
     sounds[event].forEach((hz, i) => {
@@ -11249,7 +11443,9 @@ function chime(event) {
             ? 0.115
             : event === "wrong"
               ? 0.21
-              : 0.35);
+              : event === "unlock"
+                ? 0.47
+                : 0.35);
       gain.gain.exponentialRampToValueAtTime(0.0001, end);
       osc.connect(gain).connect(audio.destination);
       osc.start(start);
@@ -11257,6 +11453,31 @@ function chime(event) {
     });
   } catch {}
 }
+function celebrateUnlock(card) {
+  chime("unlock");
+  if (!motion()) return;
+
+  // Scatter small paper pieces in mirrored arcs inside the new card.
+  const burst = document.createElement("span");
+  burst.className = "acUnlockBurst";
+  burst.setAttribute("aria-hidden", "true");
+  const colours = ["#6246ea", "#13c9a9", "#ffb129", "#ee4789", "#399bf5"];
+  for (let i = 0; i < 18; i++) {
+    const piece = document.createElement("i");
+    const side = i % 2 ? 1 : -1;
+    const distance = side * (38 + ((i * 43) % 122));
+    const height = 28 + ((i * 31) % 77);
+    piece.style.backgroundColor = colours[i % colours.length];
+    piece.style.setProperty("--dx", distance + "px");
+    piece.style.setProperty("--dy", -height + "px");
+    piece.style.setProperty("--spin", side * (200 + i * 19) + "deg");
+    piece.style.animationDelay = (i % 4) * 22 + "ms";
+    burst.append(piece);
+  }
+  card.append(burst);
+  setTimeout(() => burst.remove(), 1000);
+}
+
 function tone(good) {
   chime(good ? "step" : "wrong");
 }
@@ -25190,19 +25411,19 @@ function progressBook() {
 }
 const certified = (t) => !!progressBook().awards[t];
 const passedSkill = (i) => !!progressBook().passed[i];
+// Keep earned credit and certificates, including those from older catalogues.
 const unlocked = (i) => {
   const t = trackOf(i);
-  if (t < 0 || (t > 0 && !certified(t - 1))) return false;
-  if (![8, 17].includes(i)) return true;
-  // Existing students can revisit their award or finish a challenge in progress.
-  const { runs } = progressBook();
-  return (
-    passedSkill(i) ||
-    !!runs[i + "test"] ||
-    !!runs[i + "learn"] ||
-    courseIds(t).slice(0, -1).every(passedSkill)
-  );
+  if (t < 0) return false;
+  if (passedSkill(i)) return true;
+  if (t && !certified(t - 1)) return false;
+  return i === courseIds(t).find((id) => !passedSkill(id));
 };
+// The optional placement check uses its own sequence, including after skips.
+const canLaunch = (i, mode) =>
+  mode === "diagnostic"
+    ? i < 6 && i === progressBook().diagnostic.index
+    : unlocked(i);
 const nextSkill = () => skillOrder.find((i) => !passedSkill(i)) ?? -1;
 const goal = (s, objective) => ({ ...s, objective });
 function networkTasks(test, fix = false, variant = 0) {
@@ -26569,6 +26790,7 @@ const academy = (() => {
     save();
     scrollTo(0, 0);
     animateIn($(".acBody"));
+    if (view === "skills") requestAnimationFrame(revealSkill);
   }
   function enterPC() {
     if (!activity) $("footer").innerHTML = labFooter;
@@ -26588,9 +26810,11 @@ const academy = (() => {
   function today() {
     const b = progressBook(),
       d = b.diagnostic;
-    const saved = b.runs[b.last],
+    const last = b.runs[b.last],
+      saved = last && canLaunch(last.i, last.mode) ? last : null,
       i = saved?.i ?? nextSkill(),
-      finished = i === -1;
+      finished = i === -1,
+      showReveal = b.reveal === i && saved?.mode !== "diagnostic";
     const check =
       !finished &&
       d.index < 6 &&
@@ -26621,10 +26845,16 @@ const academy = (() => {
             : demoButton) +
           button("Start learning", "academy.begin()", "BookOpen", "acWhite")
         : button(
-            saved ? "Continue" : "Start skill",
-            saved?.mode === "diagnostic"
-              ? "academy.launch(" + i + ",'diagnostic')"
-              : "academy.choose(" + i + ")",
+            showReveal
+              ? "See unlocked skill"
+              : saved
+                ? "Continue"
+                : "Start skill",
+            showReveal
+              ? "academy.home('skills')"
+              : saved?.mode === "diagnostic"
+                ? "academy.launch(" + i + ",'diagnostic')"
+                : "academy.choose(" + i + ")",
           ) +
           button(
             "All skills",
@@ -26650,24 +26880,90 @@ const academy = (() => {
   function card(art, title, desc, fn) {
     return `<button class="acCard acItem" onclick="${fn}">${art}<span><b>${title}</b><small>${desc}</small></span>${icon("ChevronRight", 18)}</button>`;
   }
+  const skillNumber = (i) => String(skillOrder.indexOf(i) + 1).padStart(2, "0");
+  function skillCard(i) {
+    const locked = !unlocked(i),
+      passed = passedSkill(i),
+      // A diagnostic or an older save may already cover the preceding card.
+      prior =
+        locked &&
+        skillOrder
+          .slice(0, skillOrder.indexOf(i))
+          .findLast((id) => !passedSkill(id)),
+      number = skillNumber(i),
+      title = catalogue[i][0];
+    const action = locked
+      ? icon("Lock", 15) + " Complete skill " + skillNumber(prior)
+      : (addedPractice(i)
+          ? "Try new tasks"
+          : passed
+            ? "Practise again"
+            : "Open skill") + icon("ArrowRight", 16);
+    return `<button class="acCard acModule ${locked ? "acLocked" : passed ? "" : "acCurrent"}" data-skill="${i}"
+      ${locked ? `disabled aria-label="Skill ${number}, ${esc(title)}. Locked until you finish skill ${skillNumber(prior)}."` : `onclick="academy.choose(${i})"`}>
+    <span class="acRow"><span class="acTile">${mascot(skillMascot(i))}<i>${icon(catalogue[i][1], 16)}</i></span><span class="acStatus ${passed ? "acPassed" : ""}">${locked ? icon("Lock", 15) + " Locked" : lessonTag(i)}</span></span>
+    <strong><span class="acNumber">${number}</span> ${title}</strong><small>${catalogue[i][3]}</small>
+    <span class="acMore">${action}</span></button>`;
+  }
   function skills() {
     const b = progressBook();
+    const hint =
+      track && !certified(track - 1)
+        ? "Earn " + tracks[track - 1] + " to unlock these skills."
+        : courseIds(track).every(passedSkill)
+          ? "All skills complete. Choose any card to practise again."
+          : track === 2
+            ? "These challenges are optional. Complete each one to unlock the next."
+            : "Complete each skill on your own to unlock the next card. If you use help, you’ll retry just those tasks.";
     return `<div class="acTabs">${tracks.map((name, j) => `<button aria-pressed="${track === j}" onclick="academy.home('skills',${j})">${emblem(j)}${name}</button>`).join("")}</div>
     <div class="acRow acIntro"><div><h2>${tracks[track]} · ${count(track)} / ${courseIds(track).length}</h2>
-    <p>${track && !certified(track - 1) ? "Earn " + tracks[track - 1] + " to unlock these skills." : track === 2 ? "Optional challenges for confident students. Your certificates are already secure." : "Choose a skill to start. If you use help, you’ll try just that task with a new example at the end."}</p></div>
+    <p>${hint}</p></div>
     ${track === 0 && b.diagnostic.index < 6 ? button(b.diagnostic.started ? "Resume diagnostic" : "5-minute diagnostic", "academy.diagnostic()", "Target", "acWhite") : certified(track) && track < 2 ? button("Certificate", "academy.certificate(" + track + ")", "Medal", "acWhite") : ""}</div>
     <div class="acModules tier${track}">${courseIds(track)
-      .map(
-        (
-          i,
-        ) => `<button class="acCard acModule" data-skill="${i}" onclick="academy.choose(${i})">
-    <span class="acRow"><span class="acTile">${mascot(skillMascot(i))}<i>${icon(catalogue[i][1], 16)}</i></span><span class="acStatus ${passedSkill(i) ? "acPassed" : ""}">${!unlocked(i) ? icon("Lock", 15) + " Locked" : lessonTag(i)}</span></span>
-    <strong>${catalogue[i][0]}</strong><small>${catalogue[i][3]}</small>
-    <span class="acMore">${addedPractice(i) ? "Try new tasks" : passedSkill(i) ? "Practise again" : unlocked(i) ? "Open skill" : "How to unlock"}${icon("ArrowRight", 16)}</span></button>`,
-      )
+      .map(skillCard)
       .join("")}</div>
       ${track === 2 ? masteryGame() : ""}`;
   }
+  // A result or certificate dialog may still be covering the skills grid.
+  // Consume the saved reveal only when the student can see the card.
+  function revealSkill() {
+    if (page !== "skills" || hub.hidden || dialog.open || document.hidden)
+      return;
+    const book = progressBook(),
+      i = book.reveal;
+    if (trackOf(i) !== track || !unlocked(i) || passedSkill(i)) return;
+    const card = hub.querySelector(`.acModule[data-skill="${i}"]`);
+    if (!card) return;
+    delete book.reveal;
+    save();
+    card.querySelector(".acStatus").innerHTML =
+      icon("Sparkles", 15) + " Unlocked!";
+    const bounds = card.getBoundingClientRect();
+    if (bounds.top < 8 || bounds.bottom > innerHeight - 8)
+      card.scrollIntoView({ block: "center", behavior: "instant" });
+    card.focus({ preventScroll: true });
+    if (!motion()) return chime("unlock");
+
+    const veil = document.createElement("span");
+    veil.className = "acUnlockVeil";
+    veil.setAttribute("aria-hidden", "true");
+    veil.innerHTML = `<svg viewBox="0 0 64 64" width="64" height="64" fill="none">
+      <path class="acShackle" d="M20 31V20a12 12 0 0124 0v11" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <rect x="11" y="26" width="42" height="32" rx="8" fill="currentColor"/>
+      <path d="M32 41v6" stroke="white" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="40" r="4" fill="white"/>
+    </svg>`;
+    card.append(veil);
+    card.classList.add("acRevealing");
+    // Sync the chime and paper burst with the shackle opening.
+    setTimeout(() => {
+      if (card.isConnected && !hub.hidden && !dialog.open && !document.hidden)
+        celebrateUnlock(card);
+    }, 440);
+    setTimeout(() => veil.remove(), 1300);
+  }
+  dialog.addEventListener("close", revealSkill);
+  document.addEventListener("visibilitychange", revealSkill);
+
   function masteryGame() {
     return `<section class="acCard acGame">
       ${mascot("zap")}
@@ -26701,11 +26997,7 @@ const academy = (() => {
      .join("")}</div>`;
   }
   function choose(i) {
-    if (!unlocked(i))
-      return modal(
-        "How to unlock this skill",
-        `<p>Finish the remaining skills in ${tracks[nextTrack()]} first. Your next skill is <b>${catalogue[nextSkill()][0]}</b>.</p><button class="primary" onclick="academy.choose(${nextSkill()})">Open next skill</button>`,
-      );
+    if (!unlocked(i)) return;
     // Preserve unfinished sessions from the old two-choice screen.
     const { runs } = progressBook();
     const old = runs[i + "learn"];
@@ -26736,13 +27028,14 @@ const academy = (() => {
     );
   }
   function launch(i, mode, reset = false, freshCheck = false) {
-    if (!unlocked(i) || !catalogue[i]) return;
+    if (!catalogue[i] || !canLaunch(i, mode)) return;
     const b = progressBook(),
       k = i + mode;
     if (mode === "diagnostic") {
       b.diagnostic.started = true;
       b.diagnostic.declined = false;
     } else if (b.diagnostic.index < 6) b.diagnostic.declined = true;
+    if (b.reveal === i && mode !== "diagnostic") delete b.reveal;
     if (reset && mode === "test") delete b.runs[i + "learn"];
     const createRun = () => ({ ...coursePC(i), i, mode });
     let run = reset ? createRun() : b.runs[k] || createRun();
@@ -26827,10 +27120,15 @@ const academy = (() => {
     const completedFiles = r.review?.courseFiles || r.files;
     const backup = backupSummary(i, completedFiles);
     keepCourseFiles(i, completedFiles);
+    const available = skillOrder.filter(unlocked);
     b.passed[i] = true;
     delete b.runs[i + "learn"];
     delete b.runs[i + "test"];
     if (courseIds(t).every(passedSkill) && !was) b.awards[t] = Date.now();
+    const reveal = skillOrder.find(
+      (id) => !available.includes(id) && !passedSkill(id) && unlocked(id),
+    );
+    if (reveal !== undefined) b.reveal = reveal;
     delete b.runs[k];
     delete b.last;
     save();
@@ -26839,7 +27137,9 @@ const academy = (() => {
     if (mode === "diagnostic") return diagnosticNext(true);
     const xp = experience(state) - before,
       earned = certified(t) && !was;
-    home(earned ? "awards" : "skills", t);
+    const returning = reveal !== undefined && motion();
+    if (reveal !== undefined) home("skills", trackOf(reveal));
+    else home(earned ? "awards" : "skills", t);
     const next = nextSkill();
     const label = earned ? tracks[t] + " earned!" : "Skill demonstrated!";
     modal(
@@ -26851,9 +27151,21 @@ const academy = (() => {
         )
         .join("")}
    <p>${earned ? (t === 2 ? "All optional challenges completed." : "Your personal certificate is ready.") : "You showed you can do every task on your own."}</p></div>
-   ${earned && t < 2 ? '<button class="primary" onclick="academy.certificate(' + t + ')">Get my certificate</button>' : next >= 0 ? '<button class="primary" onclick="academy.choose(' + next + ')">Next · ' + catalogue[next][0] + "</button>" : ""}
-   <button class="choice" onclick="academy.home()">Back to Home</button>`,
+   ${earned && t < 2 ? '<button class="primary" onclick="academy.certificate(' + t + ')">Get my certificate</button>' : ""}
+   ${reveal !== undefined ? `<button class="${earned ? "choice" : "primary"}" onclick="dialog.close()">See next skill · ${catalogue[reveal][0]}</button>` : next >= 0 ? '<button class="primary" onclick="academy.choose(' + next + ')">Next · ' + catalogue[next][0] + "</button>" : ""}
+   <button class="choice" onclick="academy.home()">Back to Home</button>
+   ${returning ? '<div id="acReturn">Returning to skills… <button>Stay here</button></div>' : ""}`,
     );
+    if (returning) {
+      const notice = $("#acReturn");
+      const timer = setTimeout(() => {
+        if (notice.isConnected && dialog.open) dialog.close();
+      }, 4200);
+      notice.querySelector("button").onclick = () => {
+        clearTimeout(timer);
+        notice.remove();
+      };
+    }
     celebration();
   }
   function skipDiagnostic() {
@@ -26874,7 +27186,7 @@ const academy = (() => {
   function help() {
     modal(
       "How Ctrl Academy works",
-      `<p>Start with the optional skills check or choose a skill. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. At the end, show what you can do with a new example for each task where you used help.</p><p class="note">Pass ten Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
+      `<p>Start with the optional skills check or the first skill. Complete each skill to unlock the next card. You can practise completed skills again at any time. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. At the end, show what you can do with a new example for each task where you used help.</p><p class="note">Pass ten Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
     );
   }
   function basics() {

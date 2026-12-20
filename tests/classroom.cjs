@@ -18,13 +18,15 @@ const assert = require("node:assert/strict");
   const step = (n) => p.waitForFunction((n) => r.step === n, n);
   const action = (id) => click('[data-do="' + id + '"]');
   const field = (k, v) => p.fill("#ws-" + k, v);
-  const launch = (i) =>
-    p.evaluate((i) => {
+  const launch = async (i) => {
+    await require("./prerequisites.cjs")(p, i);
+    await p.evaluate((i) => {
       document.querySelector("dialog[open]")?.close();
-      progressBook().awards = { 0: 123, 1: 234 };
+      delete progressBook().passed[i];
       progressBook().runs[i + "test"] = freshPC(i);
       academy.launch(i, "test", true);
     }, i);
+  };
   const wrong = async (n, pattern) => {
     assert.equal(await p.evaluate(() => r.step), n);
     assert.equal(await p.evaluate(() => current()?.ok()), false);
@@ -232,6 +234,7 @@ const assert = require("node:assert/strict");
       assert.ok(await p.isVisible('#menu [title="Find"]'));
       await press("Escape");
     }
+    await require("./prerequisites.cjs")(p, 20);
     await p.evaluate(() => {
       const book = progressBook();
       book.runs["20test"] = { ...freshPC(20), i: 20, step: 3, mode: "test" };

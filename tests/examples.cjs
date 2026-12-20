@@ -35,6 +35,7 @@ const { chromium } = require("playwright"),
   };
   try {
     await p.goto(process.env.URL || "http://localhost:3000/");
+    await require("./prerequisites.cjs")(p, 3);
     await click(".acNav button:nth-child(2)");
     await click(".acModule:nth-child(4)");
     await folder("Year7");
@@ -85,10 +86,8 @@ const { chromium } = require("playwright"),
     assert.ok(await p.evaluate(() => passedSkill(3)));
 
     // Unlock the next pathway in this disposable profile to isolate Excel.
-    await p.evaluate(() => {
-      progressBook().awards[0] = Date.now();
-      academy.choose(11);
-    });
+    await require("./prerequisites.cjs")(p, 11);
+    await p.evaluate(() => academy.choose(11));
     for (const [n, v] of [5, 12, 7].entries())
       await p.fill("#ws-B" + (n + 2), String(v));
     await action("save");

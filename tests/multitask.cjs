@@ -172,9 +172,9 @@ if (require.main === module)
       p.setDefaultNavigationTimeout(30000);
       await p.goto(process.env.URL || "http://localhost:3000");
       for (const i of [1, 9, 22]) {
+        await require("./prerequisites.cjs")(p, i);
         await p.evaluate((i) => {
           const b = progressBook();
-          b.awards = { 0: 123, 1: 234 };
           const step = courseSteps(i, "test").findIndex((s) => s.multi);
           b.runs[i + "test"] = { ...freshPC(i), i, mode: "test", step };
           academy.choose(i);

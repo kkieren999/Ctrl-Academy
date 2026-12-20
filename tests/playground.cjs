@@ -106,7 +106,7 @@ const url = offline
     );
     await p.click(".acNav button:first-child");
     await p.click(".acNav button:nth-child(2)");
-    await p.click('[data-skill="3"]');
+    await p.click('[data-skill="1"]');
     await p.waitForSelector(".playing #hero");
     assert.ok(
       await p.evaluate(
@@ -115,7 +115,7 @@ const url = offline
     );
     await p.click("#backHome");
     await p.reload({ timeout: 30000 });
-    assert.equal(await p.innerText(".acFeature h2"), "Files & folders");
+    assert.equal(await p.innerText(".acFeature h2"), "Windows & multitasking");
     assert.equal(await p.innerText(".acStats [data-coin-count]"), "70");
     assert.deepEqual(errors, []);
     console.log(

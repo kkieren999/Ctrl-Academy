@@ -1,6 +1,7 @@
 const sounds = {
   arcade: [392, 784, 588, 784, 1176],
   chimes: [659, 988, 1318],
+  unlock: [659, 831, 988, 1319, 1661],
   purchase: [740, 988, 1109, 1480],
   step: [523, 659, 784, 1047],
   wrong: [330, 247],
@@ -22,7 +23,13 @@ function chime(event) {
     audio.resume();
     const light = ["tap", "paste", "down", "up"].includes(event),
       t = audio.currentTime,
-      delay = light ? 0.05 : event === "wrong" ? 0.13 : 0.085;
+      delay = light
+        ? 0.05
+        : event === "wrong"
+          ? 0.13
+          : event === "unlock"
+            ? 0.09
+            : 0.085;
     if (event === "step" && Object.hasOwn(sounds, state.gear?.Sound))
       event = state.gear.Sound;
     sounds[event].forEach((hz, i) => {
@@ -50,7 +57,9 @@ function chime(event) {
             ? 0.115
             : event === "wrong"
               ? 0.21
-              : 0.35);
+              : event === "unlock"
+                ? 0.47
+                : 0.35);
       gain.gain.exponentialRampToValueAtTime(0.0001, end);
       osc.connect(gain).connect(audio.destination);
       osc.start(start);
@@ -58,6 +67,31 @@ function chime(event) {
     });
   } catch {}
 }
+function celebrateUnlock(card) {
+  chime("unlock");
+  if (!motion()) return;
+
+  // Scatter small paper pieces in mirrored arcs inside the new card.
+  const burst = document.createElement("span");
+  burst.className = "acUnlockBurst";
+  burst.setAttribute("aria-hidden", "true");
+  const colours = ["#6246ea", "#13c9a9", "#ffb129", "#ee4789", "#399bf5"];
+  for (let i = 0; i < 18; i++) {
+    const piece = document.createElement("i");
+    const side = i % 2 ? 1 : -1;
+    const distance = side * (38 + ((i * 43) % 122));
+    const height = 28 + ((i * 31) % 77);
+    piece.style.backgroundColor = colours[i % colours.length];
+    piece.style.setProperty("--dx", distance + "px");
+    piece.style.setProperty("--dy", -height + "px");
+    piece.style.setProperty("--spin", side * (200 + i * 19) + "deg");
+    piece.style.animationDelay = (i % 4) * 22 + "ms";
+    burst.append(piece);
+  }
+  card.append(burst);
+  setTimeout(() => burst.remove(), 1000);
+}
+
 function tone(good) {
   chime(good ? "step" : "wrong");
 }

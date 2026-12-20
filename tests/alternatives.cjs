@@ -61,6 +61,7 @@ const assert = require("node:assert/strict");
     await key("Control+z");
     assert.equal(await p.evaluate(() => file(5).p), "down");
     await click("#backHome");
+    await require("./prerequisites.cjs")(p, 3);
     await click(".acNav button:nth-child(2)");
     await click('[data-skill="3"]');
     await right(".files");

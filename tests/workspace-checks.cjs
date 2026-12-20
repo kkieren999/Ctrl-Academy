@@ -38,6 +38,7 @@ const { chromium } = require("playwright");
         const failures = [];
         let tested = 0;
         progressBook().awards = { 0: 123, 1: 234 };
+        for (const id of [0, 18, 19, 20]) progressBook().passed[id] = true;
         for (const i of [1, 9, 22]) {
           const steps = courseSteps(i, "test");
           for (let n = 0; n < steps.length; n++) {
@@ -89,6 +90,7 @@ const { chromium } = require("playwright");
       await p.reload();
     }
     // Use help for one task near the end. Retake just that task with a different article.
+    await require("./prerequisites.cjs")(p, 1);
     await p.evaluate(() => {
       const step = courseSteps(1, "test").findIndex(
         (t) => t.multi === "transfer",
@@ -127,7 +129,7 @@ const { chromium } = require("playwright");
         current().source,
         pathwayXP(state),
       ]),
-      [1, 1, "forest", 25],
+      [1, 1, "forest", 125],
     );
     await click(".webCopy");
     await p.reload();
@@ -145,7 +147,7 @@ const { chromium } = require("playwright");
     await p.waitForSelector("dialog[open]");
     assert.deepEqual(
       await p.evaluate(() => [passedSkill(1), pathwayXP(state)]),
-      [true, 125],
+      [true, 225],
     );
     assert.deepEqual(errors, []);
     console.log(
