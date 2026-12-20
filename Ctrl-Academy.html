@@ -4353,7 +4353,6 @@ body.atHome {
 .acNav,
 .acTools,
 .acStats,
-.acActions,
 .acTabs,
 .acPayout {
   display: flex;
@@ -4416,92 +4415,11 @@ body.atHome {
   color: var(--good);
   fill: var(--mint);
 }
-.acFeature {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  background: var(--lavender);
-  border-radius: var(--panel);
-  padding: var(--s8) var(--s12);
-  display: flex;
-  align-items: center;
-  min-height: 272px;
-}
-.acCopy {
-  width: 53%;
-}
-.acLabel {
-  color: var(--hover);
-  font: var(--nav);
-  margin-bottom: var(--s2);
-}
-#hub .acFeature h2 {
-  font: 700 clamp(30px, 3.6vw, 36px)/1.12 var(--display);
-  letter-spacing: -0.045em;
-}
-#hub .acFeature h2:has(span) {
-  font-size: clamp(36px, 4.2vw, 52px);
-}
-.acFeature h2 span {
-  color: var(--purple);
-}
-.acFeature strong {
-  display: block;
-  font: 650 21px/1.4 var(--display);
-  letter-spacing: -0.03em;
-  margin-top: var(--s1);
-}
-#hub .acFeature p {
-  max-width: 425px;
-  margin-top: var(--s3);
-  font-size: 16px;
-  line-height: 1.55;
-}
-.acActions {
-  margin-top: var(--s6);
-  gap: var(--s3);
-  flex-wrap: wrap;
-}
-#hub .acActions button {
-  min-height: 48px;
-}
-#hub .acActions .acWhite {
-  background: var(--white);
-}
-#hub .acActions .acWhite:hover {
-  background: var(--hover);
-  color: var(--white);
-}
-.acScene {
-  position: absolute;
-  z-index: -1;
-  inset: 0 1% 0 auto;
-  width: 48%;
-  background: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgLTEwMCA1NDAgNDgwIiBmaWxsPSJub25lIj4KICA8Y2lyY2xlIGN4PSIyODYiIGN5PSIxNTYiIHI9IjE4OCIgZmlsbD0iI0UyRENGRiIvPgogIDxjaXJjbGUgY3g9IjI4NiIgY3k9IjE1NiIgcj0iMTQyIiBmaWxsPSIjRDdDRkZGIi8+CiAgPHBhdGggZD0iTTYgMjMwQzE0MCAyNzYgMTk4IDE1NCAxMTAgMTU5QzQzIDE2MyA4MSAyNDYgMjQ3IDIwN1M0ODIgMTQwIDUzNiA0OCIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjggMTAiLz4KICA8ZWxsaXBzZSBjeD0iMjc4IiBjeT0iMjQxIiByeD0iOTUiIHJ5PSIxMCIgZmlsbD0iI0MzQjdGRiIvPgogIDxnIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjNjI0NkVBIj4KICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY2IDYzKSByb3RhdGUoLTE0KSI+CiAgICAgIDxyZWN0IHdpZHRoPSI5MCIgaGVpZ2h0PSI2MCIgcng9IjE0IiBmaWxsPSIjQTE4QkZGIi8+CiAgICAgIDxyZWN0IHdpZHRoPSI5MCIgaGVpZ2h0PSI1MSIgcng9IjEyIiBmaWxsPSIjZmZmIi8+CiAgICAgIDxwYXRoIGQ9Ik0zNCAyM2E2IDYgMCAwIDAtMTIgMXY1YTYgNiAwIDAgMCAxMiAxTTM4IDIzaDltLTYtNXYxNHEwIDMgMyAzaDNtNSAwVjIzbTAgNXExLTYgNy01bTUtNnYxOCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDwvZz4KICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQxNiAxMzcpIHJvdGF0ZSgxNCkiPgogICAgICA8cmVjdCB3aWR0aD0iNjUiIGhlaWdodD0iNjUiIHJ4PSIxNCIgZmlsbD0iI0ExOEJGRiIvPgogICAgICA8cmVjdCB3aWR0aD0iNjUiIGhlaWdodD0iNTYiIHJ4PSIxMiIgZmlsbD0id2hpdGUiLz4KICAgICAgPHBhdGggZD0iTTMzIDQxVjE2bS0xMiAxMiAxMi0xMiAxMiAxMiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDwvZz4KICA8L2c+CiAgPHBhdGggZD0iTTQwNiAzMlE0MDkgNTUgNDMwIDU3UTQxMCA1OCA0MDYgODJRNDAzIDU5IDM4MiA1N1E0MDQgNTQgNDA2IDMyTTEyNyAyMDFRMTI5IDIxNiAxNDMgMjE4UTEyOSAyMjAgMTI3IDIzNVExMjUgMjIwIDExMSAyMThRMTI1IDIxNiAxMjcgMjAxIiBmaWxsPSIjRkZCRjQ3IiBzdHJva2U9IiNGRkJGNDciIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxwYXRoIGQ9Ik0xODggNTRRMTkwIDcwIDIwNCA3MlExOTAgNzQgMTg4IDkwUTE4NiA3NCAxNzIgNzJRMTg2IDcwIDE4OCA1NE0zODIgMTg4UTM4NCAyMDEgMzk2IDIwM1EzODQgMjA1IDM4MiAyMThRMzgwIDIwNSAzNjggMjAzUTM4MCAyMDEgMzgyIDE4OCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJtNDYwIDY2IDE2IDExbS0xMy0xNC04IDEzTTQzIDExNGwtOCAxNW0tMy0xMSAxNCA3IiBzdHJva2U9IiMyQ0UxQzEiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPGcgZmlsbD0iIzYyNDZFQSI+PGNpcmNsZSBjeD0iNzMiIGN5PSIyMDgiIHI9IjUiLz48Y2lyY2xlIGN4PSIxMzMiIGN5PSIyOCIgcj0iNCIvPjxjaXJjbGUgY3g9IjM5OCIgY3k9IjExNSIgcj0iNSIvPjxjaXJjbGUgY3g9IjQ0MyIgY3k9IjI0MyIgcj0iNCIvPjwvZz4KICA8Y2lyY2xlIGN4PSIxNjUiIGN5PSIxNDgiIHI9IjYiIGZpbGw9IiNFOTRBODYiLz48Y2lyY2xlIGN4PSI0OTQiIGN5PSIxMzkiIHI9IjUiIGZpbGw9IiNGRkJGNDciLz4KPC9zdmc+Cg==) no-repeat center/100% auto;
-  display: grid;
-  place-items: center;
-}
-.acScene .mascot {
-  width: 53%;
-  max-width: 306px;
-  position: absolute;
-  top: 49%;
-  left: 51%;
-  transform: translate(-50%, -50%) rotate(5deg);
-}
-.acScene .byte {
-  transform: translate(-55%, -49%) rotate(4deg);
-}
-.acSection {
-  margin: var(--s8) 0 var(--s4);
-  min-height: 32px;
-}
 #hub .acLink,
 .acBottom button {
   color: var(--purple);
   padding: 6px var(--s2);
 }
-.acTracks,
 .acExtras,
 .acModules,
 .acPassport {
@@ -4536,21 +4454,9 @@ body.atHome {
 #hub button.acCard:enabled:active {
   transform: translateY(0);
 }
-.acTrackTitle {
-  display: grid;
-  align-items: center;
-  grid-template-columns: auto 1fr auto;
-  gap: var(--s4);
-}
-.acTrackTitle small,
 .acItem small {
   margin-top: var(--s1);
 }
-.acTrackTitle small svg {
-  vertical-align: -2px;
-  margin-right: 4px;
-}
-.acTrackTitle > svg:last-child,
 .acItem > svg {
   color: var(--muted);
 }
@@ -4757,16 +4663,6 @@ body.atHome {
 .acLocked .acMore {
   color: var(--tone);
 }
-#acReturn {
-  margin-top: 10px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 14px;
-}
-#acReturn button {
-  color: var(--purple);
-  text-decoration: underline;
-}
 .acUnlockVeil {
   position: absolute;
   inset: 0;
@@ -4908,10 +4804,6 @@ body.atHome {
   padding: var(--s6);
 }
 .acAward .emblem,
-.acWon .emblem {
-  width: 88px;
-  margin: auto;
-}
 #hub .acAward.earned {
   border: 2px solid var(--tier);
 }
@@ -4958,9 +4850,6 @@ body.atHome {
   border-radius: var(--round);
   font: var(--nav);
 }
-.acWon :is(img, .emblem) {
-  animation: cheer var(--bounce);
-}
 
 @media (max-width: 1150px), (max-height: 710px) {
   .acBar .acWrap {
@@ -4978,24 +4867,6 @@ body.atHome {
   .acTitle {
     margin-bottom: var(--s4);
   }
-  .acFeature {
-    padding: var(--s6) var(--s8);
-    min-height: 224px;
-  }
-  .acScene .mascot {
-    max-width: 260px;
-  }
-  .acActions {
-    margin-top: var(--s4);
-  }
-  #hub .acFeature p {
-    font-size: 15px;
-    margin-top: 8px;
-  }
-  .acSection {
-    margin: 20px 0 12px;
-  }
-  .acTracks,
   .acExtras,
   .acModules,
   .acPassport {
@@ -5003,12 +4874,6 @@ body.atHome {
   }
   #hub .acCard {
     padding: var(--s4);
-  }
-  .acTrackTitle {
-    gap: var(--s2);
-  }
-  .acTrackTitle .emblem {
-    width: 52px;
   }
   .acItem img {
     width: 56px;
@@ -5048,12 +4913,6 @@ body.atHome {
   .acNav svg {
     width: 17px;
   }
-  .acTrackTitle {
-    grid-template-columns: 1fr auto;
-  }
-  .acTrackTitle .emblem {
-    grid-column: 1 / -1;
-  }
   .acModules,
   .acPassport {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5064,17 +4923,6 @@ body.atHome {
   }
   .acItem img {
     grid-column: 1/-1;
-  }
-  .acScene {
-    right: 0;
-    width: 44%;
-  }
-  .acCopy {
-    width: 59%;
-  }
-  #hub .acActions button {
-    padding-inline: 12px;
-    font-size: 14px;
   }
   #hub .acStats button {
     padding-inline: 8px;
@@ -5105,12 +4953,6 @@ body.atHome {
     flex-wrap: wrap;
     gap: 12px;
   }
-  .acFeature {
-    padding: 20px;
-  }
-  #hub .acTrackTitle b {
-    font-size: 16px;
-  }
   .acIntro {
     align-items: flex-start;
     flex-direction: column;
@@ -5124,40 +4966,11 @@ body.atHome {
     --gutter: 16px;
   }
   .acExtras,
-  .acTracks,
   .acPassport {
     grid-template-columns: 1fr;
   }
   #hub .acItem {
     display: flex;
-  }
-  .acTrackTitle {
-    grid-template-columns: auto 1fr auto;
-    gap: 16px;
-  }
-  .acTrackTitle .emblem {
-    grid-column: auto;
-  }
-  .acFeature {
-    align-items: start;
-    flex-direction: column;
-  }
-  .acCopy {
-    width: 100%;
-  }
-  .acScene {
-    height: 140px;
-    width: 235px;
-    top: -4px;
-    right: 0;
-  }
-  #hub .acFeature :is(h2, strong, .acLabel) {
-    display: block;
-    max-width: calc(100% - 210px);
-  }
-  #hub .acFeature p {
-    margin-top: 20px;
-    max-width: none;
   }
   .acBottom {
     flex-wrap: wrap;
@@ -5176,21 +4989,6 @@ body.atHome {
     padding: 4px;
     min-height: 52px;
   }
-  .acScene {
-    background: none;
-    width: 116px;
-    height: 96px;
-    top: 12px;
-  }
-  .acScene .mascot {
-    width: 112px;
-  }
-  #hub .acFeature :is(h2, strong, .acLabel) {
-    max-width: calc(100% - 84px);
-  }
-  #hub .acFeature strong {
-    font-size: 18px;
-  }
   .acModules,
   .acModules.tier2 {
     grid-template-columns: 1fr;
@@ -5203,12 +5001,6 @@ body.atHome {
     padding: 8px 4px;
     font-size: 12px;
     flex-direction: column;
-  }
-  .acActions {
-    gap: 8px;
-  }
-  #hub .acActions button {
-    flex: auto;
   }
   .acTitle {
     align-items: flex-start;
@@ -5231,9 +5023,6 @@ body.atHome {
   .acLogo img {
     width: 46px;
   }
-  .acSection {
-    gap: 0;
-  }
   #hub .acLink {
     padding: 6px 0;
     font-size: 13px;
@@ -5244,34 +5033,12 @@ body.atHome {
   #hub .acNav button {
     font-size: 11px;
   }
-  .acSection {
-    flex-wrap: wrap;
-  }
   #hub .acStats button {
     padding-inline: 5px;
     font-size: 12px;
   }
-  #hub .acFeature h2 {
-    font-size: 27px;
-  }
-  #hub .acFeature h2:has(span) {
-    font-size: 30px;
-  }
-  .acScene {
-    width: 90px;
-  }
-  .acScene .mascot {
-    width: 94px;
-  }
 }
 
-.acWon {
-  text-align: center;
-}
-.acWon img {
-  width: 94px;
-}
-.acWon p,
 dialog .note {
   margin-top: 12px;
 }
@@ -5710,6 +5477,270 @@ dialog .note {
   #studio .wsData thead th:nth-child(3) {
     width: 47%;
   }
+}
+
+/* Home keeps the current mission and its progress together. */
+#hub .acBar .acWrap:has(.acShort) {
+  display: flex;
+  min-height: 74px;
+}
+#hub .acShort {
+  margin-left: auto;
+}
+#hub .acMenu {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--purple);
+  background: var(--lavender);
+  border-radius: 50%;
+}
+#hub .acMenu:hover {
+  background: var(--border);
+}
+.acFeature {
+  display: grid;
+  grid-template-columns: 56% 44%;
+  align-items: center;
+  min-height: clamp(390px, 60vh, 640px);
+  padding: clamp(32px, 5vw, 76px) 7%;
+  border-radius: var(--panel) var(--panel) 0 0;
+  background: linear-gradient(110deg, var(--white), var(--lavender));
+  overflow: hidden;
+}
+.acCopy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#hub .acFeature h1 {
+  font: 700 clamp(44px, 6vw, 82px) / 1.06 var(--display);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.acFeature h1 span {
+  color: var(--purple);
+}
+#hub .acFeature h2 {
+  margin-top: 20px;
+}
+#hub .acFeature p {
+  margin-top: 14px;
+  max-width: 410px;
+  font-size: 17px;
+  text-wrap: pretty;
+}
+#hub .acFeature h2 + p {
+  margin-top: 4px;
+}
+.acActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 24px;
+}
+#hub .acActions .acPrimary {
+  min-height: 52px;
+  font-size: 16px;
+  gap: 16px;
+  box-shadow: 0 3px var(--hover);
+}
+#hub .acActions .acLink {
+  min-height: 44px;
+}
+.acScene {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: min(100%, 370px);
+  aspect-ratio: 1;
+  justify-self: center;
+}
+.acScene::before,
+.acScene::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  z-index: -1;
+}
+.acScene::before {
+  inset: 5%;
+  background: color-mix(in srgb, var(--purple) 12%, transparent);
+}
+.acScene::after {
+  width: 108%;
+  height: 42%;
+  transform: rotate(-26deg);
+  border: 2px dashed color-mix(in srgb, var(--purple) 34%, transparent);
+}
+.acScene .mascot {
+  width: 94%;
+  transform: translate(-6%, -9%) rotate(7deg);
+}
+.acScene .pal::after,
+.acScene .pal::before {
+  content: "✦";
+  position: absolute;
+  font-size: clamp(32px, 5vw, 66px);
+  color: var(--gold);
+  right: 3%;
+  top: 4%;
+}
+.acScene .pal::before {
+  color: var(--purple);
+  inset: auto auto 6% 11%;
+  font-size: 36px;
+}
+.acDone {
+  color: var(--good);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+.acComplete .acPayout {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.acComplete .rpUnlock {
+  justify-content: flex-start;
+}
+.acMedal {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: 3%;
+  right: 6%;
+  width: 29%;
+  aspect-ratio: 1;
+  background: var(--gold);
+  border: 5px solid var(--cream);
+  color: var(--warning);
+  border-radius: 50%;
+  transform: rotate(12deg);
+}
+.acMedal svg {
+  width: 75%;
+  height: 75%;
+}
+.acHomeLinks,
+.acProgress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.acHomeLinks {
+  min-height: 84px;
+  background: var(--white);
+  padding: 12px 5%;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--panel) var(--panel);
+}
+.acHomeLinks button {
+  min-height: 44px;
+}
+#hub .acProgress {
+  gap: 14px;
+}
+.acProgress span {
+  display: flex;
+  width: clamp(130px, 18vw, 240px);
+  gap: 4px;
+}
+.acProgress i {
+  flex: 1;
+  height: 8px;
+  border-radius: 6px;
+  background: var(--border);
+}
+.acProgress .filled {
+  background: var(--purple);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.lowMotion) .acProgress .earned {
+    transform-origin: left;
+    animation: acFill 0.7s ease-out;
+  }
+  body:not(.lowMotion) .acMedal {
+    animation: collect var(--prize);
+  }
+}
+@keyframes acFill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (max-width: 740px) {
+  #hub .acBar .acWrap:has(.acShort) {
+    gap: 6px;
+  }
+  #hub .acShort button {
+    padding-inline: 6px;
+  }
+  .acFeature {
+    grid-template-columns: 100%;
+    text-align: center;
+    padding: 20px 16px 32px;
+    gap: 14px;
+  }
+  .acScene {
+    grid-row: 1;
+    width: min(50%, 185px);
+  }
+  #hub .acFeature h1 {
+    font-size: clamp(34px, 9vw, 48px);
+  }
+  #hub .acFeature p {
+    margin-inline: auto;
+    font-size: 16px;
+  }
+  .acActions {
+    align-items: center;
+  }
+  .acDone,
+  .acComplete .acPayout,
+  .acComplete .rpUnlock,
+  .acHomeLinks {
+    justify-content: center;
+  }
+  #hub .acProgress {
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .acProgress span {
+    order: 1;
+    width: 100%;
+  }
+  .acProgress svg {
+    display: none;
+  }
+}
+@media (max-width: 500px) {
+  #hub .acBar:has(.acShort) .acLogo {
+    font-size: 18px;
+    gap: 4px;
+  }
+  .acBar:has(.acShort) .logo {
+    width: 36px;
+  }
+  #hub .acShort button {
+    min-height: 44px;
+    font-size: 12px;
+    padding: 0 3px;
+  }
+  .acShort svg {
+    display: none;
+  }
+  .acShort {
+    gap: 2px;
+  }
+}
+.acFeature h1 .acLongName {
+  font-size: 0.68em;
 }
 </style>
   <style>/* Edge and the EQ practice page are scoped to the simulated window. */
@@ -26705,22 +26736,6 @@ const academy = (() => {
     return `<span class="acMeter"><i style="width:${percent}%"></i></span>
       <span class="acRow acCounts"><span>${n} / ${length} skills</span><b>${percent}%</b></span>`;
   }
-  function pathway(title, t) {
-    const locked = t && !certified(t - 1);
-    const status = certified(t)
-      ? "Completed"
-      : locked
-        ? "Unlock with " + tracks[t - 1].split(" ")[1]
-        : [
-            "Computer and file basics",
-            "Everyday school tasks",
-            "Optional challenges",
-          ][t];
-    return `<button class="acCard acTrack tier${t}" onclick="academy.home('skills',${t})">
-      <span class="acTrackTitle">${emblem(t)}<span><b>${title}</b><small>${locked ? icon("Lock", 14) : ""}${status}</small></span>${icon(certified(t) ? "CheckCircle2" : "ChevronRight", 20)}</span>
-      ${meter(t)}
-    </button>`;
-  }
   const button = (label, action, ic = "ArrowRight", style = "acPrimary") =>
     `<button class="${style}" onclick="${action}">${label}${icon(ic, 17)}</button>`;
   const link = (id, ic, label) =>
@@ -26741,7 +26756,7 @@ const academy = (() => {
     const n = run.review.pending.length;
     return n === 1 ? "1 check left" : n + " checks left";
   }
-  function home(view = "home", chosen = nextTrack()) {
+  function home(view = "home", chosen = nextTrack(), result = null) {
     if (demo) return;
     wm.reset();
     if ($("#pwNew")) {
@@ -26772,18 +26787,31 @@ const academy = (() => {
     hub.hidden = false;
     hub.innerHTML = `<div class="acBar"><div class="acWrap">
    <button class="acLogo" aria-label="Ctrl Academy home" onclick="academy.home()"><img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA0OCIgZmlsbD0ibm9uZSI+CjxyZWN0IHk9IjQiIHdpZHRoPSI2NCIgaGVpZ2h0PSI0NCIgcng9IjEyIiBmaWxsPSIjNDkzMEJBIi8+CjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI0MiIgcng9IjEyIiBmaWxsPSIjNjI0NkVBIi8+CjxwYXRoIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik0yMiAxN2E2IDYgMCAwIDAtMTIgMXY2YTYgNiAwIDAgMCAxMiAxTTI2IDE4aDltLTYtNXYxNHEwIDMgMyAzaDNtNSAwVjE4bTAgNXExLTYgNy01bTUtNnYxOCIvPgo8L3N2Zz4K" alt="Ctrl">Academy</button>
-   <div class="acNav" role="navigation" aria-label="Academy">${link("home", "House", "Home")}${link("skills", "BookOpen", "Skills")}${link("awards", "Trophy", "Achievements")}${link("pc", "Monitor", "Practice PC")}</div>
-   <div class="acTools"><button title="Rewards shop" aria-label="Rewards shop" onclick="shop()">${icon("Gift", 20)} <span>Rewards</span></button><button title="Settings" aria-label="Settings" onclick="practice.settings()">${icon("Settings", 21)}</button></div>
+   ${
+     page === "home"
+       ? `<div class="acNav acShort" role="navigation" aria-label="Academy">
+     ${link("skills", "BookOpen", "Skills")}${link("pc", "Monitor", "Practice PC")}
+   </div>
+   <button class="acMenu" aria-label="Academy menu" aria-haspopup="dialog" onclick="academy.menu()">
+     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+   </button>`
+       : `<div class="acNav" role="navigation" aria-label="Academy">${link("home", "House", "Home")}${link("skills", "BookOpen", "Skills")}${link("awards", "Trophy", "Achievements")}${link("pc", "Monitor", "Practice PC")}</div>
+   <div class="acTools"><button title="Rewards shop" aria-label="Rewards shop" onclick="shop()">${icon("Gift", 20)} <span>Rewards</span></button><button title="Settings" aria-label="Settings" onclick="practice.settings()">${icon("Settings", 21)}</button></div>`
+   }
    </div></div>
    <div class="acWrap acBody">
-   <div class="acRow acTitle">
-    <h1>${view === "home" ? (courseCount() === catalogue.length ? "You’ve mastered every skill!" : courseCount() || progressBook().last || progressBook().diagnostic.started ? "Welcome back!" : "Welcome to Ctrl Academy!") : view === "skills" ? "Your skills" : "Achievements"}</h1>
+   ${
+     page === "home"
+       ? today(result)
+       : `<div class="acRow acTitle">
+    <h1>${view === "skills" ? "Your skills" : "Achievements"}</h1>
     <div class="acStats">
       <button onclick="academy.home('awards')" title="See achievements">${icon("Zap", 22)} ${experience(state)} XP</button>
       <button onclick="academy.home('awards')" title="Skills completed">${icon("CheckCircle2", 21)} ${courseCount()} ${courseCount() === 1 ? "skill" : "skills"}</button>
       <button onclick="shop()" title="Spend coins">${coin} <span data-coin-count>${coins()}</span> coins</button>
     </div></div>
-    ${page === "skills" ? skills() : page === "awards" ? awards() : today()}
+    ${page === "skills" ? skills() : awards()}`
+   }
     <div class="acBottom">${icon("Monitor", 16)}<span id="saveNote" role="status">${practice.statusText()}</span><button onclick="academy.help()">How it works ${icon("CircleHelp", 16)}</button></div>
    </div>`;
     score();
@@ -26791,6 +26819,20 @@ const academy = (() => {
     scrollTo(0, 0);
     animateIn($(".acBody"));
     if (view === "skills") requestAnimationFrame(revealSkill);
+  }
+  function menu() {
+    modal(
+      "Academy menu",
+      `
+      <button class="choice" onclick="academy.home('awards')">${icon("Trophy")} Achievements · ${experience(state)} XP</button>
+      <button class="choice" id="acOpenShop">${icon("Gift")} Rewards shop · ${coins()} coins</button>
+      <button class="choice" onclick="practice.settings()">${icon("Settings")} Settings</button>`,
+    );
+    // Wait for this dialog to close before the shop attaches its cleanup listener.
+    $("#acOpenShop").onclick = () => {
+      dialog.addEventListener("close", () => shop(), { once: true });
+      dialog.close();
+    };
   }
   function enterPC() {
     if (!activity) $("footer").innerHTML = labFooter;
@@ -26807,75 +26849,128 @@ const academy = (() => {
       return screenWarmup(action);
     action();
   }
-  function today() {
+  function homeProgress(t, completed) {
+    const ids = courseIds(t);
+    return `<button class="acProgress" onclick="academy.home('skills',${t})">
+      ${tracks[t]} <span aria-hidden="true">${ids
+        .map(
+          (id) =>
+            `<i class="${passedSkill(id) ? "filled" : ""} ${id === completed ? "earned" : ""}"></i>`,
+        )
+        .join("")}</span>
+      <small>${count(t)} of ${ids.length} skills complete</small>${icon("ChevronRight", 18)}
+    </button>`;
+  }
+
+  function resumeText(run) {
+    if (run.review?.total) return checksLeft(run);
+    const steps = courseSteps(run.i, run.mode, run);
+    const step = steps[run.step];
+    return step
+      ? `Step ${run.step + 1} of ${steps.length} · ${step.title}`
+      : catalogue[run.i][3];
+  }
+
+  function today(result) {
     const b = progressBook(),
       d = b.diagnostic;
-    const last = b.runs[b.last],
-      saved = last && canLaunch(last.i, last.mode) ? last : null,
-      i = saved?.i ?? nextSkill(),
-      finished = i === -1,
-      showReveal = b.reveal === i && saved?.mode !== "diagnostic";
-    const check =
-      !finished &&
-      d.index < 6 &&
-      !d.declined &&
-      (!courseCount() || d.started) &&
-      !saved;
-    const demoButton = button("Try the skills check", "academy.diagnostic()");
-    const next = finished
-      ? "Course complete"
-      : check
-        ? d.started
-          ? "Continue your skills check"
-          : "Take <span>CTRL.</span>"
-        : catalogue[i][0];
-    const body = finished
-      ? "Both certificates are ready. Revisit your skills or open a practice PC to experiment."
-      : check
-        ? "Take a 5-minute check to skip skills you already know, or start from the basics."
-        : saved?.review?.total
-          ? checksLeft(saved) +
-            ". Show what you can do on the tasks where you used help."
-          : catalogue[i][3];
-    const launch = finished
-      ? button("View certificates", "academy.home('awards')")
-      : check
-        ? (d.started
-            ? button("Continue check", "academy.diagnostic()")
-            : demoButton) +
-          button("Start learning", "academy.begin()", "BookOpen", "acWhite")
-        : button(
-            showReveal
-              ? "See unlocked skill"
-              : saved
-                ? "Continue"
-                : "Start skill",
-            showReveal
-              ? "academy.home('skills')"
-              : saved?.mode === "diagnostic"
-                ? "academy.launch(" + i + ",'diagnostic')"
-                : "academy.choose(" + i + ")",
-          ) +
-          button(
-            "All skills",
-            "academy.home('skills')",
-            "LayoutGrid",
-            "acWhite",
-          );
-    const companion = check ? "click" : finished ? "zap" : skillMascot(i);
-    return `<section class="acFeature"><div class="acCopy">
-    ${check && !d.started ? "" : `<div class="acLabel">${check ? "Skills check" : finished ? "Digital Mastery" : (saved ? "Continue learning" : "Up next") + " · " + tracks[trackOf(i)]}${!finished && !check ? " · " + catalogue[i][2] + " min" : ""}</div>`}
-    <h2>${next}</h2>${check && !d.started ? "<strong>Real skills. Virtual missions.</strong>" : ""}
-    <p>${body}</p><div class="acActions">${launch}</div>
-    </div><div class="acScene" aria-hidden="true">${rewardArt.buddy(companion)}</div></section>
-    <div id="savingFor"></div>
-    <div class="acRow acSection"><h2>Your pathways</h2>
-      <button class="acLink" onclick="academy.home('skills')">View all skills ${icon("ArrowRight", 18)}</button></div>
-    <div class="acTracks">${tracks.map(pathway).join("")}</div>
-    <div class="acRow acSection"><h2>Explore</h2></div>
-    <div class="acExtras acPair">
-    ${card(byteArt, "Meet Byte", "New to a PC? Start here", "academy.basics()")}
-    ${card(mascot("axo"), "Practice PC", "Explore freely in Windows 11", "academy.home('pc')")}</div>`;
+    const last = b.runs[b.last];
+    // Placement checks can leave a partially completed skill without a last run.
+    const next = nextSkill();
+    const saved =
+      last && last.mode !== "diagnostic" && canLaunch(last.i, last.mode)
+        ? last
+        : b.runs[next + "test"] || b.runs[next + "learn"];
+    const checking = !result && d.started && !d.declined && d.index < 6;
+    const i = checking ? d.index : (saved?.i ?? next);
+    const fresh =
+      !result && !saved && !courseCount() && !d.started && !d.declined;
+    const t = result ? trackOf(result.i) : i < 0 ? 2 : trackOf(i);
+    const name = state.agent
+      ? `, <span class="${state.agent.length > 12 ? "acLongName" : ""}">${esc(state.agent)}</span>`
+      : "";
+    let title = `Welcome back${name}!`,
+      label = "",
+      body,
+      action,
+      extra = "";
+    if (fresh) {
+      title = "Take <span>CTRL.</span>";
+      body =
+        "Learn to use your school laptop with short, hands-on missions. Start with the basics.";
+      action =
+        button("Start learning", "academy.begin()") +
+        button(
+          "Try the 5-minute skills check",
+          "academy.diagnostic()",
+          "Target",
+          "acLink",
+        );
+    } else if (result) {
+      const { i: completed, earned, details, xp } = result;
+      title = `Great work${name}!`;
+      label = `<div class="acDone">${icon("CheckCircle2")} ${catalogue[completed][0]} complete</div>`;
+      body =
+        (earned ? tracks[t] + " earned! " : "") +
+        (i < 0
+          ? "You’ve mastered every skill!"
+          : (b.reveal === i ? "You’ve unlocked " : "Up next · ") +
+            `<b>${catalogue[i][0]}</b>.`);
+      action =
+        i < 0
+          ? button("View achievements", "academy.home('awards')")
+          : button(
+              saved ? "Continue mission" : "Start next mission",
+              `academy.choose(${i})`,
+            );
+      if (earned && t < 2)
+        action += button(
+          "Get my certificate",
+          `academy.certificate(${t})`,
+          "Medal",
+          "acLink",
+        );
+      extra = payout(xp) + details;
+    } else if (i < 0) {
+      title = "You’ve mastered every skill!";
+      body =
+        "Both certificates are ready. Revisit your skills or explore the Practice PC.";
+      action = button("View certificates", "academy.home('awards')");
+    } else if (checking) {
+      body = `Skills check ${i + 1} of 6 · ${catalogue[i][0]}`;
+      action = button("Continue check", `academy.launch(${i},'diagnostic')`);
+      if (next >= 0)
+        action += button(
+          "Start learning",
+          "academy.begin()",
+          "BookOpen",
+          "acLink",
+        );
+    } else {
+      body = saved ? resumeText(saved) : catalogue[i][3];
+      action = button(
+        saved ? "Continue mission" : "Start next mission",
+        `academy.choose(${i})`,
+      );
+    }
+    const heading =
+      !fresh && !result && !checking && i >= 0
+        ? `<h2>${catalogue[i][0]}</h2>`
+        : "";
+    return `<section class="acFeature ${result ? "acComplete" : ""}">
+      <div class="acCopy">${label}<h1>${title}</h1>${heading}
+        <p>${body}</p>${extra}<div class="acActions">${action}</div>
+      </div>
+      <div class="acScene" aria-hidden="true">${rewardArt.buddy("click")}
+        ${result ? '<span class="acMedal">' + icon("Medal", 68) + "</span>" : ""}
+      </div>
+    </section>
+    <div class="acHomeLinks">
+      ${fresh ? "" : homeProgress(t, result?.i)}
+      <button class="acMeet" onclick="academy.basics()">${icon("MousePointer2", 18)}Meet Byte</button>
+      ${fresh ? button("My progress", "academy.home('awards')", "ChevronRight", "acLink") : ""}
+    </div>
+    <div id="savingFor"></div>`;
   }
   function card(art, title, desc, fn) {
     return `<button class="acCard acItem" onclick="${fn}">${art}<span><b>${title}</b><small>${desc}</small></span>${icon("ChevronRight", 18)}</button>`;
@@ -27099,7 +27194,8 @@ const academy = (() => {
       b = progressBook(),
       t = trackOf(i),
       before = experience(state);
-    const was = certified(t);
+    const was = certified(t),
+      replay = passedSkill(i);
     const locked = rewardBook.items.filter(
       (x) => x.unlock && !rewardBook.owns(x),
     );
@@ -27137,36 +27233,19 @@ const academy = (() => {
     if (mode === "diagnostic") return diagnosticNext(true);
     const xp = experience(state) - before,
       earned = certified(t) && !was;
-    const returning = reveal !== undefined && motion();
-    if (reveal !== undefined) home("skills", trackOf(reveal));
-    else home(earned ? "awards" : "skills", t);
-    const next = nextSkill();
-    const label = earned ? tracks[t] + " earned!" : "Skill demonstrated!";
-    modal(
-      label,
-      `<div class="acWon">${earned ? emblem(t) : rewardArt.buddy("zap")}<p>${rewardArt.reaction(4)}</p><p><b>${catalogue[i][0]}</b></p>${payout(xp)}${backup}${locked
+    // Only this render celebrates the pass. Reloads and later visits resume normally.
+    if (replay) return home("skills", t);
+    const details =
+      backup +
+      locked
         .filter(rewardBook.owns)
         .map(
           (x) => `<p class="rpUnlock">${icon("Gift")} Unlocked · ${x.name}</p>`,
         )
-        .join("")}
-   <p>${earned ? (t === 2 ? "All optional challenges completed." : "Your personal certificate is ready.") : "You showed you can do every task on your own."}</p></div>
-   ${earned && t < 2 ? '<button class="primary" onclick="academy.certificate(' + t + ')">Get my certificate</button>' : ""}
-   ${reveal !== undefined ? `<button class="${earned ? "choice" : "primary"}" onclick="dialog.close()">See next skill · ${catalogue[reveal][0]}</button>` : next >= 0 ? '<button class="primary" onclick="academy.choose(' + next + ')">Next · ' + catalogue[next][0] + "</button>" : ""}
-   <button class="choice" onclick="academy.home()">Back to Home</button>
-   ${returning ? '<div id="acReturn">Returning to skills… <button>Stay here</button></div>' : ""}`,
-    );
-    if (returning) {
-      const notice = $("#acReturn");
-      const timer = setTimeout(() => {
-        if (notice.isConnected && dialog.open) dialog.close();
-      }, 4200);
-      notice.querySelector("button").onclick = () => {
-        clearTimeout(timer);
-        notice.remove();
-      };
-    }
-    celebration();
+        .join("");
+    home("home", t, { i, earned, xp, details });
+    $(".acComplete .acPrimary").focus({ preventScroll: true });
+    playEffect($(".acScene"), state.gear?.Effect || "classic");
   }
   function skipDiagnostic() {
     if (activity?.mode === "diagnostic") diagnosticNext(false);
@@ -27232,6 +27311,7 @@ const academy = (() => {
   }
   return {
     home,
+    menu,
     enterPC,
     choose,
     launch,

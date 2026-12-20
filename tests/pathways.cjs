@@ -40,13 +40,13 @@ const { chromium } = require("playwright"),
       await key("Enter");
     };
     const passed = async (i) => {
-      await wait("dialog[open]");
+      await wait("dialog[open], .acComplete");
       assert.ok(await p.evaluate((i) => passedSkill(i), i), "skill " + i);
       console.log("Passed", i, await p.evaluate((i) => catalogue[i][0], i));
     };
     const moduleStart = async (i) => {
       await key("Escape");
-      await click(".acNav button:nth-child(2)");
+      await click(".acNav button:has-text('Skills')");
       await click(
         ".acTabs button:nth-child(" +
           (await p.evaluate((i) => trackOf(i) + 1, i)) +
@@ -62,7 +62,8 @@ const { chromium } = require("playwright"),
       else await moduleStart(i);
     };
     const verify = async (i) => {
-      await click(".acNav button:nth-child(3)");
+      await click(".acMenu");
+      await click("dialog button:has-text('Achievements')");
       await click(".acAward:nth-child(" + (i + 1) + ") .acPrimary");
       await fill("#award input", "Avery Quick");
       await click("#award button");
@@ -146,7 +147,7 @@ const { chromium } = require("playwright"),
       await click('[data-show="' + id + '"]');
     };
     await p.goto(url);
-    await click(".acFeature .acPrimary");
+    await click(".acFeature .acLink");
     await click("#beginCheck");
     await require("./warmup.cjs")(p);
     await connect();
@@ -387,7 +388,8 @@ const { chromium } = require("playwright"),
     await ai();
     await passed(20);
     await key("Escape");
-    await click(".acTools [aria-label=Settings]");
+    await click(".acMenu");
+    await click("dialog button:has-text('Settings')");
     await click("#resetProgress");
     await click("#confirmReset");
     await wait(".acFeature");

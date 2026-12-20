@@ -113,7 +113,7 @@ const { chromium } = require("playwright"),
     await click("#browser [title=Close]");
     await click("#backHome");
     await require("./prerequisites.cjs")(p, 6);
-    await click(".acNav button:nth-child(2)");
+    await click(".acNav button:has-text('Skills')");
     await click('[data-skill="6"]');
     await task("Microsoft Edge");
     await click("#getTemplate");

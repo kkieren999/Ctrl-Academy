@@ -42,7 +42,7 @@ const { chromium } = require("playwright"),
     };
     await p.goto(process.env.URL || "http://localhost:3000/");
     const initialXP = await require("./prerequisites.cjs")(p, 6);
-    await click(".acNav button:nth-child(2)");
+    await click(".acNav button:has-text('Skills')");
     await click(".acModule:nth-child(7)");
     await click('#tasks [title="Microsoft Edge"]');
     await click("#getTemplate");
@@ -89,7 +89,7 @@ const { chromium } = require("playwright"),
     await pending(4);
     assert.equal(await p.innerText("#observation"), "Turtle");
     await exportPDF("Lagoon Survey");
-    await p.waitForSelector("dialog[open]");
+    await p.waitForSelector(".acComplete");
     assert.ok(await p.evaluate(() => passedSkill(6)));
     assert.equal((await p.evaluate(() => pathwayXP(state))) - initialXP, 125);
     assert.deepEqual(errors, []);

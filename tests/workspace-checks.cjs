@@ -144,7 +144,7 @@ const { chromium } = require("playwright");
     assert.equal(await p.evaluate(() => passedSkill(1)), false);
     await click("#multiRetry");
     await copy();
-    await p.waitForSelector("dialog[open]");
+    await p.waitForSelector(".acComplete");
     assert.deepEqual(
       await p.evaluate(() => [passedSkill(1), pathwayXP(state)]),
       [true, 225],

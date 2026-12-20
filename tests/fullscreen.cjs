@@ -53,7 +53,7 @@ const assert = require("node:assert/strict");
     await p.waitForSelector('#screenToggle[title="Full screen"]');
     assert.equal(await active(), false);
     await p.click("#backHome");
-    await p.click(".acPair button:first-child");
+    await p.click(".acMeet");
     await require("./warmup.cjs")(p);
     await p.click("#tourSkip");
     await p.click(".acNav button:last-child");

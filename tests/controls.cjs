@@ -45,7 +45,7 @@ const assert = require("node:assert/strict");
       timeout: 30000,
     });
     await require("./prerequisites.cjs")(p, 1);
-    await click(".acNav button:nth-child(2)");
+    await click(".acNav button:has-text('Skills')");
     await click('[data-skill="1"]');
     await right(xp);
     await action("Open");

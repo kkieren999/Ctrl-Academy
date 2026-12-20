@@ -40,7 +40,8 @@ const url = process.env.URL || "http://localhost:3000/";
     await p.evaluate(() =>
       localStorage.setItem("otherSiteData", "leave alone"),
     );
-    await click(".acTools [aria-label=Settings]");
+    await click(".acMenu");
+    await click("dialog button:has-text('Settings')");
     await click("details:first-of-type summary");
     for (const key of ["contrast", "reduced", "showKeys", "hints"])
       await click('[data-pref="' + key + '"]');
@@ -49,7 +50,8 @@ const url = process.env.URL || "http://localhost:3000/";
     await click('[data-pref="muted"]');
     await p.fill("#profileVolume", "40");
     await click("#localSettings .primary");
-    await click(".acNav button:nth-child(3)");
+    await click(".acMenu");
+    await click("dialog button:has-text('Achievements')");
     await click(".acItem:has-text('Nickname and avatar')");
     await p.fill("#identity input", "BlueBird");
     await click("#identity .primary");
@@ -57,7 +59,7 @@ const url = process.env.URL || "http://localhost:3000/";
     await require("./warmup.cjs")(p);
     await click("#backHome");
     await require("./prerequisites.cjs")(p, 1);
-    await click(".acNav button:nth-child(2)");
+    await click(".acNav button:has-text('Skills')");
     await click('[data-skill="1"]');
     await click('#tasks [title="File Explorer"]');
     await p.reload({ timeout: 30000 });
@@ -103,7 +105,7 @@ const url = process.env.URL || "http://localhost:3000/";
     assert.match(await old.innerText("#storage"), /another tab/);
     await old.close();
     await p.reload({ timeout: 30000 });
-    assert.equal(await p.innerText(".acStats button:first-child"), "0 XP");
+    assert.equal(await p.evaluate(() => experience(state)), 0);
     const after = await stored();
     assert.deepEqual(after.runs, []);
     assert.deepEqual(after.earned, []);
@@ -124,7 +126,7 @@ const url = process.env.URL || "http://localhost:3000/";
       await p.evaluate(() => localStorage.otherSiteData),
       "leave alone",
     );
-    await click(".acFeature .acWhite");
+    await click(".acFeature .acPrimary");
     await p.waitForSelector("#screenLesson");
     await p.evaluate(() => (localStorage.ctrlAcademyWeek = "broken data"));
     await p.reload({ timeout: 30000 });
@@ -134,7 +136,8 @@ const url = process.env.URL || "http://localhost:3000/";
       await p.evaluate(() => localStorage.ctrlAcademyWeek),
       "broken data",
     );
-    await click(".acTools [aria-label=Settings]");
+    await click(".acMenu");
+    await click("dialog button:has-text('Settings')");
     await click("#resetProgress");
     await Promise.all([
       p.waitForEvent("load", { timeout: 30000 }),
@@ -151,7 +154,7 @@ const url = process.env.URL || "http://localhost:3000/";
     );
     await p.reload({ timeout: 30000 });
     assert.match(await p.innerText("#storage"), /can’t save/);
-    await click(".acFeature .acWhite");
+    await click(".acFeature .acPrimary");
     await p.waitForSelector("#screenLesson");
     assert.deepEqual(errors, []);
     assert.deepEqual(unexpected, []);

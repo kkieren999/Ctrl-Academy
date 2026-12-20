@@ -17,7 +17,10 @@ const assert = require("node:assert/strict");
       act = (id) => click('[data-action="' + id + '"]'),
       go = (id) => click('[data-go="' + id + '"]'),
       open = (id) => click('[data-item="' + id + '"]');
-    const store = () => click('.acTools [title="Rewards shop"]');
+    const store = async () => {
+      await click(".acMenu");
+      await click("dialog button:has-text('Rewards shop')");
+    };
     const balance = () => p.evaluate(() => coins());
     const reload = async () => {
       await p.reload({ timeout: 30000 });
@@ -154,7 +157,7 @@ const assert = require("node:assert/strict");
       [100, 4, "set0", "night", "iris", "purple", "arcade", "shoot"],
     );
     await require("./prerequisites.cjs")(p, 3);
-    await click(".acNav button:nth-child(2)");
+    await click(".acNav button:has-text('Skills')");
     await click('[data-skill="3"]');
     await p.waitForSelector("#hero");
     const checkpoint = () =>

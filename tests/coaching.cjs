@@ -26,7 +26,7 @@ const { chromium } = require("playwright"),
       assert.ok(await p.locator("body.details aside").isVisible());
     };
     // The first skill opens directly even on a new device.
-    await click(".acNav button:nth-child(2)");
+    await click(".acNav button:has-text('Skills')");
     await click(".acModule:first-child");
     await checkTask();
     assert.ok(await p.locator("#tray svg:nth-child(2)").isVisible());
@@ -43,7 +43,7 @@ const { chromium } = require("playwright"),
     await checkTask();
     await p.evaluate(() => localStorage.removeItem("ctrlAcademyWeek"));
     await p.reload({ timeout: 30000 });
-    await click(".acFeature .acPrimary");
+    await click(".acFeature .acLink");
     await click("#beginCheck");
     await click("#skipScreen");
     for (let n = 0; n < 6; n++) await click("footer button:first-of-type");
@@ -125,11 +125,11 @@ const { chromium } = require("playwright"),
     await checkVolumeOnly(25);
     await click("#tray");
     await p.fill("#volume", "25");
-    await p.waitForSelector("dialog[open]");
+    await p.waitForSelector(".acComplete");
     assert.equal(await p.evaluate(() => courseCount()), 1);
-    assert.match(await p.innerText("dialog"), /100 XP/);
+    assert.match(await p.innerText(".acComplete"), /100 XP/);
     assert.equal(await p.evaluate(() => pathwayXP(state)), 125);
-    await click("dialog .primary");
+    await click(".acProgress");
     await p.waitForSelector('[data-skill="1"].acCurrent');
     await click('[data-skill="1"]');
     await checkTask();
@@ -143,7 +143,7 @@ const { chromium } = require("playwright"),
       [0, 0, false],
     );
     await click("#backHome");
-    await click(".acPair button:last-child");
+    await click(".acNav button:last-child");
     await p.waitForSelector("body.inLab");
     await click("footer .primary");
     await p.waitForSelector(".acFeature");
@@ -153,7 +153,11 @@ const { chromium } = require("playwright"),
     for (const n of [320, 375, 460, 768, 980, 1024, 1140, 1366]) {
       await p.setViewportSize({ width: n, height: 740 });
       for (const index of [2, 3, 1]) {
-        await click(".acNav button:nth-child(" + index + ")");
+        await click(
+          index === 2
+            ? ".acNav button:has-text('Skills')"
+            : ".acNav button:nth-child(" + index + ")",
+        );
         assert.ok(
           await p.evaluate(
             () => document.documentElement.scrollWidth <= innerWidth,

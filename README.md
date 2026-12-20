@@ -6,7 +6,7 @@ A self-paced Windows 11 learning simulator for a desktop browser with a keyboard
 
 ## Digital Playground
 
-![Ctrl Academy home with skills check, pathways and Practice PC](docs/digital-playground.png)
+![Ctrl Academy home with Start learning, the optional skills check and Practice PC](docs/digital-playground.png)
 
 The Academy uses shared colours, typography, control styles and motion preferences in `design-system.css`. The dashboard and passport are in `academy.js` and `academy.css`. Windows applications keep their own interface styles. The three fonts and their licences live in `assets/`.
 
@@ -18,7 +18,7 @@ Run `node tests/playground.cjs` with the development server running to check the
 
 ![Rewards shop with the Orbit wallpaper, category filters and a sample balance](docs/rewards-shop.png)
 
-Open **Rewards** from the dashboard or the coin balance during a task. Every new independently demonstrated skill earns 20 coins. A first practice completion adds 5 coins. The shop uses earned coins only. All lessons, help and certificates remain available without spending coins.
+Open **Academy menu → Rewards shop** on Home or the coin balance during a task. Every new independently demonstrated skill earns 20 coins. A first practice completion adds 5 coins. The shop uses earned coins only. All lessons, help and certificates remain available without spending coins.
 
 - Preview desktop items, study buddies, accessories, profile decorations and celebrations. Select **Buy** to purchase, then choose when to equip the item. Changing or removing equipment keeps it in **My collection**.
 - The first item on the wishlist becomes a savings goal on Home. **My collection → Themed sets** shows the four items needed for each bonus profile background. Skill and pathway awards unlock automatically, including for returning learners.
@@ -29,10 +29,10 @@ Run `node tests/rewards.cjs` with the development server running to exercise pur
 
 ## Start a self-paced week
 
-1. On **Home**, choose **Try the skills check** or **Start learning**. The optional diagnostic includes the first six Essentials skills. It has no timer. **Practise later** keeps the finished steps of the current skill. Students can continue it from Skills. Both starting routes offer the same optional full-screen warm-up. The Windows check gives credit for the File Explorer tasks. Students continue with tabs and multitasking. The other five checks give credit for the whole skill.
+1. On **Home**, choose **Try the 5-minute skills check** or **Start learning**. The optional diagnostic includes the first six Essentials skills. It has no timer. **Practise later** keeps the finished steps of the current skill. Students can continue it from Skills. Both starting routes offer the same optional full-screen warm-up. The Windows check gives credit for the File Explorer tasks. Students continue with tabs and multitasking. The other five checks give credit for the whole skill.
 2. On **Skills**, complete the numbered cards in order. Future cards show a lock and the skill to complete first. Completed skills stay open for practice. The optional skills check can give credit for later cards, so the next card is the first unfinished one. **Hint** points to the next action. **Show me** demonstrates it on a copy, leaving the student's work in place. At the end, only tasks where the student used help come back for a quick check. Each check gives a different example of the same action, with the required files or data already in place. Using help again moves that task to the end of the remaining checks and alternates between two examples. Reloading or resuming keeps the current target and the student’s work. Closing the page saves the queue in this browser.
-3. After a new pass, select **See next skill** or wait about four seconds. The lock opens on the next card with a short chime and confetti. **Stay here** keeps the result open. Reduced motion keeps the result open and replaces the animation with an **Unlocked!** label. The sound follows the volume and mute settings.
-4. Return to **Home** to continue a partially completed skill. The **Practice PC** is a separate sandbox.
+3. A first independent pass shows the completed mission, earned rewards and the next available mission on Home. Choose **Start next mission** to go straight in, or select **Skills** to see the new card unlock. The reveal respects sound and motion settings. Certificates are also available from **Academy menu → Achievements**.
+4. Return to **Home** to resume a saved task or quick check. The progress bar opens the current pathway. **Practice PC** is a separate sandbox.
 5. On **Achievements**, review the skills passport, rewards and certificates. Completing a skill with help earns 25 practice XP once. Demonstrating every task independently, including any quick checks, earns 100 XP once. Printed and downloaded certificates include the qualification, date, entered name and the checks the student passed. A student can download another copy later by entering the name again.
 
 | Pathway | What students do | Suggested pace |
@@ -47,7 +47,7 @@ The Windows environment and school software are simulations. The spreadsheet, pr
 
 ## Starting on a shared PC
 
-Choose **Explore → Meet Byte** on the home screen to practise selecting, double-clicking, right-clicking and dragging. Both dashboard routes use the same 19 core skills. The four optional challenges are separate. Progress belongs to this browser profile, so different students should use separate browser profiles. Reset progress in Settings only when the next student can start fresh.
+Choose **Meet Byte** on the home screen to practise selecting, double-clicking, right-clicking and dragging. Both dashboard routes use the same 19 core skills. The four optional challenges are separate. Progress belongs to this browser profile, so different students should use separate browser profiles. Reset progress in Settings only when the next student can start fresh.
 
 ## What counts as independent work
 
@@ -90,7 +90,7 @@ Double-click **Password Forge** on the **Practice PC** desktop (or select it and
 
 ## Full screen and shortcuts
 
-Byte guides students into full screen, out using **Esc** or the inward arrows, then back into full screen. Completing the warm-up earns 50 XP and 10 coins once, including on a model screen when the device blocks full screen. Choose **Explore → Meet Byte** to repeat it or skip it to go straight to the hands-on tour.
+Byte guides students into full screen, out using **Esc** or the inward arrows, then back into full screen. Completing the warm-up earns 50 XP and 10 coins once, including on a model screen when the device blocks full screen. Choose **Meet Byte** to repeat it or skip it to go straight to the hands-on tour.
 
 On later visits the simulator requests full screen when a student first opens a skill or Practice PC. Press **Esc** or use **Exit full screen** in the header to leave it. The app stays windowed for the rest of that page visit unless the student uses the header button again. If school policy blocks full screen, practice continues in the current window.
 

@@ -28,22 +28,6 @@ const academy = (() => {
     return `<span class="acMeter"><i style="width:${percent}%"></i></span>
       <span class="acRow acCounts"><span>${n} / ${length} skills</span><b>${percent}%</b></span>`;
   }
-  function pathway(title, t) {
-    const locked = t && !certified(t - 1);
-    const status = certified(t)
-      ? "Completed"
-      : locked
-        ? "Unlock with " + tracks[t - 1].split(" ")[1]
-        : [
-            "Computer and file basics",
-            "Everyday school tasks",
-            "Optional challenges",
-          ][t];
-    return `<button class="acCard acTrack tier${t}" onclick="academy.home('skills',${t})">
-      <span class="acTrackTitle">${emblem(t)}<span><b>${title}</b><small>${locked ? icon("Lock", 14) : ""}${status}</small></span>${icon(certified(t) ? "CheckCircle2" : "ChevronRight", 20)}</span>
-      ${meter(t)}
-    </button>`;
-  }
   const button = (label, action, ic = "ArrowRight", style = "acPrimary") =>
     `<button class="${style}" onclick="${action}">${label}${icon(ic, 17)}</button>`;
   const link = (id, ic, label) =>
@@ -64,7 +48,7 @@ const academy = (() => {
     const n = run.review.pending.length;
     return n === 1 ? "1 check left" : n + " checks left";
   }
-  function home(view = "home", chosen = nextTrack()) {
+  function home(view = "home", chosen = nextTrack(), result = null) {
     if (demo) return;
     wm.reset();
     if ($("#pwNew")) {
@@ -95,18 +79,31 @@ const academy = (() => {
     hub.hidden = false;
     hub.innerHTML = `<div class="acBar"><div class="acWrap">
    <button class="acLogo" aria-label="Ctrl Academy home" onclick="academy.home()"><img class="logo" src="assets/keycap.svg" alt="Ctrl">Academy</button>
-   <div class="acNav" role="navigation" aria-label="Academy">${link("home", "House", "Home")}${link("skills", "BookOpen", "Skills")}${link("awards", "Trophy", "Achievements")}${link("pc", "Monitor", "Practice PC")}</div>
-   <div class="acTools"><button title="Rewards shop" aria-label="Rewards shop" onclick="shop()">${icon("Gift", 20)} <span>Rewards</span></button><button title="Settings" aria-label="Settings" onclick="practice.settings()">${icon("Settings", 21)}</button></div>
+   ${
+     page === "home"
+       ? `<div class="acNav acShort" role="navigation" aria-label="Academy">
+     ${link("skills", "BookOpen", "Skills")}${link("pc", "Monitor", "Practice PC")}
+   </div>
+   <button class="acMenu" aria-label="Academy menu" aria-haspopup="dialog" onclick="academy.menu()">
+     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+   </button>`
+       : `<div class="acNav" role="navigation" aria-label="Academy">${link("home", "House", "Home")}${link("skills", "BookOpen", "Skills")}${link("awards", "Trophy", "Achievements")}${link("pc", "Monitor", "Practice PC")}</div>
+   <div class="acTools"><button title="Rewards shop" aria-label="Rewards shop" onclick="shop()">${icon("Gift", 20)} <span>Rewards</span></button><button title="Settings" aria-label="Settings" onclick="practice.settings()">${icon("Settings", 21)}</button></div>`
+   }
    </div></div>
    <div class="acWrap acBody">
-   <div class="acRow acTitle">
-    <h1>${view === "home" ? (courseCount() === catalogue.length ? "You’ve mastered every skill!" : courseCount() || progressBook().last || progressBook().diagnostic.started ? "Welcome back!" : "Welcome to Ctrl Academy!") : view === "skills" ? "Your skills" : "Achievements"}</h1>
+   ${
+     page === "home"
+       ? today(result)
+       : `<div class="acRow acTitle">
+    <h1>${view === "skills" ? "Your skills" : "Achievements"}</h1>
     <div class="acStats">
       <button onclick="academy.home('awards')" title="See achievements">${icon("Zap", 22)} ${experience(state)} XP</button>
       <button onclick="academy.home('awards')" title="Skills completed">${icon("CheckCircle2", 21)} ${courseCount()} ${courseCount() === 1 ? "skill" : "skills"}</button>
       <button onclick="shop()" title="Spend coins">${coin} <span data-coin-count>${coins()}</span> coins</button>
     </div></div>
-    ${page === "skills" ? skills() : page === "awards" ? awards() : today()}
+    ${page === "skills" ? skills() : awards()}`
+   }
     <div class="acBottom">${icon("Monitor", 16)}<span id="saveNote" role="status">${practice.statusText()}</span><button onclick="academy.help()">How it works ${icon("CircleHelp", 16)}</button></div>
    </div>`;
     score();
@@ -114,6 +111,20 @@ const academy = (() => {
     scrollTo(0, 0);
     animateIn($(".acBody"));
     if (view === "skills") requestAnimationFrame(revealSkill);
+  }
+  function menu() {
+    modal(
+      "Academy menu",
+      `
+      <button class="choice" onclick="academy.home('awards')">${icon("Trophy")} Achievements · ${experience(state)} XP</button>
+      <button class="choice" id="acOpenShop">${icon("Gift")} Rewards shop · ${coins()} coins</button>
+      <button class="choice" onclick="practice.settings()">${icon("Settings")} Settings</button>`,
+    );
+    // Wait for this dialog to close before the shop attaches its cleanup listener.
+    $("#acOpenShop").onclick = () => {
+      dialog.addEventListener("close", () => shop(), { once: true });
+      dialog.close();
+    };
   }
   function enterPC() {
     if (!activity) $("footer").innerHTML = labFooter;
@@ -130,75 +141,128 @@ const academy = (() => {
       return screenWarmup(action);
     action();
   }
-  function today() {
+  function homeProgress(t, completed) {
+    const ids = courseIds(t);
+    return `<button class="acProgress" onclick="academy.home('skills',${t})">
+      ${tracks[t]} <span aria-hidden="true">${ids
+        .map(
+          (id) =>
+            `<i class="${passedSkill(id) ? "filled" : ""} ${id === completed ? "earned" : ""}"></i>`,
+        )
+        .join("")}</span>
+      <small>${count(t)} of ${ids.length} skills complete</small>${icon("ChevronRight", 18)}
+    </button>`;
+  }
+
+  function resumeText(run) {
+    if (run.review?.total) return checksLeft(run);
+    const steps = courseSteps(run.i, run.mode, run);
+    const step = steps[run.step];
+    return step
+      ? `Step ${run.step + 1} of ${steps.length} · ${step.title}`
+      : catalogue[run.i][3];
+  }
+
+  function today(result) {
     const b = progressBook(),
       d = b.diagnostic;
-    const last = b.runs[b.last],
-      saved = last && canLaunch(last.i, last.mode) ? last : null,
-      i = saved?.i ?? nextSkill(),
-      finished = i === -1,
-      showReveal = b.reveal === i && saved?.mode !== "diagnostic";
-    const check =
-      !finished &&
-      d.index < 6 &&
-      !d.declined &&
-      (!courseCount() || d.started) &&
-      !saved;
-    const demoButton = button("Try the skills check", "academy.diagnostic()");
-    const next = finished
-      ? "Course complete"
-      : check
-        ? d.started
-          ? "Continue your skills check"
-          : "Take <span>CTRL.</span>"
-        : catalogue[i][0];
-    const body = finished
-      ? "Both certificates are ready. Revisit your skills or open a practice PC to experiment."
-      : check
-        ? "Take a 5-minute check to skip skills you already know, or start from the basics."
-        : saved?.review?.total
-          ? checksLeft(saved) +
-            ". Show what you can do on the tasks where you used help."
-          : catalogue[i][3];
-    const launch = finished
-      ? button("View certificates", "academy.home('awards')")
-      : check
-        ? (d.started
-            ? button("Continue check", "academy.diagnostic()")
-            : demoButton) +
-          button("Start learning", "academy.begin()", "BookOpen", "acWhite")
-        : button(
-            showReveal
-              ? "See unlocked skill"
-              : saved
-                ? "Continue"
-                : "Start skill",
-            showReveal
-              ? "academy.home('skills')"
-              : saved?.mode === "diagnostic"
-                ? "academy.launch(" + i + ",'diagnostic')"
-                : "academy.choose(" + i + ")",
-          ) +
-          button(
-            "All skills",
-            "academy.home('skills')",
-            "LayoutGrid",
-            "acWhite",
-          );
-    const companion = check ? "click" : finished ? "zap" : skillMascot(i);
-    return `<section class="acFeature"><div class="acCopy">
-    ${check && !d.started ? "" : `<div class="acLabel">${check ? "Skills check" : finished ? "Digital Mastery" : (saved ? "Continue learning" : "Up next") + " · " + tracks[trackOf(i)]}${!finished && !check ? " · " + catalogue[i][2] + " min" : ""}</div>`}
-    <h2>${next}</h2>${check && !d.started ? "<strong>Real skills. Virtual missions.</strong>" : ""}
-    <p>${body}</p><div class="acActions">${launch}</div>
-    </div><div class="acScene" aria-hidden="true">${rewardArt.buddy(companion)}</div></section>
-    <div id="savingFor"></div>
-    <div class="acRow acSection"><h2>Your pathways</h2>
-      <button class="acLink" onclick="academy.home('skills')">View all skills ${icon("ArrowRight", 18)}</button></div>
-    <div class="acTracks">${tracks.map(pathway).join("")}</div>
-    <div class="acRow acSection"><h2>Explore</h2></div>
-    <div class="acExtras acPair">
-    ${card(byteArt, "Meet Byte", "New to a PC? Start here", "academy.basics()")}
-    ${card(mascot("axo"), "Practice PC", "Explore freely in Windows 11", "academy.home('pc')")}</div>`;
+    const last = b.runs[b.last];
+    // Placement checks can leave a partially completed skill without a last run.
+    const next = nextSkill();
+    const saved =
+      last && last.mode !== "diagnostic" && canLaunch(last.i, last.mode)
+        ? last
+        : b.runs[next + "test"] || b.runs[next + "learn"];
+    const checking = !result && d.started && !d.declined && d.index < 6;
+    const i = checking ? d.index : (saved?.i ?? next);
+    const fresh =
+      !result && !saved && !courseCount() && !d.started && !d.declined;
+    const t = result ? trackOf(result.i) : i < 0 ? 2 : trackOf(i);
+    const name = state.agent
+      ? `, <span class="${state.agent.length > 12 ? "acLongName" : ""}">${esc(state.agent)}</span>`
+      : "";
+    let title = `Welcome back${name}!`,
+      label = "",
+      body,
+      action,
+      extra = "";
+    if (fresh) {
+      title = "Take <span>CTRL.</span>";
+      body =
+        "Learn to use your school laptop with short, hands-on missions. Start with the basics.";
+      action =
+        button("Start learning", "academy.begin()") +
+        button(
+          "Try the 5-minute skills check",
+          "academy.diagnostic()",
+          "Target",
+          "acLink",
+        );
+    } else if (result) {
+      const { i: completed, earned, details, xp } = result;
+      title = `Great work${name}!`;
+      label = `<div class="acDone">${icon("CheckCircle2")} ${catalogue[completed][0]} complete</div>`;
+      body =
+        (earned ? tracks[t] + " earned! " : "") +
+        (i < 0
+          ? "You’ve mastered every skill!"
+          : (b.reveal === i ? "You’ve unlocked " : "Up next · ") +
+            `<b>${catalogue[i][0]}</b>.`);
+      action =
+        i < 0
+          ? button("View achievements", "academy.home('awards')")
+          : button(
+              saved ? "Continue mission" : "Start next mission",
+              `academy.choose(${i})`,
+            );
+      if (earned && t < 2)
+        action += button(
+          "Get my certificate",
+          `academy.certificate(${t})`,
+          "Medal",
+          "acLink",
+        );
+      extra = payout(xp) + details;
+    } else if (i < 0) {
+      title = "You’ve mastered every skill!";
+      body =
+        "Both certificates are ready. Revisit your skills or explore the Practice PC.";
+      action = button("View certificates", "academy.home('awards')");
+    } else if (checking) {
+      body = `Skills check ${i + 1} of 6 · ${catalogue[i][0]}`;
+      action = button("Continue check", `academy.launch(${i},'diagnostic')`);
+      if (next >= 0)
+        action += button(
+          "Start learning",
+          "academy.begin()",
+          "BookOpen",
+          "acLink",
+        );
+    } else {
+      body = saved ? resumeText(saved) : catalogue[i][3];
+      action = button(
+        saved ? "Continue mission" : "Start next mission",
+        `academy.choose(${i})`,
+      );
+    }
+    const heading =
+      !fresh && !result && !checking && i >= 0
+        ? `<h2>${catalogue[i][0]}</h2>`
+        : "";
+    return `<section class="acFeature ${result ? "acComplete" : ""}">
+      <div class="acCopy">${label}<h1>${title}</h1>${heading}
+        <p>${body}</p>${extra}<div class="acActions">${action}</div>
+      </div>
+      <div class="acScene" aria-hidden="true">${rewardArt.buddy("click")}
+        ${result ? '<span class="acMedal">' + icon("Medal", 68) + "</span>" : ""}
+      </div>
+    </section>
+    <div class="acHomeLinks">
+      ${fresh ? "" : homeProgress(t, result?.i)}
+      <button class="acMeet" onclick="academy.basics()">${icon("MousePointer2", 18)}Meet Byte</button>
+      ${fresh ? button("My progress", "academy.home('awards')", "ChevronRight", "acLink") : ""}
+    </div>
+    <div id="savingFor"></div>`;
   }
   function card(art, title, desc, fn) {
     return `<button class="acCard acItem" onclick="${fn}">${art}<span><b>${title}</b><small>${desc}</small></span>${icon("ChevronRight", 18)}</button>`;
@@ -422,7 +486,8 @@ const academy = (() => {
       b = progressBook(),
       t = trackOf(i),
       before = experience(state);
-    const was = certified(t);
+    const was = certified(t),
+      replay = passedSkill(i);
     const locked = rewardBook.items.filter(
       (x) => x.unlock && !rewardBook.owns(x),
     );
@@ -460,36 +525,19 @@ const academy = (() => {
     if (mode === "diagnostic") return diagnosticNext(true);
     const xp = experience(state) - before,
       earned = certified(t) && !was;
-    const returning = reveal !== undefined && motion();
-    if (reveal !== undefined) home("skills", trackOf(reveal));
-    else home(earned ? "awards" : "skills", t);
-    const next = nextSkill();
-    const label = earned ? tracks[t] + " earned!" : "Skill demonstrated!";
-    modal(
-      label,
-      `<div class="acWon">${earned ? emblem(t) : rewardArt.buddy("zap")}<p>${rewardArt.reaction(4)}</p><p><b>${catalogue[i][0]}</b></p>${payout(xp)}${backup}${locked
+    // Only this render celebrates the pass. Reloads and later visits resume normally.
+    if (replay) return home("skills", t);
+    const details =
+      backup +
+      locked
         .filter(rewardBook.owns)
         .map(
           (x) => `<p class="rpUnlock">${icon("Gift")} Unlocked · ${x.name}</p>`,
         )
-        .join("")}
-   <p>${earned ? (t === 2 ? "All optional challenges completed." : "Your personal certificate is ready.") : "You showed you can do every task on your own."}</p></div>
-   ${earned && t < 2 ? '<button class="primary" onclick="academy.certificate(' + t + ')">Get my certificate</button>' : ""}
-   ${reveal !== undefined ? `<button class="${earned ? "choice" : "primary"}" onclick="dialog.close()">See next skill · ${catalogue[reveal][0]}</button>` : next >= 0 ? '<button class="primary" onclick="academy.choose(' + next + ')">Next · ' + catalogue[next][0] + "</button>" : ""}
-   <button class="choice" onclick="academy.home()">Back to Home</button>
-   ${returning ? '<div id="acReturn">Returning to skills… <button>Stay here</button></div>' : ""}`,
-    );
-    if (returning) {
-      const notice = $("#acReturn");
-      const timer = setTimeout(() => {
-        if (notice.isConnected && dialog.open) dialog.close();
-      }, 4200);
-      notice.querySelector("button").onclick = () => {
-        clearTimeout(timer);
-        notice.remove();
-      };
-    }
-    celebration();
+        .join("");
+    home("home", t, { i, earned, xp, details });
+    $(".acComplete .acPrimary").focus({ preventScroll: true });
+    playEffect($(".acScene"), state.gear?.Effect || "classic");
   }
   function skipDiagnostic() {
     if (activity?.mode === "diagnostic") diagnosticNext(false);
@@ -555,6 +603,7 @@ const academy = (() => {
   }
   return {
     home,
+    menu,
     enterPC,
     choose,
     launch,

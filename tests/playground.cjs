@@ -36,6 +36,7 @@ const url = offline
     await p.waitForSelector(".acFeature");
     const assets = await p.evaluate(async () => {
       await document.fonts.ready;
+      await document.fonts.load('14px "JetBrains Mono"');
       const names = Object.keys(mascotSources);
       for (const key of names) {
         const image = new Image();
@@ -49,8 +50,8 @@ const url = offline
           .filter((f) => f.status === "loaded")
           .map((f) => f.family.replaceAll('"', ""))
           .sort(),
-        tagline: $(".acFeature h2").innerText,
-        visible: $(".acTracks").getBoundingClientRect().bottom <= innerHeight,
+        tagline: $(".acFeature h1").innerText,
+        visible: $(".acHomeLinks").getBoundingClientRect().bottom <= innerHeight,
       };
     });
     assert.deepEqual(assets, {
@@ -77,6 +78,9 @@ const url = offline
     });
     await p.reload({ timeout: 30000 });
     await p.waitForSelector("body.lowMotion.contrast.bigText .acFeature");
+    assert.equal(await p.innerText(".acFeature h1"), "Welcome back, Demo!");
+    assert.equal(await p.evaluate(() => document.getAnimations().length), 0);
+    await p.click(".acProgress");
     assert.equal(await p.innerText(".acStats [data-coin-count]"), "120");
     assert.equal(await p.evaluate(() => document.getAnimations().length), 0);
     await p.click(".acNav button:nth-child(3)");
@@ -105,7 +109,7 @@ const url = offline
       ),
     );
     await p.click(".acNav button:first-child");
-    await p.click(".acNav button:nth-child(2)");
+    await p.click(".acNav button:has-text('Skills')");
     await p.click('[data-skill="1"]');
     await p.waitForSelector(".playing #hero");
     assert.ok(
@@ -116,6 +120,7 @@ const url = offline
     await p.click("#backHome");
     await p.reload({ timeout: 30000 });
     assert.equal(await p.innerText(".acFeature h2"), "Windows & multitasking");
+    await p.click(".acProgress");
     assert.equal(await p.innerText(".acStats [data-coin-count]"), "70");
     assert.deepEqual(errors, []);
     console.log(

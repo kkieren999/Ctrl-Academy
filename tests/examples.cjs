@@ -36,7 +36,7 @@ const { chromium } = require("playwright"),
   try {
     await p.goto(process.env.URL || "http://localhost:3000/");
     await require("./prerequisites.cjs")(p, 3);
-    await click(".acNav button:nth-child(2)");
+    await click(".acNav button:has-text('Skills')");
     await click(".acModule:nth-child(4)");
     await folder("Year7");
     await hint();
@@ -82,7 +82,7 @@ const { chromium } = require("playwright"),
     await open(101);
     await open(102);
     await key("Control+v");
-    await p.waitForSelector("dialog[open]");
+    await p.waitForSelector(".acComplete");
     assert.ok(await p.evaluate(() => passedSkill(3)));
 
     // Unlock the next pathway in this disposable profile to isolate Excel.
@@ -104,7 +104,7 @@ const { chromium } = require("playwright"),
     await check(11, 1);
     await p.fill("#ws-B6", "=SUM(B3:B5)");
     await action("apply");
-    await p.waitForSelector("dialog[open]");
+    await p.waitForSelector(".acComplete");
     assert.ok(await p.evaluate(() => passedSkill(11)));
     // The repeat example targets Desktop, where the student has already
     // copied Book Review.docx. Test both the preview and the real move.

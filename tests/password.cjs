@@ -85,7 +85,7 @@ const assert = require("node:assert/strict");
   try {
     await p.goto(process.env.URL || "http://localhost:3000/");
     const initialXP = await require("./prerequisites.cjs")(p, 21);
-    await click(".acNav button:nth-child(2)");
+    await click(".acNav button:has-text('Skills')");
     assert.equal(await p.locator(".acModule").count(), 10);
     await click('.acModule[data-skill="21"]');
     await p.waitForSelector(first);
@@ -218,11 +218,12 @@ const assert = require("node:assert/strict");
     );
     await p.fill(confirm, last);
     await p.press(confirm, "Enter");
-    await p.waitForSelector("dialog[open]");
+    await p.waitForSelector(".acComplete");
     assert.equal((await p.evaluate(() => pathwayXP(state))) - initialXP, 125);
     assert.equal(await p.locator(first).count(), 0);
     await privacy();
     await p.keyboard.press("Escape");
+    await click(".acProgress");
     await click(".acTabs button:nth-child(3)");
     assert.match(await p.innerText(".acGame"), /Earn Proficiency/);
     assert.equal(await p.locator(".acGame a").count(), 0);
@@ -242,7 +243,7 @@ const assert = require("node:assert/strict");
       true,
     );
     assert.equal(await p.evaluate(() => nextSkill()), 21);
-    await click(".acNav button:nth-child(2)");
+    await click(".acNav button:has-text('Skills')");
     await click(".acTabs button:nth-child(3)");
     const game = p.locator(".acGame a");
     assert.equal(
