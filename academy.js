@@ -78,17 +78,17 @@ const academy = (() => {
     $("#awardPage").replaceChildren();
     hub.hidden = false;
     hub.innerHTML = `<div class="acBar"><div class="acWrap">
-   <button class="acLogo" aria-label="Ctrl Academy home" onclick="academy.home()"><img class="logo" src="assets/keycap.svg" alt="Ctrl">Academy</button>
+   <button class="acLogo bqBrand" aria-label="ByteQuest home" onclick="academy.home()"><img class="logo bqMascot" src="assets/mascots/click.png" alt=""><span class="bqWord">Byte<span>Quest</span></span></button>
    ${
      page === "home"
-       ? `<div class="acNav acShort" role="navigation" aria-label="Academy">
-     ${link("skills", "BookOpen", "Skills")}${link("pc", "Monitor", "Practice PC")}
+       ? `<div class="acNav acShort" role="navigation" aria-label="ByteQuest navigation">
+     ${link("skills", "BookOpen", "Missions")}${link("pc", "Monitor", "Sandbox")}
    </div>
-   <button class="acMenu" aria-label="Academy menu" aria-haspopup="dialog" onclick="academy.menu()">
+   <button class="acMenu" aria-label="ByteQuest menu" aria-haspopup="dialog" onclick="academy.menu()">
      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
    </button>`
-       : `<div class="acNav" role="navigation" aria-label="Academy">${link("home", "House", "Home")}${link("skills", "BookOpen", "Skills")}${link("awards", "Trophy", "Achievements")}${link("pc", "Monitor", "Practice PC")}</div>
-   <div class="acTools"><button title="Rewards shop" aria-label="Rewards shop" onclick="shop()">${icon("Gift", 20)} <span>Rewards</span></button><button title="Settings" aria-label="Settings" onclick="practice.settings()">${icon("Settings", 21)}</button></div>`
+       : `<div class="acNav" role="navigation" aria-label="ByteQuest navigation">${link("home", "House", "Quest Hub")}${link("skills", "BookOpen", "Missions")}${link("awards", "Trophy", "Achievements")}${link("pc", "Monitor", "Sandbox")}</div>
+   <div class="acTools"><button title="Rewards shop" aria-label="Rewards shop" onclick="shop()">${icon("Gift", 20)} <span>ByteShop</span></button><button title="Settings" aria-label="Settings" onclick="practice.settings()">${icon("Settings", 21)}</button></div>`
    }
    </div></div>
    <div class="acWrap acBody">
@@ -96,7 +96,7 @@ const academy = (() => {
      page === "home"
        ? today(result)
        : `<div class="acRow acTitle">
-    <h1>${view === "skills" ? "Your skills" : "Achievements"}</h1>
+    <h1>${view === "skills" ? "Your missions" : "Achievements"}</h1>
     <div class="acStats">
       <button onclick="academy.home('awards')" title="See achievements">${icon("Zap", 22)} ${experience(state)} XP</button>
       <button onclick="academy.home('awards')" title="Skills completed">${icon("CheckCircle2", 21)} ${courseCount()} ${courseCount() === 1 ? "skill" : "skills"}</button>
@@ -114,10 +114,10 @@ const academy = (() => {
   }
   function menu() {
     modal(
-      "Academy menu",
+      "ByteQuest menu",
       `
       <button class="choice" onclick="academy.home('awards')">${icon("Trophy")} Achievements · ${experience(state)} XP</button>
-      <button class="choice" id="acOpenShop">${icon("Gift")} Rewards shop · ${coins()} coins</button>
+      <button class="choice" id="acOpenShop">${icon("Gift")} ByteShop · ${coins()} coins</button>
       <button class="choice" onclick="practice.settings()">${icon("Settings")} Settings</button>`,
     );
     // Wait for this dialog to close before the shop attaches its cleanup listener.
@@ -187,20 +187,21 @@ const academy = (() => {
       action,
       extra = "";
     if (fresh) {
-      title = "Take <span>CTRL.</span>";
+      title = "Learn. Explore. <span>Level up.</span>";
+      label = '<div class="bqEyebrow">Your digital adventure starts here</div>';
       body =
-        "Learn to use your school laptop with short, hands-on missions. Start with the basics.";
+        "Join Byte to master real-world digital skills through hands-on missions, earn XP and unlock rewards.";
       action =
         button("Start learning", "academy.begin()") +
         button(
-          "Try the 5-minute skills check",
+          "Skill Scan · 5-minute skills check",
           "academy.diagnostic()",
           "Target",
           "acLink",
         );
     } else if (result) {
       const { i: completed, earned, details, xp } = result;
-      title = `Great work${name}!`;
+      title = `Quest complete${name}!`;
       label = `<div class="acDone">${icon("CheckCircle2")} ${catalogue[completed][0]} complete</div>`;
       body =
         (earned ? tracks[t] + " earned! " : "") +
@@ -226,10 +227,10 @@ const academy = (() => {
     } else if (i < 0) {
       title = "You’ve mastered every skill!";
       body =
-        "Both certificates are ready. Revisit your skills or explore the Practice PC.";
+        "Both certificates are ready. Revisit your missions or explore Byte’s Sandbox (Practice PC).";
       action = button("View certificates", "academy.home('awards')");
     } else if (checking) {
-      body = `Skills check ${i + 1} of 6 · ${catalogue[i][0]}`;
+      body = `Skill Scan ${i + 1} of 6 · ${catalogue[i][0]}`;
       action = button("Continue check", `academy.launch(${i},'diagnostic')`);
       if (next >= 0)
         action += button(
@@ -249,11 +250,11 @@ const academy = (() => {
       !fresh && !result && !checking && i >= 0
         ? `<h2>${catalogue[i][0]}</h2>`
         : "";
-    return `<section class="acFeature ${result ? "acComplete" : ""}">
+    return `<section class="acFeature ${fresh ? "bqFresh" : ""} ${result ? "acComplete" : ""}">
       <div class="acCopy">${label}<h1>${title}</h1>${heading}
         <p>${body}</p>${extra}<div class="acActions">${action}</div>
       </div>
-      <div class="acScene" aria-hidden="true">${rewardArt.buddy("click")}
+      <div class="acScene" aria-hidden="true"><span class="bqOrbit"></span>${rewardArt.buddy("click")}
         ${result ? '<span class="acMedal">' + icon("Medal", 68) + "</span>" : ""}
       </div>
     </section>
@@ -261,6 +262,7 @@ const academy = (() => {
       ${fresh ? "" : homeProgress(t, result?.i)}
       <button class="acMeet" onclick="academy.basics()">${icon("MousePointer2", 18)}Meet Byte</button>
       ${fresh ? button("My progress", "academy.home('awards')", "ChevronRight", "acLink") : ""}
+       <div class="bqBalance"><button onclick="academy.home('awards')" aria-label="View achievements: ${experience(state)} XP">${icon("Zap", 18)} <b>${experience(state)} XP</b></button><button onclick="shop()" aria-label="ByteShop: ${coins()} coins">${coin} <b><span data-coin-count>${coins()}</span> coins</b></button></div>
     </div>
     <div id="savingFor"></div>`;
   }
@@ -305,7 +307,7 @@ const academy = (() => {
     return `<div class="acTabs">${tracks.map((name, j) => `<button aria-pressed="${track === j}" onclick="academy.home('skills',${j})">${emblem(j)}${name}</button>`).join("")}</div>
     <div class="acRow acIntro"><div><h2>${tracks[track]} · ${count(track)} / ${courseIds(track).length}</h2>
     <p>${hint}</p></div>
-    ${track === 0 && b.diagnostic.index < 6 ? button(b.diagnostic.started ? "Resume diagnostic" : "5-minute diagnostic", "academy.diagnostic()", "Target", "acWhite") : certified(track) && track < 2 ? button("Certificate", "academy.certificate(" + track + ")", "Medal", "acWhite") : ""}</div>
+    ${track === 0 && b.diagnostic.index < 6 ? button(b.diagnostic.started ? "Resume Skill Scan" : "5-minute Skill Scan", "academy.diagnostic()", "Target", "acWhite") : certified(track) && track < 2 ? button("Certificate", "academy.certificate(" + track + ")", "Medal", "acWhite") : ""}</div>
     <div class="acModules tier${track}">${courseIds(track)
       .map(skillCard)
       .join("")}</div>
@@ -366,10 +368,10 @@ const academy = (() => {
           title,
           t,
         ) => `<section class="acCard acAward tier${t} ${certified(t) ? "earned" : ""}">${emblem(t)}<h2>${title}</h2><p>${certified(t) ? "Earned · " + dateLabel(t) : t === 2 ? "Optional badge" : "Certificate of achievement"}</p>${meter(t)}
-    ${certified(t) && t < 2 ? button("Get certificate", "academy.certificate(" + t + ")", "FileDown") : button(certified(t) ? "Review badge" : "View skills", "academy.home('skills'," + t + ")", "ArrowRight", "acWhite")}</section>`,
+    ${certified(t) && t < 2 ? button("Get certificate", "academy.certificate(" + t + ")", "FileDown") : button(certified(t) ? "Review badge" : "View missions", "academy.home('skills'," + t + ")", "ArrowRight", "acWhite")}</section>`,
       )
       .join("")}</div>
-   <div class="acExtras acPair">${card(mascot("zap"), "Rewards shop", `<span data-coin-count>${coins()}</span> coins to spend`, "shop()")}${card(rewardArt.profile(), "Nickname and avatar", esc(state.agent || "Choose an avatar"), "locker()")}</div>
+   <div class="acExtras acPair">${card(mascot("zap"), "ByteShop", `<span data-coin-count>${coins()}</span> coins to spend`, "shop()")}${card(rewardArt.profile(), "Nickname and avatar", esc(state.agent || "Choose an avatar"), "locker()")}</div>
    <div class="acIntro"><h2>My skills passport</h2><p>Earn 100 XP for demonstrating every task on your own. If you use help, you earn 25 XP for practice before checking just those tasks. Each reward is paid once.</p></div>
    <div class="acPassport">${tracks
      .map(
@@ -409,9 +411,9 @@ const academy = (() => {
     const d = progressBook().diagnostic;
     if (d.index >= 6) return summary();
     modal(
-      d.started ? "Continue your skills check" : "Find your starting point",
-      `<div class="briefing">${byteArt}<p>Try six skill checks with 17 short steps in total. Each skill you demonstrate counts towards Digital Essentials.</p></div><p class="note">About five minutes · No timer. Choose <b>Practise later</b> to pause this skill and keep completed steps. Your progress saves here.</p>
-   <button class="primary" id="beginCheck" onclick="academy.launch(${d.index},'diagnostic')">${d.started ? "Continue" : "Start skills check"} ${icon("ArrowRight")}</button>`,
+      d.started ? "Continue your Skill Scan" : "Skill Scan · Find your starting point",
+      `<div class="briefing">${byteArt}<p>Hi, I’m Byte! Try six skill checks with 17 short steps in total. Each skill you demonstrate counts towards Digital Essentials.</p></div><p class="note">About five minutes · No timer. Choose <b>Practise later</b> to pause this skill and keep completed steps. Your progress saves here.</p>
+   <button class="primary" id="beginCheck" onclick="academy.launch(${d.index},'diagnostic')">${d.started ? "Continue" : "Start Skill Scan"} ${icon("ArrowRight")}</button>`,
     );
   }
   function launch(i, mode, reset = false, freshCheck = false) {
@@ -556,8 +558,8 @@ const academy = (() => {
   }
   function help() {
     modal(
-      "How Ctrl Academy works",
-      `<p>Start with the optional skills check or the first skill. Complete each skill to unlock the next card. You can practise completed skills again at any time. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. At the end, show what you can do with a new example for each task where you used help.</p><p class="note">Pass ten Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
+      "How ByteQuest works",
+      `<p>Start with the optional Skill Scan (skills check) or the first mission. Complete each skill to unlock the next card. You can practise completed skills again at any time. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. At the end, show what you can do with a new example for each task where you used help.</p><p class="note">Pass ten Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
     );
   }
   function basics() {
@@ -673,10 +675,12 @@ function drawCertificate(name, qualification, date, skills) {
       );
       ctx.restore();
     }
-  box(660, 94, 120, 86, 22, color("hover"));
-  box(660, 88, 120, 81, 22, purple);
-  text("Ctrl", 146, 48, 700, color("white"), 720, 104, "display");
-  text("Academy", 149, 54, 700, ink, 913, 239, "display");
+  const brandImage = $("#hub .bqMascot");
+  if (brandImage?.complete && brandImage.naturalWidth) {
+    ctx.drawImage(brandImage, 588, 58, 146, 146);
+    text("ByteQuest", 147, 68, 700, purple, 920, 520, "display");
+  } else text("ByteQuest", 151, 68, 700, purple, w / 2, 520, "display");
+  text("Learn. Explore. Level up.", 195, 25, 600, ink);
   text(
     "Y E A R   7     /     C E R T I F I C A T E   O F   A C H I E V E M E N T",
     259,
@@ -736,7 +740,7 @@ function certificatePDF(title) {
       type: "application/pdf",
     }),
   );
-  a.download = "Ctrl Academy - " + title + ".pdf";
+  a.download = "ByteQuest - " + title + ".pdf";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }

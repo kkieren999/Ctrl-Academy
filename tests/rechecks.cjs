@@ -42,7 +42,7 @@ const { chromium } = require("playwright"),
     };
     await p.goto(process.env.URL || "http://localhost:3000/");
     const initialXP = await require("./prerequisites.cjs")(p, 6);
-    await click(".acNav button:has-text('Skills')");
+    await click(".acNav button:has-text('Missions')");
     await click(".acModule:nth-child(7)");
     await click('#tasks [title="Microsoft Edge"]');
     await click("#getTemplate");

@@ -18,7 +18,7 @@ const assert = require("node:assert/strict");
     await page.goto(url.href);
     await page.waitForSelector(".acFeature");
     assert.equal(await page.locator("#map,[data-icon=Map],#stop0").count(), 0);
-    assert.equal(await page.locator(".acHomeLinks button").count(), 2);
+    assert.equal(await page.locator(".acHomeLinks button").count(), 4);
     await click(".acHomeLinks .acLink");
     assert.doesNotMatch(
       await page.innerText("#hub"),

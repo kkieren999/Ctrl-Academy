@@ -57,7 +57,7 @@ const url = offline
     assert.deepEqual(assets, {
       mascots: 8,
       fonts: ["Inter", "JetBrains Mono", "Space Grotesk"],
-      tagline: "Take CTRL.",
+      tagline: "Learn. Explore. Level up.",
       visible: true,
     });
     // Exercise an old save with a mascot ID and perk. Opening the shop and
@@ -109,7 +109,7 @@ const url = offline
       ),
     );
     await p.click(".acNav button:first-child");
-    await p.click(".acNav button:has-text('Skills')");
+    await p.click(".acNav button:has-text('Missions')");
     await p.click('[data-skill="1"]');
     await p.waitForSelector(".playing #hero");
     assert.ok(

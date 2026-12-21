@@ -62,7 +62,7 @@ const assert = require("node:assert/strict");
     assert.equal(await p.evaluate(() => file(5).p), "down");
     await click("#backHome");
     await require("./prerequisites.cjs")(p, 3);
-    await click(".acNav button:has-text('Skills')");
+    await click(".acNav button:has-text('Missions')");
     await click('[data-skill="3"]');
     await right(".files");
     await click('#menu [title="New folder"]');

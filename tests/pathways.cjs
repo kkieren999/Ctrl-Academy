@@ -46,7 +46,7 @@ const { chromium } = require("playwright"),
     };
     const moduleStart = async (i) => {
       await key("Escape");
-      await click(".acNav button:has-text('Skills')");
+      await click(".acNav button:has-text('Missions')");
       await click(
         ".acTabs button:nth-child(" +
           (await p.evaluate((i) => trackOf(i) + 1, i)) +

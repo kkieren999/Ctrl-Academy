@@ -1,14 +1,14 @@
-# Ctrl Academy · Year 7 digital skills
+# ByteQuest · Year 7 digital skills
 
 For a single-file version, download [Ctrl-Academy.html](./Ctrl-Academy.html) and open the saved file in your browser. Run `python3 build.py` after changing the sources to regenerate it.
 
-A self-paced Windows 11 learning simulator for a desktop browser with a keyboard and mouse. Open [Ctrl Academy](https://kkieren999.github.io/Ctrl-Academy/) to start on the dashboard. For development, run `python3 -m http.server 3000` and visit http://localhost:3000.
+A self-paced Windows 11 learning simulator for a desktop browser with a keyboard and mouse. Open [ByteQuest](https://kkieren999.github.io/Ctrl-Academy/) to start on the dashboard. For development, run `python3 -m http.server 3000` and visit http://localhost:3000.
 
-## Digital Playground
+## ByteQuest
 
-![Ctrl Academy home with Start learning, the optional skills check and Practice PC](docs/digital-playground.png)
+![ByteQuest home with Start learning, the optional skills check and Practice PC](docs/digital-playground.png)
 
-The Academy uses shared colours, typography, control styles and motion preferences in `design-system.css`. The dashboard and passport are in `academy.js` and `academy.css`. Windows applications keep their own interface styles. The three fonts and their licences live in `assets/`.
+ByteQuest uses shared colours, typography, control styles and motion preferences in `design-system.css`. The dashboard and passport are in `academy.js` and `academy.css`. Windows applications keep their own interface styles. The three fonts and their licences live in `assets/`.
 
 The original PNGs live in `assets/mascots/`. Click represents Byte and Bug represents Glitch. `rewards.js` maps older avatar choices to these illustrations without changing saved IDs. `skillMascot` in `pathways.js` uses the same stable skill IDs as saved progress.
 
@@ -18,7 +18,7 @@ Run `node tests/playground.cjs` with the development server running to check the
 
 ![Rewards shop with the Orbit wallpaper, category filters and a sample balance](docs/rewards-shop.png)
 
-Open **Academy menu → Rewards shop** on Home or the coin balance during a task. Every new independently demonstrated skill earns 20 coins. A first practice completion adds 5 coins. The shop uses earned coins only. All lessons, help and certificates remain available without spending coins.
+Open **ByteQuest menu → ByteShop** on Home or the coin balance during a task. Every new independently demonstrated skill earns 20 coins. A first practice completion adds 5 coins. The shop uses earned coins only. All lessons, help and certificates remain available without spending coins.
 
 - Preview desktop items, study buddies, accessories, profile decorations and celebrations. Select **Buy** to purchase, then choose when to equip the item. Changing or removing equipment keeps it in **My collection**.
 - The first item on the wishlist becomes a savings goal on Home. **My collection → Themed sets** shows the four items needed for each bonus profile background. Skill and pathway awards unlock automatically, including for returning learners.
@@ -29,10 +29,10 @@ Run `node tests/rewards.cjs` with the development server running to exercise pur
 
 ## Start a self-paced week
 
-1. On **Home**, choose **Try the 5-minute skills check** or **Start learning**. The optional diagnostic includes the first six Essentials skills. It has no timer. **Practise later** keeps the finished steps of the current skill. Students can continue it from Skills. Both starting routes offer the same optional full-screen warm-up. The Windows check gives credit for the File Explorer tasks. Students continue with tabs and multitasking. The other five checks give credit for the whole skill.
-2. On **Skills**, complete the numbered cards in order. Future cards show a lock and the skill to complete first. Completed skills stay open for practice. The optional skills check can give credit for later cards, so the next card is the first unfinished one. **Hint** points to the next action. **Show me** demonstrates it on a copy, leaving the student's work in place. At the end, only tasks where the student used help come back for a quick check. Each check gives a different example of the same action, with the required files or data already in place. Using help again moves that task to the end of the remaining checks and alternates between two examples. Reloading or resuming keeps the current target and the student’s work. Closing the page saves the queue in this browser.
-3. A first independent pass shows the completed mission, earned rewards and the next available mission on Home. Choose **Start next mission** to go straight in, or select **Skills** to see the new card unlock. The reveal respects sound and motion settings. Certificates are also available from **Academy menu → Achievements**.
-4. Return to **Home** to resume a saved task or quick check. The progress bar opens the current pathway. **Practice PC** is a separate sandbox.
+1. On **Quest Hub**, choose **Skill Scan · 5-minute skills check** or **Start learning**. The optional diagnostic includes the first six Essentials skills. It has no timer. **Practise later** keeps the finished steps of the current skill. Students can continue it from Skills. Both starting routes offer the same optional full-screen warm-up. The Windows check gives credit for the File Explorer tasks. Students continue with tabs and multitasking. The other five checks give credit for the whole skill.
+2. On **Missions**, complete the numbered cards in order. Future cards show a lock and the skill to complete first. Completed skills stay open for practice. The optional skills check can give credit for later cards, so the next card is the first unfinished one. **Hint** points to the next action. **Show me** demonstrates it on a copy, leaving the student's work in place. At the end, only tasks where the student used help come back for a quick check. Each check gives a different example of the same action, with the required files or data already in place. Using help again moves that task to the end of the remaining checks and alternates between two examples. Reloading or resuming keeps the current target and the student’s work. Closing the page saves the queue in this browser.
+3. A first independent pass shows the completed mission, earned rewards and the next available mission on Home. Choose **Start next mission** to go straight in, or select **Missions** to see the new card unlock. The reveal respects sound and motion settings. Certificates are also available from **ByteQuest menu → Achievements**.
+4. Return to **Home** to resume a saved task or quick check. The progress bar opens the current pathway. **Sandbox** is the separate Practice PC.
 5. On **Achievements**, review the skills passport, rewards and certificates. Completing a skill with help earns 25 practice XP once. Demonstrating every task independently, including any quick checks, earns 100 XP once. Printed and downloaded certificates include the qualification, date, entered name and the checks the student passed. A student can download another copy later by entering the name again.
 
 | Pathway | What students do | Suggested pace |
@@ -71,7 +71,7 @@ Choose **Meet Byte** on the home screen to practise selecting, double-clicking, 
 
 ## Password practice
 
-In **Skills → Digital Essentials → Create a secure password**, students work on a fictional account in a simulated Edge window. Use made-up examples only. Ctrl Academy never asks for a current password or changes an account. **Show me** types an invented example on a separate screen. If students use help, their quick check changes the student and adds a practice word. The extra word is only for that exercise. Previously earned qualifications are preserved.
+In **Missions → Digital Essentials → Create a secure password**, students work on a fictional account in a simulated Edge window. Use made-up examples only. ByteQuest never asks for a current password or changes an account. **Show me** types an invented example on a separate screen. If students use help, their quick check changes the student and adds a practice word. The extra word is only for that exercise. Previously earned qualifications are preserved.
 
 The simulation uses [Kelvin Grove State College’s student IT guidance](https://kelvingrovesc.eq.edu.au/facilities/computers-and-technology/emails-software-and-it-information-for-students) for the 8-character minimum, three out of four character types and the last 13 passwords, plus [the school FAQ](https://kelvingrovesc.eq.edu.au/facilities/computers-and-technology/frequently-asked-questions) for common strings to avoid. Encourage 14 or more characters and all four types. The practice checker looks for three consecutive characters from a fictional name or username, a birth year or a day and month. The activity also flags repeated patterns and common letter and number sequences as practice safeguards. The school’s live system may apply different checks. The history rule is explained only.
 

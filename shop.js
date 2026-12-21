@@ -64,20 +64,20 @@ function shop(personalise = false, goal = null) {
     dialog.close();
   }
   const titleBar = () => `<div class="rsTop"><div class="rsWidth rsLine">
- ${btn("home", '<img src="assets/keycap.svg" alt="Ctrl">Academy', "rsLogo")}
+ ${btn("home", '<img class="logo bqMascot" src="assets/mascots/click.png" alt=""><span class="bqWord">Byte<span>Quest</span></span>', "rsLogo bqBrand", 'aria-label="ByteQuest home"')}
  <div class="rsLinks">${
    $("main").hidden
      ? [
-         ["home", "House", "Home"],
-         ["skills", "BookOpen", "Skills"],
+         ["home", "House", "Quest Hub"],
+         ["skills", "BookOpen", "Missions"],
          ["awards", "Trophy", "Achievements"],
-         ["pc", "Monitor", "Practice PC"],
+         ["pc", "Monitor", "Sandbox"],
        ]
          .map(([id, ic, t]) => btn(id, icon(ic, 17) + t))
          .join("")
      : btn("exit", icon("ArrowLeft") + "Return to practice")
  }
- ${btn("shop", icon("Gift", 17) + "Rewards", "rsCurrent")}</div>
+ ${btn("shop", icon("Gift", 17) + "ByteShop", "rsCurrent")}</div>
  <div class="rsRow"><span class="rsWallet">${coin} ${coins()} coins</span>${btn("owned", avatar(state.avatar), "rsAvatar", 'aria-label="View my collection"')}${btn("exit", icon("X", 20), "rsExit", 'aria-label="Close shop"')}</div></div></div>`;
   function hero() {
     const item = get("orbitSky");
@@ -140,7 +140,7 @@ function shop(personalise = false, goal = null) {
     root.innerHTML =
       titleBar() +
       `<div class="rsWidth rsBody">
- <div class="rsLine rsTitle"><h1>${all ? "Rewards shop" : owned ? "My collection" : groups ? "Themed sets" : "Wishlist"}</h1><div class="rsRow">
+ <div class="rsLine rsTitle"><h1>${all ? "ByteShop" : owned ? "My collection" : groups ? "Themed sets" : "Wishlist"}</h1><div class="rsRow">
  ${all ? btn("owned", icon("FolderOpen") + "My collection", "rsWhite") : btn("shop", icon("ArrowLeft") + "Shop", "rsWhite")}
  </div></div>
  ${all && category === "All items" && !affordable ? hero() : ""}
@@ -247,7 +247,7 @@ function shop(personalise = false, goal = null) {
     root.innerHTML =
       titleBar() +
       `<div class="rsWidth rsBody">
- ${btn("back", icon("ArrowLeft") + (view === "shop" ? "Rewards shop" : "Back"), "rsText rsBack")}
+ ${btn("back", icon("ArrowLeft") + (view === "shop" ? "ByteShop" : "Back"), "rsText rsBack")}
  <div class="rsDetail">
  <div class="rsSample" data-slot="${x.slot}">${preview}${x.slot === "Cursor" ? `<div class="rsPointer">${rewardArt.art(x)}</div>` : ""}</div>
  <div class="rsCopy"><small>${x.label} · ${x.unlock ? (has ? "Earned reward" : "Unlock with progress") : x.price === 0 ? "Free" : x.price <= 20 ? "Standard" : x.price <= 50 ? "Special" : x.price <= 100 ? "Premium" : "Ultimate"}</small><h1>${x.name}</h1>
