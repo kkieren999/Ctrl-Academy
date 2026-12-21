@@ -44,7 +44,7 @@ const assert = require("node:assert/strict");
   try {
     await p.goto(process.env.URL || "http://localhost:3000/");
     await p.getByRole("button", { name: "Start learning" }).click();
-    await click("#skipScreen");
+    await click(".acModule:first-child");
     await p.waitForFunction(() => activity?.i === 0 && current()?.wifi);
     await launch(17);
     assert.deepEqual(

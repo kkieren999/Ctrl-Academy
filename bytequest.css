@@ -74,13 +74,6 @@ header .bqBrand .bqMascot {
   margin-bottom: 12px;
   letter-spacing: .025em;
 }
-#hub .acFeature .acDone {
-  color: #a9f4e9;
-}
-#hub .acFeature .acPayout,
-#hub .acFeature .rpUnlock {
-  color: #fff;
-}
 #hub .acFeature .acActions .acPrimary {
   background: var(--bq-mint);
   color: #122d31;

@@ -94,7 +94,7 @@ const academy = (() => {
    <div class="acWrap acBody">
    ${
      page === "home"
-       ? today(result)
+       ? today()
        : `<div class="acRow acTitle">
     <h1>${view === "skills" ? "Your missions" : "Achievements"}</h1>
     <div class="acStats">
@@ -102,7 +102,7 @@ const academy = (() => {
       <button onclick="academy.home('awards')" title="Skills completed">${icon("CheckCircle2", 21)} ${courseCount()} ${courseCount() === 1 ? "skill" : "skills"}</button>
       <button onclick="shop()" title="Spend coins">${coin} <span data-coin-count>${coins()}</span> coins</button>
     </div></div>
-    ${page === "skills" ? skills() : awards()}`
+    ${page === "skills" ? skills(result) : awards()}`
    }
     <div class="acBottom">${icon("Monitor", 16)}<span id="saveNote" role="status">${practice.statusText()}</span><button onclick="academy.help()">How it works ${icon("CircleHelp", 16)}</button></div>
    </div>`;
@@ -141,13 +141,13 @@ const academy = (() => {
       return screenWarmup(action);
     action();
   }
-  function homeProgress(t, completed) {
+  function homeProgress(t) {
     const ids = courseIds(t);
     return `<button class="acProgress" onclick="academy.home('skills',${t})">
       ${tracks[t]} <span aria-hidden="true">${ids
         .map(
           (id) =>
-            `<i class="${passedSkill(id) ? "filled" : ""} ${id === completed ? "earned" : ""}"></i>`,
+            `<i class="${passedSkill(id) ? "filled" : ""}"></i>`,
         )
         .join("")}</span>
       <small>${count(t)} of ${ids.length} skills complete</small>${icon("ChevronRight", 18)}
@@ -163,7 +163,7 @@ const academy = (() => {
       : catalogue[run.i][3];
   }
 
-  function today(result) {
+  function today() {
     const b = progressBook(),
       d = b.diagnostic;
     const last = b.runs[b.last];
@@ -173,19 +173,18 @@ const academy = (() => {
       last && last.mode !== "diagnostic" && canLaunch(last.i, last.mode)
         ? last
         : b.runs[next + "test"] || b.runs[next + "learn"];
-    const checking = !result && d.started && !d.declined && d.index < 6;
+    const checking = d.started && !d.declined && d.index < 6;
     const i = checking ? d.index : (saved?.i ?? next);
     const fresh =
-      !result && !saved && !courseCount() && !d.started && !d.declined;
-    const t = result ? trackOf(result.i) : i < 0 ? 2 : trackOf(i);
+      !saved && !courseCount() && !d.started && !d.declined;
+    const t = i < 0 ? 2 : trackOf(i);
     const name = state.agent
       ? `, <span class="${state.agent.length > 12 ? "acLongName" : ""}">${esc(state.agent)}</span>`
       : "";
     let title = `Welcome back${name}!`,
       label = "",
       body,
-      action,
-      extra = "";
+      action;
     if (fresh) {
       title = "Learn. Explore. <span>Level up.</span>";
       label = '<div class="bqEyebrow">Your digital adventure starts here</div>';
@@ -199,31 +198,6 @@ const academy = (() => {
           "Target",
           "acLink",
         );
-    } else if (result) {
-      const { i: completed, earned, details, xp } = result;
-      title = `Quest complete${name}!`;
-      label = `<div class="acDone">${icon("CheckCircle2")} ${catalogue[completed][0]} complete</div>`;
-      body =
-        (earned ? tracks[t] + " earned! " : "") +
-        (i < 0
-          ? "You’ve mastered every skill!"
-          : (b.reveal === i ? "You’ve unlocked " : "Up next · ") +
-            `<b>${catalogue[i][0]}</b>.`);
-      action =
-        i < 0
-          ? button("View achievements", "academy.home('awards')")
-          : button(
-              saved ? "Continue mission" : "Start next mission",
-              `academy.choose(${i})`,
-            );
-      if (earned && t < 2)
-        action += button(
-          "Get my certificate",
-          `academy.certificate(${t})`,
-          "Medal",
-          "acLink",
-        );
-      extra = payout(xp) + details;
     } else if (i < 0) {
       title = "You’ve mastered every skill!";
       body =
@@ -247,19 +221,18 @@ const academy = (() => {
       );
     }
     const heading =
-      !fresh && !result && !checking && i >= 0
+      !fresh && !checking && i >= 0
         ? `<h2>${catalogue[i][0]}</h2>`
         : "";
-    return `<section class="acFeature ${fresh ? "bqFresh" : ""} ${result ? "acComplete" : ""}">
+    return `<section class="acFeature ${fresh ? "bqFresh" : ""}">
       <div class="acCopy">${label}<h1>${title}</h1>${heading}
-        <p>${body}</p>${extra}<div class="acActions">${action}</div>
+        <p>${body}</p><div class="acActions">${action}</div>
       </div>
       <div class="acScene" aria-hidden="true"><span class="bqOrbit"></span>${rewardArt.buddy("click")}
-        ${result ? '<span class="acMedal">' + icon("Medal", 68) + "</span>" : ""}
-      </div>
+        </div>
     </section>
     <div class="acHomeLinks">
-      ${fresh ? "" : homeProgress(t, result?.i)}
+      ${fresh ? "" : homeProgress(t)}
       <button class="acMeet" onclick="academy.basics()">${icon("MousePointer2", 18)}Meet Byte</button>
       ${fresh ? button("My progress", "academy.home('awards')", "ChevronRight", "acLink") : ""}
        <div class="bqBalance"><button onclick="academy.home('awards')" aria-label="View achievements: ${experience(state)} XP">${icon("Zap", 18)} <b>${experience(state)} XP</b></button><button onclick="shop()" aria-label="ByteShop: ${coins()} coins">${coin} <b><span data-coin-count>${coins()}</span> coins</b></button></div>
@@ -294,7 +267,19 @@ const academy = (() => {
     <strong><span class="acNumber">${number}</span> ${title}</strong><small>${catalogue[i][3]}</small>
     <span class="acMore">${action}</span></button>`;
   }
-  function skills() {
+  function completion({ i, earned, xp, details }) {
+    const t = trackOf(i);
+    const action = nextSkill() < 0
+      ? button("View achievements", "academy.home('awards')")
+      : earned && t < 2
+        ? button("Get my certificate", `academy.certificate(${t})`, "Medal", "acWhite")
+        : "";
+    return `<section class="acComplete" role="status">
+      <div class="acRow"><strong>${catalogue[i][0]} complete! ${earned ? tracks[t] + " earned!" : ""}</strong>
+      ${payout(xp)}${action}</div>${details}
+    </section>`;
+  }
+  function skills(result) {
     const b = progressBook();
     const hint =
       track && !certified(track - 1)
@@ -305,6 +290,7 @@ const academy = (() => {
             ? "These challenges are optional. Complete each one to unlock the next."
             : "Complete each skill on your own to unlock the next card. If you use help, you’ll retry just those tasks.";
     return `<div class="acTabs">${tracks.map((name, j) => `<button aria-pressed="${track === j}" onclick="academy.home('skills',${j})">${emblem(j)}${name}</button>`).join("")}</div>
+    ${result ? completion(result) : ""}
     <div class="acRow acIntro"><div><h2>${tracks[track]} · ${count(track)} / ${courseIds(track).length}</h2>
     <p>${hint}</p></div>
     ${track === 0 && b.diagnostic.index < 6 ? button(b.diagnostic.started ? "Resume Skill Scan" : "5-minute Skill Scan", "academy.diagnostic()", "Target", "acWhite") : certified(track) && track < 2 ? button("Certificate", "academy.certificate(" + track + ")", "Medal", "acWhite") : ""}</div>
@@ -405,7 +391,10 @@ const academy = (() => {
     const b = progressBook();
     b.diagnostic.declined = true;
     save();
-    launchScreen(() => choose(nextSkill()));
+    home("skills");
+    const card = $(".acCurrent");
+    card?.focus({ preventScroll: true });
+    card?.scrollIntoView({ block: "nearest", behavior: "instant" });
   }
   function diagnostic() {
     const d = progressBook().diagnostic;
@@ -537,9 +526,8 @@ const academy = (() => {
           (x) => `<p class="rpUnlock">${icon("Gift")} Unlocked · ${x.name}</p>`,
         )
         .join("");
-    home("home", t, { i, earned, xp, details });
-    $(".acComplete .acPrimary").focus({ preventScroll: true });
-    playEffect($(".acScene"), state.gear?.Effect || "classic");
+    home("skills", reveal === undefined ? t : trackOf(reveal), { i, earned, xp, details });
+    playEffect($(".acComplete"), state.gear?.Effect || "classic");
   }
   function skipDiagnostic() {
     if (activity?.mode === "diagnostic") diagnosticNext(false);

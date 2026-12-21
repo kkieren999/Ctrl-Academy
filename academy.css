@@ -1306,38 +1306,23 @@ dialog .note {
   inset: auto auto 6% 11%;
   font-size: 36px;
 }
-.acDone {
-  color: var(--good);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
-  font-weight: 600;
+.acComplete {
+  position: relative;
+  margin-top: var(--s4);
+  padding: var(--s2) var(--s5);
+  background: var(--mint);
+  border-radius: 16px;
+}
+.acComplete .acRow {
+  flex-wrap: wrap;
 }
 .acComplete .acPayout {
+  margin: var(--s2) 0;
   justify-content: flex-start;
   flex-wrap: wrap;
 }
 .acComplete .rpUnlock {
   justify-content: flex-start;
-}
-.acMedal {
-  display: grid;
-  place-items: center;
-  position: absolute;
-  bottom: 3%;
-  right: 6%;
-  width: 29%;
-  aspect-ratio: 1;
-  background: var(--gold);
-  border: 5px solid var(--cream);
-  color: var(--warning);
-  border-radius: 50%;
-  transform: rotate(12deg);
-}
-.acMedal svg {
-  width: 75%;
-  height: 75%;
 }
 .acHomeLinks,
 .acProgress {
@@ -1373,20 +1358,6 @@ dialog .note {
 .acProgress .filled {
   background: var(--purple);
 }
-@media (prefers-reduced-motion: no-preference) {
-  body:not(.lowMotion) .acProgress .earned {
-    transform-origin: left;
-    animation: acFill 0.7s ease-out;
-  }
-  body:not(.lowMotion) .acMedal {
-    animation: collect var(--prize);
-  }
-}
-@keyframes acFill {
-  from {
-    transform: scaleX(0);
-  }
-}
 @media (max-width: 740px) {
   #hub .acBar .acWrap:has(.acShort) {
     gap: 6px;
@@ -1414,7 +1385,6 @@ dialog .note {
   .acActions {
     align-items: center;
   }
-  .acDone,
   .acComplete .acPayout,
   .acComplete .rpUnlock,
   .acHomeLinks {

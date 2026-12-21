@@ -129,7 +129,6 @@ const { chromium } = require("playwright"),
     assert.equal(await p.evaluate(() => courseCount()), 1);
     assert.match(await p.innerText(".acComplete"), /100 XP/);
     assert.equal(await p.evaluate(() => pathwayXP(state)), 125);
-    await click(".acProgress");
     await p.waitForSelector('[data-skill="1"].acCurrent');
     await click('[data-skill="1"]');
     await checkTask();
