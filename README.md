@@ -47,7 +47,7 @@ The Windows environment and school software are simulations. The spreadsheet, pr
 
 ## Starting on a shared PC
 
-Choose **Computer Basics** on Home for optional two-minute practice with the mouse, files and windows. Finish to earn the **Computer Ready** badge in Achievements. The link then moves to **ByteQuest menu → Replay Computer Basics**. Both dashboard routes use the same 19 core skills. The four optional challenges are separate. Progress belongs to this browser profile, so different students should use separate browser profiles. Reset progress in Settings only when the next student can start fresh.
+Choose **ByteQuest menu → Computer Basics** for optional two-minute practice with the mouse, files and windows. Finish to earn the **Computer Ready** badge in Achievements. The menu then offers **Replay Computer Basics**. Both dashboard routes use the same 19 core skills. The four optional challenges are separate. Progress belongs to this browser profile, so different students should use separate browser profiles. Reset progress in Settings only when the next student can start fresh.
 
 ## What counts as independent work
 

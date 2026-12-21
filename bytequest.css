@@ -133,6 +133,7 @@ header .bqBrand .bqMascot {
   margin-left: auto;
   gap: 3px;
 }
+#hub .bqBalance:only-child { margin-inline: auto; }
 #hub .bqBalance button {
   gap: 6px;
   border: 1px solid var(--border);
@@ -389,26 +390,6 @@ dialog:has(> .bqGuide) > .close:hover { background: #ffffff50; }
 }
 
 /* Optional Computer Basics warm-up */
-#hub .acBasics {
-  gap: 10px;
-  text-align: left;
-  padding: 6px 10px;
-}
-#hub .acBasics svg {
-  color: var(--bq-purple);
-  background: var(--bq-lavender);
-  border-radius: 12px;
-  padding: 8px;
-  width: 38px;
-  height: 38px;
-}
-#hub .acBasics small {
-  display: block;
-  font-size: 13px;
-  font-weight: 500;
-  margin-top: 3px;
-  color: #535774;
-}
 .bqBasicsBadge {
   display: flex;
   align-items: center;

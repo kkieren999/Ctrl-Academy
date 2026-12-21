@@ -123,7 +123,7 @@ const academy = (() => {
       "ByteQuest menu",
       `
       <button class="choice" onclick="academy.home('awards')">${icon("Trophy")} Achievements · ${experience(state)} XP</button>
-      ${state.basicsComplete ? `<button class="choice" onclick="academy.basics()">${icon("MousePointer2")} Replay Computer Basics</button>` : ""}
+      <button class="choice" onclick="academy.basics()">${icon("MousePointer2")} ${state.basicsComplete ? "Replay Computer Basics" : "Computer Basics"}</button>
       <button class="choice" id="acOpenShop">${icon("Gift")} ByteShop · ${coins()} coins</button>
       <button class="choice" onclick="practice.settings()">${icon("Settings")} Settings</button>`,
     );
@@ -240,11 +240,7 @@ const academy = (() => {
     </section>
     <div class="acHomeLinks">
       ${fresh ? "" : homeProgress(t)}
-      ${state.basicsComplete ? "" : `<button class="acBasics" onclick="academy.basics()">
-        ${icon("MousePointer2", 21)}<span>Computer Basics<small>Optional · 2 min</small></span>
-      </button>`}
-      ${fresh ? button("My progress", "academy.home('awards')", "ChevronRight", "acLink") : ""}
-       <div class="bqBalance"><button onclick="academy.home('awards')" aria-label="View achievements: ${experience(state)} XP">${icon("Zap", 18)} <b>${experience(state)} XP</b></button><button onclick="shop()" aria-label="ByteShop: ${coins()} coins">${coin} <b><span data-coin-count>${coins()}</span> coins</b></button></div>
+      <div class="bqBalance"><button onclick="academy.home('awards')" aria-label="View achievements: ${experience(state)} XP">${icon("Zap", 18)} <b>${experience(state)} XP</b></button><button onclick="shop()" aria-label="ByteShop: ${coins()} coins">${coin} <b><span data-coin-count>${coins()}</span> coins</b></button></div>
     </div>
     <div id="savingFor"></div>`;
   }
