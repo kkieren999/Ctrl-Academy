@@ -36,7 +36,7 @@ const { chromium } = require("playwright"),
   try {
     await p.goto(process.env.URL || "http://localhost:3000/");
     await require("./prerequisites.cjs")(p, 3);
-    await click(".acNav button:has-text('Skills')");
+    await click(".acNav button:has-text('Missions')");
     await click(".acModule:nth-child(4)");
     await folder("Year7");
     await hint();

@@ -910,7 +910,7 @@ function pathwayLesson() {
       : "";
   const label =
     milestone ||
-    (diag ? "Skills check " + (i + 1) + " / 6" : tracks[trackOf(i)]);
+    (diag ? "Skill Scan " + (i + 1) + " / 6" : tracks[trackOf(i)]);
   $("#lesson").innerHTML =
     `<div id="hero">${rewardArt.buddy(skillMascot(i))}<div><label>${label}</label><h1>${catalogue[i][0]}</h1></div></div>
  <div class="between">${checking ? "Quick check" : "Task"} ${position + 1} of ${total}<span class="points">${icon("Zap", 15)} 100 XP per skill</span></div>

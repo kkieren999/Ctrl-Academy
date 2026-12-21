@@ -59,7 +59,7 @@ const url = process.env.URL || "http://localhost:3000/";
     await require("./warmup.cjs")(p);
     await click("#backHome");
     await require("./prerequisites.cjs")(p, 1);
-    await click(".acNav button:has-text('Skills')");
+    await click(".acNav button:has-text('Missions')");
     await click('[data-skill="1"]');
     await click('#tasks [title="File Explorer"]');
     await p.reload({ timeout: 30000 });

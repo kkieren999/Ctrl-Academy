@@ -26,7 +26,7 @@ const { chromium } = require("playwright"),
       assert.ok(await p.locator("body.details aside").isVisible());
     };
     // The first skill opens directly even on a new device.
-    await click(".acNav button:has-text('Skills')");
+    await click(".acNav button:has-text('Missions')");
     await click(".acModule:first-child");
     await checkTask();
     assert.ok(await p.locator("#tray svg:nth-child(2)").isVisible());
@@ -155,7 +155,7 @@ const { chromium } = require("playwright"),
       for (const index of [2, 3, 1]) {
         await click(
           index === 2
-            ? ".acNav button:has-text('Skills')"
+            ? ".acNav button:has-text('Missions')"
             : ".acNav button:nth-child(" + index + ")",
         );
         assert.ok(

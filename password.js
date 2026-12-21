@@ -245,7 +245,7 @@ function openPasswordPractice(step) {
     <div class="pwAddress" aria-hidden="true">${icon("ArrowLeft", 16)}${icon("RotateCw", 15)}
       <span>${icon("Globe", 14)} https://school.example/password-practice</span>${icon("Ellipsis")}</div>
     <div class="pwPage">
-      <div class="pwBrand">${icon("ShieldCheck", 27)}Ctrl Academy <span>Education Queensland · Simulation</span></div>
+      <div class="pwBrand">${icon("ShieldCheck", 27)}ByteQuest <span>Education Queensland · Simulation</span></div>
       <div id="pwWarning">${icon("Info", 18)} Practice only. Never enter a real password.</div>
       <div class="pwInner">
         <h2>Change password</h2>
@@ -256,7 +256,7 @@ function openPasswordPractice(step) {
             ${field("pwConfirm", "Confirm new password")}
             <div class="pwActions"><button id="pwSubmit">Change password</button><button id="pwClear">Clear</button></div>
             <div id="pwMessage" role="status"></div>
-            <div class="pwPrivate">${icon("Lock", 15)} Only your progress is saved. Ctrl Academy never saves or sends your password.</div>
+            <div class="pwPrivate">${icon("Lock", 15)} Only your progress is saved. ByteQuest never saves or sends your password.</div>
           </div>
           <div class="pwGuide">
             <h3>Password requirements</h3>

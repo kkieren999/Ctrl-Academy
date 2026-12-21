@@ -85,7 +85,7 @@ const assert = require("node:assert/strict");
   try {
     await p.goto(process.env.URL || "http://localhost:3000/");
     const initialXP = await require("./prerequisites.cjs")(p, 21);
-    await click(".acNav button:has-text('Skills')");
+    await click(".acNav button:has-text('Missions')");
     assert.equal(await p.locator(".acModule").count(), 10);
     await click('.acModule[data-skill="21"]');
     await p.waitForSelector(first);
@@ -243,7 +243,7 @@ const assert = require("node:assert/strict");
       true,
     );
     assert.equal(await p.evaluate(() => nextSkill()), 21);
-    await click(".acNav button:has-text('Skills')");
+    await click(".acNav button:has-text('Missions')");
     await click(".acTabs button:nth-child(3)");
     const game = p.locator(".acGame a");
     assert.equal(

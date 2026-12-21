@@ -952,7 +952,7 @@ function bindRibbon(box, s) {
   const info = document.createElement("small");
   const filename =
     s.app === "email"
-      ? "Outlook draft · Practice PC"
+      ? "Outlook draft · Byte’s Sandbox"
       : "Documents  ›  " + (s.app === "excel" ? s.book : s.deck);
   ribbon.append(info);
   const commands = {

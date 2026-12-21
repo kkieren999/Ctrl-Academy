@@ -39,7 +39,7 @@ const notes = [659, 831, 988, 1319, 1661];
       await p.context().setOffline(true);
     }
     await p.goto(url);
-    const grid = () => p.click(".acNav button:has-text('Skills')");
+    const grid = () => p.click(".acNav button:has-text('Missions')");
     const card = (id) => p.locator(`.acModule[data-skill="${id}"]`);
     await grid();
     assert.equal(await p.locator(".acModule:disabled").count(), 9);

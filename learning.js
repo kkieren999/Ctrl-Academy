@@ -118,8 +118,8 @@ function screenWarmup(next) {
         <div class="screenTalk">${byteArt}<div aria-live="polite"><h1>${title}</h1><p>${note}</p></div></div>
         ${model ? '<p class="modelNote">Practice screen · Your browser will stay in its window.</p>' : ""}
         <div class="screenExample ${full ? "expanded" : ""}">
-          <div class="screenTabs"><span>Ctrl Academy</span> +</div>
-          <div class="screenWindow"><div><b>Ctrl Academy</b>${done ? icon(art, 22) : '<button id="screenExampleButton" aria-label="' + action + ' from example">' + icon(art, 22) + "</button>"}</div><span>${exit ? "<kbd>Esc</kbd>" : icon(done ? "CheckCircle2" : "Maximize", 36)}</span></div>
+          <div class="screenTabs"><span>ByteQuest</span> +</div>
+          <div class="screenWindow"><div><b>ByteQuest</b>${done ? icon(art, 22) : '<button id="screenExampleButton" aria-label="' + action + ' from example">' + icon(art, 22) + "</button>"}</div><span>${exit ? "<kbd>Esc</kbd>" : icon(done ? "CheckCircle2" : "Maximize", 36)}</span></div>
         </div>
         <p id="screenStatus" role="status">${done ? (showAward ? "✓ +50 XP and +10 coins" : "Practice complete · XP already earned") : ""}</p>
         <button class="primary" id="screenAction">${icon(done ? "ArrowRight" : art)} ${action}</button>
@@ -192,7 +192,7 @@ function firstSteps() {
     const end = index === tour.length;
     const [title, text] = tour[index] || [
       "Ready to practise!",
-      "Choose a skill on the dashboard or open Practice PC to try these actions for yourself.",
+      "Choose a skill on the dashboard or open Byte’s Sandbox (Practice PC) to try these actions for yourself.",
     ];
     modal(
       title,
