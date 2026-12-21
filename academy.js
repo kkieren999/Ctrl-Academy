@@ -547,8 +547,34 @@ const academy = (() => {
   function help() {
     modal(
       "How ByteQuest works",
-      `<p>Start with the optional Skill Scan (skills check) or the first mission. Complete each skill to unlock the next card. You can practise completed skills again at any time. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. At the end, show what you can do with a new example for each task where you used help.</p><p class="note">Pass ten Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
+      `<div class="bqGuide">
+        <div class="bqGuideBanner">
+          <div class="bqEyebrow">Quick guide</div>
+          <div class="bqGuideIntro">Try a skill, earn XP and unlock the next one.</div>
+          ${mascot("click")}
+        </div>
+        <ol>
+          <li><h3>Pick a starting point</h3>Jump into your first mission or take the optional 5-minute Skill Scan to see what you already know.</li>
+          <li><h3>Try it yourself</h3>Stuck? Choose <b>Hint</b> for a clue or <b>Show me</b> for a demo. Then give it another go.</li>
+          <li><h3>Unlock the next skill</h3>Complete a skill to open the next card. You can replay any skill you’ve finished.</li>
+        </ol>
+        <div class="bqGuideSave">${icon("Monitor", 20)}${practice.statusText()}</div>
+        <div class="bqGuideActions">
+          <details>
+            <summary>Levels &amp; safety tips ${icon("ChevronDown", 18)}</summary>
+            <div><b>Pace.</b> Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days.</div>
+            <div><b>Checks.</b> If you use help, you’ll try a new example on your own at the end. Pass ten checks for Essentials and nine more for Proficiency. Mastery is optional.</div>
+            <div><b>Stay safe.</b> Files, emails and uploads are simulated. Always use made-up information.</div>
+          </details>
+          <button onclick="dialog.close(); academy.begin()">Start learning ${icon("ArrowRight", 20)}</button>
+        </div>
+      </div>`,
     );
+    const title = dialog.querySelector("h2");
+    title.id = "guideTitle";
+    dialog.querySelector(".bqGuideIntro").before(title);
+    dialog.setAttribute("aria-labelledby", title.id);
+    dialog.addEventListener("close", () => dialog.removeAttribute("aria-labelledby"), { once: true });
   }
   function basics() {
     enterPC();

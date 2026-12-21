@@ -60,6 +60,19 @@ const url = offline
       tagline: "Learn. Explore. Level up.",
       visible: true,
     });
+    const help = p.getByRole("button", { name: "How it works" });
+    const guide = p.getByRole("dialog", { name: "How ByteQuest works" });
+    await help.click();
+    assert.equal(await guide.locator("li").count(), 3);
+    await guide.locator("summary").click();
+    assert.ok(await guide.getByText("Stay safe.").isVisible());
+    await p.keyboard.press("Escape");
+    assert.ok(await guide.isHidden());
+    await help.click();
+    await guide.getByRole("button", { name: "Start learning" }).click();
+    await p.waitForSelector(".acCurrent");
+    assert.ok(await guide.isHidden());
+
     // Exercise an old save with a mascot ID and perk. Opening the shop and
     // spending credits should immediately update both visible balances.
     await p.evaluate(() => {

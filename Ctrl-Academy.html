@@ -9970,6 +9970,168 @@ body.contrast #hub .acFeature .acActions .acPrimary {
     color: #122d31;
   }
 }
+
+/* Home quick guide */
+dialog:has(> .bqGuide) {
+  width: min(690px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  padding: 0;
+  border-radius: 26px;
+  overscroll-behavior: contain;
+}
+dialog:has(> .bqGuide)::backdrop {
+  background: #100d35a6;
+  backdrop-filter: blur(6px);
+}
+dialog:has(> .bqGuide) > .close {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  right: 14px;
+  margin: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: white;
+  background: #ffffff26;
+}
+dialog:has(> .bqGuide) > .close:hover { background: #ffffff50; }
+.bqGuide {
+  --pad: 36px;
+  --badge: 46px;
+  background: white;
+  color: #505571;
+  font: 16px/1.48 Inter, sans-serif;
+}
+.bqGuideBanner {
+  position: relative;
+  overflow: hidden;
+  padding: 30px 205px 30px var(--pad);
+  background: linear-gradient(110deg, #1b193d, #5139a6);
+  color: white;
+}
+.bqGuide .bqEyebrow {
+  font: 700 12px Inter, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: #94f5e7;
+}
+.bqGuide h2, .bqGuide h3 {
+  font: 700 36px/1.25 "Space Grotesk", sans-serif;
+  letter-spacing: -.045em;
+  margin: 7px 0 2px;
+  color: inherit;
+}
+.bqGuideBanner .mascot {
+  position: absolute;
+  width: 134px;
+  height: auto;
+  right: 64px;
+  top: 50%;
+  transform: translateY(-50%) rotate(10deg);
+}
+.bqGuide ol {
+  list-style: none;
+  padding: 0;
+  margin: 26px var(--pad) 21px;
+}
+.bqGuide li {
+  position: relative;
+  padding-left: calc(var(--badge) + 19px);
+}
+.bqGuide li::before {
+  content: counter(list-item);
+  position: absolute;
+  left: 0;
+  width: var(--badge);
+  text-align: center;
+  font: 700 21px/var(--badge) "Space Grotesk", sans-serif;
+  color: #6043de;
+  background: var(--bq-lavender);
+  border-radius: 30%;
+}
+.bqGuide li:last-child::before { color: #087c71; background: #d7faf4; }
+.bqGuide li + li { margin-top: 21px; }
+.bqGuide li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--badge) / 2 - 1px);
+  top: var(--badge);
+  bottom: -21px;
+  border-left: 2px dashed #d5cef8;
+}
+.bqGuide h3 {
+  font-size: 21px;
+  color: var(--bq-midnight);
+  margin: 0 0 3px;
+}
+.bqGuideSave {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 var(--pad);
+  padding: 14px 18px;
+  background: #f5f6fc;
+  border-radius: 13px;
+  font-size: 14px;
+}
+.bqGuideSave svg { flex: none; }
+.bqGuideActions {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 22px var(--pad);
+  font-size: 15px;
+}
+.bqGuide summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  color: #593bdb;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bqGuide summary:hover { text-decoration: underline; }
+.bqGuide details[open] { width: 100%; }
+.bqGuide details[open] svg { transform: rotate(180deg); }
+.bqGuide details div { margin-bottom: 10px; }
+.bqGuideActions button {
+  margin-left: auto;
+  padding: 15px 23px;
+  background: var(--bq-mint);
+  border-radius: 12px;
+  color: #101834;
+  font: 650 16px Inter, sans-serif;
+}
+.bqGuideActions button:hover { background: #52e6d6; }
+@media (max-width: 680px) {
+  dialog:has(> .bqGuide) {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 22px 22px 0 0;
+  }
+  .bqGuide { --pad: 18px; --badge: 34px; font-size: 15px; }
+  .bqGuideBanner { padding: 22px 95px 22px var(--pad); }
+  .bqGuideBanner .mascot { width: 78px; right: 10px; top: auto; bottom: 5px; transform: none; }
+  .bqGuide h2 { font-size: 26px; }
+  .bqGuide h3 { font-size: 18px; }
+  .bqGuide li { padding-left: 46px; }
+  .bqGuideActions { display: block; padding-top: 6px; }
+  .bqGuideActions button { width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.lowMotion) dialog[open]:has(> .bqGuide) {
+    animation: guide-enter 180ms ease-out;
+  }
+}
+@keyframes guide-enter {
+  from { opacity: 0; transform: translateY(12px); }
+}
 </style>
   <meta name="theme-color" content="#6246ea">
   <meta name="description" content="Learn. Explore. Level up. ByteQuest is an interactive Year 7 digital skills adventure.">
@@ -27464,8 +27626,34 @@ const academy = (() => {
   function help() {
     modal(
       "How ByteQuest works",
-      `<p>Start with the optional Skill Scan (skills check) or the first mission. Complete each skill to unlock the next card. You can practise completed skills again at any time. Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days. Open a skill to start right away. <b>Hint</b> points to your next action. <b>Show me</b> demonstrates it, then gives you a turn. At the end, show what you can do with a new example for each task where you used help.</p><p class="note">Pass ten Essentials checks, then nine more for Proficiency. Mastery is optional. Every file, email and upload is simulated. Use made-up information.</p><p>${practice.statusText()}</p>`,
+      `<div class="bqGuide">
+        <div class="bqGuideBanner">
+          <div class="bqEyebrow">Quick guide</div>
+          <div class="bqGuideIntro">Try a skill, earn XP and unlock the next one.</div>
+          ${mascot("click")}
+        </div>
+        <ol>
+          <li><h3>Pick a starting point</h3>Jump into your first mission or take the optional 5-minute Skill Scan to see what you already know.</li>
+          <li><h3>Try it yourself</h3>Stuck? Choose <b>Hint</b> for a clue or <b>Show me</b> for a demo. Then give it another go.</li>
+          <li><h3>Unlock the next skill</h3>Complete a skill to open the next card. You can replay any skill you’ve finished.</li>
+        </ol>
+        <div class="bqGuideSave">${icon("Monitor", 20)}${practice.statusText()}</div>
+        <div class="bqGuideActions">
+          <details>
+            <summary>Levels &amp; safety tips ${icon("ChevronDown", 18)}</summary>
+            <div><b>Pace.</b> Aim for 15–20 minutes a day. You can finish Essentials in one sitting or over two or three days.</div>
+            <div><b>Checks.</b> If you use help, you’ll try a new example on your own at the end. Pass ten checks for Essentials and nine more for Proficiency. Mastery is optional.</div>
+            <div><b>Stay safe.</b> Files, emails and uploads are simulated. Always use made-up information.</div>
+          </details>
+          <button onclick="dialog.close(); academy.begin()">Start learning ${icon("ArrowRight", 20)}</button>
+        </div>
+      </div>`,
     );
+    const title = dialog.querySelector("h2");
+    title.id = "guideTitle";
+    dialog.querySelector(".bqGuideIntro").before(title);
+    dialog.setAttribute("aria-labelledby", title.id);
+    dialog.addEventListener("close", () => dialog.removeAttribute("aria-labelledby"), { once: true });
   }
   function basics() {
     enterPC();
