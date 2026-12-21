@@ -123,6 +123,7 @@ const academy = (() => {
       "ByteQuest menu",
       `
       <button class="choice" onclick="academy.home('awards')">${icon("Trophy")} Achievements · ${experience(state)} XP</button>
+      ${state.basicsComplete ? `<button class="choice" onclick="academy.basics()">${icon("MousePointer2")} Replay Computer Basics</button>` : ""}
       <button class="choice" id="acOpenShop">${icon("Gift")} ByteShop · ${coins()} coins</button>
       <button class="choice" onclick="practice.settings()">${icon("Settings")} Settings</button>`,
     );
@@ -239,7 +240,9 @@ const academy = (() => {
     </section>
     <div class="acHomeLinks">
       ${fresh ? "" : homeProgress(t)}
-      <button class="acMeet" onclick="academy.basics()">${icon("MousePointer2", 18)}Meet Byte</button>
+      ${state.basicsComplete ? "" : `<button class="acBasics" onclick="academy.basics()">
+        ${icon("MousePointer2", 21)}<span>Computer Basics<small>Optional · 2 min</small></span>
+      </button>`}
       ${fresh ? button("My progress", "academy.home('awards')", "ChevronRight", "acLink") : ""}
        <div class="bqBalance"><button onclick="academy.home('awards')" aria-label="View achievements: ${experience(state)} XP">${icon("Zap", 18)} <b>${experience(state)} XP</b></button><button onclick="shop()" aria-label="ByteShop: ${coins()} coins">${coin} <b><span data-coin-count>${coins()}</span> coins</b></button></div>
     </div>
@@ -385,6 +388,7 @@ const academy = (() => {
       )
       .join("")}</div>
    <div class="acExtras acPair">${card(mascot("zap"), "ByteShop", `<span data-coin-count>${coins()}</span> coins to spend`, "shop()")}${card(rewardArt.profile(), "Nickname and avatar", esc(state.agent || "Choose an avatar"), "locker()")}</div>
+   ${state.basicsComplete ? `<div class="bqBasicsBadge">${icon("Medal", 34)}<span><strong>Computer Ready</strong>Computer Basics completed</span></div>` : ""}
    <div class="acIntro"><h2>My skills passport</h2><p>Earn 100 XP for demonstrating every task on your own. If you use help, you earn 25 XP for practice before checking just those tasks. Each reward is paid once.</p></div>
    <div class="acPassport">${tracks
      .map(
@@ -605,7 +609,7 @@ const academy = (() => {
     dialog.setAttribute("aria-labelledby", title.id);
     dialog.addEventListener("close", () => dialog.removeAttribute("aria-labelledby"), { once: true });
   }
-  function basics() {
+  function practiseScreen() {
     enterPC();
     screenWarmup(() => {
       home();
@@ -704,7 +708,8 @@ const academy = (() => {
     skipDiagnostic,
     restart,
     help,
-    basics,
+    basics: firstSteps,
+    practiseScreen,
     certificate,
   };
 })();

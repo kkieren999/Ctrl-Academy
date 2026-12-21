@@ -47,7 +47,7 @@ The Windows environment and school software are simulations. The spreadsheet, pr
 
 ## Starting on a shared PC
 
-Choose **Meet Byte** on the home screen to practise selecting, double-clicking, right-clicking and dragging. Both dashboard routes use the same 19 core skills. The four optional challenges are separate. Progress belongs to this browser profile, so different students should use separate browser profiles. Reset progress in Settings only when the next student can start fresh.
+Choose **Computer Basics** on Home for optional two-minute practice with the mouse, files and windows. Finish to earn the **Computer Ready** badge in Achievements. The link then moves to **ByteQuest menu → Replay Computer Basics**. Both dashboard routes use the same 19 core skills. The four optional challenges are separate. Progress belongs to this browser profile, so different students should use separate browser profiles. Reset progress in Settings only when the next student can start fresh.
 
 ## What counts as independent work
 
@@ -90,7 +90,7 @@ Double-click **Password Forge** on the **Practice PC** desktop (or select it and
 
 ## Full screen and shortcuts
 
-Byte guides students into full screen, out using **Esc** or the inward arrows, then back into full screen. Completing the warm-up earns 50 XP and 10 coins once, including on a model screen when the device blocks full screen. Choose **Meet Byte** to repeat it or skip it to go straight to the hands-on tour.
+Byte guides students into full screen, out using **Esc** or the inward arrows, then back into full screen. Completing the warm-up earns 50 XP and 10 coins once, including on a model screen when the device blocks full screen. Choose **Practise full screen** in Computer Basics to repeat it.
 
 On later visits the simulator requests full screen when a student first opens a skill or Practice PC. Press **Esc** or use **Exit full screen** in the header to leave it. The app stays windowed for the rest of that page visit unless the student uses the header button again. If school policy blocks full screen, practice continues in the current window.
 

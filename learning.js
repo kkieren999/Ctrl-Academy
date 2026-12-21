@@ -148,8 +148,8 @@ function firstSteps() {
   let index = 0;
   const tour = [
     [
-      "Meet Byte",
-      "I’m Byte. Let’s practise clicking, moving and renaming files. You’ll also learn how to open and close windows. Your real files are safe.",
+      "Computer Basics",
+      "New to using a computer? Practise clicking, moving files and using windows with Byte. Your real files are safe.",
     ],
     [
       "One click selects",
@@ -191,9 +191,15 @@ function firstSteps() {
   function draw() {
     const end = index === tour.length;
     const [title, text] = tour[index] || [
-      "Ready to practise!",
-      "Choose a skill on the dashboard or open Byte’s Sandbox (Practice PC) to try these actions for yourself.",
+      "Computer Basics complete!",
+      "You selected, renamed and moved a file, then used File Explorer. You can practise again from the ByteQuest menu.",
     ];
+    if (end && !state.basicsComplete) {
+      state.basicsComplete = true;
+      save();
+      chime("level");
+      academy.home();
+    }
     modal(
       title,
       `<section id="training"><div class="tourBar"><progress value="${index}" max="${tour.length}"></progress> ${index} / ${tour.length}</div>
@@ -220,16 +226,21 @@ function firstSteps() {
     };
     if (index === 0 || end) {
       area.innerHTML = end
-        ? icon("Trophy", 54, "#d99000")
-        : mascot("floppy") + "<b>Let’s start with a worksheet.</b>";
+        ? `<div class="bqBasicsBadge">${icon("Medal", 44)}<span><strong>Computer Ready</strong>Badge earned · View in Achievements</span></div>`
+        : `<div class="bqBasicsBadge">${icon("MousePointer2", 40)}<span><strong>Mouse, files and windows</strong>Optional · About 2 minutes</span></div>`;
       area.insertAdjacentHTML(
         "afterend",
         '<button class="primary" id="tourNext">' +
-          (end ? "Back to Home" : "Start the two-minute tour") +
+          (end ? "Back to Home" : "Try Computer Basics") +
           "</button>",
       );
       $("#tourNext").onclick = end ? $("#tourSkip").onclick : next;
       if (end) $(".tourFoot").hidden = true;
+      else {
+        $("#tourBack").remove();
+        $(".tourFoot").insertAdjacentHTML("afterbegin",
+          '<button onclick="academy.practiseScreen()">Practise full screen</button>');
+      }
     } else if (index === 4) {
       area.innerHTML =
         '<label>File name &nbsp;<input aria-label="File name" maxlength="20" autocomplete="off">.docx</label>';
