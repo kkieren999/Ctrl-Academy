@@ -62,9 +62,7 @@ const { chromium } = require("playwright"),
       else await moduleStart(i);
     };
     const verify = async (i) => {
-      await click(".acMenu");
-      await click("dialog button:has-text('Achievements')");
-      await click(".acAward:nth-child(" + (i + 1) + ") .acPrimary");
+      await click(".acComplete button:has-text('Get my certificate')");
       await fill("#award input", "Avery Quick");
       await click("#award button");
       const [d] = await Promise.all([
@@ -388,8 +386,7 @@ const { chromium } = require("playwright"),
     await ai();
     await passed(20);
     await key("Escape");
-    await click(".acMenu");
-    await click("dialog button:has-text('Settings')");
+    await click(".acTools button[title=Settings]");
     await click("#resetProgress");
     await click("#confirmReset");
     await wait(".acFeature");

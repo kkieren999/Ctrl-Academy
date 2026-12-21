@@ -56,7 +56,10 @@ const notes = [659, 831, 988, 1319, 1661];
     assert.ok(await p.evaluate(() => !activity));
     await p.click(".acLogo");
     await p.click(".acFeature .acPrimary");
-    await p.click("#skipScreen");
+    assert.equal(await p.innerText(".acTitle h1"), "Your missions");
+    assert.equal(await p.locator(".acModule:enabled").count(), 1);
+    assert.ok(await card(0).evaluate(el => el === document.activeElement));
+    await card(0).click();
     for (const s of ["#tray", "#wifiList", "#chooseCampus", "#connectWifi"])
       await p.click(s);
     await p.waitForFunction(() => r.step === 1);
@@ -67,18 +70,11 @@ const notes = [659, 831, 988, 1319, 1661];
     await p.click("#tray");
     await p.fill("#volume", "40");
     await p.waitForSelector(".acComplete");
-    assert.match(await p.innerText(".acComplete"), /Windows & multitasking/);
-    assert.match(await p.innerText(".acProgress"), /1 of 10/);
-    assert.equal(await p.innerText(".acComplete .acPrimary"), "Start next mission");
-    assert.equal(await p.locator(".acUnlockVeil").count(), 0);
-    await p.evaluate(() => {
-      window.played = [];
-    });
-    await p.click(".acProgress");
+    assert.match(await p.innerText(".acComplete"), /100 XP/);
     await p.waitForSelector(".acUnlockVeil .acShackle");
     await p.waitForSelector(".acUnlockBurst");
     assert.equal(await card(1).locator(".acUnlockBurst i").count(), 18);
-    assert.deepEqual(await p.evaluate(() => window.played), notes);
+    assert.deepEqual(await p.evaluate(() => window.played.slice(-5)), notes);
     assert.ok(
       await card(1).evaluate(
         (el) => el === document.activeElement && !el.disabled,
@@ -106,9 +102,6 @@ const notes = [659, 831, 988, 1319, 1661];
     await p.keyboard.press("Escape");
     await finish(1);
     await p.waitForSelector(".acComplete");
-    await p.reload();
-    assert.equal(await p.locator(".acComplete").count(), 0);
-    await p.click(".acProgress");
     await p.waitForSelector(".acUnlockBurst");
     assert.match(await card(2).innerText(), /Unlocked!/);
 
@@ -125,12 +118,14 @@ const notes = [659, 831, 988, 1319, 1661];
         state.reduced = n === 4;
       }, n);
       if (n === 5) await p.emulateMedia({ reducedMotion: "reduce" });
+      if (n === 6) await p.emulateMedia({ reducedMotion: "no-preference" });
       await finish(id);
-      assert.equal(await p.evaluate(() => progressBook().reveal), next);
-      assert.equal(await p.locator(".acUnlockVeil, .acUnlockBurst").count(), 0);
+      assert.equal(await p.innerText(".acTitle h1"), "Your missions");
       assert.equal(await p.locator(".acComplete").count(), 1);
-      if (next === undefined) break;
-      await grid();
+      if (next === undefined) {
+        assert.equal(await p.locator(".acUnlockVeil").count(), 0);
+        break;
+      }
       await p.waitForFunction(() =>
         $(".acCurrent .acStatus")?.innerText.includes("Unlocked!"),
       );
@@ -139,7 +134,7 @@ const notes = [659, 831, 988, 1319, 1661];
           (el) => el === document.activeElement && !el.disabled,
         ),
       );
-      if (n < 4) await p.waitForSelector(".acUnlockBurst");
+      if (n !== 4 && n !== 5) await p.waitForSelector(".acUnlockBurst");
       else
         assert.equal(
           await p.locator(".acUnlockVeil,.acUnlockBurst").count(),

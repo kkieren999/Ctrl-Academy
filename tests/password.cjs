@@ -223,7 +223,6 @@ const assert = require("node:assert/strict");
     assert.equal(await p.locator(first).count(), 0);
     await privacy();
     await p.keyboard.press("Escape");
-    await click(".acProgress");
     await click(".acTabs button:nth-child(3)");
     assert.match(await p.innerText(".acGame"), /Earn Proficiency/);
     assert.equal(await p.locator(".acGame a").count(), 0);

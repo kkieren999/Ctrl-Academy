@@ -127,7 +127,7 @@ const url = process.env.URL || "http://localhost:3000/";
       "leave alone",
     );
     await click(".acFeature .acPrimary");
-    await p.waitForSelector("#screenLesson");
+    await p.waitForSelector(".acModule.acCurrent:enabled");
     await p.evaluate(() => (localStorage.ctrlAcademyWeek = "broken data"));
     await p.reload({ timeout: 30000 });
     assert.match(await p.innerText("#storage"), /couldn’t be read/);
@@ -155,7 +155,7 @@ const url = process.env.URL || "http://localhost:3000/";
     await p.reload({ timeout: 30000 });
     assert.match(await p.innerText("#storage"), /can’t save/);
     await click(".acFeature .acPrimary");
-    await p.waitForSelector("#screenLesson");
+    await p.waitForSelector(".acModule.acCurrent:enabled");
     assert.deepEqual(errors, []);
     assert.deepEqual(unexpected, []);
     console.log(
