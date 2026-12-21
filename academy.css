@@ -1426,3 +1426,159 @@ dialog .note {
 .acFeature h1 .acLongName {
   font-size: 0.68em;
 }
+
+/* Certificate final levels — intentionally separate from the skill-ID grid.
+   No extra XP, no changed progression IDs, and no requirement to enter a name
+   to unlock the following pathway. */
+.acCertificate, .bqCertTier0 {
+  --cert-accent: #6246ea;
+  --cert-deep: #4129ac;
+  --cert-wash: #f0edff;
+}
+.acCertificate.tier1, .bqCertTier1 {
+  --cert-accent: #087d72;
+  --cert-deep: #07564f;
+  --cert-wash: #e7faf6;
+}
+.acCertificate.tier2, .bqCertTier2 {
+  --cert-accent: #a46a0a;
+  --cert-deep: #66430c;
+  --cert-wash: #fff5df;
+}
+#hub .acCertificate {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+  isolation: isolate;
+  border-left: 5px solid var(--cert-accent);
+  color: var(--ink);
+}
+#hub .acCertificate .emblem, #awardPage .bqCertHeading .emblem {
+  width: 70px;
+  height: 70px;
+  --tier: var(--cert-accent);
+  --deep: var(--cert-deep);
+  --wash: var(--cert-wash);
+}
+.acCertEmblem { display: grid; place-items: center; }
+.acCertCopy { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+#hub .acCertLabel, #awardPage .bqCertLabel {
+  font: 650 12px/1.3 var(--body);
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+#hub .acCertCopy strong {
+  font: 700 clamp(17px, 2.2vw, 23px)/1.25 var(--display);
+}
+.acCertEnd { display: grid; justify-items: end; gap: 10px; }
+.acCertAction { display: inline-flex; align-items: center; gap: 6px; color: var(--purple); font-weight: 650; }
+#hub .acCertificateLocked {
+  opacity: 1;
+  border-left-color: var(--border);
+  background: var(--cloud);
+  cursor: not-allowed;
+}
+#hub .acCertificateLocked .acCertAction { color: var(--muted); }
+#hub .acCertificateLocked .acCertEmblem { filter: saturate(.25); opacity: .7; }
+#hub .acCertificateReady {
+  border-color: var(--cert-accent);
+  border-left-width: 5px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cert-accent) 15%, transparent);
+}
+#hub .acCertificateReady:hover { border-color: var(--cert-accent); }
+#hub .acCertificateReady:focus-visible { outline: 3px solid var(--cert-accent); outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.lowMotion) #hub .acCertificateNew {
+    animation: certificate-unlock 680ms cubic-bezier(.2,.7,.3,1);
+  }
+}
+@keyframes certificate-unlock {
+  from { transform: scale(.985); box-shadow: 0 0 0 0 color-mix(in srgb,var(--cert-accent) 58%,transparent); }
+  to { transform: scale(1); box-shadow: 0 0 0 10px transparent; }
+}
+@media (max-width: 630px) {
+  #hub .acCertificate { grid-template-columns: 58px minmax(0, 1fr); gap: 12px; }
+  #hub .acCertificate .emblem { width: 55px; height: 55px; }
+  .acCertEnd { grid-column: 2; justify-items: start; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+}
+/* An actual certificate workspace: name controls beside live paper preview. */
+#awardPage {
+  padding: clamp(16px, 3vw, 34px) var(--gutter);
+  min-height: 100dvh;
+  background: var(--cloud);
+  text-align: left;
+  color: var(--ink);
+}
+#awardPage .bqCertScreen { width: min(1280px, 100%); margin: 0 auto; }
+#awardPage .bqCertNav {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-bottom: 18px;
+}
+#awardPage .bqCertBack { color: var(--purple); padding: 8px 10px; }
+.bqCertNavBrand { display: inline-flex; gap: 2px; align-items: center; font: 700 22px/1 var(--display); }
+.bqCertNavBrand img { width: 44px; height: 44px; object-fit: contain; }
+#awardPage .bqCertHeading { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+#awardPage .bqCertHeading h1 { font: 700 clamp(23px, 3.1vw, 35px)/1.2 var(--display); margin: 3px 0 4px; letter-spacing: -.035em; }
+#awardPage .bqCertHeading p { margin: 0; color: var(--muted); line-height: 1.45; }
+.bqCertHeadingBadge { flex: none; display: grid; place-items: center; }
+#awardPage .bqCertLayout { display: grid; grid-template-columns: minmax(245px, 300px) minmax(0, 1fr); align-items: start; gap: 24px; }
+.bqCertControls {
+  min-width: 0; background: var(--white); border: 1px solid var(--border);
+  border-radius: 18px; padding: 20px; display: grid; gap: 18px;
+}
+.bqCertTalk { display: flex; gap: 8px; align-items: center; padding: 12px; background: var(--lavender); border-radius: 12px; }
+.bqCertTalk img { flex: none; width: 64px; height: 64px; object-fit: contain; }
+.bqCertTalk p { margin: 0; font: 400 13px/1.4 var(--body); color: var(--ink); }
+.bqCertTalk b { display: inline-block; margin-bottom: 3px; font-size: 15px; }
+#awardPage #award { display: grid; gap: 9px; margin: 0; }
+#awardPage #award label { font: 650 15px/1.3 var(--body); }
+#awardPage #certName {
+  box-sizing: border-box; width: 100%; border: 1px solid var(--border);
+  padding: 12px; border-radius: 10px; margin: 0;
+  color: var(--ink); background: var(--white); font: 400 16px/1.35 var(--body);
+}
+#awardPage #certName::placeholder { color: var(--muted); opacity: 1; }
+#awardPage #certPrivacy { margin: 0 0 7px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+#awardPage #certDownload, #awardPage #certPrint { width: 100%; justify-content: center; }
+#awardPage #certPrint { border: 1px solid var(--border); color: var(--ink); }
+.bqCertStatus { font-size: 12px; line-height: 1.4; color: var(--muted); text-align: center; min-height: 18px; }
+#awardPage .bqCertContinue { color: var(--purple); justify-content: space-between; text-align: left; border-top: 1px solid var(--border); border-radius: 0; padding: 13px 0 0; }
+.bqCertPreview { min-width: 0; }
+.bqCertPreviewLabel { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font: 600 13px/1.4 var(--body); color: var(--muted); margin: 0 0 8px; }
+#awardPage .bqCertPaper:has(canvas) {
+  max-width: none; margin: 0; padding: 0; background: white; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 9px; box-shadow: 0 8px 24px #17162d17;
+}
+#awardPage #certCanvas { display: block; width: 100%; height: auto; aspect-ratio: 842 / 595; }
+.bqCertCaption { color: var(--muted); font-size: 13px; text-align: center; margin: 10px 0 0; }
+@media (max-width: 840px) {
+  #awardPage .bqCertLayout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .bqCertControls { padding: 16px; }
+}
+@media (max-width: 440px) {
+  #awardPage .bqCertHeading { gap: 8px; }
+  #awardPage .bqCertHeading .emblem { width: 52px; height: 52px; }
+  .bqCertNavBrand { font-size: 17px; }
+  .bqCertNavBrand img { width: 34px; height: 34px; }
+}
+@media (prefers-color-scheme: dark) {
+  body:not(.contrast) #awardPage {
+    --cloud: #141527; --white: #202138; --ink: #f6f3ff;
+    --muted: #c1bdd8; --border: #45445e; --lavender: #343054;
+    --purple: #b9a7ff; --hover: #d1c4ff;
+  }
+  body:not(.contrast) #awardPage #certDownload { color: #19172e; }
+}
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  #awardPage .bqCertNav, #awardPage .bqCertHeading, #awardPage .bqCertControls,
+  #awardPage .bqCertPreviewLabel, #awardPage .bqCertCaption { display: none !important; }
+  #awardPage { min-height: 0; padding: 0; background: white; }
+  #awardPage .bqCertScreen, #awardPage .bqCertLayout, #awardPage .bqCertPreview { display: block; width: 100%; max-width: none; }
+  #awardPage .bqCertPaper:has(canvas) { margin: 0; padding: 0; border: none; box-shadow: none; border-radius: 0; }
+  #awardPage #certCanvas { max-height: 190mm; width: 100%; object-fit: contain; }
+}
