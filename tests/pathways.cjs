@@ -64,7 +64,8 @@ const { chromium } = require("playwright"),
     const verify = async (i) => {
       await click(".acComplete button:has-text('Get my certificate')");
       await fill("#award input", "Avery Quick");
-      await click("#award button");
+      await p.waitForSelector("#certDownload:not([disabled])");
+      assert.match(await p.getAttribute("#certCanvas", "aria-label"), /Avery Quick/);
       const [d] = await Promise.all([
         p.waitForEvent("download"),
         click("#certDownload"),

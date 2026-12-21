@@ -122,9 +122,17 @@ const notes = [659, 831, 988, 1319, 1661];
       await finish(id);
       assert.equal(await p.innerText(".acTitle h1"), "Your missions");
       assert.equal(await p.locator(".acComplete").count(), 1);
-      if (next === undefined) {
+      const tier = await p.evaluate((id) => trackOf(id), id);
+      const followingTier = next === undefined ? -1 : await p.evaluate((id) => trackOf(id), next);
+      if (tier !== followingTier) {
+        const cert = p.locator(`[data-certificate="${tier}"]`);
+        await p.waitForFunction((tier) => document.activeElement?.dataset.certificate === String(tier), tier);
+        assert.equal(await cert.isEnabled(), true);
         assert.equal(await p.locator(".acUnlockVeil").count(), 0);
-        break;
+        if (next === undefined) break;
+        // The final certificate does not grant bonus XP or block the next
+        // pathway; opening the next tab consumes its saved skill reveal.
+        await p.click(`.acTabs button:nth-child(${followingTier + 1})`);
       }
       await p.waitForFunction(() =>
         $(".acCurrent .acStatus")?.innerText.includes("Unlocked!"),
