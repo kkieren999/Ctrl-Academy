@@ -3165,8 +3165,7 @@ dialog:has(#localSettings, #resetNotice) {
   font-size: 14px;
   margin: 8px 0 16px;
 }
-#desktop #browser .sheet button,
-.edgeBlank button {
+#desktop #browser .sheet button {
   padding: 9px 16px;
   background: #144da3;
   color: white;
@@ -6603,7 +6602,8 @@ dialog .note {
   max-width: 540px;
   margin: 4% auto;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* Use the actual pane width, including detached and split windows. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
   gap: 10px;
 }
 .webLinks h2 {
@@ -6612,14 +6612,26 @@ dialog .note {
   font-size: 19px;
   font-weight: 500;
 }
+/* Pair the tile foreground and background in one rule. The school portal's
+   white-on-blue action buttons must not leak their text colour into these tiles. */
 #desktop .webLinks button {
-  background: white;
+  background: #fff;
+  color: #24415f;
+  border: 1px solid #d1dbe7;
   min-height: 55px;
+  padding: 7px 10px;
+  overflow-wrap: anywhere;
   box-shadow: 0 1px 3px #001c3424;
   border-radius: 8px;
 }
-#desktop .webLinks button:hover {
+#desktop .webLinks button:is(:hover, :focus-visible) {
   background: #e5f2ff;
+  color: #24415f;
+  border-color: #8eb7df;
+}
+#desktop .webLinks button:focus-visible {
+  outline: 2px solid #0067b5;
+  outline-offset: 2px;
 }
 #keyboard div:nth-child(5) span {
   max-width: none;
@@ -6685,9 +6697,6 @@ dialog .note {
   #desktop .wordRibbon {
     overflow-x: auto;
     scrollbar-width: thin;
-  }
-  .webLinks {
-    grid-template-columns: repeat(2, 1fr);
   }
   #win .body {
     grid-template-columns: 120px minmax(0, 1fr);

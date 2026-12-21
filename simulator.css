@@ -633,8 +633,7 @@
   font-size: 14px;
   margin: 8px 0 16px;
 }
-#desktop #browser .sheet button,
-.edgeBlank button {
+#desktop #browser .sheet button {
   padding: 9px 16px;
   background: #144da3;
   color: white;
